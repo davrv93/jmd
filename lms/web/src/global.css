@@ -962,9 +962,76 @@ body { background: var(--liso); }
 .proy-clase:hover { color: var(--accent); }
 .proy-clase:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .proy.on { margin: 0 -.8rem; padding: 1rem .8rem; border-radius: var(--r2); background: var(--accent-bg); border-top-color: transparent; }
-/* Inicio: agenda y cursos en dos columnas iguales. */
-.inicio-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2rem; align-items: start; }
-@media (max-width: 52rem) { .inicio-cols { grid-template-columns: 1fr; } }
+/* ── Inicio («Aprender») ─────────────────────────────────────────────────────────────────────────
+   Tres preguntas en tres segundos: ¿qué pasa hoy? (cabecera + UNA tarjeta oscura con la próxima
+   clase en vivo), ¿qué me toca? (pendientes) y ¿dónde están mis cursos? (por curso y grupo, con su
+   estado real). Pocos bordes, una sola sombra, columnas que se apilan en el celular. */
+.inicio-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.inicio-cab h1 { margin: 0; font-size: 1.55rem; line-height: 1.15; }
+.inicio-fecha { display: block; font-size: .84rem; font-weight: 600; color: var(--muted); margin-bottom: .1rem; }
+.inicio-hoy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: center; margin: 0 0 .7rem; padding: 1.2rem 1.4rem; border-radius: var(--r3); background: var(--ahora-bg); color: var(--ahora-fg); }
+.inicio-hoy-main { min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.inicio-hoy-lbl { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 700; letter-spacing: .02em; color: var(--ahora-lbl); }
+.inicio-hoy-lbl .ico { color: inherit; }
+.inicio-hoy.en-vivo .inicio-hoy-lbl { color: #7fe0b0; }
+.inicio-hoy h2 { margin: .15rem 0 0; font-size: 1.45rem; line-height: 1.2; font-weight: 750; color: var(--ahora-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inicio-hoy-sub { color: var(--ahora-muted); font-size: .92rem; }
+.inicio-hoy-side { display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; text-align: right; }
+.inicio-cuenta { font-size: 1.55rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inicio-cuenta small { display: block; font-size: .76rem; font-weight: 600; color: var(--ahora-muted); margin-top: .25rem; }
+.inicio-hoy .btn { min-height: 44px; font-size: .97rem; justify-content: center; }
+.inicio-hoy-sec { display: inline-flex; align-items: center; gap: .2rem; color: var(--ahora-muted); font-size: .86rem; }
+.inicio-hoy-sec:hover { color: var(--ahora-fg); text-decoration: none; }
+.inicio-fase { width: .62rem; height: .62rem; border-radius: 50%; background: var(--ph, var(--accent-2)); flex: none; }
+.inicio-agenda { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; margin: 0 0 1.5rem; padding: 0 .3rem; font-size: .86rem; color: var(--muted); }
+.inicio-agenda-t { font-weight: 650; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+.inicio-agenda a { color: inherit; }
+.inicio-agenda a b { color: var(--fg); font-weight: 650; }
+.inicio-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.6rem 2.6rem; align-items: start; }
+.inicio-curso { margin-bottom: 1.3rem; }
+.inicio-curso-t { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .3rem; font-size: 1rem; font-weight: 750; line-height: 1.3; }
+.inicio-curso-t small { font-weight: 500; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.inicio-grupos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.inicio-grupo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .9rem; align-items: center; padding: .6rem .7rem; border-top: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
+.inicio-grupo:hover { background: var(--s2); text-decoration: none; }
+.inicio-grupo .nom { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 700; }
+.inicio-grupo .det { grid-column: 1; font-size: .86rem; color: var(--muted); }
+.inicio-grupo .lado { grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; text-align: right; font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.inicio-grupo .lado b { color: var(--fg); font-size: .86rem; }
+.inicio-grupo.on { background: var(--accent-bg); border-top-color: transparent; }
+.inicio-grupo.on:hover { background: var(--accent-bg); filter: brightness(.97); }
+.inicio-grupo.on + li .inicio-grupo, .inicio-grupos > li:first-child .inicio-grupo { border-top-color: transparent; }
+.inicio-anteriores summary { display: flex; align-items: center; gap: .4rem; padding: .5rem .7rem; border-top: 1px solid var(--line); font-size: .86rem; color: var(--muted); cursor: pointer; list-style: none; }
+.inicio-anteriores summary::-webkit-details-marker { display: none; }
+.inicio-anteriores summary:hover { color: var(--fg); }
+.inicio-anteriores summary .ico { transition: transform .15s; }
+.inicio-anteriores[open] summary .ico { transform: rotate(180deg); }
+.inicio-anteriores .inicio-grupo { opacity: .8; }
+.inicio-anteriores .inicio-grupo:hover { opacity: 1; }
+.inicio-pend-curso { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; margin: .9rem 0 .2rem; }
+.inicio-pend-curso:first-child { margin-top: 0; }
+.inicio-pend { display: flex; flex-direction: column; }
+.inicio-pend a { display: flex; align-items: center; gap: .8rem; padding: .55rem .3rem; border-top: 1px solid var(--line); color: inherit; }
+.inicio-pend a:last-child { border-bottom: 1px solid var(--line); }
+.inicio-pend a:hover { background: var(--s2); text-decoration: none; }
+.inicio-pend .cuando { flex: none; width: 6.4rem; font-size: .8rem; line-height: 1.25; color: var(--muted); }
+.inicio-pend .cuando.pronto { color: var(--warn); font-weight: 650; }
+.inicio-vencidas { margin-top: 1rem; }
+.inicio-vencidas summary { display: flex; align-items: center; gap: .4rem; font-size: .86rem; color: var(--muted); cursor: pointer; list-style: none; padding: .3rem 0; }
+.inicio-vencidas summary::-webkit-details-marker { display: none; }
+.inicio-vencidas summary .ico { transition: transform .15s; }
+.inicio-vencidas[open] summary .ico { transform: rotate(180deg); }
+@media (max-width: 52rem) { .inicio-grid { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) {
+  .inicio-hoy { grid-template-columns: 1fr; gap: .9rem; padding: 1rem 1.1rem; }
+  .inicio-hoy h2 { font-size: 1.22rem; }
+  .inicio-hoy-side { align-items: stretch; text-align: left; }
+  .inicio-hoy-side .inicio-hoy-sec { align-self: flex-start; }
+  .inicio-cuenta { font-size: 1.3rem; }
+  .inicio-grupo { padding: .6rem .4rem; }
+  .inicio-pend .cuando { width: 5.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .inicio-anteriores summary .ico, .inicio-vencidas summary .ico { transition: none; } }
 
 /* ── LIVE del alumno con forma de editor ─────────────────────────────────────────────────────────
    Escritorio (≥ 1100 px): barra de actividad a la izquierda, ayuda en una barra lateral, la escena

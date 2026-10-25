@@ -9,10 +9,11 @@ export const HELP: Record<string, HelpTopic> = {
   inicio: {
     title: "Aprender",
     points: [
+      "Arriba va la próxima clase en vivo, con la hora de Lima y la cuenta regresiva si es hoy; desde ahí entras al LIVE.",
+      "«Mis cursos» agrupa por curso y por grupo: «En curso» tiene clases por venir, «Terminado» ya pasó; los anteriores quedan plegados.",
+      "Si eres alumno, cada grupo muestra tu avance (pasos del ciclo que marcaste como hechos) y «Pendientes» tus entregas; las vencidas quedan plegadas.",
+      "Si eres instructor, «Pendientes» lista las entregas por calificar de los grupos en marcha.",
       "Aprendes con el ciclo de Kolb: experiencia, reflexión, conceptos y aplicación.",
-      "«Continuar» te lleva a la última sesión que abriste en este navegador.",
-      "Cada curso muestra tu avance: pasos del ciclo que marcaste como hechos.",
-      "«Próximas entregas» lista las tareas pendientes, la más cercana primero.",
     ],
   },
   curso: {
