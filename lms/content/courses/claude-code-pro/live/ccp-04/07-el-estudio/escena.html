@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escena · El estudio: tus fotos, quitar fondo, voz con IA y música</title>
+<!-- Escena del modo LIVE (Claude Code PRO, sesión ccp-04, versión sin programar). Sin recursos externos; animaciones solo CSS.
+     El panel de la izquierda es una ilustración del estudio, no una captura: marca la parte de la pestaña elegida.
+     El medidor sigue el pedido conducido que empezó en la escena 6 (ccp-04-med-despues). -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/ccp.css">
+<style id="esc-propio">
+.s4 { display: grid; grid-template-columns: .82fr 1.18fr; gap: 1.6vw; align-items: start; }
+.s4-col { display: grid; gap: 1.3vh; min-width: 0; }
+/* Ilustración del panel del estudio */
+.pn { position: relative; margin-top: .5em; border: 1px solid var(--line2); border-radius: .8em; background: var(--s2); padding: .7em; display: grid; grid-template-columns: .9fr 1.1fr; gap: .7em; font: 600 .56em/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.pn-sello { position: absolute; right: .6em; top: -.9em; font: 800 .9em/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); background: var(--gold-bg); border: 1px dashed var(--gold); border-radius: .4em; padding: .35em .55em; }
+.pn-vista { position: relative; aspect-ratio: 9 / 16; border-radius: .5em; overflow: hidden; background: #E9C98F; }
+.pn-vista::before { content: ""; position: absolute; left: 22%; right: 22%; top: 36%; height: 30%; border-radius: 50% 50% 40% 40%; background: #B8742E; animation: pn-zoom 6s ease-in-out infinite alternate; }
+.pn-vista::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: #8A5A2B; }
+.pn-vista b { position: absolute; left: 6%; right: 6%; top: 14%; z-index: 2; color: #fff; background: rgba(22,24,29,.8); border-radius: .3em; padding: .35em .4em; font-size: 1.15em; text-align: center; }
+.pn-vista i { position: absolute; left: 6%; right: 6%; bottom: 4%; z-index: 2; font-style: normal; text-align: center; color: #fff; background: #1F7A3E; border-radius: .3em; padding: .3em; }
+@keyframes pn-zoom { to { transform: scale(1.12); } }
+.pn-lado { display: grid; gap: .4em; align-content: start; }
+.pn-esc { display: grid; gap: .25em; }
+.pn-esc span { display: block; padding: .35em .45em; border-radius: .35em; background: var(--s1); border: 1px solid var(--line); color: var(--muted); }
+.pn-b { display: block; padding: .45em .5em; border-radius: .4em; background: var(--s1); border: 1px solid var(--line2); color: var(--fg); transition: box-shadow .25s, background .25s; }
+.pn-b.desc { background: var(--fg); color: var(--bg); text-align: center; font-weight: 800; }
+.pn-b.on { background: var(--gold-bg); box-shadow: 0 0 0 .2em var(--gold); position: relative; z-index: 1; animation: pn-late 1.6s ease-in-out infinite; }
+@keyframes pn-late { 50% { box-shadow: 0 0 0 .38em color-mix(in srgb, var(--gold) 35%, transparent); } }
+.pn-rev { display: flex; gap: .25em; align-items: center; }
+.pn-rev u { width: .7em; height: .7em; border-radius: 50%; background: var(--ok); text-decoration: none; }
+.pn-rev u.r { background: var(--bad); }
+/* Estaciones */
+.est-p { display: grid; gap: .45em; margin-top: .55em; }
+.est-p h3 { margin: 0; font-size: .82em; }
+.est-p ul { margin: 0; padding-left: 1.1em; display: grid; gap: .3em; font-size: .68em; color: var(--muted); }
+.est-p ul b { color: var(--fg); }
+.est-ojo { font-size: .64em; padding: .5em .7em; border-radius: .6em; background: var(--warn-bg); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); color: var(--fg); margin: 0; }
+.esc-card p.est-ojo { font-size: .64em; color: var(--fg); }
+.esc-card a.cc-btn { text-decoration: none; display: inline-block; }
+.md { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; font-size: .7em; color: var(--muted); }
+.md-t { font: 800 1.5em/1 var(--mono); color: var(--fg); min-width: 3.3em; }
+.md-t.corre { color: var(--accent); }
+.md-cont { display: inline-flex; align-items: center; gap: .3em; margin-left: auto; }
+.md-cont .cc-btn { width: 2.4em; min-width: 2.4em; padding: .4em 0; text-align: center; font-size: 1em; }
+.md-cont output { font: 800 1.15em var(--mono); color: var(--fg); min-width: 1.5em; text-align: center; }
+.s4-uno { font-size: .9em; font-weight: 800; margin: 0 0 .3em; }
+.s4-uno em { font-style: normal; color: var(--accent); }
+.esc-card p.s4-motor { font-size: .6em; margin-top: .45em; }
+@media (max-width: 860px) {
+  .s4 { grid-template-columns: 1fr; }
+  .pn { font-size: .8em; }
+  .est-p ul, .esc-card p.est-ojo, .md { font-size: .9em; }
+  .esc-card p.s4-motor { font-size: .8em; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-vista::before, .pn-b.on { animation: none; } }
+</style>
+</head>
+<body>
+<svg class="esc-cielo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <path class="t" pathLength="1" d="M1180 92 L1252 130 L1318 104 L1384 168 L1440 146"/>
+  <g><circle class="e" cx="1180" cy="92" r="4"/><circle class="eo" cx="1252" cy="130" r="5"/><circle class="e" cx="1318" cy="104" r="3.5"/><circle class="eg" cx="1384" cy="168" r="4"/><circle class="e" cx="1440" cy="146" r="3"/></g>
+</svg>
+
+<div class="esc">
+  <header class="esc-cab">
+    <span class="esc-fase" data-ph="ea">Experimentación</span>
+    <span class="esc-num">Claude Code PRO · S4 · 07/12</span>
+  </header>
+  <main class="esc-cuerpo">
+    <div>
+      <h1 class="esc-titulo a-in">El estudio: <em>tus fotos, tu voz, tu música</em></h1>
+      <p class="esc-sub a-in" style="--d:.1s">Claude creó el video y el estudio apareció en el chat. Ahora lo haces tuyo, estación por estación. Un cambio a la vez, y lo miras antes del siguiente.</p>
+    </div>
+    <div class="s4">
+      <section class="esc-card a-in" style="--d:.2s">
+        <span class="cc-et">Así se ve el estudio en el chat</span>
+        <div class="pn" id="pn" role="img" aria-label="Ilustración del estudio: a la izquierda la vista previa vertical del video; a la derecha la lista de escenas y los botones Subir mis fotos, Quitar fondo con IA, Voz con IA, Música, Estilo, Revisión antes de publicar y Descargar video. Se marca el botón de la estación elegida.">
+          <span class="pn-sello">Ilustración</span>
+          <div class="pn-vista"><b>2x1 en pan de yema</b><i>WhatsApp 999 888 777</i></div>
+          <div class="pn-lado">
+            <div class="pn-esc"><span>Escena 1 · ¿Pan caliente a las 6?</span><span>Escena 2 · 2x1 en pan de yema</span><span>Escena 3 · Pídelo por WhatsApp</span></div>
+            <span class="pn-b" data-st="fotos cara">Subir mis fotos</span>
+            <span class="pn-b" data-st="fondo">Quitar fondo con IA</span>
+            <span class="pn-b" data-st="voz">Voz con IA</span>
+            <span class="pn-b" data-st="musica">Música · volumen</span>
+            <span class="pn-b">Estilo y colores</span>
+            <span class="pn-b pn-rev">Revisión <u></u><u></u><u class="r"></u><u></u></span>
+            <span class="pn-b desc">Descargar video</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="s4-col">
+        <section class="esc-card a-in" style="--d:.3s" id="est">
+          <div class="cc-tabs" role="tablist" aria-label="Estaciones del estudio">
+            <button type="button" class="cc-tab" data-tab="fotos">1 · Tus fotos</button>
+            <button type="button" class="cc-tab" data-tab="fondo">2 · Quitar fondo</button>
+            <button type="button" class="cc-tab" data-tab="voz">3 · Voz con IA</button>
+            <button type="button" class="cc-tab" data-tab="musica">4 · Música</button>
+            <button type="button" class="cc-tab" data-tab="cara">Extra · Una cara</button>
+          </div>
+          <div class="est-p" data-panel="fotos">
+            <h3>Pon tus fotos en cada escena</h3>
+            <ul>
+              <li>Toca <b>Subir mis fotos</b> o arrástralas. En el celular, toca y elige de tu galería.</li>
+              <li><b>Una foto por escena</b>, con buena luz, y que se vea el producto. Si tu video es vertical, mejor fotos verticales.</li>
+              <li>¿Sin fotos a mano? Usa las del kit (Materiales) o las de ejemplo del estudio.</li>
+            </ul>
+            <p class="est-ojo"><b>Ojo:</b> tus fotos se suben a nuestro servidor para armar el video. No subas fotos de clientes ni de otras personas sin su permiso.</p>
+          </div>
+          <div class="est-p" data-panel="fondo" hidden>
+            <h3>Quita el fondo de la foto de tu producto</h3>
+            <ul>
+              <li>Elige la foto y toca <b>Quitar fondo con IA</b>. Tarda unos segundos.</li>
+              <li><b>Revisa los bordes</b>: si cortó parte del producto, vuelve a la foto original.</li>
+              <li>Va muy bien con el estilo <b>Producto 3D</b> o sobre un color liso.</li>
+            </ul>
+            <p class="est-ojo"><b>Mientras se hace</b>, no cierres el chat. Si muchos lo piden a la vez, puede tardar un poco más.</p>
+          </div>
+          <div class="est-p" data-panel="voz" hidden>
+            <h3>Dale voz con IA</h3>
+            <ul>
+              <li>Activa <b>Voz con IA</b> y escribe lo que dirá, o pídeselo a Claude: «Escribe la narración en 3 frases cortas».</li>
+              <li>Mejor <b>un poco más lenta</b> de lo normal, y que <b>diga tu número al final</b>.</li>
+              <li>La escena se alarga sola para que la voz quepa. Escúchala completa una vez.</li>
+            </ul>
+            <p class="est-ojo"><b>Recuerda la teoría:</b> mucha gente lo verá en silencio. Lo importante también tiene que estar escrito en pantalla.</p>
+          </div>
+          <div class="est-p" data-panel="musica" hidden>
+            <h3>Elige la música y bájale el volumen</h3>
+            <ul>
+              <li>Hay <b>suave</b>, <b>alegre</b> o <b>sin música</b>. Elige la que vaya con tu tono.</li>
+              <li>Si hay voz, la música va <b>más baja</b>: la revisión te avisa si la tapa.</li>
+              <li>Pide un cambio por mensaje: «Cambia solo la música a alegre y bájala».</li>
+            </ul>
+          </div>
+          <div class="est-p" data-panel="cara" hidden>
+            <h3>Opcional: una cara de presentador hecha con IA</h3>
+            <ul>
+              <li>En <b>MicroImage</b> creas un rostro sintético para presentar tu oferta. Descárgalo y súbelo al estudio como una foto más.</li>
+              <li>Úsalo con honestidad: es una cara generada, <b>no</b> la de una persona real ni la de un cliente.</li>
+            </ul>
+            <p><a class="cc-btn sec" href="https://jmd-learn.online/microimage/" target="_blank" rel="noopener">Abrir MicroImage</a></p>
+          </div>
+        </section>
+        <section class="esc-card a-in" style="--d:.4s">
+          <p class="s4-uno">Un cambio a la vez: <em>pide, mira, sigue</em>.</p>
+          <div class="md">
+            <span>Tu pedido conducido</span><span class="md-t" id="md-t">00:00</span>
+            <span class="md-cont"><span>Mensajes</span><button type="button" class="cc-btn sec" id="md-menos" aria-label="Un mensaje menos">−</button><output id="md-msj">0</output><button type="button" class="cc-btn sec" id="md-mas" aria-label="Un mensaje más">+</button></span>
+          </div>
+          <p class="cc-nota s4-motor"><b>¿Ya está en verde?</b> Pide tu video con <b>Descargar video</b> sin esperar a la escena 9: el servidor los arma uno por uno y mientras antes entres a la fila, antes sale. Un video de 15 a 20 segundos sale más rápido que uno de 30.</p>
+          <p class="cc-nota s4-motor">Por dentro, el estudio arma tu video con HyperFrames, el motor de video que ya usamos en el curso. Tú no tienes que tocarlo.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="esc-pie"><span>¿Te perdiste? Pregúntale a Claude en el mismo chat: «¿Qué me falta para que el video esté listo?»</span></footer>
+</div>
+<script src="../../comun/ccp.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var marcas = document.querySelectorAll("#pn [data-st]");
+  CC.pestanas($("est"), "estudio4", function (id) {
+    Array.prototype.forEach.call(marcas, function (b) { b.classList.toggle("on", (" " + b.getAttribute("data-st") + " ").indexOf(" " + id + " ") >= 0); });
+  });
+  // El medidor del pedido conducido (empezó en la escena 6).
+  var CLAVE = "med-despues", m = CC.leer(CLAVE, null) || { inicio: 0, fin: 0, msj: 0 };
+  function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function reloj() {
+    m = CC.leer(CLAVE, null) || m;
+    $("md-t").textContent = m.inicio ? mmss((m.fin || Date.now()) - m.inicio) : "00:00";
+    $("md-t").classList.toggle("corre", !!m.inicio && !m.fin);
+    $("md-msj").value = String(m.msj || 0);
+  }
+  function contar(d) { m = CC.leer(CLAVE, null) || m; m.msj = Math.max(0, Math.min(99, (m.msj || 0) + d)); CC.guardar(CLAVE, m); reloj(); }
+  $("md-mas").addEventListener("click", function () { contar(1); });
+  $("md-menos").addEventListener("click", function () { contar(-1); });
+  reloj(); setInterval(reloj, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un video corto se gana al inicio y se cobra al final · Claude Code PRO</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Antes de su paso, los sellos esperan a escala 2,6 y las notas escaladas y giradas: en el celular eso abría un
+     desplazamiento lateral. Se recorta a lo ancho solo en pantallas angostas, con margen para los sellos. */
+  @media (max-width: 900px) { .teo-fig { overflow-x: clip; overflow-clip-margin: 8px; } }
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %.
+     Línea de tiempo de 20 s: x = 60 + 34 · segundos (0 s = 60, 3 s = 162, 10 s = 400, 15 s = 570, 20 s = 740). */
+  .eje { stroke: var(--tinta); stroke-width: 2.6; fill: none; stroke-linecap: round; }
+  .tic { stroke: var(--tinta); stroke-width: 2; }
+  #marca { stroke: var(--rojo); stroke-width: 3; stroke-dasharray: 6 5; fill: none; }
+  #curva { fill: none; stroke: var(--azul); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  #curvaSigue { fill: none; stroke: var(--azul); stroke-width: 2; stroke-dasharray: 2 7; opacity: .6; }
+  .pt { fill: var(--azul); }
+  .banda { stroke: var(--tinta); stroke-width: 1.2; }
+  #bG { fill: var(--n-ev); } #bM { fill: var(--n-act); } #bL { fill: var(--n-info); }
+  .let { font: 800 15px var(--mono); fill: var(--n-tinta); letter-spacing: .1em; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  #nMira { width: 25%; }
+  #nValor { width: 37%; }
+  .tiempo { font-size: 1.6cqw; }
+  #nG { width: 23%; } #nM { width: 36%; } #nL { width: 27%; }
+  #fABCD { width: 41%; }
+  #fABCD .abcd { display: flex; gap: .5em; align-items: baseline; }
+  #fABCD .abcd b { font: 700 2.1em/.9 var(--serif); }
+  #fABCD .abcd b:nth-child(1) { color: #C46A12; }
+  #fABCD .abcd b:nth-child(2), #fABCD .abcd b:nth-child(3) { color: #8A6D00; }
+  #fABCD .abcd b:nth-child(4) { color: #1F7A3E; }
+  #fABCD .sello { right: -.6em; top: auto; bottom: -.7em; color: #1F7A3E; border-color: #1F7A3E; }
+  .valor { white-space: nowrap; }
+  #pPuente { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · Facebook IQ y Google/Kantar</p>
+    <h1>Un video corto se gana al inicio <em>y se cobra al final</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una línea de tiempo de un video de 20 segundos. Una marca roja en el segundo 1,7 indica cuánto mira en promedio una persona cada publicación en el celular. Una curva azul muestra que hasta el 47 % del valor de una campaña de video llega en los primeros 3 segundos y hasta el 74 % en los primeros 10. Debajo, tres franjas de color: gancho de 0 a 3 segundos, mensaje de 3 a 15 y llamada a la acción de 15 a 20, con un ejemplo de panadería. Arriba a la derecha, una ficha con las letras A, B, C y D de Google y un sello de más 30 % de probabilidad de vender a corto plazo según Kantar.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <g id="gCurva">
+          <path id="curva" d="M60 300 L162 196.6 L400 137.2"/>
+          <path id="curvaSigue" d="M400 137.2 L436 132.5"/>
+          <circle class="pt" id="p3" cx="162" cy="196.6" r="6"/>
+          <circle class="pt" id="p10" cx="400" cy="137.2" r="6"/>
+        </g>
+        <path id="marca" d="M117.8 300 V92"/>
+        <rect class="banda" id="bG" x="60" y="306" width="102" height="26"/>
+        <rect class="banda" id="bM" x="162" y="306" width="408" height="26"/>
+        <rect class="banda" id="bL" x="570" y="306" width="170" height="26"/>
+        <g id="gLetras">
+          <text class="let" x="111" y="324" text-anchor="middle">A</text>
+          <text class="let" x="366" y="324" text-anchor="middle">B · C</text>
+          <text class="let" x="655" y="324" text-anchor="middle">D</text>
+        </g>
+        <path id="eje" class="eje" d="M60 300 H740"/>
+        <g id="gTics">
+          <path class="tic" d="M60 294 V306 M162 294 V306 M400 294 V306 M570 294 V306 M740 294 V306"/>
+          <text class="rot" x="60" y="354" text-anchor="middle">0 S</text>
+          <text class="rot" x="162" y="354" text-anchor="middle">3 S</text>
+          <text class="rot" x="400" y="354" text-anchor="middle">10 S</text>
+          <text class="rot" x="570" y="354" text-anchor="middle">15 S</text>
+          <text class="rot" x="740" y="354" text-anchor="middle">20 S</text>
+          <text class="rot fuerte" x="740" y="284" text-anchor="end">TU VIDEO</text>
+        </g>
+        <circle id="punto" class="solo-anim" cx="60" cy="300" r="9"/>
+      </svg>
+
+      <div class="capa" id="cAtencion">
+        <div class="nt hot tiempo" id="nMira" data-r="-1.2" style="left:18%; top:45.5%"><span class="k">Facebook · 2016</span><span class="t">1,7 s mira cada publicación en el celular</span></div>
+        <div class="nt cmd tiempo" id="nValor" data-r="1" style="left:4%; top:3%"><span class="k">Facebook con Nielsen · 2016</span><span class="t">Cuánto del valor de una campaña de video ya llegó</span></div>
+        <p class="pastilla valor" id="l47" style="left:23%; top:38.5%">hasta 47 % · a los 3 s</p>
+        <p class="pastilla valor" id="l74" style="left:30%; top:19%">hasta 74 % · a los 10 s</p>
+      </div>
+
+      <div class="nt ev" id="nG" data-r="-1.4" style="left:3%; top:72%"><span class="k">Gancho · 0 a 3 s</span>
+        <div class="capas t"><span class="av">¿Pan caliente a las 6 de la mañana?</span><span class="bo solo-anim">¿Algo hace parar el dedo?</span></div></div>
+      <div class="nt act" id="nM" data-r="1" style="left:30%; top:72%"><span class="k">Mensaje · una sola idea</span>
+        <div class="capas t"><span class="av">2x1 en pan de yema, solo los domingos</span><span class="bo solo-anim">¿Dice una sola cosa, la tuya?</span></div></div>
+      <div class="nt info" id="nL" data-r="-.8" style="left:70%; top:72%"><span class="k">Llamada a la acción</span>
+        <div class="capas t"><span class="av">Pídelo por WhatsApp: 999 888 777</span><span class="bo solo-anim">¿Dice qué hacer y a qué número?</span></div></div>
+
+      <div class="capa" id="cABCD">
+        <div class="nt ficha k" id="fABCD" data-r="1.2" style="left:56%; top:4%">
+          <span class="k">Google y Kantar · 11 000 anuncios</span>
+          <div class="abcd"><b>A</b><b>B</b><b>C</b><b>D</b></div>
+          <span class="t">Atención · Marca · Conexión · Dirección</span>
+          <span class="t">Los anuncios que cumplían las cuatro: más probabilidad de vender a corto plazo.</span>
+          <span class="sello" id="sello">+30 %</span>
+        </div>
+      </div>
+
+      <p class="pastilla solo-anim" id="pPuente" style="left:21%; top:92%">Escena 6: se lo pides a Claude en este orden</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Tienes menos de dos segundos</b><p>En el celular pasamos el dedo rápido. Facebook midió que una persona mira cada publicación, en promedio, 1,7 segundos en el celular y 2,5 en la computadora. En ese tiempo decide si se queda o sigue de largo.</p><p class="aparte">Es un dato de Facebook de 2015–2016. No hay uno público más nuevo: tómalo como orden de magnitud, no como cifra exacta de hoy.</p></li>
+        <li><b>Lo valioso llega al principio</b><p>Con Nielsen, Facebook encontró que hasta el 47 % del valor de una campaña de video llega en los primeros 3 segundos, y hasta el 74 % en los primeros 10. Lo que dejes para el final, mucha gente no lo verá.</p><p class="aparte">«Valor» es lo que mide cada campaña: recordar el anuncio, conocer la marca o comprar. La curva solo une los dos datos publicados.</p></li>
+        <li><b>Tres tiempos: gancho, mensaje y llamada</b><p>El gancho, en los primeros 3 segundos, hace que el dedo se detenga. El mensaje dice una sola cosa. La llamada a la acción dice qué hacer y cómo: escribir, llamar, venir.</p></li>
+        <li><b>Lo comprobaron con 11 000 anuncios</b><p>Google resume lo que funciona en YouTube en cuatro letras: Atención, Marca, Conexión y Dirección. Kantar revisó 11 000 anuncios: los que cumplían las cuatro tenían 30 % más probabilidad de vender a corto plazo.</p><p class="aparte">Es una relación medida con un modelo de Kantar, no una promesa: Google aclara que no garantiza resultados. La A es tu gancho; la B y la C, tu mensaje con tu marca; la D, tu llamada.</p></li>
+        <li><b>¿Y tu video de hace un rato?</b><p>Mira el video que salió del pedido en una frase. ¿Algo hace parar el dedo en los primeros 3 segundos? ¿Dice una sola cosa? ¿Termina diciendo qué hacer y a qué número? Si falta una, no es culpa del estudio: nadie se lo pidió.</p></li>
+        <li><b>Ahora se lo pides en ese orden</b><p>En las escenas que siguen eliges un estilo y le das a Claude los tres tiempos, con tu número de verdad. Claude arma el guion y tú lo apruebas antes de crear el video.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Fuentes: Facebook IQ (20-04-2016), «Capturing Attention in Feed: The Science Behind Effective Video Creative» (1,7 s en celular y 2,5 s en computadora). Facebook (10-02-2016), «Capture Attention with Updated Features for Video Ads» (con Nielsen: hasta 47 % del valor en 3 s y 74 % en 10 s). Google/Kantar Link AI (2021), «The Short and the Long of ABCDs Effectiveness», n = 11 000 anuncios, citado en Think with Google (2021 y 2022).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, punto = $("#punto");
+
+  function voltear(tl, id, pos) { // la nota gira y muestra la pregunta (otra propiedad que la de TEO.pegar)
+    tl.to(id, { rotationY: 90, duration: .2, ease: "power1.in" }, pos);
+    tl.set(id + " .av", { autoAlpha: 0 });
+    tl.set(id + " .bo", { autoAlpha: 1 });
+    tl.to(id, { rotationY: 0, duration: .3, ease: "power2.out" });
+  }
+
+  TEO.escena([
+    function (tl) { // 1. la línea de tiempo y el 1,7 s
+      TEO.trazar(tl, "#eje", { duration: .9 });
+      tl.fromTo("#gTics", { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, "-=.3");
+      TEO.trazar(tl, "#marca", { duration: .7 }, "+=.1");
+      TEO.pegar(tl, "#nMira", "-=.2");
+    },
+    function (tl) { // 2. la curva del valor
+      TEO.pegar(tl, "#nValor");
+      TEO.trazar(tl, "#curva", { duration: 1.1 }, "-=.2");
+      tl.fromTo("#p3", { autoAlpha: 0, scale: .2, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .3 }, "-=.65");
+      tl.fromTo("#l47", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "<");
+      tl.fromTo("#p10", { autoAlpha: 0, scale: .2, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .3 });
+      tl.fromTo("#l74", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "<");
+      tl.fromTo("#curvaSigue", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+    },
+    function (tl) { // 3. tres tiempos
+      tl.to(["#cAtencion", "#gCurva", "#marca"], { opacity: .28, duration: .4 });
+      tl.fromTo(["#bG", "#bM", "#bL"], { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .45, stagger: .25, ease: "power2.out" });
+      TEO.pegar(tl, ["#nG", "#nM", "#nL"], "-=.3");
+    },
+    function (tl) { // 4. el caso: ABCD y +30 %
+      TEO.pegar(tl, "#fABCD");
+      tl.fromTo("#fABCD .abcd b", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .25, stagger: .12 });
+      tl.fromTo("#gLetras", { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 });
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.3");
+    },
+    function (tl) { // 5. el giro: tu video de hace un rato
+      tl.to("#cABCD", { opacity: .3, duration: .35 });
+      voltear(tl, "#nG");
+      voltear(tl, "#nM", "+=.05");
+      voltear(tl, "#nL", "+=.05");
+    },
+    function (tl) { // 6. el puente: el punto recorre los tres tiempos
+      tl.fromTo("#pPuente", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 });
+      tl.set(punto, { attr: { cx: 60, cy: 300 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .3 });
+      TEO.viajar(tl, punto, $("#eje"), 2.4);
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 }, "+=.3");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(["#gTics", "#p3", "#p10", "#l47", "#l74", "#curvaSigue", "#gLetras", "#sello", "#pPuente", punto], { autoAlpha: 0 });
+      gsap.set(["#bG", "#bM", "#bL"], { scaleX: 0, transformOrigin: "0% 50%" });
+      gsap.set(["#nG", "#nM", "#nL"], { transformPerspective: 700 });
+      gsap.set(["#nG .bo", "#nM .bo", "#nL .bo"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

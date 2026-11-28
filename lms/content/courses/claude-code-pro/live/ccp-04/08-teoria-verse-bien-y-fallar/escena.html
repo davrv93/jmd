@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un video puede verse bien y fallar · Claude Code PRO</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Antes de su paso, los sellos esperan a escala 2,6 y las notas escaladas y giradas: en el celular eso abría un
+     desplazamiento lateral. Se recorta a lo ancho solo en pantallas angostas, con margen para los sellos. */
+  @media (max-width: 900px) { .teo-fig { overflow-x: clip; overflow-clip-margin: 8px; } }
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %.
+     El celular ocupa x 50–262; su pantalla, x 62–250 e y 72–448. Los colores de la pantalla son los
+     del video (una imagen): no cambian con el tema. */
+  .cel { fill: var(--papel2); stroke: var(--tinta); stroke-width: 2.6; }
+  #cielo { fill: #F3D28B; }
+  #sol { fill: #FBE7B0; }
+  #cerro { fill: #C98B3A; }
+  #cerro2 { fill: #A86B26; }
+  #banda { fill: #3E3931; }
+  .ico { fill: none; stroke: #16181D; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #tache { stroke: #B3261E; stroke-width: 4; }
+  #pista { fill: #16181D; opacity: .18; }
+  #lleno { fill: #1F7A3E; }
+  #corte { stroke: #B3261E; stroke-width: 3.5; }
+  .pant { position: absolute; margin: 0; color: #16181D; font: 800 1.85cqw/1.15 var(--sans); text-align: center; }
+  #tFrase { left: 9%; top: 36%; width: 22%; }
+  #tFrase .av { color: #FFF3C4; }
+  #tFrase .bo { color: #FFFFFF; }
+  #tCta { left: 8.5%; top: 75.5%; width: 23%; font-size: 1.5cqw; color: #FFFFFF; background: #1F7A3E; border-radius: .4em; padding: .35em .2em; }
+  .falla { width: 25%; font-size: 1.6cqw; }
+  #fRev { width: 34%; font-size: 1.55cqw; }
+  #fRev .lin { display: grid; grid-template-columns: 1.3em minmax(0, 1fr); gap: .3em; align-items: baseline; font-weight: 650; }
+  #fRev .marca { display: grid; font: 800 1.05em/1 var(--mono); }
+  #fRev .marca > * { grid-area: 1 / 1; }
+  #fRev .no { color: #B3261E; }
+  #fRev .si { color: #1F7A3E; }
+  #nTu { width: 34%; font-size: 1.6cqw; }
+  #selloTu { top: auto; bottom: -1.1em; right: -.5em; }
+  #pPuente { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 2 · Revisión antes de publicar</p>
+    <h1>Un video puede verse bien <em>y fallar</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="A la izquierda, un celular muestra un cuadro de un video de panadería: un texto largo en amarillo claro sobre un cielo claro, un parlante con su voz y abajo el número de WhatsApp. A la derecha aparecen tres fallas que no se ven en la computadora: en silencio, el 41 % de los anuncios de video no se entendía; el texto tiene 68 letras y dura 2 segundos, cuando a 17 letras por segundo solo se leen 34; y el contraste es de 1,3 a 1, cuando el mínimo es 4,5 a 1. Luego una ficha de revisión pasa de rojo a verde: el texto se acorta a 29 letras, se oscurece el fondo y se activan los subtítulos. Al final, una nota recuerda que la revisión no sabe si el número y el precio son los tuyos.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect class="cel" x="50" y="40" width="212" height="440" rx="30"/>
+        <g id="gPantalla">
+          <rect id="cielo" x="62" y="72" width="188" height="376" rx="6"/>
+          <circle id="sol" cx="200" cy="130" r="30"/>
+          <path id="cerro" d="M62 360 Q120 300 180 340 T250 320 V448 H62 Z"/>
+          <path id="cerro2" d="M62 400 Q140 360 250 392 V448 H62 Z"/>
+          <rect id="banda" x="64" y="176" width="184" height="80" rx="6"/>
+          <g id="gVoz">
+            <path class="ico" d="M80 96 h8 l10 -8 v24 l-10 -8 h-8 z"/>
+            <path class="ico" id="ondas" d="M104 92 q5 8 0 16 M110 87 q9 13 0 26"/>
+            <path id="tache" class="solo-anim" d="M76 116 L118 84"/>
+          </g>
+          <rect id="pista" x="72" y="268" width="168" height="8" rx="4"/>
+          <rect id="lleno" class="solo-anim" x="72" y="268" width="84" height="8" rx="4"/>
+          <path id="corte" class="solo-anim" d="M156 260 V284"/>
+        </g>
+        <g id="gFlechas">
+          <path id="aSon" class="trazo fino" d="M298 70 C250 70 200 80 126 96"/>
+          <path id="aLeer" class="trazo fino" d="M298 196 C275 210 262 250 244 270"/>
+          <path id="aCon" class="trazo fino" d="M298 320 C270 300 262 250 240 230"/>
+        </g>
+      </svg>
+
+      <p class="pant" id="tFrase"><span class="capas"><span class="av">2x1 en pan de yema todos los domingos de noviembre en nuestra tienda</span><span class="bo solo-anim">2x1 en pan de yema · domingos</span></span></p>
+      <p class="pant" id="tCta">WhatsApp 999 888 777</p>
+
+      <div class="capa" id="cFallas">
+        <div class="nt hot falla" id="nSon" data-r="-1" style="left:37.5%; top:6%"><span class="k">En silencio · Facebook 2016</span><span class="t">41 % de los anuncios de video no se entendía sin sonido</span></div>
+        <div class="nt hot falla" id="nLeer" data-r="1" style="left:37.5%; top:31%"><span class="k">Tiempo para leer · Netflix</span><span class="t">68 letras en 2 s: a 17 por segundo se leen 34</span></div>
+        <div class="nt hot falla" id="nCon" data-r="-.8" style="left:37.5%; top:56%"><span class="k">Contraste · W3C</span><span class="t">1,3 a 1. El mínimo es 4,5 a 1</span></div>
+      </div>
+
+      <div class="nt ficha k" id="fRev" data-r=".8" style="left:64.5%; top:6%">
+        <span class="k">Revisión antes de publicar</span>
+        <div class="lin"><span class="marca"><span class="no solo-anim">✗</span><span class="si">✓</span></span><span>Cada texto alcanza a leerse</span></div>
+        <div class="lin"><span class="marca"><span class="no solo-anim">✗</span><span class="si">✓</span></span><span>La letra se distingue del fondo</span></div>
+        <div class="lin"><span class="marca"><span class="no solo-anim">✗</span><span class="si">✓</span></span><span>La música no tapa la voz</span></div>
+        <div class="lin"><span class="marca"><span class="no solo-anim">✓</span><span class="si">✓</span></span><span>Dura lo justo: 20 s</span></div>
+        <div class="lin"><span class="marca"><span class="no solo-anim">✓</span><span class="si">✓</span></span><span>Termina con una llamada a la acción</span></div>
+      </div>
+
+      <div class="nt pol" id="nTu" data-r="-1" style="left:64.5%; top:68%">
+        <span class="k">Lo que solo tú puedes revisar</span>
+        <span class="t">Míralo en silencio. Lee en voz alta tu número y tu precio.</span>
+        <span class="sello" id="selloTu">¿TU NÚMERO?</span>
+      </div>
+
+      <p class="pastilla solo-anim" id="pPuente" style="left:36%; top:91%">Escena 9: revisa mientras esperas tu turno</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>En tu pantalla se ve bien</b><p>Lo miras en la computadora, con sonido y sin apuro: se ve bonito. Pero quien lo recibe lo mira en el celular, rápido, muchas veces en silencio y con el brillo bajo. Ahí fallan cosas que en tu pantalla no se notan.</p></li>
+        <li><b>En silencio, ¿se entiende?</b><p>En 2016, Facebook revisó anuncios de video de marcas reales: el 41 % no se entendía sin sonido. Por eso recomienda contar la historia también con texto en pantalla. Si tu oferta solo está en la voz, en silencio no existe.</p><p class="aparte">En sus pruebas, poner subtítulos aumentó en 12 % el tiempo que la gente miraba el video.</p></li>
+        <li><b>¿Alcanza el tiempo para leer?</b><p>Netflix pide que un subtítulo en español no pase de 17 letras por segundo. Esta frase tiene 68 letras y dura 2 segundos: en ese tiempo se leen unas 34. La mitad de tu oferta se pierde.</p><p class="aparte">Netflix cuenta letras, espacios y signos: 60 letras piden por lo menos 3,5 segundos. El estudio usa una regla parecida, por palabras: unas 2,5 por segundo y casi un segundo de respiro.</p></li>
+        <li><b>¿Se distingue la letra del fondo?</b><p>Las pautas de accesibilidad del W3C piden un contraste de al menos 4,5 a 1 para el texto normal, y de 3 a 1 para el texto grande. Amarillo claro sobre cielo claro da 1,3 a 1: con el brillo bajo, no se lee.</p></li>
+        <li><b>Lo que se puede medir, se pone en verde</b><p>La «Revisión antes de publicar» del estudio mide esto por ti. Cada línea en rojo trae su arreglo de un toque: acortar el texto, oscurecer el fondo, bajar la música. Aquí el texto baja a 29 letras y el contraste sube a 11 a 1.</p></li>
+        <li><b>Verde no quiere decir verdad</b><p>La revisión no sabe si ese es tu número, tu precio o tu día, ni si se entiende sin sonido. Eso lo revisas tú: míralo en silencio y lee en voz alta el número y el precio. Lo haremos mientras esperas tu turno para descargar.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Fuentes: Facebook (10-02-2016), «Capture Attention with Updated Features for Video Ads» (41 % de los anuncios de video «basically meaningless without sound»; subtítulos +12 % de tiempo de visión). Netflix Partner Help Center, «Spanish (Latin America &amp; Spain) Timed Text Style Guide», límite de lectura para adultos: 17 caracteres por segundo. W3C (2023), Web Content Accessibility Guidelines (WCAG) 2.2, criterio 1.4.3 «Contraste (mínimo)». Contrastes de esta lámina calculados con la fórmula de WCAG.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, latido = null;
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .5 }, pos);
+    tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. se ve bien
+      tl.fromTo("#gPantalla", { autoAlpha: 0, scale: .96, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .6 });
+      tl.fromTo("#tFrase", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45 }, "-=.2");
+      tl.fromTo("#tCta", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45 }, "-=.2");
+      tl.fromTo("#ondas", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, repeat: 1, yoyo: true }, "+=.1");
+      tl.set("#ondas", { autoAlpha: 1 });
+    },
+    function (tl) { // 2. el caso: en silencio no se entiende
+      TEO.pegar(tl, "#nSon");
+      flecha(tl, "aSon");
+      tl.to("#ondas", { autoAlpha: 0, duration: .3 });
+      tl.fromTo("#tache", { autoAlpha: 0 }, { autoAlpha: 1, duration: .1 }, "<");
+      TEO.trazar(tl, "#tache", { duration: .35 }, "<");
+    },
+    function (tl) { // 3. el tiempo para leer
+      TEO.pegar(tl, "#nLeer");
+      flecha(tl, "aLeer");
+      tl.fromTo("#lleno", { autoAlpha: 1, scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.4, ease: "none" });
+      tl.fromTo("#corte", { autoAlpha: 0, scaleY: 0, transformOrigin: "50% 50%" }, { autoAlpha: 1, scaleY: 1, duration: .25, ease: "back.out(2)" });
+    },
+    function (tl) { // 4. el contraste
+      TEO.pegar(tl, "#nCon");
+      flecha(tl, "aCon");
+      tl.to("#tFrase", { x: -4, duration: .06, repeat: 5, yoyo: true, ease: "none" }, "+=.1");
+    },
+    function (tl) { // 5. la revisión lo pone en verde
+      tl.to(["#cFallas", "#gFlechas"], { opacity: .25, duration: .35 });
+      TEO.pegar(tl, "#fRev");
+      gsap.utils.toArray("#fRev .lin").forEach(function (lin, i) {
+        var no = lin.querySelector(".no"), si = lin.querySelector(".si");
+        tl.to(no, { autoAlpha: 0, duration: .15 }, i ? "+=.12" : "+=.2");
+        tl.fromTo(si, { autoAlpha: 0, scale: 1.8 }, { autoAlpha: 1, scale: 1, duration: .25, ease: "back.out(2)" }, "<");
+        if (i === 0) { // texto corto
+          tl.set("#tFrase .av", { autoAlpha: 0 }, "<");
+          tl.fromTo("#tFrase .bo", { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 }, "<");
+          tl.to("#corte", { autoAlpha: 0, duration: .2 }, "<");
+          tl.to("#lleno", { scaleX: 2, duration: .4 }, "<");
+        }
+        if (i === 1) tl.fromTo("#banda", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, "<");
+      });
+    },
+    function (tl) { // 6. verde no es verdad
+      TEO.pegar(tl, "#nTu");
+      tl.fromTo("#selloTu", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.3");
+      tl.fromTo("#pPuente", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 });
+    }
+  ], {
+    preparar: function () {
+      ["aSon", "aLeer", "aCon"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id), "punta"); });
+      gsap.set(Object.keys(puntas).map(function (k) { return puntas[k]; }), { autoAlpha: 0 });
+      gsap.set(["#tache", "#lleno", "#corte", "#banda", "#tFrase .bo", "#selloTu", "#pPuente", "#fRev .si"], { autoAlpha: 0 });
+      latido = gsap.fromTo("#tCta", { scale: 1 }, { scale: 1.06, duration: .55, yoyo: true, repeat: -1, ease: "sine.inOut", paused: true, transformOrigin: "50% 50%" });
+    },
+    alCambiar: function (paso) {
+      if (paso === 5 && !TEO.quieto) latido.play(); else { latido.pause(); gsap.set("#tCta", { scale: 1 }); }
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

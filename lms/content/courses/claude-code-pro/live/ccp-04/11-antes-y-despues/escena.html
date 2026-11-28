@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escena · Antes y después: pedido vago contra pedido conducido</title>
+<!-- Escena del modo LIVE (Claude Code PRO, sesión ccp-04, versión sin programar). Sin recursos externos; animaciones solo CSS.
+     Lee los muros de 03-pedido-en-una-frase y 09-revision-antes-de-publicar. Cada entrada dice
+     «N de 10 · verde V/T · M mensajes · X min · …» y aquí se comparan las medianas del grupo. -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/ccp.css">
+<style id="esc-propio">
+.s4 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1.6vw; align-items: start; }
+.s4-col { display: grid; gap: 1.3vh; min-width: 0; }
+.cmp { width: 100%; border-collapse: collapse; font-size: .7em; }
+.cmp th, .cmp td { padding: .45em .5em; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.cmp th:first-child, .cmp td:first-child { text-align: left; white-space: normal; }
+.cmp th { font-size: .82em; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.cmp td { font: 800 1.15em var(--mono); }
+.cmp td:first-child { font: 700 .95em system-ui, -apple-system, sans-serif; color: var(--fg); }
+.cmp td:first-child small { display: block; font-weight: 500; color: var(--muted); font-size: .85em; }
+.cmp td.d { color: var(--accent); }
+.cmp td.mejor { color: var(--ok); }
+.cmp td.peor { color: var(--warn); }
+.cmp-n { margin: .5em 0 0; font-size: .62em; color: var(--muted); }
+.esc-card p.cmp-n { font-size: .62em; }
+.s4-mio { font-size: .68em; margin: .2em 0 0; padding: .55em .85em; border-radius: .8em; background: var(--gold-bg); border: 1px dashed var(--gold); color: var(--fg); }
+.esc-card p.s4-mio { font-size: .68em; color: var(--fg); }
+.s4-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1vw; }
+.s4-honesto { font-size: .66em; margin: 0; color: var(--fg); }
+.esc-card p.s4-honesto { font-size: .66em; color: var(--fg); }
+@media (max-width: 860px) {
+  .s4, .s4-dos { grid-template-columns: 1fr; }
+  .cmp { font-size: .82em; }
+  .esc-card p.s4-mio, .esc-card p.s4-honesto, .esc-card p.cmp-n { font-size: .86em; }
+}
+</style>
+</head>
+<body>
+<svg class="esc-cielo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <path class="t" pathLength="1" d="M1200 760 L1270 700 L1340 735 L1420 680"/>
+  <g><circle class="e" cx="1200" cy="760" r="4"/><circle class="eo" cx="1270" cy="700" r="5"/><circle class="e" cx="1340" cy="735" r="3.5"/><circle class="eg" cx="1420" cy="680" r="4"/></g>
+</svg>
+
+<div class="esc">
+  <header class="esc-cab">
+    <span class="esc-fase" data-ph="or">Reflexión</span>
+    <span class="esc-num">Claude Code PRO · S4 · 11/12</span>
+  </header>
+  <main class="esc-cuerpo">
+    <div>
+      <h1 class="esc-titulo a-in">Antes y <em>después</em>, con números</h1>
+      <p class="esc-sub a-in" style="--d:.1s">El mismo video dos veces: pedido en una frase y pedido conducido. Estos son los números del grupo, en vivo.</p>
+    </div>
+    <div class="s4">
+      <div class="s4-col">
+        <section class="esc-card a-in" style="--d:.2s">
+          <span class="cc-et">Lo típico del grupo (la mediana)</span>
+          <table class="cmp" aria-live="polite">
+            <thead><tr><th>Medida</th><th>Pedido vago</th><th>Conducido</th><th>Cambio</th></tr></thead>
+            <tbody>
+              <tr><td>Tu nota<small>¿se lo mandarías hoy a tus clientes?</small></td><td id="a-n">—</td><td id="d-n">—</td><td class="d" id="c-n">—</td></tr>
+              <tr><td>Revisión en verde<small>líneas en verde, en porcentaje</small></td><td id="a-v">—</td><td id="d-v">—</td><td class="d" id="c-v">—</td></tr>
+              <tr><td>Mensajes a Claude</td><td id="a-m">—</td><td id="d-m">—</td><td class="d" id="c-m">—</td></tr>
+              <tr><td>Minutos</td><td id="a-t">—</td><td id="d-t">—</td><td class="d" id="c-t">—</td></tr>
+            </tbody>
+          </table>
+          <p class="cmp-n" id="cuantos">Esperando las mediciones de las escenas 3 y 9.</p>
+          <p class="s4-mio" id="mio"></p>
+        </section>
+        <div class="s4-dos">
+          <section class="esc-card a-in" style="--d:.3s"><span class="cc-et">Notas · pedido vago</span><div class="cc-barras" id="g-antes"></div></section>
+          <section class="esc-card a-in" style="--d:.35s"><span class="cc-et">Notas · pedido conducido</span><div class="cc-barras" id="g-desp"></div></section>
+        </div>
+        <section class="esc-card a-in" style="--d:.45s" id="muro"></section>
+      </div>
+      <div class="s4-col">
+        <section class="esc-card a-in" style="--d:.3s">
+          <span class="cc-et">Para leer los números con honestidad</span>
+          <p class="s4-honesto">Conducir suele costar <b>más mensajes y más minutos</b>: le diste más información y revisaste más. Lo que debería subir es la nota y lo verde. Si no subió, mira si dijiste el gancho, el mensaje y la llamada, y si pediste el guion antes del video.</p>
+        </section>
+        <section class="esc-card a-in" style="--d:.4s" id="voto"></section>
+      </div>
+    </div>
+  </main>
+  <footer class="esc-pie"><span>La diferencia no es la herramienta: es cómo la conduces y cómo lo compruebas.</span></footer>
+</div>
+<script src="../../comun/ccp.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function leer(e) {
+    var t = e.texto || "", r = {}, x;
+    if ((x = /(\d{1,2})\s*de\s*10\b/.exec(t)) && +x[1] >= 1 && +x[1] <= 10) r.n = +x[1];
+    if ((x = /verde\s*(\d+)\s*\/\s*(\d+)/.exec(t)) && +x[2] > 0 && +x[1] <= +x[2]) r.v = Math.round(+x[1] / +x[2] * 100);
+    if ((x = /(\d+)\s*mensajes?/.exec(t))) r.m = +x[1];
+    if ((x = /(\d+)\s*min\b/.exec(t))) r.t = +x[1];
+    r.nombre = e.mia ? "Tú" : e.nombre; r.mia = e.mia;
+    return r;
+  }
+  function mediana(ds, k) {
+    var o = ds.map(function (d) { return d[k]; }).filter(function (v) { return typeof v === "number"; }).sort(function (a, b) { return a - b; });
+    if (!o.length) return null;
+    return o.length % 2 ? o[(o.length - 1) / 2] : (o[o.length / 2 - 1] + o[o.length / 2]) / 2;
+  }
+  function barras(id, ds) {
+    var g = $(id); g.textContent = "";
+    var con = ds.filter(function (d) { return d.n; }).sort(function (a, b) { return b.n - a.n; });
+    if (!con.length) { g.appendChild(CC.el("p", "cc-nota", "Aún no hay publicaciones.")); return; }
+    con.slice(0, 14).forEach(function (d) {
+      var f = CC.el("div", "cc-barra" + (d.mia ? " mia" : ""));
+      f.appendChild(CC.el("span", "n", d.nombre || "alguien"));
+      var b = CC.el("span", "b"), i = CC.el("i"); i.style.setProperty("--w", Math.max(3, d.n * 10) + "%"); b.appendChild(i); f.appendChild(b);
+      f.appendChild(CC.el("span", "v", d.n + "/10"));
+      g.appendChild(f);
+    });
+  }
+  var FORMATO = { n: function (v) { return v + " de 10"; }, v: function (v) { return Math.round(v) + " %"; }, m: function (v) { return String(v); }, t: function (v) { return v + " min"; } };
+  var MAS_ES_MEJOR = { n: true, v: true, m: null, t: null };
+  var A = [], D = [];
+  function pintar() {
+    barras("g-antes", A); barras("g-desp", D);
+    ["n", "v", "m", "t"].forEach(function (k) {
+      var a = mediana(A, k), d = mediana(D, k), c = $("c-" + k);
+      $("a-" + k).textContent = a == null ? "—" : FORMATO[k](a);
+      $("d-" + k).textContent = d == null ? "—" : FORMATO[k](d);
+      c.className = "d";
+      if (a == null || d == null) { c.textContent = "—"; return; }
+      var dif = Math.round((d - a) * 10) / 10;
+      c.textContent = (dif > 0 ? "+" : dif < 0 ? "−" : "") + Math.abs(dif) + (k === "v" ? " pts" : "");
+      if (MAS_ES_MEJOR[k] === true && dif !== 0) c.className = "d " + (dif > 0 ? "mejor" : "peor");
+    });
+    $("cuantos").textContent = (A.length || D.length) ? "Mediciones publicadas: " + A.length + " del pedido vago y " + D.length + " del conducido." : "Esperando las mediciones de las escenas 3 y 9.";
+  }
+  function traer() {
+    CC.pedir("/muro?escena=03-pedido-en-una-frase").then(function (r) { if (r.ok && r.datos && r.datos.entradas) { A = r.datos.entradas.map(leer); pintar(); } });
+    CC.pedir("/muro?escena=09-revision-antes-de-publicar").then(function (r) { if (r.ok && r.datos && r.datos.entradas) { D = r.datos.entradas.map(leer); pintar(); } });
+  }
+  pintar(); traer(); setInterval(traer, 5000);
+
+  var antes = CC.leer("med-antes", null), desp = CC.leer("med-despues", null), mio = $("mio");
+  mio.textContent = "";
+  if (antes && antes.n && desp && desp.n) {
+    mio.appendChild(CC.el("b", "", "Lo tuyo: "));
+    var v = function (o) { return o.tot ? " · verde " + o.v + "/" + o.tot : ""; };
+    mio.append(antes.n + "/10" + v(antes) + " con el pedido vago → " + desp.n + "/10" + v(desp) + " conducido. " +
+      (desp.n > antes.n ? "Conducir mejoró tu video." : "No subió: revisa si diste el gancho, el mensaje y la llamada."));
+  } else {
+    mio.textContent = "Tu comparación aparece aquí cuando publiques tus mediciones en las escenas 3 y 9.";
+  }
+  CC.votos($("voto"), "11-antes-y-despues", "¿Qué te ayudó más?", [
+    { id: "tres", t: "Decir gancho, mensaje y llamada" }, { id: "guion", t: "Aprobar el guion antes del video" },
+    { id: "uno", t: "Un cambio por mensaje" }, { id: "revision", t: "La revisión antes de publicar" }
+  ]);
+  CC.muro($("muro"), "11-antes-y-despues", "Una pregunta que te quedó", { placeholder: "Ej.: ¿puedo hacer el mismo video en horizontal para YouTube?", max: 160 });
+})();
+</script>
+</body>
+</html>
