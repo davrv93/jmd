@@ -39,6 +39,10 @@ MARGEN = D.timedelta(minutes=15)
 OTRO_INSTRUCTOR = {"microimage-studio", "python-api", "web-scraping-etico-2", "bot-whatsapp-avanzado-2", "deepseek-harness",
                    "tienda-web-facturacion", "diseno-interfaces"}
 
+# Sesiones sueltas que dicta otra persona (id de la lección). 28-11-2026: tv-01 (Tutoriales en video, mié 2 dic
+# 9:15 p. m.) pasa a otro profe para liberar esa noche a H3 UltraLite, sesión 2.
+OTRO_SESION = {"tv-01"}
+
 # Datos que no están en el LMS y que el dueño dio por otro lado. Se listan como cruces pendientes.
 AVISOS_EXTERNOS = [
     "Chatbot avanzado (Grupo 2): el LMS lo tiene los domingos a las 7:30 p. m., pero su video promocional "
@@ -82,13 +86,13 @@ def cargar(desde):
                 "ini": ini, "fin": ini + D.timedelta(minutes=mins), "min": mins,
                 "curso": os.path.basename(carpeta), "titulo": campo(cy, "title"),
                 "nombre": ag.get("nombre", campo(cy, "title")), "grupo": ag.get("grupo", ""),
-                "sesion": campo(lt, "title"), "cohortes": cohortes,
+                "sesion": campo(lt, "title"), "leccion": campo(lt, "id"), "cohortes": cohortes,
             })
     return sorted(clases, key=lambda c: c["ini"])
 
 
 def cruces(clases):
-    clases = [c for c in clases if c["curso"] not in OTRO_INSTRUCTOR]
+    clases = [c for c in clases if c["curso"] not in OTRO_INSTRUCTOR and c.get("leccion") not in OTRO_SESION]
     malos = []
     for i, a in enumerate(clases):
         for b in clases[i + 1:]:
@@ -110,7 +114,7 @@ def cruces(clases):
 
 def nombre(c):
     n = f"{c['nombre']} · {c['grupo']}" if c["grupo"] else c["nombre"]
-    return n + " (lo dicta otra persona)" if c["curso"] in OTRO_INSTRUCTOR else n
+    return n + " (lo dicta otra persona)" if (c["curso"] in OTRO_INSTRUCTOR or c.get("leccion") in OTRO_SESION) else n
 
 
 def escribir(clases, abiertos, desde):
