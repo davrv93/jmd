@@ -1,0 +1,57 @@
+---
+id: oq5-02
+title: "Sesión 2 · Un proyecto real orquestado de punta a punta: oráculo oculto, escalado sin ciclos y métricas"
+starts_at: 2026-12-13T09:30:00-05:00
+published: true
+objectives:
+  - id: oq5-02-o1
+    title: Explicar por qué un modelo local tiene un techo de velocidad y cómo la decodificación especulativa lo supera sin cambiar la salida
+  - id: oq5-02-o2
+    title: Hacer que un modelo con otro tokenizador sirva de borrador mediante un puente de texto
+  - id: oq5-02-o3
+    title: Levantar un motor local de más de 100 tok/s (Mac con MLX o Windows con llama.cpp) y conectarlo a la orquesta
+recording:
+  url: ""
+  passcode: ""
+cycle:
+  - id: ver
+    title: La meta de hoy
+    tool: zoom
+    phase: experiencia
+    description: Sigue la sesión por Zoom.
+    check: Estás en la clase
+  - id: entender
+    title: Techo, diccionarios y el puente de texto
+    tool: zoom
+    phase: conceptualizacion
+    description: Por qué un 7b no pasa de unos 63 tok/s escribiendo de uno en uno, por qué dos modelos necesitan el mismo diccionario y cómo el texto hace de puente.
+    check: Sabes explicar por qué la salida no cambia
+  - id: practicar
+    title: La orquesta en vivo
+    tool: zoom
+    phase: experimentacion
+    description: La orquesta de la sesión 1 con el motor especulativo del 7b, mirando tok/s, aceptación y el oráculo.
+    check: Sabes leer la línea del motor
+  - id: reflexionar
+    title: Caso de estudio
+    tool: zoom
+    phase: reflexion
+    description: De 595 segundos con el 14b en Ollama al 7b especulativo, decisión por decisión.
+    check: Sabes qué mejora copiarías primero
+  - id: llevar
+    title: Llévalo a tu máquina
+    tool: zoom
+    phase: reflexion
+    description: El motor en Mac (MLX) o en Windows (llama.cpp) y la tarea de medir tus propios tok/s.
+    check: Levantaste el motor en tu equipo
+---
+## Sesión 2 · Un proyecto real orquestado de punta a punta: oráculo oculto, escalado sin ciclos y métricas
+
+**Domingo 13 de diciembre, 9:30 a. m. – 10:45 a. m. (hora de Lima).** En vivo por Zoom.
+
+En la sesión 1 la orquesta funcionó a unos 30 tok/s con el 14b. Hoy la llevamos a **más de 100 tok/s** con Qwen-Coder 7b, sin cambiar una letra de lo que escribe: adivinar y confirmar (decodificación especulativa), un puente de texto entre modelos con distinto tokenizador y reglas de forma para que el 7b no falle por sintaxis.
+
+La sesión se sigue en el **modo LIVE** de esta lección. Después de clase:
+
+- **Guía para replicarlo** en Mac (MLX) y en Windows (llama.cpp): en los recursos de la lección.
+- **Tarea:** levanta el motor en tu equipo y trae tres números: tok/s sin especular, tok/s con especulación y aceptación.

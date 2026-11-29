@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caso de estudio · Orquestación con Qwen Coder</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .fila { position: absolute; left: 0; width: 100%; height: 13%; }
+  .fila .et { position: absolute; left: 1%; width: 25%; top: 8%; font: 700 1.35cqw/1.2 var(--mono); color: var(--tinta); }
+  .fila .et small { display: block; font-weight: 600; color: var(--gris); font-size: .85em; }
+  .fila .riel { position: absolute; left: 28%; right: 20%; top: 18%; height: 46%; background: var(--papel2); border-radius: 4px; }
+  .fila .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transform-origin: 0 50%; background: var(--n-cmd); }
+  .fila.hoy .bar { background: var(--acento); }
+  .fila .val { position: absolute; left: 81%; top: 8%; font: 600 2.2cqw/1 var(--serif); color: var(--tinta); white-space: nowrap; }
+  .fila .val small { display: block; font: 700 .5em/1.3 var(--mono); color: var(--gris); }
+  .chips { position: absolute; left: 28%; top: 68%; font: 700 1.1cqw/1 var(--mono); color: var(--gris); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Sesión 2 · Caso de estudio · Mismo proyecto, misma Mac, mismas 17 pruebas ocultas</p>
+    <h1>De 595 segundos a <em id="hT">119 s</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Tiempo total de la orquesta en el proyecto de la tienda de camisetas: 595 segundos con el 14b en Ollama, 196 con llama.cpp y borrador, 155 sin el modo de bajo consumo, y el resultado de hoy con el 7b especulativo. Todas con 17 de 17 pruebas ocultas en verde.">
+      <div id="filas"></div>
+      <div class="nt pol solo-anim" id="nLeccion" data-r="-1" style="left:50%; top:80%; width:46%"><span class="k">Lo que no cambió</span><span class="t" id="tLeccion"></span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El punto de partida</b><p>Qwen-Coder 14b en Ollama: casi 10 minutos, cuatro reparaciones y una escalada a Claude. Funcionaba, pero cada vuelta costaba.</p></li>
+        <li><b>Adivinar y reparar con parches</b><p>El mismo 14b en llama.cpp, con un borrador de 0.5B y reparaciones en forma de parche: el salto más grande del primer día.</p></li>
+        <li><b>Mirar la máquina</b><p>La Mac tenía el modo de bajo consumo activado con el cargador puesto. Sin tocar el software, al quitarlo bajó a 155 segundos.</p></li>
+        <li><b>Hoy: el 7b especulativo</b><p id="pHoy">119 segundos y 17 de 17, la mejor marca del curso: 93 tok/s de media dentro de la orquesta, picos de 175. Primero escalaban tres archivos; con plantillas, diffs legibles y un contraejemplo, solo uno. Cinco corridas seguidas, todas 17/17.</p></li>
+        <li><b>Lo que no cambió</b><p>En todas las corridas, las mismas pruebas ocultas decidieron qué estaba listo. Ganamos velocidad sin pagar con calidad porque el oráculo nunca se movió.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Corridas de qwen-orquesta en ~/Downloads/qwen-orquesta/corridas: Ollama y Rápida 1 y 7 (18 y 19-11-2026, pipeline camisetas-dash y camisetas-dash-rapido); 7b especulativo (29-11-2026, camisetas-dash-7b). MacBook Pro M4 Pro de 24 GB.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  // ===== DATOS (segundos, tok/s medio, reparaciones, escaladas, oráculo) =====
+  var C = [
+    { et: "14b · Ollama", sub: "18-11", s: 595, v: 12.1, rep: 4, esc: 1, oro: "17/17" },
+    { et: "14b · llama.cpp + 0.5B", sub: "19-11 · parches", s: 196, v: 30.8, rep: 1, esc: 0, oro: "17/17" },
+    { et: "14b · sin bajo consumo", sub: "19-11", s: 155, v: 32.3, rep: 0, esc: 0, oro: "17/17" },
+    { et: "7b · MLX + plantillas", sub: "29-11 · hoy", s: 119, v: 93.1, rep: 5, esc: 1, oro: "17/17" }
+  ];
+  // ===========================================================================
+  var cont = document.getElementById("filas"), filas = [];
+  C.forEach(function (c, i) {
+    var f = document.createElement("div");
+    f.className = "fila" + (i === 3 ? " hoy" : "");
+    f.style.top = (2 + i * 19) + "%";
+    f.innerHTML = '<span class="et">' + c.et + '<small>' + c.sub + '</small></span><span class="riel"><span class="bar"></span></span>' +
+      '<span class="val">' + c.s + ' s<small>' + c.v + ' tok/s</small></span>' +
+      '<span class="chips">reparaciones ' + c.rep + ' · escaladas ' + c.esc + ' · oráculo ' + c.oro + '</span>';
+    f.querySelector(".bar").style.width = (c.s / 595 * 100) + "%";
+    cont.appendChild(f);
+    filas.push(f);
+  });
+  document.getElementById("tLeccion").textContent = "Las " + C.length + " corridas pasaron las 17 pruebas ocultas: " + C.map(function (c) { return c.oro; }).join(" · ");
+
+  function fila(tl, i) {
+    tl.fromTo(filas[i], { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 });
+    tl.fromTo(filas[i].querySelector(".bar"), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power3.out" }, "<");
+  }
+  TEO.escena([
+    function (tl) { fila(tl, 0); },
+    function (tl) { fila(tl, 1); },
+    function (tl) { fila(tl, 2); },
+    function (tl) { fila(tl, 3); },
+    function (tl) { TEO.pegar(tl, "#nLeccion"); }
+  ], {
+    preparar: function () { gsap.set(filas, { autoAlpha: 0 }); },
+    textoFin: "Fin de la lámina"
+  });
+})();
+</script>
+</body>
+</html>

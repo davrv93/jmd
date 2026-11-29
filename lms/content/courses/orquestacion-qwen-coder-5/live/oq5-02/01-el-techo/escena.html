@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El techo · Orquestación con Qwen Coder</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .eje { position: absolute; margin: 0; font: 700 1.25cqw/1 var(--mono); color: var(--gris); text-align: right; width: 9%; }
+  .barra-et { position: absolute; margin: 0; font: 700 1.5cqw/1.15 var(--mono); color: var(--tinta); }
+  .barra-et b { display: block; font: 600 2.4cqw/1 var(--serif); }
+  .formula { left: 50%; top: 16%; font-size: 3.2cqw; }
+  .formula .que { font-size: .34em; }
+  #bBase { fill: var(--n-cmd); } #bTecho { fill: var(--papel3); stroke: var(--tinta); stroke-width: 1.6; stroke-dasharray: 6 5; } #bMeta { fill: var(--acento); }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Sesión 2 · Teoría 1 de 4 · La meta de hoy</p>
+    <h1>Para pasar el techo hay que <em>adivinar</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Tres barras de tokens por segundo con Qwen2.5-Coder 7B en una MacBook M4 Pro: lo medido generando de uno en uno, el techo físico de unos 63 tokens por segundo, y la meta de 100. Para llegar a 100, cada pasada del modelo tiene que dejar más de un token.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path class="trazo fino" d="M80 470 L780 470"/>
+        <path class="trazo fino guion" d="M80 470 L80 60"/>
+        <rect id="bBase" x="120" y="335" width="150" height="135" rx="4"/>
+        <rect id="bTecho" x="320" y="267" width="150" height="203" rx="4"/>
+        <rect id="bMeta" x="520" y="148" width="150" height="322" rx="4"/>
+        <path id="lTecho" class="trazo guion" d="M100 267 L700 267"/>
+      </svg>
+      <p class="eje" style="left:0%; top:89%">0</p>
+      <p class="eje" style="left:0%; top:50%">63</p>
+      <p class="eje" style="left:0%; top:27%">100</p>
+
+      <p class="barra-et" id="eBase" style="left:15%; top:91.5%; width:19%"><b>42 tok/s</b>medido, de uno en uno</p>
+      <p class="barra-et" id="eTecho" style="left:40%; top:91.5%; width:19%"><b>≈ 63 tok/s</b>techo físico</p>
+      <p class="barra-et" id="eMeta" style="left:65%; top:91.5%; width:19%"><b>100 tok/s</b>la meta</p>
+
+      <p class="formula solo-anim" id="formula">273 GB/s ÷ 4,3 GB ≈ 63<span class="que">la GPU lee el modelo entero por cada token</span></p>
+      <div class="nt hot solo-anim" id="nClave" data-r="-1.5" style="left:58%; top:42%; width:38%"><span class="k">La única salida</span><span class="t">Que cada lectura del modelo deje 2, 3 o 6 tokens: adivinar y confirmar</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Lo que da el 7b solo</b><p>Qwen2.5-Coder 7B en 4 bits, en esta MacBook M4 Pro, genera 42 tokens por segundo escribiendo de uno en uno. Es la línea base: todo lo demás se compara contra ella.</p></li>
+        <li><b>Por qué no da más</b><p>Para cada token, la GPU lee el modelo entero de la memoria. La M4 Pro mueve 273 GB/s y el 7b pesa unos 4,3 GB: el techo ronda los 63 tokens por segundo.</p><p class="aparte">El techo real es menor: también se leen la caché y las activaciones.</p></li>
+        <li><b>La meta está por encima del techo</b><p>Queremos 100 tokens por segundo orquestando y programando. Escribiendo de a uno no se llega nunca, aunque la máquina esté libre.</p></li>
+        <li><b>Adivinar y confirmar</b><p>Si alguien adivina varios tokens y el 7b los confirma en una sola lectura, cada lectura deja 2, 3 o 6 tokens. Ese es el truco, y hoy lo llevamos más lejos: un adivino que ni siquiera habla el mismo idioma.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Medido el 29-11-2026 en una MacBook Pro M4 Pro de 24 GB (MLX 0.32, Qwen2.5-Coder-7B-Instruct-4bit, greedy, sin otros trabajos en la GPU). Ancho de banda: especificación de Apple para el M4 Pro (273 GB/s).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$;
+  function barra(tl, sel, et) {
+    tl.fromTo(sel, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .9, ease: "power3.out" });
+    tl.fromTo(et, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "-=.3");
+  }
+  TEO.escena([
+    function (tl) { barra(tl, "#bBase", "#eBase"); },
+    function (tl) {
+      tl.fromTo("#formula", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5 });
+      barra(tl, "#bTecho", "#eTecho");
+      TEO.trazar(tl, "#lTecho", { duration: .7 });
+    },
+    function (tl) { barra(tl, "#bMeta", "#eMeta"); },
+    function (tl) { TEO.pegar(tl, "#nClave"); }
+  ], {
+    preparar: function () { gsap.set(["#eBase", "#eTecho", "#eMeta", "#formula"], { autoAlpha: 0 }); },
+    textoFin: "Fin de la lámina"
+  });
+})();
+</script>
+</body>
+</html>

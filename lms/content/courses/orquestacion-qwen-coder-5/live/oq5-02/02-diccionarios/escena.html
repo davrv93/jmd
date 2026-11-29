@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diccionarios · Orquestación con Qwen Coder</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .linea { position: absolute; margin: 0; left: 4%; top: 6%; width: 92%; text-align: center; font: 700 3.1cqw/1 var(--mono); color: var(--tinta); }
+  .pz { position: absolute; width: 9.4%; text-align: center; font: 700 1.55cqw/1 var(--mono); white-space: pre; color: var(--n-tinta);
+        background: var(--n-ficha); border-radius: 3px; padding: .55em 0; box-shadow: var(--sombra); }
+  .num { position: absolute; width: 9.4%; text-align: center; font: 700 1.7cqw/1 var(--mono); padding: .45em 0; border-radius: 3px; color: var(--n-tinta); }
+  .num.q { background: var(--n-cmd); }
+  .num.l { background: var(--n-ev); }
+  .num.l.otro { box-shadow: 0 0 0 .18em var(--rojo); }
+  .fila { position: absolute; left: 0; font: 700 1.25cqw/1 var(--mono); letter-spacing: .1em; color: var(--gris); text-transform: uppercase; }
+  .nt.ancha { width: 41%; }
+  #nDs { width: 41%; }
+  #sello { top: -1.5em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Sesión 2 · Teoría 2 de 4 · El tokenizador</p>
+    <h1>Dos modelos solo conversan si comparten <em>diccionario</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="La línea export function sumar(a, b) partida en 9 piezas. Debajo, el número de cada pieza en Qwen y en Llama: las piezas son las mismas, pero 4 de los 9 números son distintos. El número 729 significa ' function' en Qwen y 'ens' en Llama.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="sep" class="trazo fino guion" d="M24 112 L776 112"/>
+        <path id="aCruce" class="trazo flecha" d="M154 330 C170 360 330 330 436 368"/>
+      </svg>
+
+      <p class="linea" id="linea">export function sumar(a, b) {</p>
+
+      <div id="piezas"></div>
+      <p class="fila solo-anim" id="fQ" style="top:39%">Qwen · 151 665</p>
+      <p class="fila solo-anim" id="fL" style="top:55%">Llama · 128 256</p>
+      <div id="numQ"></div>
+      <div id="numL"></div>
+
+      <div class="nt hot ancha solo-anim" id="nCruce" data-r="-1.2" style="left:55%; top:71%">
+        <span class="k">El 729</span><span class="t">En Qwen es « function». En Llama es «ens».</span>
+        <span class="sello solo-anim" id="sello">OTRA PALABRA</span>
+      </div>
+      <div class="nt info solo-anim" id="nDs" data-r="1" style="left:3%; top:71%">
+        <span class="k">Qwen-Coder ↔ DeepSeek-R1-Distill</span>
+        <span class="t">151 665 tokens iguales salvo 7 especiales (151643–151649). llama.cpp los rechazó en silencio: respondía bien, sin acelerar.</span>
+      </div>
+      <p class="pastilla solo-anim" id="narra" style="left:22%; top:91%; width:56%">Si el número no sirve, que viaje el texto</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El modelo lee números, no letras</b><p>Antes de pensar, cada modelo parte el texto en piezas y cambia cada pieza por un número de su diccionario. Esta línea de código son 9 piezas.</p></li>
+        <li><b>El diccionario de Qwen</b><p>Qwen2.5-Coder tiene 151 665 entradas. «export» es el 1533 y « function» el 729. El 7b y el 0.5b usan el mismo diccionario: por eso el chico puede adivinar para el grande.</p></li>
+        <li><b>Mismas piezas, otros números</b><p>Llama 3.2 corta la línea en las mismas 9 piezas, pero 4 tienen otro número. El grande verifica comparando números, no letras: con estos, rechazaría casi todo.</p></li>
+        <li><b>El 729 no es la misma palabra</b><p>En Qwen, 729 es « function». En Llama, 729 es «ens». Si el borrador manda números, el grande recibe otra frase. Es el error que no avisa.</p><p class="aparte">Medido hoy con los tokenizadores de Qwen2.5-Coder-7B y Llama-3.2-1B.</p></li>
+        <li><b>Casi igual también falla</b><p>Qwen-Coder y DeepSeek-R1-Distill difieren solo en 7 tokens especiales. Bastó para que llama.cpp descartara el borrador sin decir nada: contestaba, pero sin acelerar.</p><p class="aparte">Laboratorio deepseek-turbo-local, 26-11-2026.</p></li>
+        <li><b>La salida: el texto</b><p>Los números cambian entre diccionarios; el texto no. La idea de hoy es que viaje el texto: el borrador escribe, se vuelve texto y el grande lo lee con su propio diccionario.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Medido el 29-11-2026 con los tokenizadores de Qwen2.5-Coder-7B-Instruct y Llama-3.2-1B-Instruct (mlx-community). Leviathan, Kalman y Matias (2023). Fast Inference from Transformers via Speculative Decoding. ICML 2023.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$;
+  var P = ["export", " function", " sum", "ar", "(a", ",", " b", ")", " {"];
+  var Q = [1533, 729, 2629, 277, 2877, 11, 293, 8, 314];
+  var L = [1562, 734, 2694, 277, 2948, 11, 293, 8, 314];
+  var fig = document.querySelector(".teo-fig"), piezas = [], nq = [], nl = [], punta;
+
+  function caja(cls, txt, i, top, padre) {
+    var d = document.createElement("div");
+    d.className = cls;
+    d.textContent = txt;
+    d.style.left = (4.2 + i * 10.3) + "%";
+    d.style.top = top + "%";
+    padre.appendChild(d);
+    return d;
+  }
+  P.forEach(function (p, i) { piezas.push(caja("pz", p.replace(/^ /, "␣"), i, 26, $("#piezas"))); });
+  Q.forEach(function (n, i) { nq.push(caja("num q solo-anim", String(n), i, 43, $("#numQ"))); });
+  L.forEach(function (n, i) { nl.push(caja("num l solo-anim" + (n !== Q[i] ? " otro" : ""), String(n), i, 59, $("#numL"))); });
+
+  TEO.escena([
+    function (tl) { // 1. la línea se parte en 9 piezas
+      tl.from("#linea", { autoAlpha: 0, y: 10, duration: .5 });
+      TEO.trazar(tl, "#sep", { duration: .6 }, "-=.2");
+      tl.from(piezas, { autoAlpha: 0, y: -40, duration: .45, stagger: .09, ease: "back.out(1.6)" });
+    },
+    function (tl) { // 2. números de Qwen
+      tl.fromTo("#fQ", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      tl.fromTo(nq, { autoAlpha: 0, y: -14 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .07 });
+    },
+    function (tl) { // 3. números de Llama; los distintos con borde rojo
+      tl.fromTo("#fL", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      tl.fromTo(nl, { autoAlpha: 0, y: -14 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .07 });
+      tl.fromTo(".num.l.otro", { scale: 1 }, { scale: 1.15, duration: .18, yoyo: true, repeat: 1, stagger: .08 }, "+=.1");
+    },
+    function (tl) { // 4. el 729: otra palabra
+      TEO.trazar(tl, "#aCruce", { duration: .6 });
+      tl.fromTo(punta, { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1");
+      tl.fromTo("#nCruce", { autoAlpha: 0, y: 20, rotation: -4 }, { autoAlpha: 1, y: 0, rotation: -1.2, duration: .45, ease: "back.out(1.6)" });
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+    },
+    function (tl) { // 5. casi igual también falla
+      tl.fromTo("#nDs", { autoAlpha: 0, y: 20, rotation: 4 }, { autoAlpha: 1, y: 0, rotation: 1, duration: .45, ease: "back.out(1.6)" });
+    },
+    function (tl) { // 6. puente a la lámina siguiente
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 });
+      tl.fromTo("#linea", { color: TEO.color("--tinta", "#16181D") }, { color: TEO.color("--acento", "#9a4a08"), duration: .5 }, "<");
+    }
+  ], {
+    preparar: function () {
+      punta = TEO.punta($("#aCruce"));
+      gsap.set(["#fQ", "#fL", "#nCruce", "#nDs", "#narra", "#sello", punta].concat(nq, nl), { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la lámina"
+  });
+})();
+</script>
+</body>
+</html>

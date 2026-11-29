@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows y cierre · Orquestación con Qwen Coder</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .col { width: 44%; }
+  .nt .t.mono { font-size: .8em; line-height: 1.35; white-space: pre-wrap; hyphens: none; overflow-wrap: anywhere; }
+  .pieza { position: absolute; margin: 0; width: 30%; font: 700 1.3cqw/1.25 var(--mono); padding: .5em .7em; border-radius: 4px; background: var(--papel2); border: 1px solid var(--linea); color: var(--tinta); }
+  .pieza b { color: var(--acento); }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Sesión 2 · Cierre</p>
+    <h1>En Windows, el mismo truco con <em>llama.cpp</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Dos tarjetas con el comando para levantar el motor: en Mac con MLX y en Windows con llama.cpp. Debajo, seis piezas para llevar a un proyecto propio.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="sep" class="trazo fino guion" d="M400 20 L400 236"/>
+      </svg>
+      <div class="nt cmd col" id="nMac" data-r="-.8" style="left:3%; top:3%"><span class="k">Mac · MLX</span><span class="t mono">engines/puente/servir-7b.sh
+→ 127.0.0.1:8090</span></div>
+      <div class="nt ev col" id="nWin" data-r=".8" style="left:53%; top:3%"><span class="k">Windows · llama.cpp</span><span class="t mono">.\servir-7b.ps1
+zip cuda (NVIDIA) · vulkan (AMD, Intel)</span></div>
+      <div class="nt info col" id="nCpu" data-r="-1" style="left:53%; top:25%"><span class="k">Sin tarjeta de video</span><span class="t">Zip «cpu» y solo n-gramas: no cargan un segundo modelo</span></div>
+      <div class="nt act col" id="nOrq" data-r="1" style="left:3%; top:25%"><span class="k">La orquesta, igual en los dos</span><span class="t mono">QWEN_RAPIDO_URL=http://127.0.0.1:8090</span></div>
+
+      <p class="pieza solo-anim" id="p1" style="left:3%; top:52%"><b>1</b> Mide el techo antes de prometer velocidad</p>
+      <p class="pieza solo-anim" id="p2" style="left:35%; top:52%"><b>2</b> Borrador chico del mismo diccionario</p>
+      <p class="pieza solo-anim" id="p3" style="left:67%; top:52%"><b>3</b> Si no existe, puente de texto</p>
+      <p class="pieza solo-anim" id="p4" style="left:3%; top:70%"><b>4</b> N-gramas: gratis, ideales para reparar</p>
+      <p class="pieza solo-anim" id="p5" style="left:35%; top:70%"><b>5</b> Comprueba que la salida sea idéntica</p>
+      <p class="pieza solo-anim" id="p6" style="left:67%; top:70%"><b>6</b> Reglas de forma y una sola escalada</p>
+      <p class="pastilla solo-anim" id="tarea" style="left:10%; top:89%; width:80%">Tarea: levanta el motor en tu máquina y trae tu tok/s y tu aceptación</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>En Mac: MLX</b><p>El motor de hoy usa MLX, la librería de Apple para sus chips. Un solo guion levanta el 7b y el borrador en el puerto 8090.</p></li>
+        <li><b>En Windows: llama.cpp</b><p>MLX no existe en Windows, pero llama.cpp hace lo mismo: borrador de 0.5B más n-gramas, con verificación exacta. Elige el zip según tu tarjeta: cuda para NVIDIA, vulkan para AMD o Intel.</p></li>
+        <li><b>Sin tarjeta de video</b><p>Con el zip «cpu», el 7b es lento, pero los n-gramas no cargan un segundo modelo. Al reescribir un archivo, solo con n-gramas, llama.cpp pasó de 30 a 159 tok/s en nuestras pruebas.</p><p class="aparte">Medido con DeepSeek-R1-Distill 7B y GPU; en CPU la proporción se parece, la cifra absoluta es menor.</p></li>
+        <li><b>La orquesta no cambia</b><p>Para la orquesta, el motor es una dirección. Cambias QWEN_RAPIDO_URL y el resto (oráculo, reparaciones, escalada) sigue igual en los dos sistemas.</p></li>
+        <li><b>Seis piezas para llevar</b><p>Mide el techo, adivina con el mismo diccionario o con un puente, usa n-gramas para reparar, verifica que la salida sea idéntica y pon reglas de forma con una sola escalada.</p></li>
+        <li><b>La tarea</b><p>Levanta el motor en tu máquina, corre una tarea y trae dos números: tus tokens por segundo y tu aceptación. Los comparamos en el grupo.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Guiones: engines/puente/servir-7b.sh (MLX) y qwen-orquesta/windows/servir-7b.ps1 (llama.cpp; mismas opciones de especulación que servir.sh de la sesión 1). Cifra de n-gramas: laboratorio deepseek-turbo-local, 26-11-2026, llama.cpp con --spec-type ngram-simple.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  TEO.escena([
+    function (tl) { TEO.pegar(tl, "#nMac"); },
+    function (tl) { TEO.trazar(tl, "#sep", { duration: .5 }); TEO.pegar(tl, "#nWin", "-=.2"); },
+    function (tl) { TEO.pegar(tl, "#nCpu"); },
+    function (tl) { TEO.pegar(tl, "#nOrq"); },
+    function (tl) { tl.fromTo(["#p1", "#p2", "#p3", "#p4", "#p5", "#p6"], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .15 }); },
+    function (tl) { tl.fromTo("#tarea", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 }); }
+  ], {
+    preparar: function () { gsap.set(["#p1", "#p2", "#p3", "#p4", "#p5", "#p6", "#tarea"], { autoAlpha: 0 }); },
+    textoFin: "Fin de la clase"
+  });
+})();
+</script>
+</body>
+</html>

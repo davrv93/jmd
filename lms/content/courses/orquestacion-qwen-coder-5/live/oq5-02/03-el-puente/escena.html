@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El puente de texto · Orquestación con Qwen Coder</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .nodo { width: 22%; }
+  .txt { position: absolute; margin: 0; font: 700 2.2cqw/1 var(--mono); color: var(--acento); white-space: pre; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .ok { color: var(--verde); } .no { color: var(--rojo); text-decoration: line-through; }
+  .fila-tok { position: absolute; margin: 0; font: 700 1.35cqw/1.3 var(--mono); white-space: nowrap; color: var(--gris); }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Sesión 2 · Teoría 3 de 4 · Decodificación especulativa universal</p>
+    <h1>El texto es el <em>puente</em> entre dos diccionarios</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Un ciclo de cuatro pasos. El borrador Llama 1B escribe con sus números; los números se vuelven texto; Qwen 7B parte ese texto con su diccionario y lo verifica en una sola pasada; acepta hasta el primer desacuerdo y pone su propio token. El texto acordado vuelve al borrador. La salida es idéntica a la de Qwen solo.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a1" class="trazo flecha" d="M200 118 L310 118"/>
+        <path id="a2" class="trazo flecha" d="M490 118 L590 118"/>
+        <path id="a3" class="trazo flecha" d="M690 170 L690 300"/>
+        <path id="a4" class="trazo flecha guion" d="M560 372 C400 452 200 432 110 330 L110 172"/>
+        <circle id="punto" class="solo-anim" cx="200" cy="118" r="9"/>
+      </svg>
+
+      <div class="nt cmd nodo" id="nB" data-r="-1.2" style="left:2%; top:16%"><span class="k">Borrador · Llama 1B</span><span class="t">Escribe 6 tokens con SU diccionario</span></div>
+      <div class="nt act nodo" id="nT" data-r=".8" style="left:39%; top:16%"><span class="k">Puente</span><span class="t">Números → texto → números de Qwen</span></div>
+      <div class="nt ev nodo" id="nV" data-r="-.6" style="left:75%; top:16%; width:23%"><span class="k">Qwen 7B · verifica</span><span class="t">Todo en UNA pasada</span></div>
+      <div class="nt pol nodo" id="nA" data-r="1.1" style="left:64%; top:58%; width:30%"><span class="k">Acepta hasta el primer desacuerdo</span><span class="t">y en ese lugar pone su propio token</span></div>
+
+      <p class="fila-tok solo-anim" id="tL" style="left:2%; top:35%">Llama: 471 264 489 293 26 …</p>
+      <p class="txt solo-anim" id="tTexto" style="left:37%; top:36%">" return a + b;"</p>
+      <p class="fila-tok solo-anim" id="tQ" style="left:63%; top:35%">Qwen: 470 264 488 293 26 …</p>
+      <p class="fila-tok solo-anim" id="tAcc" style="left:64%; top:79%"><span class="ok">✓ return ✓ a ✓ + ✓ b ✓ ;</span> <span class="no">␣//</span> → \n</p>
+
+      <div class="nt info solo-anim" id="nOro" data-r="-1.5" style="left:4%; top:52%; width:34%"><span class="k">Oráculo</span><span class="t">Salida idéntica a Qwen solo, token por token: 5 de 5 problemas</span></div>
+      <div class="nt hot solo-anim" id="nMed" data-r="1.4" style="left:24%; top:74%; width:34%"><span class="k">Medido hoy · Llama 1B adivina a Qwen</span><span class="t">85–92 % aceptado al editar · 57 % en código nuevo</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El borrador escribe a su modo</b><p>Llama 3.2 1B, de otra familia, adivina los próximos 6 tokens con su propio diccionario. Para Qwen, esos números no significan nada.</p></li>
+        <li><b>Se vuelven texto</b><p>Los números de Llama se convierten en texto: « return a + b;». El texto es lo único que los dos modelos entienden igual.</p></li>
+        <li><b>Qwen lo lee a su manera</b><p>Qwen parte ese texto con su diccionario y verifica todos los tokens propuestos en una sola pasada, que cuesta casi lo mismo que generar uno.</p></li>
+        <li><b>Acepta, corta y corrige</b><p>Qwen se queda con los tokens que él mismo habría escrito y, en el primer desacuerdo, pone el suyo. El texto acordado vuelve al borrador y empieza otra ronda.</p></li>
+        <li><b>El oráculo: idéntico</b><p>Como Qwen decide cada token, la salida es exactamente la de Qwen solo. Lo comprobamos token por token en 5 problemas: 5 de 5 idénticos.</p><p class="aparte">Si la salida cambia, no es especulación: es otro modelo.</p></li>
+        <li><b>Otra familia sí adivina</b><p>Llama 1B acertó entre el 85 y el 92 % de lo que propuso al editar código, y el 57 % en código nuevo. El costo es traducir en cada ronda: la cuenta viene en la próxima lámina.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Medido el 29-11-2026 (engines/puente/puente_mlx.py, Qwen2.5-Coder-7B + Llama-3.2-1B en MLX). Hugging Face e Intel Labs (2024). Universal Assisted Generation. Timor et al. (2025). Lossless Speculative Decoding Algorithms for Heterogeneous Vocabularies. ICML 2025. Los números de token de la figura son los reales de cada diccionario.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, punto = $("#punto");
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .6 }, pos);
+    tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1");
+  }
+  function entra(tl, sel, pos) {
+    tl.fromTo(sel, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 }, pos);
+  }
+
+  TEO.escena([
+    function (tl) { // 1. borrador
+      TEO.pegar(tl, "#nB");
+      entra(tl, "#tL");
+    },
+    function (tl) { // 2. puente: texto
+      flecha(tl, "a1");
+      TEO.pegar(tl, "#nT", "-=.1");
+      entra(tl, "#tTexto");
+    },
+    function (tl) { // 3. Qwen verifica
+      flecha(tl, "a2");
+      TEO.pegar(tl, "#nV", "-=.1");
+      entra(tl, "#tQ");
+    },
+    function (tl) { // 4. acepta y corrige; el punto recorre el ciclo
+      flecha(tl, "a3");
+      TEO.pegar(tl, "#nA", "-=.1");
+      entra(tl, "#tAcc");
+      flecha(tl, "a4");
+      tl.fromTo(punto, { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 });
+      TEO.viajar(tl, punto, $("#a1"), .5);
+      TEO.viajar(tl, punto, $("#a2"), .5);
+      TEO.viajar(tl, punto, $("#a3"), .5);
+      TEO.viajar(tl, punto, $("#a4"), 1);
+      tl.to(punto, { autoAlpha: 0, duration: .3 });
+    },
+    function (tl) { // 5. oráculo
+      tl.fromTo("#nOro", { autoAlpha: 0, y: 20, rotation: -5 }, { autoAlpha: 1, y: 0, rotation: -1.5, duration: .45, ease: "back.out(1.6)" });
+    },
+    function (tl) { // 6. medido
+      tl.fromTo("#nMed", { autoAlpha: 0, y: 20, rotation: 5 }, { autoAlpha: 1, y: 0, rotation: 1.4, duration: .45, ease: "back.out(1.6)" });
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "a3", "a4"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set(["#tL", "#tTexto", "#tQ", "#tAcc", "#nOro", "#nMed", punto], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la lámina"
+  });
+})();
+</script>
+</body>
+</html>
