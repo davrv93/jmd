@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un video nace del ruido · H3 UltraLite</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: la línea de estaciones en y = 96; la fila de cuadros del latente en y = 330. */
+  .linea { fill: none; stroke: var(--azul); stroke-width: 8; stroke-linecap: round; }
+  .est { fill: var(--papel); stroke: var(--azul); stroke-width: 4.5; }
+  .est.dit { stroke: var(--acento); }
+  .nom { font: 700 14px var(--mono); letter-spacing: .07em; fill: var(--tinta); }
+  .sub { font: 500 12.5px var(--sans); fill: var(--gris); }
+  .marco { fill: var(--papel2); stroke: var(--linea); stroke-width: 1.5; }
+  .gr circle { fill: var(--tinta); }
+  #g7 circle { fill: var(--verde); }
+  .num { font: 700 11px var(--mono); fill: var(--gris); letter-spacing: .05em; }
+  .ruta { fill: none; stroke: none; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  #narra { font: 650 1.5cqw/1.25 var(--sans); padding: .55em 1em; }
+  #cuenta, #mp4 { white-space: nowrap; }
+  .nt .t.mono { hyphens: none; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Cómo funciona H3 UltraLite</p>
+    <h1>Un video nace del <em>ruido</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una línea con cinco estaciones: la frase, el lector de texto Qwen3-VL, el ruido inicial, el transformador DiT que da siete pasos y el decodificador VAE que entrega el MP4 con sonido. Debajo, ocho cuadros: el primero es ruido puro y en cada paso los puntos se acercan a la forma de un árbol, hasta que en el último la forma queda limpia.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="lin" class="linea" d="M80 96 H720"/>
+        <g id="ests">
+          <circle class="est" cx="80" cy="96" r="12"/>
+          <circle class="est" cx="240" cy="96" r="12"/>
+          <circle class="est" cx="400" cy="96" r="12"/>
+          <circle class="est dit" cx="560" cy="96" r="12"/>
+          <circle class="est" cx="720" cy="96" r="12"/>
+        </g>
+        <text class="nom" x="80" y="62" text-anchor="middle">FRASE</text><text class="sub" x="80" y="132" text-anchor="middle">tu prompt</text>
+        <text class="nom" x="240" y="62" text-anchor="middle">TEXTO</text><text class="sub" x="240" y="132" text-anchor="middle">Qwen3-VL lee</text>
+        <text class="nom" x="400" y="62" text-anchor="middle">RUIDO</text><text class="sub" x="400" y="132" text-anchor="middle">números al azar</text>
+        <text class="nom" x="560" y="62" text-anchor="middle">DiT × 7</text><text class="sub" x="560" y="132" text-anchor="middle">quita el ruido</text>
+        <text class="nom" x="720" y="62" text-anchor="middle">VAE</text><text class="sub" x="720" y="132" text-anchor="middle">píxeles y sonido</text>
+        <g class="solo-anim">
+          <path id="h1" class="ruta" d="M80 96 H240"/><path id="h2" class="ruta" d="M240 96 H400"/>
+          <path id="h3" class="ruta" d="M400 96 H560"/><path id="h4" class="ruta" d="M560 96 H720"/>
+        </g>
+        <g id="cuadros"></g>
+        <circle id="punto" class="solo-anim" cx="80" cy="96" r="9"/>
+      </svg>
+
+      <div class="capa" id="cTexto">
+        <div class="nt ficha r" id="nFrase" data-r="-1.4" style="left:1.5%; top:32%; width:31%">
+          <div class="fila"><span class="letra">“</span><span class="k">Tu frase</span></div>
+          <span class="t">En un bosque verde con sol de mañana, una ardilla roja sobre un tronco con musgo come una avellana…</span>
+        </div>
+        <div class="nt cmd" id="nQwen" data-r="1.1" style="left:35%; top:32%; width:25%"><span class="k">Qwen3-VL · 4B</span><span class="t">Convierte la frase en vectores: números que guardan su significado</span></div>
+      </div>
+      <div class="capa" id="cLat"><div class="nt info" id="nLat" data-r="-.9" style="left:63.5%; top:32%; width:35%"><span class="k">El latente</span><span class="t">Un video comprimido: 24 × 42 casillas por cuadro y 17 cuadros por cada 56 del video real</span></div></div>
+
+      <p class="pastilla solo-anim" id="cuenta" style="left:34%; top:89%; width:32%"><span class="capas"><span>Paso 0 de 7 · ruido puro</span><span>Paso 1 de 7</span><span>Paso 2 de 7</span><span>Paso 3 de 7</span><span>Paso 4 de 7</span><span>Paso 5 de 7</span><span>Paso 6 de 7</span><span>Paso 7 de 7 · limpio</span></span></p>
+      <p class="pastilla solo-anim" id="mp4" style="left:66%; top:89%; width:32%">MP4 · 24 cuadros/s + sonido</p>
+
+      <p class="pastilla solo-anim" id="narra" style="left:1.5%; top:89%; width:63%"><span class="capas">
+        <span>La ardilla: 8 s = 192 cuadros a 384 × 672</span>
+        <span>Su frase entra al lector de texto</span>
+        <span>Ruido con la semilla 2711</span>
+        <span>Pasos de 5,6 a 9 min… en el paso 5, pausa</span>
+        <span>Retoma desde el paso 4 guardado</span>
+        <span>VAE: 6,3 min · listo, con sonido</span>
+      </span></p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Cinco estaciones, todo en tu Mac</b><p>H3 UltraLite convierte una frase en un video con sonido sin enviar nada a internet. El camino tiene cinco estaciones: la frase, un lector de texto, ruido, un transformador que limpia y un decodificador.</p></li>
+        <li><b>Tu frase se vuelve números</b><p>El lector, Qwen3-VL, no «entiende» como una persona: convierte cada palabra en vectores que ubican su significado. Esos vectores guían todo lo que viene después.</p><p class="aparte">El H3 original usa un lector de 32 mil millones de parámetros. UltraLite usa uno de 4 mil millones con una capa que traduce su salida a lo que el modelo espera.</p></li>
+        <li><b>Empieza con ruido puro</b><p>El video no se dibuja: se parte de números al azar, fijados por una semilla. Y no se trabaja en píxeles, sino en un latente, una versión comprimida del video que ocupa mucho menos.</p></li>
+        <li><b>Siete pasos quitan el ruido</b><p>En cada paso, el transformador (DiT) estima hacia dónde mover cada número para que el conjunto se parezca a un video que encaje con tu frase. Limpia el video y el audio a la vez.</p><p class="aparte">«Turbo» significa que el modelo fue destilado para lograrlo en unos 8 pasos, en lugar de las decenas que necesita un modelo de difusión normal.</p></li>
+        <li><b>El VAE lo vuelve píxeles y sonido</b><p>El decodificador (VAE) agranda el latente limpio a píxeles, 384 × 672, a 24 cuadros por segundo, y otro decodificador hace lo mismo con el audio. Sale un MP4 listo para ver.</p></li>
+        <li><b>Caso real: la ardilla de 8 segundos</b><p>192 cuadros y 7 pasos. A mitad del paso 5, otro programa ocupó 10 GB y la memoria en disco llegó a 12,1 GB: H3 se detuvo solo. Cada paso queda guardado, así que retomó desde el paso 4 sin perder nada.</p><p class="aparte">Medido el 28-11-2026 en una Mac con chip Apple y 24 GB de memoria: pasos de 5,6 a 10 minutos y 6,3 minutos de VAE.</p></li>
+        <li><b>¿Cómo cabe todo esto en una Mac?</b><p>Los modelos pesan casi 14 GB y la Mac también corre el sistema, el navegador y el editor. La siguiente lámina muestra los dos trucos que lo hacen posible.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Rombach, R. et al. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. CVPR · Peebles, W. y Xie, S. (2023). Scalable Diffusion Models with Transformers. ICCV · Lipman, Y. et al. (2023). Flow Matching for Generative Modeling. ICLR · Tiempos medidos con H3 UltraLite el 28-11-2026.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  // Los ocho cuadros del latente se dibujan sin GSAP: así la figura estática también los muestra.
+  // Cada punto va de una posición al azar (ruido) a su lugar en la forma de un árbol, en línea recta:
+  // x = (1 − t)·forma + t·ruido, como en flow matching.
+  var NS = "http://www.w3.org/2000/svg", grupo = document.getElementById("cuadros");
+  var semilla = 2711;
+  function azar() { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; }
+  var forma = [], i;
+  for (i = 0; i <= 9; i++) { forma.push([32 - 3 * i, 8 + 4.4 * i]); forma.push([32 + 3 * i, 8 + 4.4 * i]); }
+  for (i = 1; i <= 6; i++) forma.push([5 + 9 * i, 48]);
+  forma.push([29, 53], [35, 53], [29, 58], [35, 58]);
+  var ruido = forma.map(function () { return [4 + azar() * 56, 4 + azar() * 56]; });
+  for (var k = 0; k < 8; k++) {
+    var t = 1 - k / 7, x0 = 46 + k * 92, y0 = 300;
+    var g = document.createElementNS(NS, "g");
+    g.setAttribute("id", "g" + k); g.setAttribute("class", "gr");
+    var r = document.createElementNS(NS, "rect");
+    r.setAttribute("class", "marco"); r.setAttribute("x", x0); r.setAttribute("y", y0);
+    r.setAttribute("width", 64); r.setAttribute("height", 64); r.setAttribute("rx", 6);
+    g.appendChild(r);
+    forma.forEach(function (p, j) {
+      var c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", (x0 + (1 - t) * p[0] + t * ruido[j][0]).toFixed(1));
+      c.setAttribute("cy", (y0 + (1 - t) * p[1] + t * ruido[j][1]).toFixed(1));
+      c.setAttribute("r", 2.3);
+      g.appendChild(c);
+    });
+    var n = document.createElementNS(NS, "text");
+    n.setAttribute("class", "num"); n.setAttribute("x", x0 + 32); n.setAttribute("y", y0 + 84);
+    n.setAttribute("text-anchor", "middle"); n.textContent = k === 0 ? "RUIDO" : "PASO " + k;
+    g.appendChild(n);
+    grupo.appendChild(g);
+  }
+
+  var $ = TEO.$, $$ = TEO.$$, narra = [], cuentas = [], punto = $("#punto");
+  function decir(tl, k) {
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 });
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+  }
+  function aparecer(tl, sel, pos) { tl.fromTo(sel, { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: .35 }, pos); }
+  function cuadro(tl, k, pos) { tl.fromTo("#g" + k, { autoAlpha: 0, scale: .7, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2)" }, pos); }
+
+  TEO.escena([
+    function (tl) { // 1. las cinco estaciones
+      TEO.trazar(tl, "#lin", { duration: 1.1 });
+      tl.from("#ests circle", { scale: 0, transformOrigin: "50% 50%", duration: .35, stagger: .12, ease: "back.out(2.5)" }, .2);
+      tl.from("text.nom", { autoAlpha: 0, y: 6, duration: .35, stagger: .1 }, "-=.5");
+    },
+    function (tl) { // 2. la frase y el lector
+      aparecer(tl, $$("text.sub")[0]);
+      TEO.pegar(tl, "#nFrase", "-=.1");
+      aparecer(tl, $$("text.sub")[1], "+=.1");
+      TEO.pegar(tl, "#nQwen", "<");
+    },
+    function (tl) { // 3. el ruido y el latente
+      aparecer(tl, $$("text.sub")[2]);
+      TEO.pegar(tl, "#nLat", "-=.1");
+      cuadro(tl, 0, "+=.1");
+      tl.fromTo("#cuenta", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "<");
+    },
+    function (tl) { // 4. siete pasos
+      tl.to("#cTexto", { opacity: .25, duration: .4 });
+      aparecer(tl, $$("text.sub")[3], "<");
+      for (var k = 1; k <= 7; k++) {
+        cuadro(tl, k, k === 1 ? "+=.1" : "+=.25");
+        tl.to(cuentas[k - 1], { autoAlpha: 0, duration: .1 }, "<");
+        tl.to(cuentas[k], { autoAlpha: 1, duration: .15 }, "<+.05");
+      }
+    },
+    function (tl) { // 5. el VAE
+      aparecer(tl, $$("text.sub")[4]);
+      tl.to("#cuenta", { autoAlpha: 0, duration: .25 }, "<");
+      tl.fromTo("#mp4", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 }, "+=.1");
+      tl.fromTo("#g7 .marco", { scale: 1 }, { scale: 1.12, transformOrigin: "50% 50%", duration: .2, yoyo: true, repeat: 1 }, "<");
+    },
+    function (tl) { // 6. la ardilla: el punto recorre la línea, se pausa en el DiT y retoma
+      tl.to("#mp4", { autoAlpha: 0, duration: .3 });
+      tl.to("#cLat", { opacity: 0, duration: .3 }, "<");
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 });
+      tl.set(punto, { attr: { cx: 80, cy: 96 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, transformOrigin: "50% 50%" });
+      decir(tl, 0);
+      TEO.viajar(tl, punto, $("#h1"), .6, "+=.5"); decir(tl, 1);
+      TEO.viajar(tl, punto, $("#h2"), .6, "+=.5"); decir(tl, 2);
+      TEO.viajar(tl, punto, $("#h3"), .6, "+=.5"); decir(tl, 3);
+      tl.to(punto, { scale: 1.7, duration: .25, yoyo: true, repeat: 3, transformOrigin: "50% 50%" });
+      decir(tl, 4);
+      tl.to(punto, { scale: 1, duration: .1 });
+      TEO.viajar(tl, punto, $("#h4"), .7, "+=.6"); decir(tl, 5);
+      tl.to(punto, { autoAlpha: 0, scale: 1.6, duration: .4 }, "+=.6");
+    },
+    function (tl) { // 7. puente
+      tl.to("#narra", { autoAlpha: 0, duration: .3 });
+      tl.to("#cTexto", { opacity: 1, duration: .4 }, "<");
+      tl.to("#cLat", { opacity: 1, duration: .4 }, "<");
+    }
+  ], {
+    preparar: function () {
+      narra = gsap.utils.toArray("#narra .capas > span");
+      cuentas = gsap.utils.toArray("#cuenta .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set(cuentas.slice(1), { autoAlpha: 0 });
+      gsap.set(["#narra", "#cuenta", "#mp4", punto], { autoAlpha: 0 });
+      gsap.set("text.sub", { autoAlpha: 0 });
+      gsap.set("#cuadros .gr", { autoAlpha: 0 });
+    },
+    textoFin: "Siguiente lámina"
+  });
+})();
+</script>
+</body>
+</html>
