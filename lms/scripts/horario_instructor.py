@@ -35,7 +35,9 @@ MARGEN = D.timedelta(minutes=15)
 # web-scraping-etico-2: lo dicta Gian Grobert desde el 15-11-2026.
 # bot-whatsapp-avanzado-2: lo dicta César Rodríguez desde el 15-11-2026.
 # deepseek-harness (G1): lo dicta Santiago Vera (24-11-2026).
-OTRO_INSTRUCTOR = {"python-api", "web-scraping-etico-2", "bot-whatsapp-avanzado-2", "deepseek-harness"}
+# 26-11-2026: tienda-web-facturacion (G1, sesión 3) la dicta Diego; diseno-interfaces (G1, sesión 3) pasa a otro profe, por asignar.
+OTRO_INSTRUCTOR = {"microimage-studio", "python-api", "web-scraping-etico-2", "bot-whatsapp-avanzado-2", "deepseek-harness",
+                   "tienda-web-facturacion", "diseno-interfaces"}
 
 # Datos que no están en el LMS y que el dueño dio por otro lado. Se listan como cruces pendientes.
 AVISOS_EXTERNOS = [
