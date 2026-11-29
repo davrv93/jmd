@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué es un MCP · Claude Code PRO</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %.
+     Claude a la izquierda (x 16–208), el servidor MCP al centro (x 300–480) y lo que ofrece a la derecha (x 560–784).
+     El cable y el enchufe van a la altura y = 232, el centro de las dos notas. */
+  @media (max-width: 900px) { .teo-fig { overflow-x: clip; overflow-clip-margin: 8px; } }
+  .zona { fill: var(--z-maq); }
+  #enchufe { fill: var(--tinta); }
+  #ranura { fill: none; stroke: var(--papel); stroke-width: 2; stroke-linecap: round; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .oculto { fill: none; stroke: none; }
+  .lado { width: 24%; }
+  .der { width: 28%; }
+  #nClaude .t { font-size: 1.35em; }
+  #nServ { width: 22.5%; }
+  .burbuja { position: absolute; margin: 0; padding: .55em .8em; font: 600 1.45cqw/1.25 var(--sans); color: var(--tinta);
+             background: var(--papel2); border: 1px solid var(--linea); border-radius: 1em 1em .25em 1em; box-shadow: var(--sombra); }
+  .burbuja small { display: block; margin-bottom: .25em; font: 700 .7em/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+  .panelito { position: absolute; margin: 0; padding: .55em .6em .65em; display: flex; flex-direction: column; gap: .45em;
+              background: var(--n-ficha); color: #16181D; border-top: .35em solid #7B4FB0; border-radius: .35em; box-shadow: var(--sombra); font-size: 1.3cqw; }
+  .panelito .k { font: 700 .78em/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .panelito .tiras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35em; }
+  .panelito .tiras span { height: 2.6em; border-radius: .25em; background: #E8DCC4; display: flex; align-items: center; justify-content: center; }
+  .panelito .tiras span:first-child { background: #F3D28B; }
+  .panelito svg { width: 1.2em; height: 1.2em; fill: #16181D; }
+  .panelito .btn { align-self: flex-start; font: 700 .85em/1 var(--sans); color: #FFFFFF; background: #1F7A3E; border-radius: 99px; padding: .35em .8em; }
+  #narra { white-space: nowrap; }
+  #selloTu { top: auto; bottom: -1.25em; right: -.6em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">MCP · Anthropic y modelcontextprotocol.io</p>
+    <h1>Un MCP es <em>el enchufe</em> entre Claude y tus herramientas</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="A la izquierda, Claude, la app donde chateas. Un cable con un enchufe tipo USB-C la conecta con un servidor MCP al centro: Notion, tu cerebro externo. Arriba, la cita de la documentación oficial: piensa en MCP como un puerto USB-C para las aplicaciones de IA. A la derecha, lo que ofrece el servidor: herramientas, que son acciones como notion-create-pages; recursos, que son datos para leer; prompts, que son pedidos listos; y apps, un panel dentro del chat. Luego un punto recorre lo que harás hoy: tu pedido llega a Claude, Claude llama a la herramienta notion-create-pages con tus notas, el servidor guarda la página y la respuesta aparece en tu chat. Al final, el servidor y la herramienta se vuelven los de tu negocio.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="zZona" class="zona" x="540" y="34" width="256" height="436" rx="14"/>
+        <rect id="bZona" class="trazo fino" x="540" y="34" width="256" height="436" rx="14"/>
+        <text id="rZona" class="rot fuerte" x="668" y="24" text-anchor="middle">FUERA DEL CHAT</text>
+        <path id="cable" class="trazo" d="M210 232 L262 232"/>
+        <g id="gEnchufe">
+          <rect id="enchufe" x="258" y="220" width="40" height="24" rx="12"/>
+          <path id="ranura" d="M268 232 L288 232"/>
+        </g>
+        <path id="a1" class="trazo fino" d="M484 222 C520 222 520 77 552 77"/>
+        <path id="a2" class="trazo fino" d="M484 228 C522 228 520 183 552 183"/>
+        <path id="a3" class="trazo fino" d="M484 236 C522 236 520 290 552 290"/>
+        <path id="a4" class="trazo fino" d="M484 242 C520 242 520 397 552 397"/>
+        <path id="pIda" class="oculto" d="M150 232 L298 232"/>
+        <path id="pVuelta" class="oculto" d="M552 397 C470 440 300 440 212 410"/>
+        <circle id="punto" class="solo-anim" cx="150" cy="232" r="9"/>
+      </svg>
+
+      <p class="burbuja" id="burbuja" style="left:2%; top:13%; width:24%"><small>Tú, hoy</small>«Hazme un video para mi negocio.»</p>
+
+      <div class="nt ficha s lado" id="nClaude" data-r="-1" style="left:2%; top:36%">
+        <span class="k">La app · claude.ai</span>
+        <span class="t">Claude</span>
+        <span>conversa y escribe</span>
+      </div>
+
+      <div class="panelito lado solo-anim" id="panelito" style="left:2%; top:66%">
+        <span class="k">Notion · tu cerebro</span>
+        <div class="tiras"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span></span><span></span></div>
+        <span class="btn">Descargar video</span>
+      </div>
+
+      <p class="cita" id="cita" style="left:29%; top:4.5%; width:31%">«Piensa en MCP como un puerto USB-C para las aplicaciones de IA.»<small>modelcontextprotocol.io</small></p>
+
+      <div class="nt cmd" id="nServ" data-r="1" style="left:37.5%; top:36%">
+        <span class="k">Servidor MCP</span>
+        <span class="capas t"><span class="av">Notion · tu cerebro</span><span class="bo solo-anim">El de tu negocio</span></span>
+      </div>
+
+      <p class="pastilla solo-anim" id="narra" style="left:29%; top:64%"><span class="capas">
+        <span>1 · Tu pedido llega a Claude</span>
+        <span>2 · Claude ve las herramientas de Notion</span>
+        <span>3 · Llama a notion-create-pages con tus notas</span>
+        <span>4 · El servidor responde con su panel</span>
+        <span>5 · El panel aparece en tu chat</span>
+      </span></p>
+
+      <div class="nt ev der" id="nTool" data-r="-1" style="left:70%; top:9%">
+        <span class="k">Herramientas · acciones</span>
+        <span class="capas t"><span class="av">notion-search · notion-create-pages</span><span class="bo solo-anim">ver_citas · ver_precios</span></span>
+        <span class="sello solo-anim" id="selloTu">¿LA TUYA?</span>
+      </div>
+      <div class="nt info der" id="nRes" data-r="1" style="left:70%; top:29.4%"><span class="k">Recursos · datos</span><span class="t">lo que Claude puede leer</span></div>
+      <div class="nt act der" id="nPrompt" data-r="-.8" style="left:70%; top:50%"><span class="k">Prompts · plantillas</span><span class="t">pedidos listos para usar</span></div>
+      <div class="nt pol der" id="nApp" data-r="1.2" style="left:70%; top:70.6%"><span class="k">Apps · desde enero de 2026</span><span class="t">un panel dentro del chat</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Claude sola no sale del chat</b><p>Claude conversa, escribe y razona. Pero sola no puede abrir tu agenda, tu catálogo ni tus notas: esas herramientas viven fuera del chat. Hace falta una forma de conectarlas.</p></li>
+        <li><b>Un enchufe estándar, como el USB-C</b><p>MCP quiere decir Model Context Protocol. Es un estándar abierto que Anthropic publicó en noviembre de 2024. La documentación oficial lo compara con un puerto USB-C: una sola forma de conectar la IA con muchos sistemas.</p><p class="aparte">Desde diciembre de 2025, MCP está en la Agentic AI Foundation, dentro de la Linux Foundation, fundada por Anthropic, Block y OpenAI.</p></li>
+        <li><b>Lo que trae un servidor MCP</b><p>Del otro lado del enchufe hay un servidor MCP. Ofrece herramientas, que son acciones; recursos, que son datos para leer; y prompts, que son pedidos listos para usar. Claude ve la lista de herramientas y decide cuándo usar cada una.</p></li>
+        <li><b>Y también, un panel en el chat</b><p>Desde enero de 2026, la extensión oficial MCP Apps deja que un servidor muestre una pantalla interactiva dentro de la conversación. Claude, en la web y en el escritorio, ya la muestra. Algunos servidores de memoria, como Supermemory, ya muestran así su panel.</p></li>
+        <li><b>Lo que harás hoy en tu chat</b><p>Lo que vas a conectar hoy es un MCP: Notion. Escribes tu pedido; Claude ve que Notion tiene la herramienta notion-create-pages, la llama con tus notas y el servidor guarda la página. Tú solo escribes una frase.</p></li>
+        <li><b>¿Qué conectarías tú?</b><p>Piensa en tu negocio: ¿qué herramienta te gustaría que Claude pudiera usar? Tu agenda de citas, tus precios, tus pedidos del día. Anota una: al final de la clase verás conectores gratis para empezar.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Fuentes: Anthropic (25-11-2024), «Introducing the Model Context Protocol». Model Context Protocol (consultado el 28-11-2026), «What is the Model Context Protocol (MCP)?» (la comparación con el USB-C) y «Architecture overview» (herramientas, recursos y prompts), modelcontextprotocol.io. MCP Core Maintainers (26-01-2026), «MCP Apps: Bringing UI Capabilities To MCP Clients». Anthropic (09-12-2025), «Donating the Model Context Protocol and establishing the Agentic AI Foundation».</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, narra = [], punto = $("#punto");
+
+  function flecha(tl, id, pos) { // dibuja la flecha y luego su punta
+    TEO.trazar(tl, "#" + id, { duration: .45 }, pos);
+    tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .15 }, "-=.08");
+  }
+  function decir(tl, k) { // cambia el letrero del recorrido
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 });
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+  }
+  function aparecerPunto(tl, x, y) {
+    tl.set(punto, { attr: { cx: x, cy: y } });
+    tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+  }
+
+  TEO.escena([
+    function (tl) { // 1. Claude sola, las herramientas fuera
+      TEO.pegar(tl, "#nClaude");
+      TEO.trazar(tl, "#bZona", { duration: 1 }, "-=.2");
+      tl.fromTo("#zZona", { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, "-=.6");
+      tl.fromTo("#rZona", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .4 }, "-=.3");
+    },
+    function (tl) { // 2. el enchufe
+      TEO.trazar(tl, "#cable", { duration: .5 });
+      tl.fromTo("#gEnchufe", { autoAlpha: 0, x: -34 }, { autoAlpha: 1, x: 0, duration: .5, ease: "back.out(1.6)" }, "-=.2");
+      TEO.pegar(tl, "#nServ", "-=.1");
+      tl.from(TEO.palabras($("#cita")), { autoAlpha: 0, y: 10, duration: .35, stagger: .06 }, "+=.1");
+      tl.from("#cita small", { autoAlpha: 0, duration: .3 });
+    },
+    function (tl) { // 3. herramientas, recursos y prompts
+      flecha(tl, "a1"); TEO.pegar(tl, "#nTool", "-=.1");
+      flecha(tl, "a2"); TEO.pegar(tl, "#nRes", "-=.1");
+      flecha(tl, "a3"); TEO.pegar(tl, "#nPrompt", "-=.1");
+    },
+    function (tl) { // 4. apps: el panel
+      flecha(tl, "a4");
+      TEO.pegar(tl, "#nApp", "-=.1");
+    },
+    function (tl) { // 5. el caso de hoy: el punto recorre el pedido
+      tl.fromTo("#burbuja", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 });
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 });
+      decir(tl, 0);
+      aparecerPunto(tl, 150, 232);
+      TEO.viajar(tl, punto, $("#pIda"), .8); decir(tl, 1);
+      tl.to(punto, { autoAlpha: 0, duration: .15 });
+      aparecerPunto(tl, 484, 222);
+      TEO.viajar(tl, punto, $("#a1"), .7); decir(tl, 2);
+      tl.fromTo("#nTool .t", { scale: 1 }, { scale: 1.1, duration: .16, yoyo: true, repeat: 1, transformOrigin: "0% 50%" }, "<");
+      tl.to(punto, { autoAlpha: 0, duration: .15 }, "+=.2");
+      aparecerPunto(tl, 484, 242);
+      TEO.viajar(tl, punto, $("#a4"), .7); decir(tl, 3);
+      TEO.viajar(tl, punto, $("#pVuelta"), .9);
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .2 });
+      tl.fromTo("#panelito", { autoAlpha: 0, scale: .7, transformOrigin: "100% 50%" }, { autoAlpha: 1, scale: 1, duration: .45, ease: "back.out(1.8)" }, "<");
+      decir(tl, 4);
+    },
+    function (tl) { // 6. el giro: ¿qué conectarías tú?
+      tl.to(["#narra", "#burbuja", "#panelito"], { autoAlpha: 0, duration: .35 });
+      ["#nServ", "#nTool"].forEach(function (id, i) {
+        tl.to(id, { rotationY: 90, duration: .22, ease: "power1.in" }, i ? "+=.1" : undefined);
+        tl.set(id + " .av", { autoAlpha: 0 });
+        tl.set(id + " .bo", { autoAlpha: 1 });
+        tl.to(id, { rotationY: 0, duration: .32, ease: "power2.out" });
+      });
+      tl.fromTo("#selloTu", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.15");
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "a3", "a4"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set(Object.keys(puntas).map(function (k) { return puntas[k]; }), { autoAlpha: 0 });
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set([punto, "#narra", "#burbuja", "#panelito", "#selloTu", ".bo"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

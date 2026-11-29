@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escena · Conecta tu cerebro externo: Notion en Claude</title>
+<!-- Escena del modo LIVE (Claude Code PRO, sesión ccp2-03, «Tu cerebro externo»). Sin recursos externos; animaciones solo CSS.
+     Las pantallas son ilustraciones neutras hechas con HTML y CSS: sin logotipos ni piezas de marca copiadas. -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/ccp.css">
+<style id="esc-propio">
+.s4 { display: grid; grid-template-columns: 1.25fr .75fr; gap: 1.6vw; align-items: start; }
+.s4-col { display: grid; gap: 1.3vh; min-width: 0; }
+.s4-pie { margin: .5em 0 0; font-size: .66em; color: var(--muted); }
+.s4-pie b { color: var(--fg); }
+.esc-card a.cc-btn { text-decoration: none; display: inline-block; }
+
+/* ---- Ilustración: una ventana genérica, sin marca ---- */
+.mk { --mk-bg: var(--s1); --mk-2: var(--s2); --mk-3: var(--s3); --mk-ln: var(--line2); position: relative; margin-top: .55em; border: 1px solid var(--mk-ln); border-radius: .8em; background: var(--mk-bg); overflow: hidden; aspect-ratio: 16 / 8.6; font: 500 .6em/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); }
+.mk-sello { position: absolute; right: .6em; top: .45em; z-index: 4; font: 800 .78em/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); background: var(--gold-bg); border: 1px dashed var(--gold); border-radius: .4em; padding: .35em .55em; }
+.mk-barra { display: flex; align-items: center; gap: .45em; height: 2.2em; padding: 0 .8em; background: var(--mk-2); border-bottom: 1px solid var(--mk-ln); }
+.mk-barra i { width: .65em; height: .65em; border-radius: 50%; background: var(--mk-3); border: 1px solid var(--mk-ln); }
+.mk-url { margin-left: .6em; padding: .2em .8em; border-radius: 999px; background: var(--mk-bg); border: 1px solid var(--mk-ln); font: 600 .9em var(--mono); color: var(--muted); }
+.mk-cuerpo { position: absolute; inset: 2.2em 0 0 0; display: grid; grid-template-columns: 22% 1fr; }
+.mk-lado { background: var(--mk-2); border-right: 1px solid var(--mk-ln); padding: .8em .6em; display: grid; align-content: start; gap: .35em; }
+.mk-lado span { display: block; padding: .45em .6em; border-radius: .45em; color: var(--muted); font-weight: 600; }
+.mk-lado span.on { background: var(--accent-bg); color: var(--accent); font-weight: 800; }
+.mk-main { position: relative; padding: 1em 1.2em; display: grid; align-content: start; gap: .6em; }
+.mk-h { display: flex; align-items: center; justify-content: space-between; }
+.mk-h b { font-size: 1.35em; }
+.mk-bt { display: inline-block; padding: .45em .9em; border-radius: .5em; background: var(--fg); color: var(--bg); font-weight: 800; }
+.mk-bt.sec { background: var(--mk-2); color: var(--fg); border: 1px solid var(--mk-ln); }
+.mk-fila { display: flex; align-items: center; gap: .7em; padding: .55em .7em; border: 1px solid var(--mk-ln); border-radius: .55em; }
+.mk-fila i { width: 1.8em; height: 1.8em; border-radius: .45em; background: var(--mk-3); flex: none; }
+.mk-fila s { display: block; height: .55em; width: 40%; border-radius: 99px; background: var(--mk-3); text-decoration: none; }
+.mk-menu { position: absolute; right: 1.2em; top: 3.4em; z-index: 2; width: 52%; background: var(--mk-bg); border: 1px solid var(--mk-ln); border-radius: .6em; box-shadow: var(--card-shadow); padding: .35em; display: grid; gap: .15em; }
+.mk-menu span { padding: .5em .7em; border-radius: .4em; color: var(--muted); }
+.mk-menu span.on { background: var(--accent-bg); color: var(--fg); font-weight: 800; }
+.mk-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--fg) 22%, transparent); z-index: 1; }
+.mk-dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: 64%; background: var(--mk-bg); border: 1px solid var(--mk-ln); border-radius: .8em; box-shadow: var(--card-shadow); padding: 1em 1.1em; display: grid; gap: .55em; }
+.mk-dlg b { font-size: 1.2em; }
+.mk-campo { display: grid; gap: .2em; }
+.mk-campo small { color: var(--muted); font-weight: 700; font-size: .9em; }
+.mk-campo span { padding: .45em .6em; border: 1px solid var(--mk-ln); border-radius: .4em; background: var(--mk-2); font: 600 1em var(--mono); overflow-wrap: anywhere; }
+.mk-btns { display: flex; justify-content: flex-end; gap: .5em; }
+.mk-chat { position: absolute; inset: 2.2em 0 0 0; display: grid; grid-template-rows: 1fr auto; padding: 1em 1.4em; gap: .6em; }
+.mk-msgs { display: grid; align-content: end; gap: .55em; }
+.mk-yo { justify-self: end; max-width: 70%; padding: .55em .8em; border-radius: .8em; background: var(--mk-3); font-weight: 600; }
+.mk-ia { justify-self: start; max-width: 78%; padding: .2em 0; color: var(--fg); }
+.mk-perm { justify-self: start; display: flex; align-items: center; gap: .6em; padding: .5em .7em; border: 1px solid var(--mk-ln); border-radius: .6em; background: var(--mk-2); }
+.mk-caja { position: relative; display: flex; align-items: center; gap: .6em; padding: .6em .7em; border: 1px solid var(--mk-ln); border-radius: .9em; background: var(--mk-bg); color: var(--muted); }
+.mk-mas { width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid var(--mk-ln); display: grid; place-items: center; font-weight: 800; color: var(--fg); flex: none; }
+.mk-pop { position: absolute; left: .4em; bottom: 3.6em; z-index: 2; width: 58%; background: var(--mk-bg); border: 1px solid var(--mk-ln); border-radius: .6em; box-shadow: var(--card-shadow); padding: .5em; display: grid; gap: .3em; }
+.mk-pop small { color: var(--muted); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .85em; padding: .1em .4em; }
+.mk-sw { display: flex; align-items: center; justify-content: space-between; padding: .45em .5em; border-radius: .4em; }
+.mk-sw.on { background: var(--accent-bg); font-weight: 800; }
+.mk-sw u { text-decoration: none; width: 2.2em; height: 1.2em; border-radius: 99px; background: var(--mk-3); position: relative; flex: none; }
+.mk-sw u::after { content: ""; position: absolute; top: .15em; left: .15em; width: .9em; height: .9em; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--mk-ln); }
+.mk-sw.on u { background: var(--ok); }
+.mk-sw.on u::after { left: auto; right: .15em; }
+/* El objetivo de cada paso: un anillo que late y un cursor */
+.mk-obj { position: relative; z-index: 3; box-shadow: 0 0 0 .2em var(--gold); border-radius: .5em; animation: mk-late 1.6s ease-in-out infinite; }
+@keyframes mk-late { 50% { box-shadow: 0 0 0 .42em color-mix(in srgb, var(--gold) 35%, transparent); } }
+.mk-cur { position: absolute; z-index: 5; width: 2.2em; height: 2.2em; pointer-events: none; animation: mk-cur 1.6s ease-in-out infinite; }
+@keyframes mk-cur { 50% { transform: translate(-.25em, -.25em); } }
+.mk-cur path { fill: var(--fg); stroke: var(--bg); stroke-width: 1.5; }
+.s4-cap { margin: .5em 0 0; font-size: .68em; color: var(--fg); }
+.s4-cap b { color: var(--accent); }
+.s4-falla { display: grid; gap: .45em; margin-top: .55em; }
+.s4-falla div { font-size: .66em; padding: .5em .7em; border-radius: .6em; background: var(--s2); border: 1px solid var(--line); }
+.s4-falla b { display: block; color: var(--fg); }
+.s4-falla span { color: var(--muted); }
+.esc-card > .cp-env > .esc-cmd, .esc-card > .esc-cmd { font-size: .62em; }
+@media (max-width: 860px) {
+  .s4 { grid-template-columns: 1fr; }
+  .mk { font-size: .5em; aspect-ratio: 16 / 10; }
+  .s4-cap, .s4-pie, .s4-falla div { font-size: .82em; }
+  .esc-card > .cp-env > .esc-cmd, .esc-card > .esc-cmd { font-size: .78em; }
+}
+@media (prefers-reduced-motion: reduce) { .mk-obj, .mk-cur { animation: none; } }
+</style>
+</head>
+<body>
+<svg class="esc-cielo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <path class="t" pathLength="1" d="M1180 92 L1252 130 L1318 104 L1384 168 L1440 146"/>
+  <g><circle class="e" cx="1180" cy="92" r="4"/><circle class="eo" cx="1252" cy="130" r="5"/><circle class="e" cx="1318" cy="104" r="3.5"/><circle class="eg" cx="1384" cy="168" r="4"/><circle class="e" cx="1440" cy="146" r="3"/></g>
+</svg>
+
+<div class="esc">
+  <header class="esc-cab">
+    <span class="esc-fase" data-ph="ea">Experimentación</span>
+    <span class="esc-num">Claude Code PRO · S3 · 04/08</span>
+  </header>
+  <main class="esc-cuerpo">
+    <div>
+      <h1 class="esc-titulo a-in">Conecta tu cerebro: <em>Notion</em> en Claude</h1>
+      <p class="esc-sub a-in" style="--d:.1s">Notion es gratis y su conector es oficial. Se hace una sola vez: después, Notion aparece en el menú + de cada chat. Si no tienes cuenta, créala primero en notion.com con tu correo.</p>
+    </div>
+    <div class="s4">
+      <section class="esc-card a-in" style="--d:.2s" id="ilus">
+        <div class="cc-tabs" role="tablist" aria-label="Pasos para conectar Notion">
+          <button type="button" class="cc-tab" data-tab="p1">1 · Conectores</button>
+          <button type="button" class="cc-tab" data-tab="p2">2 · Agregar</button>
+          <button type="button" class="cc-tab" data-tab="p3">3 · Dirección</button>
+          <button type="button" class="cc-tab" data-tab="p4">4 · Encender</button>
+          <button type="button" class="cc-tab" data-tab="p5">5 · Probar</button>
+          <button type="button" class="cc-tab" data-tab="p6">¿No sale?</button>
+        </div>
+
+        <div data-panel="p1">
+          <div class="mk" role="img" aria-label="Ilustración: la página de conectores de Claude, con Personalizar marcado a la izquierda y el botón Agregar arriba a la derecha.">
+            <span class="mk-sello">Ilustración</span>
+            <div class="mk-barra"><i></i><i></i><i></i><span class="mk-url">claude.ai/customize/connectors</span></div>
+            <div class="mk-cuerpo">
+              <div class="mk-lado"><span>Nuevo chat</span><span>Chats</span><span>Proyectos</span><span class="on mk-obj">Personalizar</span></div>
+              <div class="mk-main">
+                <div class="mk-h"><b>Conectores</b><span class="mk-bt">Agregar</span></div>
+                <div class="mk-fila"><i></i><s></s></div><div class="mk-fila"><i></i><s></s></div><div class="mk-fila"><i></i><s></s></div>
+              </div>
+            </div>
+            <svg class="mk-cur" style="left:16%; top:37%" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L18 13.3 Z"/></svg>
+          </div>
+          <p class="s4-cap">En <b>claude.ai</b>, abre <b>Personalizar → Conectores</b>. Si tu menú dice <b>Plugins</b>, es la misma página.</p>
+        </div>
+
+        <div data-panel="p2" hidden>
+          <div class="mk" role="img" aria-label="Ilustración: el botón Agregar abre un menú; la opción marcada es Agregar conector personalizado.">
+            <span class="mk-sello">Ilustración</span>
+            <div class="mk-barra"><i></i><i></i><i></i><span class="mk-url">claude.ai/customize/connectors</span></div>
+            <div class="mk-cuerpo">
+              <div class="mk-lado"><span>Nuevo chat</span><span>Chats</span><span>Proyectos</span><span class="on">Personalizar</span></div>
+              <div class="mk-main">
+                <div class="mk-h"><b>Conectores</b><span class="mk-bt">Agregar</span></div>
+                <div class="mk-fila"><i></i><s></s></div><div class="mk-fila"><i></i><s></s></div><div class="mk-fila"><i></i><s></s></div>
+                <div class="mk-menu"><span class="on mk-obj">Agregar conector personalizado</span><span>Otras opciones (no las necesitas)</span><span>…</span></div>
+              </div>
+            </div>
+            <svg class="mk-cur" style="left:72%; top:23%" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L18 13.3 Z"/></svg>
+          </div>
+          <p class="s4-cap">Pulsa <b>Agregar</b> y elige <b>Agregar conector personalizado</b>. Las otras opciones son para quien arma sus propios complementos.</p>
+        </div>
+
+        <div data-panel="p3" hidden>
+          <div class="mk" role="img" aria-label="Ilustración: el cuadro Agregar conector personalizado con el nombre Notion y la dirección mcp.notion.com/mcp, y el botón Agregar marcado.">
+            <span class="mk-sello">Ilustración</span>
+            <div class="mk-barra"><i></i><i></i><i></i><span class="mk-url">claude.ai/customize/connectors</span></div>
+            <div class="mk-cuerpo">
+              <div class="mk-lado"><span>Nuevo chat</span><span>Chats</span><span>Proyectos</span><span class="on">Personalizar</span></div>
+              <div class="mk-main"><div class="mk-h"><b>Conectores</b><span class="mk-bt">Agregar</span></div><div class="mk-fila"><i></i><s></s></div><div class="mk-fila"><i></i><s></s></div></div>
+            </div>
+            <div class="mk-velo"></div>
+            <div class="mk-dlg">
+              <b>Agregar conector personalizado</b>
+              <div class="mk-campo"><small>Nombre</small><span>Notion</span></div>
+              <div class="mk-campo"><small>Dirección del servidor</small><span>https://mcp.notion.com/mcp</span></div>
+              <div class="mk-btns"><span class="mk-bt sec">Cancelar</span><span class="mk-bt mk-obj">Continuar · Agregar</span></div>
+            </div>
+          </div>
+          <p class="s4-cap">Escribe el <b>nombre</b> y pega la <b>dirección</b>. Pulsa <b>Agregar</b> y luego <b>Conectar</b>: se abre Notion para que des permiso. Atajo: en <b>Agregar → Explorar conectores</b> también está <b>Notion</b>, verificado.</p>
+        </div>
+
+        <div data-panel="p4" hidden>
+          <div class="mk" role="img" aria-label="Ilustración: en un chat nuevo, el botón más de la caja de mensaje abre el menú Conectores con el interruptor de Notion encendido.">
+            <span class="mk-sello">Ilustración</span>
+            <div class="mk-barra"><i></i><i></i><i></i><span class="mk-url">claude.ai/new</span></div>
+            <div class="mk-chat">
+              <div class="mk-msgs"></div>
+              <div class="mk-caja"><span class="mk-mas mk-obj">+</span><span>Escribe a Claude…</span>
+                <div class="mk-pop"><small>Conectores</small><div class="mk-sw"><span>Otro conector</span><u></u></div><div class="mk-sw on"><span>Notion</span><u></u></div></div>
+              </div>
+            </div>
+            <svg class="mk-cur" style="left:55%; top:80%" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.3 L18 13.3 Z"/></svg>
+          </div>
+          <p class="s4-cap">Abre un <b>chat nuevo</b>. Toca el <b>+</b> de la caja de mensaje, entra a <b>Conectores</b> y <b>enciende Notion</b>. Se enciende por conversación.</p>
+        </div>
+
+        <div data-panel="p5" hidden>
+          <div class="mk" role="img" aria-label="Ilustración: le preguntas a Claude si tiene el Notion conectado, Claude responde que sí y pide permiso para usarlo.">
+            <span class="mk-sello">Ilustración</span>
+            <div class="mk-barra"><i></i><i></i><i></i><span class="mk-url">claude.ai/chat</span></div>
+            <div class="mk-chat">
+              <div class="mk-msgs">
+                <div class="mk-yo">¿Tienes Notion conectado? Respóndeme en una línea.</div>
+                <div class="mk-ia">Sí: puedo buscar, leer y crear páginas en tu Notion.</div>
+                <div class="mk-perm"><span>¿Permitir que Claude use <b>Notion</b>?</span><span class="mk-bt sec">Permitir una vez</span><span class="mk-bt mk-obj">Permitir siempre</span></div>
+              </div>
+              <div class="mk-caja"><span class="mk-mas">+</span><span>Escribe a Claude…</span></div>
+            </div>
+          </div>
+          <p class="s4-cap">Haz la pregunta de prueba. La primera vez se abre <b>Notion</b>: elige tu espacio de trabajo y pulsa <b>Permitir acceso</b>. Si Claude pide permiso para usarlo, elige <b>Permitir siempre</b>.</p>
+        </div>
+
+        <div data-panel="p6" hidden>
+          <div class="s4-falla">
+            <div><b>Notion no me deja autorizar</b><span>Revisa que eres miembro del espacio de trabajo, no invitado. Con una cuenta nueva y gratis eres dueño: funciona.</span></div>
+            <div><b>Claude no encuentra mi página</b><span>Encendiste Notion en este chat (botón +)? Dile el título exacto de la página.</span></div>
+            <div><b>No me sale «Agregar conector personalizado»</b><span>Usa <b>Explorar conectores</b> y busca Notion: es el mismo conector.</span></div>
+            <div><b>Prefiero no usar Notion</b><span>Usa Google Drive, que ya viene en Claude, o Supermemory (escena 7). La idea es la misma.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="s4-col">
+        <section class="esc-card a-in" style="--d:.3s">
+          <span class="cc-et">Copia y pega</span>
+          <pre class="esc-cmd">Notion</pre>
+          <pre class="esc-cmd">https://mcp.notion.com/mcp</pre>
+          <p class="s4-pie"><a class="cc-btn sec" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Abrir Conectores en claude.ai</a> <a class="cc-btn sec" href="https://www.notion.com/signup" target="_blank" rel="noopener">Crear cuenta gratis en Notion</a></p>
+        </section>
+        <section class="esc-card a-in" style="--d:.4s">
+          <span class="cc-et">Marca cada paso cuando lo hagas</span>
+          <ul class="cc-check" id="lista">
+            <li data-id="abrir">Abrí <b>Personalizar → Conectores</b></li>
+            <li data-id="agregar">Pulsé <b>Agregar → Agregar conector personalizado</b></li>
+            <li data-id="url">Puse el nombre y la dirección, pulsé <b>Agregar</b> y <b>di permiso en Notion</b></li>
+            <li data-id="encender">En un chat nuevo, lo <b>encendí</b> desde el <b>+</b></li>
+            <li data-id="probar">Claude me respondió que <b>sí lo tiene</b></li>
+          </ul>
+          <p class="cc-check-pie" id="lista-pie"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="esc-pie"><span>Las pantallas son ilustraciones: la tuya puede verse distinta. Busca las mismas palabras: Conectores, Agregar, Conectar.</span></footer>
+</div>
+<script src="../../comun/ccp.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  CC.pestanas($("ilus"), "cerebro-conectar");
+  CC.checklist($("lista"), "cerebro-conectar", function (n, t) { $("lista-pie").textContent = n + " de " + t + (n === t ? " · ¡conectado! Pulsa «Lo logré»" : ""); });
+})();
+</script>
+</body>
+</html>
