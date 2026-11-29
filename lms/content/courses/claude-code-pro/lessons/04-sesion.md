@@ -13,8 +13,8 @@ objectives:
   - id: ccp-04-o4
     title: "Medir el pedido vago contra el pedido conducido: nota, revisión en verde, minutos y mensajes"
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/SwLStZ2KvIdcST5UsHT80i7xK0fXA2LMaaP-WREnuJSPU8xviIPopCELgwpB2tOr.Lr-WwLx5qFQzRz_S?pwd=DNlv8jYbWOxygoGiCAAAIAAAAO0o8R_TsGd4CJ6-E3Pm3oljtK13xLbyEaNIYhxaerhqpUemIsaM6ueJKZhol7CI0TAwMDAwNA"
+  passcode: "h9mU!4T."
 materials:
   - id: ccp-04-conector
     title: "Estudio de Video JMD · la dirección del conector para claude.ai: https://jmd-learn.online/estudio-video/mcp (cópiala en Personalizar → Conectores → Agregar → Agregar conector personalizado)"

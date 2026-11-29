@@ -8,6 +8,9 @@ objectives:
   - {id: rsg-02-o2, title: "Programar rivales con pathfinding en tu nivel con EasyStar.js"}
   - {id: rsg-02-o3, title: "Diseñar tu juego en Forja con sus 8 elementos y guardarlo en tu aula"}
   - {id: rsg-02-o4, title: "Reconocer qué framework trabaja en cada momento de tu juego (rayos X)"}
+recording:
+  url: "https://us06web.zoom.us/rec/share/DhARwyM4iD1xLT9rsM1Ent9SExbmqwTFBuamBV9F1fx1U2iP4gjoUVqmLEzySOWp.nlTttIt16phupDu_?pwd=DKCxaE-Su1i5eGix4wAAIAAAAL7tmHYZxUrxNKEyfy4NazfFuLLI3cAMIEUqUzLO5mMV7NBRUiHbw-qEq3sZCDQrvzAwMDAwNA"
+  passcode: "9N!Y&y8L"
 ---
 ## Clase 2 · Rivales que piensan: pathfinding
 

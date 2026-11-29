@@ -9,8 +9,8 @@ objectives:
   - {id: di-02-o3, title: "Dibujar el flujo lista → detalle → formulario y conectarlo en un prototipo navegable"}
   - {id: di-02-o4, title: "Probar el prototipo con tres personas, con una tarea y un cronómetro, y anotar dónde dudan"}
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/kY1gkWdtSC6rEPAz3hwvl6RtC-Abxdsis02KjQZeA4qOfu7oBVnGXhKgN6Wqa9Fo.VWMHeqcya7leQ7pt?pwd=DOXdu4CfGbs_gsvtLwAAIAAAAFmD0XnNT75nGDPtHN71O92oLZI2ATfNVTKGCvPV5nVQfO1wPEYGlC9MFuPifEhZtTAwMDAwNA"
+  passcode: "R^*Ea9f5"
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

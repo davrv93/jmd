@@ -11,8 +11,8 @@ objectives:
   - id: sc-02-o3
     title: Auditar las dependencias con npm audit y composer audit
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/C5HNVb2LqgpEtgCvlhYqkf3lQQSqhxZ20nfhSdVMNhvVEfmsFHOOoCz9lOX6L0Us.MXXFKRjmCUXL41SG?pwd=DCqgVfcX3jYHZ48UFQAAIAAAAMGkjW37hxmaKjSjh4hClN5Jzwt9vSx81fRqxlaaYC3gGFPxrnVxbZZCd1PefP76yDAwMDAwNA"
+  passcode: "aR+@Ls3n"
 materials:
   - id: sc-02-m1
     title: npm audit · revisar las dependencias de Node

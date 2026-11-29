@@ -8,6 +8,9 @@ objectives:
   - {id: as-01-o1, title: "Distinguir polaridad (positivo, neutro, negativo) de emociones (rueda de Plutchik)"}
   - {id: as-01-o2, title: "Leer indicadores, el árbol de emociones y los patrones de un conjunto de textos"}
   - {id: as-01-o3, title: "Convertir un resultado en una decisión concreta"}
+recording:
+  url: "https://us06web.zoom.us/rec/share/Ka7spsAxjFKUoG_s0Y_WlDoKeiOZnkYaqrOfVCbZ7hLbGk7GxHM_kSrW7wD5Ke5i.mDLsnMYKN4sa9Osw?pwd=DC911D4dAqEg_HCZ-gAAIAAAAP55HFCRi-CADBHrFNBIKlGGBiSn7a93r1DdvRPJc2m0kaliODw67-g7G8Xr5JoPwzAwMDAwNA"
+  passcode: "k!3l+0gn"
 cycle:
   - id: ver
     title: Ver la clase

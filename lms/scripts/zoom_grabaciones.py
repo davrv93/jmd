@@ -45,6 +45,7 @@ MANUALES = {
     "2026-11-17 19:16": "lc-01",   # «la sesión del día de hoy trata sobre el laboratorio del caos»
     "2026-11-22 19:28": "ipt-02",  # plugin editor .zip en DeepSeek Harness; bwb-02 lo dicta otra persona
     "2026-11-22 15:07": "qab-02",  # sesión de trabajo del Instituto QA (bot con avatar, ficha del fallo, oráculo): confirmada por el usuario como QA Bots sesión 2
+    "2026-11-23 22:17": "as-01",   # 29-11-2026: dudosa con oq2-01; la transcripción habla de sentimiento, opiniones y encuestas, nada de Qwen
 }
 
 

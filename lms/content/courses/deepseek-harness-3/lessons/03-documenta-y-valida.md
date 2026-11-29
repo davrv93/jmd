@@ -13,8 +13,8 @@ objectives:
   - id: dhc-03-o4
     title: Mantener la documentación al día comparando dos fotos (hashes.txt) tras un cambio y revisando solo los documentos afectados
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/NVa35pThtdtXSRwkEUvqk9rdsKG1JhIknIKIxXUblQD-Vi3QOukO6gx8jRbk9svZ.fTOPFmlL8tVqzrG0?pwd=DMmabqpJP8Lht8hicAAAIAAAALkb42CLWCNEcBm9yOZBCD5AZYMF3FtzLhYzxxRHWWbr1JH_wZrdHqR_jHwkokvL-DAwMDAwNA"
+  passcode: "3mU$BQM0"
 repo:
   url: https://github.com/deepseek-ai/deepseek-harness
   ref: master

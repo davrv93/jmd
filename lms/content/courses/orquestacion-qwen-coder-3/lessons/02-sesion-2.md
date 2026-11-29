@@ -11,7 +11,7 @@ objectives:
   - id: oq3-02-o3
     title: Levantar un motor local de más de 100 tok/s (Mac con MLX o Windows con llama.cpp) y conectarlo a la orquesta
 recording:
-  url: ""
+  url: "https://us06web.zoom.us/rec/share/i7eeJ7afihpMmfdKZH9u49jxs3aTVOSGOK5tr6DkXGJbTbpry3Wf7KDkuISk3sdh.bt5jMeakbeddS8qB?pwd=DH2gke2VvFlrGlA8LwAAIAAAALJGXQ8MI3u71bxp9F_0MJH1NquH9ZSVqxbojZH2Yrb3_6aV54Rbt-qZEidvwGH2hjAwMDAwNA"
   passcode: ""
 cycle:
   - id: ver

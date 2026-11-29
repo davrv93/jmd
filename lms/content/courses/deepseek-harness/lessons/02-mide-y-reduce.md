@@ -13,8 +13,8 @@ objectives:
   - id: dh-02-o4
     title: Acotar archivos, líneas por comando, alcance de búsqueda, resumen reutilizado y tareas por rol, y dejar un informe y una rutina reproducible
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/1MJsRjXeU77jxO2a2Z1FNr0h85p232rNrolNi_rVlmS8-lNy-hX5_IE-AOx_7o3N.kmVB5LvS85yrbMDd?pwd=DKhyn9Q45Feu1hIq3AAAIAAAAIm637p2YyAQWtQMxxbmKyN7dFoc6oCScMEXA1FIttGQEoImU3ZIEHJc0OdJRAAOiDAwMDAwNA"
+  passcode: "pn41tU^1"
 repo:
   url: https://github.com/davrv93/jmd
   ref: main
