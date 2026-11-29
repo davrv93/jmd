@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo se crea un MCP · Claude Code PRO</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %.
+     Arriba, la vía de 5 estaciones (y = 36; x = 70, 235, 400, 565, 730). Abajo, a la izquierda la descripción
+     (x 16–296) y a la derecha el código y la prueba (x 328–790). */
+  @media (max-width: 900px) { .teo-fig { overflow-x: clip; overflow-clip-margin: 8px; } }
+  .via { fill: none; stroke: var(--linea); stroke-width: 4; stroke-linecap: round; }
+  .est { fill: var(--papel); stroke: var(--tinta); stroke-width: 2.4; }
+  .etq { position: absolute; margin: 0; top: 10.5%; width: 17.5%; text-align: center; font: 700 1.3cqw/1.1 var(--mono);
+         letter-spacing: .06em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
+  .col { width: 35%; }
+  #fDesc .fila { display: grid; grid-template-columns: .8em minmax(0, 1fr); gap: .5em; align-items: baseline; }
+  #fDesc .fila + .fila { margin-top: .35em; }
+  #fDesc .m { width: .8em; height: .8em; border-radius: 2px; align-self: center; }
+  #fDesc .fila small { display: block; font: 700 .62em/1.1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+  #fDesc .fila b { font-weight: 650; }
+  #fDesc .t.mono, .h { hyphens: none; }
+  .m1, .h1 { background: var(--n-ev); } .m2, .h2 { background: var(--n-act); } .m3, .h3 { background: var(--n-cmd); }
+  .codigo { position: absolute; margin: 0; background: var(--papel); border: 1px solid var(--linea); border-radius: .5em; box-shadow: var(--sombra);
+            font: 500 1.42cqw/1.42 var(--mono); padding: .7em .85em; white-space: pre; color: var(--tinta); }
+  .codigo .c { color: var(--gris); }
+  .codigo .h { color: #16181D; border-radius: .2em; padding: 0 .15em; }
+  .codigo .l { display: inline-block; }
+  .insp { position: absolute; margin: 0; background: var(--papel2); border: 1px solid var(--linea); border-radius: .5em; box-shadow: var(--sombra);
+          font: 500 1.35cqw/1.45 var(--mono); color: var(--tinta); overflow: hidden; }
+  .insp .barra { display: flex; justify-content: space-between; gap: .8em; padding: .35em .75em; background: var(--papel3); font-weight: 700; }
+  .insp .barra span:last-child { color: var(--gris); font-weight: 500; }
+  .insp .cuerpo { padding: .45em .75em .55em; display: grid; gap: .15em; }
+  .insp .ok { color: var(--verde); font-weight: 700; }
+  #pSdk { white-space: nowrap; }
+  #nPedido { width: 74%; font-size: 1.95cqw; }
+  #nPedido .t { font-weight: 600; line-height: 1.35; hyphens: manual; }
+  #nPedido .sello { top: auto; bottom: -1em; right: 1.2em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">MCP · 2 de 3 · SDK oficiales y MCP Inspector</p>
+    <h1>Crear un MCP es, sobre todo, <em>describir bien</em> una herramienta</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Arriba, una vía con cinco estaciones: decide, describe, escribe, prueba y conecta. Abajo a la izquierda, la acción elegida: dar tres ideas de video para un rubro, y su descripción en tres partes de colores: el nombre ideas_de_video, qué hace y qué datos necesita, el rubro. A la derecha, el código real del estudio con un SDK oficial, donde esas tres partes aparecen resaltadas con los mismos colores; debajo, el MCP Inspector prueba la herramienta con el rubro panadería y responde tres ideas. Abajo a la izquierda, dónde se conecta. Al final, un pedido de ejemplo a Claude Code para que escriba el servidor por ti.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="via" class="via" d="M70 36 L730 36"/>
+        <circle id="e1" class="est" cx="70" cy="36" r="11"/>
+        <circle id="e2" class="est" cx="235" cy="36" r="11"/>
+        <circle id="e3" class="est" cx="400" cy="36" r="11"/>
+        <circle id="e4" class="est" cx="565" cy="36" r="11"/>
+        <circle id="e5" class="est" cx="730" cy="36" r="11"/>
+      </svg>
+      <p class="etq" id="l1" style="left:0%">1 · Decide</p>
+      <p class="etq" id="l2" style="left:20.6%">2 · Describe</p>
+      <p class="etq" id="l3" style="left:41.25%">3 · Escribe</p>
+      <p class="etq" id="l4" style="left:61.9%">4 · Prueba</p>
+      <p class="etq" id="l5" style="left:82.5%">5 · Conecta</p>
+
+      <div class="capa" id="cTodo">
+        <div class="nt act col" id="nAccion" data-r="-1" style="left:2%; top:20%"><span class="k">La acción</span><span class="t">Dar 3 ideas de video para un rubro</span></div>
+
+        <div class="nt ficha s col" id="fDesc" data-r=".8" style="left:2%; top:39%">
+          <span class="k">Su descripción</span>
+          <div class="fila" id="d1"><span class="m m1"></span><span><small>Nombre</small><b>ideas_de_video</b></span></div>
+          <div class="fila" id="d2"><span class="m m2"></span><span><small>Qué hace</small><b>Devuelve 3 ideas de video para un rubro</b></span></div>
+          <div class="fila" id="d3"><span class="m m3"></span><span><small>Qué datos necesita</small><b>El rubro: panadería, barbería…</b></span></div>
+        </div>
+
+        <div class="nt info col" id="nConecta" data-r="-.8" style="left:2%; top:78%"><span class="k">Conéctala</span><span class="t">Claude Code, Claude Desktop o claude.ai</span></div>
+
+        <pre class="codigo" id="codigo" style="left:41%; top:20%; width:57%"><span class="l">server.registerTool(</span>
+<span class="l">  <span class="h h1" id="h1">"ideas_de_video"</span>,</span>
+<span class="l">  {</span>
+<span class="l">    title: "Ideas de video",</span>
+<span class="l">    description:</span>
+<span class="l">      <span class="h h2" id="h2">"Devuelve 3 ideas de video para un rubro"</span>,</span>
+<span class="l">    inputSchema: <span class="h h3" id="h3">{ rubro: z.string() }</span>,</span>
+<span class="l">  },</span>
+<span class="l">  async ({ rubro }) =&gt; ({</span>
+<span class="l">    content: [{ type: "text", text: ideas(rubro) }],</span>
+<span class="l">  }),</span>
+<span class="l">);</span></pre>
+
+        <p class="pastilla" id="pSdk" style="left:49%; top:63.5%">SDK oficial · TypeScript o Python</p>
+
+        <div class="insp" id="insp" style="left:41%; top:74%; width:57%">
+          <div class="barra"><span>MCP Inspector</span><span>npx @modelcontextprotocol/inspector</span></div>
+          <div class="cuerpo">
+            <span>Herramienta: ideas_de_video</span>
+            <span>rubro = "panadería"</span>
+            <span class="ok" id="iOk">✓ Respondió: 3 ideas de video</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nt ficha s solo-anim" id="nPedido" data-r="-.6" style="left:13%; top:24%">
+        <span class="k">Tu pedido a Claude Code</span>
+        <span class="t">«Créame un servidor MCP en TypeScript con el SDK oficial. Que tenga una herramienta ver_citas: recibe una fecha y devuelve las citas de ese día de mi archivo agenda.csv. Pruébalo con el MCP Inspector y dime cómo conectarlo a Claude.»</span>
+        <span class="sello" id="sello">TÚ DESCRIBES</span>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Empieza por una acción</b><p>Primero decide qué debe poder hacer Claude con tu herramienta: una acción concreta, no un sistema entero. En el estudio, una de ellas es dar tres ideas de video para un rubro.</p></li>
+        <li><b>Descríbela como a una persona</b><p>Luego descríbela: un nombre corto, qué hace y qué datos necesita. Claude lee esa descripción para saber cuándo usar la herramienta, así que escríbela clara, como si se la explicaras a un ayudante nuevo.</p></li>
+        <li><b>Escríbela con un SDK oficial</b><p>La descripción se vuelve código con un SDK oficial de MCP, en TypeScript o Python (hay otros, como C#, Go o Java). Mira los colores: el nombre, lo que hace y los datos están ahí, casi igual.</p><p class="aparte">Es el servidor real del estudio (mcp.mjs), recortado. No lleva claves ni datos privados.</p></li>
+        <li><b>Pruébala con el MCP Inspector</b><p>Antes de conectarla, se prueba con el MCP Inspector, la herramienta oficial para probar servidores MCP. Eliges la herramienta, escribes «panadería» y ves qué responde, sin pasar por Claude.</p><p class="aparte">Se abre con npx @modelcontextprotocol/inspector. La tarjeta de la figura es un dibujo, no la pantalla real.</p></li>
+        <li><b>Conéctala</b><p>Al final se conecta. En tu computadora, a Claude Code o Claude Desktop; en internet, a claude.ai como un conector, igual que hiciste hoy. Dónde ponerla es la siguiente lámina.</p></li>
+        <li><b>No tienes que programarla tú</b><p>Claude Code puede escribir el servidor, probarlo y decirte cómo conectarlo. Tú pones lo que nadie más sabe: qué acción necesita tu negocio y qué datos usa. Un pedido claro, como este, basta para empezar.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Fuentes: Model Context Protocol (consultado el 28-11-2026), «SDKs» (SDK oficiales: TypeScript, Python, C#, Go, Rust, Ruby, Java y otros) y «MCP Inspector», modelcontextprotocol.io. Model Context Protocol, typescript-sdk, README (registerTool), GitHub. Código: JMD Learning (2026), Estudio de Video JMD, mcp.mjs, recortado.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var acento = TEO.color("--acento", "#9A4F08");
+
+  function estacion(tl, k, pos) { // enciende la estación k de la vía
+    tl.to("#e" + k, { fill: acento, stroke: acento, duration: .3 }, pos);
+    tl.to("#l" + k, { color: acento, duration: .3 }, "<");
+    tl.fromTo("#e" + k, { scale: 1 }, { scale: 1.35, duration: .15, yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, "<");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. decide la acción
+      TEO.trazar(tl, "#via", { duration: .8 });
+      tl.fromTo([".est", ".etq"], { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, stagger: .05 }, "-=.5");
+      estacion(tl, 1);
+      TEO.pegar(tl, "#nAccion", "+=.1");
+    },
+    function (tl) { // 2. descríbela
+      estacion(tl, 2);
+      TEO.pegar(tl, "#fDesc", "+=.05");
+      tl.fromTo(["#d1", "#d2", "#d3"], { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: .35, stagger: .45 }, "-=.2");
+    },
+    function (tl) { // 3. escríbela con un SDK: el código y los colores
+      estacion(tl, 3);
+      tl.fromTo("#codigo", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .4 }, "+=.05");
+      tl.fromTo("#codigo .l", { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: .2, stagger: .06 }, "-=.15");
+      ["#h1", "#h2", "#h3"].forEach(function (h, i) {
+        tl.fromTo(h, { backgroundColor: "rgba(0,0,0,0)", color: TEO.color("--tinta", "#16181D") }, { backgroundColor: getComputedStyle(TEO.$(".m" + (i + 1))).backgroundColor, color: "#16181D", duration: .3 }, i ? "+=.25" : "+=.2");
+        tl.fromTo("#d" + (i + 1), { x: 0 }, { x: 6, duration: .15, yoyo: true, repeat: 1 }, "<");
+      });
+      tl.fromTo("#pSdk", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "+=.1");
+    },
+    function (tl) { // 4. pruébala con el Inspector
+      estacion(tl, 4);
+      tl.fromTo("#insp", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .4 }, "+=.05");
+      tl.fromTo("#insp .cuerpo > span:not(.ok)", { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, stagger: .35 });
+      tl.fromTo("#iOk", { autoAlpha: 0, scale: 1.6, transformOrigin: "0% 50%" }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2)" }, "+=.35");
+    },
+    function (tl) { // 5. conéctala
+      estacion(tl, 5);
+      TEO.pegar(tl, "#nConecta", "+=.05");
+    },
+    function (tl) { // 6. Claude Code la escribe por ti
+      tl.to("#cTodo", { opacity: .12, duration: .4 });
+      tl.fromTo("#nPedido", { autoAlpha: 0, y: -26, scale: 1.16, rotation: -9.6 }, { autoAlpha: 1, y: 0, scale: 1, rotation: -.6, duration: .6, ease: "back.out(1.8)" }, "-=.1");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.4");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(["#nPedido", "#sello"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>
