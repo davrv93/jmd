@@ -1,0 +1,20 @@
+id: 01-avisos-en-la-app
+titulo: "Que los bots avisen dentro de Tienda Sol"
+fase: experimentacion
+paso: reparar
+duracion_min: 35
+lo_logre: true
+evidencia: ninguna
+umbral_pct: 70
+compuerta: lo_logre
+comandos:
+  - titulo: "1 · Pídele a Claude el centro de avisos en la app"
+    cmd: "En qa-taller-kit/app agrega un centro de avisos a Tienda Sol. En servidor.mjs: POST /api/avisos (recibe tipo: fallo u optimizacion; gravedad: bloquea o lento; que, donde, evidencia, prueba y sugerencia), GET /api/avisos (solo los abiertos, y los iguales agrupados en uno con contador) y POST /api/avisos/:id/cerrar. Guárdalos en app/datos/avisos.json. En la web, una campana con contador en la cabecera: los avisos que bloquean ventas salen además como tarjeta al frente; los lentos, solo en la campana. Cada aviso muestra qué pasó en palabras del negocio, dónde, la evidencia y un botón «Ver cómo corregir» con la sugerencia. No toques la lógica de ventas."
+  - titulo: "2 · Pídele que los bots publiquen sus hallazgos (fallos y lentitud)"
+    cmd: "En qa-taller-kit/bots/bots.mjs, cada vez que un bot registre un fallo, envíalo también a POST {BASE_URL}/api/avisos con tipo fallo, gravedad bloquea, la regla rota en palabras del negocio, la pantalla y el paso, la captura y la spec que lo reproduce. Además, mide con Playwright cuánto tarda cada pantalla en mostrar su contenido principal (LCP con PerformanceObserver). Si pasa de 2,5 s, publica un aviso tipo optimizacion, gravedad lento, con la medida y la causa probable: los recursos más pesados y las peticiones repetidas a la API."
+  - titulo: "3 · Levanta tu Tienda Sol local (con sus defectos)"
+    cmd: "cd qa-taller-kit && node app/servidor.mjs --modo=prueba"
+  - titulo: "4 · Suelta los bots contra tu tienda (otra terminal) y mira la campana"
+    cmd: "cd qa-taller-kit && BASE_URL=http://127.0.0.1:3000 node bots/bots.mjs"
+  - titulo: "5 · Corrige desde el aviso con Claude"
+    cmd: "Lee los avisos abiertos de GET http://127.0.0.1:3000/api/avisos. Toma el más grave: reprodúcelo con su spec, corrige la app (no la prueba) y corre toda la suite. Si queda en verde, ciérralo con POST /api/avisos/:id/cerrar. Para un aviso de optimización, mide antes y después y ponlo en la descripción. Muéstrame el diff antes de hacer commit."

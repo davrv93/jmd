@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un buen aviso dice qué hacer (Google SRE)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  .capa { position: absolute; inset: 0; pointer-events: none; }
+  .aviso { position: absolute; left: 8%; top: 24%; width: 52%; background: #FFFCF4; color: #16181D; border: 1px solid rgba(0,0,0,.18); border-left: .45em solid #B3261E; border-radius: .5em; box-shadow: var(--sombra); padding: .7em .9em; font-size: max(9px, 1.6cqw); line-height: 1.3; }
+  .aviso > div { margin: 0 0 .45em; }
+  .aviso .grav { display: inline-block; font: 800 .78em/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #B3261E; border-radius: 999px; padding: .3em .7em; }
+  .aviso .q { font-weight: 750; font-size: 1.12em; }
+  .aviso .d, .aviso .e { font: 600 .82em/1.35 var(--mono); color: #3a3d44; }
+  .aviso .h { display: flex; gap: .6em; flex-wrap: wrap; margin: .2em 0 0; position: relative; }
+  .aviso .b1 { position: relative; background: #16181D; color: #fff; border-radius: .4em; padding: .35em .8em; font-weight: 750; }
+  .aviso .b2 { border: 1px solid rgba(0,0,0,.25); border-radius: .4em; padding: .35em .8em; font-weight: 600; }
+  .aviso .sello { color: #1E7B45; border-color: #1E7B45; }
+  .halo { position: absolute; inset: -4px; border: 2px solid var(--acento); border-radius: .5em; opacity: 0; pointer-events: none; }
+  #badge text { fill: #fff; font: 800 13px var(--mono); }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 3 de 3 · El aviso en la app</p>
+    <h1>Un buen aviso dice <em>qué hacer</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una ventana de la app Tienda Sol, pantalla Caja, con una campana arriba y una tarjeta de aviso. La tarjeta tiene cinco partes: la gravedad («Bloquea ventas»), qué pasó en palabras del negocio, dónde y cuándo, la evidencia (captura y prueba) y un botón principal «Ver cómo corregir». A la derecha, la regla de Google SRE: cada aviso debe poder accionarse, y cómo agrupar avisos repetidos para no cansar.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="win" class="trazo" x="24" y="36" width="490" height="440" rx="16"/>
+        <path id="barra" class="trazo fino" d="M24 92 L514 92"/>
+        <text id="rWin" class="rot fuerte" x="48" y="70">TIENDA SOL · CAJA</text>
+        <g id="campana">
+          <path class="trazo" d="M454 76 C454 60 462 52 472 52 C482 52 490 60 490 76 L494 82 L450 82 Z M466 86 C466 90 478 90 478 86"/>
+        </g>
+        <g id="badge" class="solo-anim"><circle cx="494" cy="54" r="12" style="fill:#B3261E"/><text id="nBadge" x="494" y="59" text-anchor="middle">1</text></g>
+      </svg>
+
+      <p class="cita" id="cita" style="left:66%; top:6%; width:32%">«Cada aviso debe poder accionarse.»<small>Ewaschuk (2016) · Google SRE</small></p>
+
+      <div class="aviso" id="aviso">
+        <div class="p1"><span class="grav" id="grav">Bloquea ventas</span></div>
+        <div class="q p1">Se aceptó un pago menor al total</div>
+        <div class="d p1">Caja → Cobrar · paso 4 de 5 · bot Rosa · 15:42</div>
+        <div class="e p2">Evidencia: captura · reproducir-a3f.spec.ts (en rojo)</div>
+        <div class="h p2"><span class="b1">Ver cómo corregir<span class="halo solo-anim" id="halo"></span></span><span class="b2">Marcar como conocido</span></div>
+        <span class="sello solo-anim" id="sello">RESUELTO</span>
+      </div>
+
+      <div class="nt hot solo-anim" id="nFat" data-r="1.6" style="left:66%; top:36%; width:31%">
+        <span class="k">Para no cansar</span>
+        <span class="t">12 hallazgos iguales = 1 aviso con contador ×12</span>
+      </div>
+      <div class="nt info solo-anim" id="nGrav" data-r="-1.4" style="left:66%; top:62%; width:31%">
+        <span class="k">No todo interrumpe</span>
+        <span class="t">Rojo: al frente · Ámbar (lento): solo la campana</span>
+      </div>
+
+      <p class="pastilla solo-anim" id="narra" style="left:3%; top:91%; width:64%"><span class="capas">
+        <span>El bot publica el hallazgo en /api/avisos</span>
+        <span>La app consulta y suena la campana</span>
+        <span>«Ver cómo corregir»: la IA propone</span>
+        <span>Apruebas; el bot repite en verde</span>
+        <span>El aviso se cierra solo</span>
+      </span></p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>La regla de Google SRE</b><p>El equipo que cuida los servicios de Google tiene una regla para sus alertas: cada aviso debe poder accionarse. Si quien lo recibe no puede hacer nada con él, no es un aviso: es ruido. Vale igual para la campana de tu app.</p></li>
+        <li><b>Qué pasó y dónde</b><p>Primero, qué pasó en palabras del negocio («se aceptó un pago menor al total»), no del código. Después, dónde y cuándo: pantalla, paso, bot y hora, para que cualquiera lo pueda repetir.</p></li>
+        <li><b>Evidencia y qué hacer</b><p>La evidencia queda a un clic: la captura y la prueba que lo repite. El botón principal dice qué hacer: abrir la corrección que propone la IA. Sin ese botón, el aviso solo asusta.</p></li>
+        <li><b>Gravedad y cansancio</b><p>No todo interrumpe. Lo que bloquea ventas sale en rojo y al frente; lo lento va solo a la campana. Doce hallazgos iguales se agrupan en un aviso con contador.</p><p class="aparte">El mismo capítulo lo dice así: solo se puede reaccionar con urgencia unas pocas veces al día antes de cansarse.</p></li>
+        <li><b>Lo que armamos hoy</b><p>El bot publica el hallazgo en la API de Tienda Sol, la app lo muestra en la campana y tú corriges con la IA. Cuando el bot repite el viaje en verde, el aviso se cierra solo.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Ewaschuk, R. (2016). Monitoring Distributed Systems. En B. Beyer, C. Jones, J. Petoff y N. R. Murphy (eds.), <i>Site Reliability Engineering</i>, cap. 6. O’Reilly.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, narra = [], pulso = null, cuenta = { n: 1 };
+
+  function decir(tl, k) {
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 }, "+=.9");
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+  }
+
+  TEO.escena([
+    function (tl) { // 1. la regla y la ventana
+      TEO.trazar(tl, ["#win", "#barra"], { duration: .9 });
+      tl.from(["#rWin", "#campana"], { autoAlpha: 0, duration: .4 }, "-=.3");
+      tl.from(TEO.palabras($("#cita")), { autoAlpha: 0, y: 12, duration: .4, stagger: .08 });
+      tl.from("#cita small", { autoAlpha: 0, duration: .4 });
+    },
+    function (tl) { // 2. llega el aviso: gravedad, qué pasó y dónde
+      tl.fromTo("#badge", { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.5)" });
+      tl.fromTo("#aviso", { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, duration: .5, ease: "power2.out" });
+      tl.fromTo("#aviso .p1", { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: .35, stagger: .25 });
+    },
+    function (tl) { // 3. evidencia y botón
+      tl.fromTo("#aviso .p2", { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: .35, stagger: .3 });
+    },
+    function (tl) { // 4. gravedad y agrupación
+      TEO.pegar(tl, "#nGrav");
+      TEO.pegar(tl, "#nFat", "+=.2");
+      tl.to(cuenta, { n: 12, duration: 1.2, ease: "power1.in", onUpdate: function () { $("#nBadge").textContent = Math.round(cuenta.n); } });
+    },
+    function (tl) { // 5. el flujo de hoy y el aviso resuelto
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 });
+      decir(tl, 0); decir(tl, 1); decir(tl, 2); decir(tl, 3); decir(tl, 4);
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "<");
+      tl.to("#badge", { autoAlpha: 0, scale: 0, duration: .3, transformOrigin: "50% 50%" }, "<+.2");
+    }
+  ], {
+    preparar: function () {
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set(["#narra", "#badge", "#aviso", "#aviso .p1", "#aviso .p2", "#sello"], { autoAlpha: 0 });
+      pulso = gsap.fromTo("#halo", { scale: 1, autoAlpha: .9 }, { scale: 1.15, autoAlpha: 0, duration: 1.1, repeat: -1, ease: "power1.out", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 2 && !TEO.quieto) pulso.play(0);
+      else { pulso.pause(); gsap.set("#halo", { autoAlpha: 0 }); }
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>
