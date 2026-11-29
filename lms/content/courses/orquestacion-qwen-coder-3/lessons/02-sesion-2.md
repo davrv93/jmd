@@ -5,48 +5,53 @@ starts_at: 2026-11-29T08:00:00-05:00
 published: true
 objectives:
   - id: oq3-02-o1
-    title: Explicar cómo un oráculo oculto atrapa errores que los ejemplos no cubren
+    title: Explicar por qué un modelo local tiene un techo de velocidad y cómo la decodificación especulativa lo supera sin cambiar la salida
   - id: oq3-02-o2
-    title: Diseñar reparaciones baratas y sin ciclos, con parches y un solo escalado
+    title: Hacer que un modelo con otro tokenizador sirva de borrador mediante un puente de texto
   - id: oq3-02-o3
-    title: Leer las métricas de corridas reales y elegir qué mejora aplicar a tu proyecto
+    title: Levantar un motor local de más de 100 tok/s (Mac con MLX o Windows con llama.cpp) y conectarlo a la orquesta
 recording:
   url: ""
   passcode: ""
 cycle:
   - id: ver
-    title: El proyecto de hoy
+    title: La meta de hoy
     tool: zoom
     phase: experiencia
     description: Sigue la sesión por Zoom.
     check: Estás en la clase
   - id: entender
-    title: Cómo se verificó, se reparó y se aceleró
+    title: Techo, diccionarios y el puente de texto
     tool: zoom
     phase: conceptualizacion
-    description: El oráculo oculto, los parches, el escalado sin ciclos, la decodificación especulativa y las reglas que se aprenden solas.
-    check: Sabes qué resuelve cada mejora
+    description: Por qué un 7b no pasa de unos 63 tok/s escribiendo de uno en uno, por qué dos modelos necesitan el mismo diccionario y cómo el texto hace de puente.
+    check: Sabes explicar por qué la salida no cambia
   - id: practicar
-    title: ¿Qué mejora lo arregló?
+    title: La orquesta en vivo
     tool: zoom
     phase: experimentacion
-    description: Empareja siete problemas reales con la mejora que los resolvió.
-    check: Acertaste al menos 5 de 7
+    description: La orquesta de la sesión 1 con el motor especulativo del 7b, mirando tok/s, aceptación y el oráculo.
+    check: Sabes leer la línea del motor
   - id: reflexionar
-    title: Cinco corridas, una tabla
+    title: Caso de estudio
     tool: zoom
     phase: reflexion
-    description: Lee con el grupo los tiempos, las reparaciones y las observaciones de cada corrida.
-    check: Sabes por qué bajó de 595 a 155 segundos sin perder calidad
+    description: De 595 segundos con el 14b en Ollama al 7b especulativo, decisión por decisión.
+    check: Sabes qué mejora copiarías primero
   - id: llevar
-    title: Llévalo a tu proyecto
+    title: Llévalo a tu máquina
     tool: zoom
     phase: reflexion
-    description: Las siete piezas que puedes copiar en tu propia orquesta.
-    check: Elegiste por cuál empezar
+    description: El motor en Mac (MLX) o en Windows (llama.cpp) y la tarea de medir tus propios tok/s.
+    check: Levantaste el motor en tu equipo
 ---
 ## Sesión 2 · Un proyecto real orquestado de punta a punta: oráculo oculto, escalado sin ciclos y métricas
 
 **Domingo 29 de noviembre, 8:00 a. m. – 9:15 a. m. (hora de Lima).** En vivo por Zoom.
 
-La sesión se sigue en el **modo LIVE** de esta lección: 9 escenas, del proyecto real al oráculo, las reparaciones sin ciclos, la velocidad, las reglas aprendidas y la tabla de corridas.
+En la sesión 1 la orquesta funcionó a unos 30 tok/s con el 14b. Hoy la llevamos a **más de 100 tok/s** con Qwen-Coder 7b, sin cambiar una letra de lo que escribe: adivinar y confirmar (decodificación especulativa), un puente de texto entre modelos con distinto tokenizador y reglas de forma para que el 7b no falle por sintaxis.
+
+La sesión se sigue en el **modo LIVE** de esta lección. Después de clase:
+
+- **Guía para replicarlo** en Mac (MLX) y en Windows (llama.cpp): en los recursos de la lección.
+- **Tarea:** levanta el motor en tu equipo y trae tres números: tok/s sin especular, tok/s con especulación y aceptación.
