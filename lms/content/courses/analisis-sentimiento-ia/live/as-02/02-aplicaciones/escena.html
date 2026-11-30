@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplicaciones · Análisis de sentimiento con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/as.css">
+<style>
+  .ap-aviso { display: flex; gap: .6em; align-items: flex-start; background: var(--gold-bg); color: var(--gold); border-radius: .7em; padding: .55em .8em; font-size: .78em; font-weight: 600; }
+  .ap-aviso svg { flex: none; margin-top: .1em; }
+  .ap-tabs { display: flex; gap: .4em; flex-wrap: wrap; }
+  .ap-tab { font: inherit; font-size: .8em; font-weight: 700; border: 1px solid var(--line2); background: var(--s1); color: var(--fg); border-radius: .7em; padding: .5em .85em; cursor: pointer; display: inline-flex; align-items: center; gap: .45em; }
+  .ap-tab .num { font: 700 .85em var(--mono); color: var(--muted); }
+  .ap-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .ap-tab[aria-selected="true"] .num { color: inherit; opacity: .8; }
+  .ap-tab:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+  .ap-lunes { display: flex; gap: .6em; align-items: flex-start; background: var(--accent-bg); border-radius: .7em; padding: .6em .85em; font-size: .82em; }
+  .ap-lunes svg { flex: none; color: var(--accent); margin-top: .1em; }
+  .ap-lunes b { color: var(--accent); }
+  .ap-formula { font: 700 .95em var(--mono); background: var(--s2); border-radius: .6em; padding: .55em .8em; overflow-x: auto; white-space: nowrap; }
+  .ap-formula .k { color: var(--accent); }
+  .ap-pila { display: flex; height: 2.1em; border-radius: .55em; overflow: hidden; font: 700 .72em var(--mono); }
+  .ap-pila i { display: flex; align-items: center; justify-content: center; color: #fff; font-style: normal; min-width: 0; overflow: hidden; white-space: nowrap; transition: flex-grow .6s ease; }
+  .ap-ley { display: flex; flex-wrap: wrap; gap: .3em 1em; font-size: .72em; color: var(--muted); }
+  .ap-ley span { display: inline-flex; align-items: center; gap: .35em; }
+  .ap-ley i { width: .8em; height: .8em; border-radius: .2em; display: inline-block; }
+  .ap-canales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
+  .ap-canal { background: var(--s2); border-radius: .7em; padding: .55em .7em; display: flex; flex-direction: column; gap: .15em; }
+  .ap-canal small { font: 700 .62em var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .ap-canal b { font-size: 1.35em; font-variant-numeric: tabular-nums; }
+  .ap-canal span { font-size: .7em; color: var(--muted); }
+  .ap-asp { display: flex; flex-direction: column; gap: .55em; }
+  .ap-fila { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.6em; gap: .6em; align-items: center; font-size: .8em; }
+  .ap-fila .nom b { display: block; }
+  .ap-fila .nom small { color: var(--muted); font-size: .85em; }
+  .ap-div { position: relative; height: 1.6em; background: var(--s2); border-radius: .4em; }
+  .ap-div .cero { position: absolute; left: 50%; top: -.2em; bottom: -.2em; width: 1px; background: var(--line2); }
+  .ap-div .bar { position: absolute; top: .25em; bottom: .25em; border-radius: .25em; transition: all .6s ease; }
+  .ap-div .prom { position: absolute; top: -.35em; bottom: -.35em; width: 0; border-left: 2px dashed var(--fg); opacity: .75; }
+  .ap-fila .val { font: 700 .95em var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .ap-eje { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.6em; gap: .6em; font: 600 .66em var(--mono); color: var(--muted); }
+  .ap-eje div { display: flex; justify-content: space-between; }
+  .ap-miente { border-left: 4px solid var(--bad); background: var(--bad-bg); border-radius: .6em; padding: .55em .8em; font-size: .82em; }
+  .ap-calor-wrap { overflow-x: auto; }
+  .ap-calor { width: 100%; min-width: 22em; border-collapse: separate; border-spacing: 3px; font-size: .74em; }
+  .ap-calor th { font-weight: 700; color: var(--muted); padding: .25em .35em; text-align: center; }
+  .ap-calor th:first-child { text-align: left; }
+  .ap-calor td { text-align: center; border-radius: .35em; padding: .55em .2em; font: 700 .95em var(--mono); color: var(--fg); background: var(--s2); }
+  .ap-calor td.pico { outline: 3px solid var(--fg); outline-offset: -3px; }
+  .ap-sel { display: flex; gap: .35em; flex-wrap: wrap; }
+  .ap-et { display: flex; flex-direction: column; gap: .55em; }
+  .ap-item { background: var(--s2); border-radius: .7em; padding: .6em .75em; display: flex; flex-direction: column; gap: .45em; border-left: 4px solid transparent; }
+  .ap-item p { margin: 0; font-size: .84em; }
+  .ap-item .bot { display: flex; gap: .35em; flex-wrap: wrap; align-items: center; }
+  .ap-item .bot .btn[aria-pressed="true"].pos { background: var(--ok); color: var(--s1); border-color: transparent; }
+  .ap-item .bot .btn[aria-pressed="true"].neu { background: var(--muted); color: var(--s1); border-color: transparent; }
+  .ap-item .bot .btn[aria-pressed="true"].neg { background: var(--bad); color: var(--s1); border-color: transparent; }
+  .ap-item .ia { font: 600 .7em var(--mono); color: var(--muted); margin-left: auto; }
+  .ap-item.acuerdo { border-left-color: var(--ok); }
+  .ap-item.desacuerdo { border-left-color: var(--bad); }
+  .ap-matriz { border-collapse: separate; border-spacing: 3px; font-size: .74em; }
+  .ap-matriz th { color: var(--muted); font-weight: 700; padding: .2em .45em; text-align: center; }
+  .ap-matriz td { text-align: center; font: 700 1em var(--mono); padding: .45em .7em; border-radius: .35em; background: var(--s2); }
+  .ap-matriz td.diag { background: var(--ok-bg); color: var(--ok); }
+  .ap-kappa { font-size: .86em; background: var(--s2); border-radius: .6em; padding: .6em .8em; }
+  .ap-tabla-wrap { max-height: 22em; overflow: auto; border: 1px solid var(--line); border-radius: .6em; }
+  .ap-tabla { width: 100%; border-collapse: collapse; font-size: .72em; }
+  .ap-tabla th, .ap-tabla td { padding: .35em .5em; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .ap-tabla th { position: sticky; top: 0; background: var(--s1); color: var(--muted); }
+  .ap-tabla td.n { font-family: var(--mono); text-align: center; }
+  .ap-lista { display: flex; flex-direction: column; gap: .3em; font-size: .76em; }
+  .ap-lista div { background: var(--s2); border-radius: .5em; padding: .35em .6em; border-left: 3px solid var(--c, var(--muted)); }
+  .ap-lista small { color: var(--muted); font-family: var(--mono); margin-left: .4em; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    .ap-canales { grid-template-columns: minmax(0, 1fr); }
+    .ap-fila { grid-template-columns: minmax(0, 1fr) 3em; gap: .25em .5em; }
+    .ap-fila .nom { grid-column: 1 / -1; display: flex; gap: .5em; align-items: baseline; flex-wrap: wrap; }
+    .ap-fila .nom b { display: inline; }
+    .ap-eje { grid-template-columns: minmax(0, 1fr) 3em; gap: .5em; }
+    .ap-eje > span:first-child { display: none; }
+    .ap-tab { font-size: .74em; padding: .45em .65em; }
+    .ap-tabla .col-canal, .ap-tabla .col-dia { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Aplicaciones · 25 minutos</p>
+  <h1>La encuesta de un negocio, <em>de punta a punta</em></h1>
+  <p class="es-sub">Una botica de Lima preguntó a sus clientes «¿nos recomendarías?» y les pidió un comentario. Con esas 60 respuestas calculas el NPS, el sentimiento por tema, buscas el patrón escondido y compruebas si la IA etiqueta como tú.</p>
+  <div class="ap-aviso" role="note">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>
+    <span id="avisoTxt">Datos sintéticos: las 60 respuestas las generó la clase con reglas fijas. La botica no existe y ninguna persona real escribió estos comentarios.</span>
+  </div>
+
+  <div class="ap-tabs" role="tablist" aria-label="Pasos del análisis" id="tabs">
+    <button type="button" class="ap-tab" role="tab" id="t-nps" aria-controls="p-nps" aria-selected="true"><span class="num">1</span>NPS</button>
+    <button type="button" class="ap-tab" role="tab" id="t-asp" aria-controls="p-asp" aria-selected="false" tabindex="-1"><span class="num">2</span>Sentimiento por aspecto</button>
+    <button type="button" class="ap-tab" role="tab" id="t-pat" aria-controls="p-pat" aria-selected="false" tabindex="-1"><span class="num">3</span>Patrones</button>
+    <button type="button" class="ap-tab" role="tab" id="t-tu" aria-controls="p-tu" aria-selected="false" tabindex="-1"><span class="num">4</span>Tú vs la IA</button>
+    <button type="button" class="ap-tab" role="tab" id="t-dat" aria-controls="p-dat" aria-selected="false" tabindex="-1"><span class="num">5</span>Tus datos</button>
+  </div>
+
+  <!-- 1 · NPS -->
+  <section class="es-panel" role="tabpanel" id="p-nps" aria-labelledby="t-nps">
+    <h2>NPS: ¿cuántos te recomiendan y cuántos te critican?</h2>
+    <p class="es-nota-al-pie">Pregunta: «Del 0 al 10, ¿qué tan probable es que recomiendes la botica a un amigo?» · 9 y 10 = promotores · 7 y 8 = pasivos · 0 a 6 = detractores.</p>
+    <div class="as-kpis" id="npsKpis"></div>
+    <div class="ap-pila" id="npsPila" aria-hidden="true"></div>
+    <div class="ap-ley"><span><i style="background:var(--bad)"></i>detractores (0–6)</span><span><i style="background:var(--muted)"></i>pasivos (7–8)</span><span><i style="background:var(--ok)"></i>promotores (9–10)</span></div>
+    <div class="ap-formula" id="npsFormula"></div>
+    <h2>El mismo NPS, por canal</h2>
+    <div class="ap-canales" id="npsCanales"></div>
+    <p class="es-nota-al-pie" id="npsNota"></p>
+    <details>
+      <summary class="btn chico" style="width:max-content">Ver las 60 respuestas</summary>
+      <div class="ap-tabla-wrap" style="margin-top:.6em"><table class="ap-tabla" id="tabla"></table></div>
+    </details>
+    <div class="ap-lunes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span><b>Qué aplicar el lunes:</b> agrega a tu ticket, a tu WhatsApp o a tu formulario la pregunta del 0 al 10 con un campo de comentario, y anota el canal: sin canal no puedes partir el NPS.</span></div>
+  </section>
+
+  <!-- 2 · Aspectos -->
+  <section class="es-panel" role="tabpanel" id="p-asp" aria-labelledby="t-asp" hidden>
+    <h2>Sentimiento por aspecto: de qué hablan bien y de qué mal</h2>
+    <p class="es-nota-al-pie">Cada comentario se parte en frases. Si una frase nombra un tema (por ejemplo «delivery», «pedido» o «llegó» → entrega), el motor de sentimiento de la clase decide si esa frase es positiva, neutra o negativa. El balance va de −100 (todo negativo) a +100 (todo positivo).</p>
+    <div class="ap-asp" id="aspBarras"></div>
+    <div class="ap-ley"><span><i style="background:var(--ok)"></i>balance positivo</span><span><i style="background:var(--bad)"></i>balance negativo</span><span><i style="border:2px dashed var(--fg);width:0;height:.9em;border-radius:0"></i>promedio global de todos los comentarios</span></div>
+    <div class="ap-miente" id="aspMiente"></div>
+    <details>
+      <summary class="btn chico" style="width:max-content">Ver qué palabras activan cada aspecto</summary>
+      <ul class="explica" id="aspClaves" style="margin-top:.6em"></ul>
+    </details>
+    <div class="ap-lunes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span><b>Qué aplicar el lunes:</b> deja de reportar «el sentimiento general» en tu reunión; muestra una barra por tema y empieza por el tema con peor balance, aunque el promedio se vea bien.</span></div>
+  </section>
+
+  <!-- 3 · Patrones -->
+  <section class="es-panel" role="tabpanel" id="p-pat" aria-labelledby="t-pat" hidden>
+    <div class="es-fila" style="justify-content:space-between">
+      <h2>Patrones: dónde y cuándo se juntan las quejas</h2>
+      <div class="ap-sel" role="group" aria-label="Columnas del mapa">
+        <button type="button" class="btn chico pri" data-eje="dia" aria-pressed="true">Por día de la semana</button>
+        <button type="button" class="btn chico" data-eje="canal" aria-pressed="false">Por canal</button>
+      </div>
+    </div>
+    <p class="es-nota-al-pie">Cada casilla cuenta las frases <b>negativas</b> de ese aspecto en ese día o canal. Más rojo = más quejas. El borde marca la casilla con más quejas.</p>
+    <div class="ap-calor-wrap"><table class="ap-calor" id="calor"></table></div>
+    <div class="as-alerta" id="patAlerta" role="status"></div>
+    <div class="ap-lista" id="patEjemplos"></div>
+    <div class="ap-lunes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span><b>Qué aplicar el lunes:</b> cruza tus quejas por día y por canal antes de culpar a alguien; si el pico cae en fin de semana, revisa cuántos repartidores tienes esos días, no la amabilidad de la caja.</span></div>
+  </section>
+
+  <!-- 4 · Tú vs la IA -->
+  <section class="es-panel" role="tabpanel" id="p-tu" aria-labelledby="t-tu" hidden>
+    <div class="es-fila" style="justify-content:space-between">
+      <h2>Tú vs la IA: etiqueta 10 comentarios</h2>
+      <span class="chk" id="tuCuenta">0 de 10</span>
+    </div>
+    <p class="es-nota-al-pie">Lee cada comentario y elige positivo, neutro o negativo según tu criterio. Al terminar ves la etiqueta del motor y cuánto coinciden, con el kappa de Cohen.</p>
+    <div class="ap-et" id="tuLista"></div>
+    <div class="es-fila"><button type="button" class="btn chico" id="tuBorrar">Empezar de nuevo</button></div>
+    <div id="tuRes" hidden class="es-col">
+      <div class="as-kpis" id="tuKpis"></div>
+      <div class="es-2">
+        <div class="es-col">
+          <h2>Tabla de coincidencias</h2>
+          <div style="overflow-x:auto"><table class="ap-matriz" id="tuMatriz"></table></div>
+          <p class="es-nota-al-pie">Filas: tus etiquetas · columnas: las del motor · en verde, donde coinciden.</p>
+        </div>
+        <div class="es-col">
+          <h2>La cuenta</h2>
+          <div class="ap-formula" id="tuFormula" style="white-space:normal"></div>
+          <p class="ap-kappa" id="tuFrase"></p>
+        </div>
+      </div>
+    </div>
+    <div class="ap-lunes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span><b>Qué aplicar el lunes:</b> antes de confiar en un tablero automático, etiqueta tú 30 o 50 comentarios de tu negocio y calcula el kappa; si baja de 0,6, revisa las reglas o el pedido a la IA antes de decidir con esos números.</span></div>
+  </section>
+
+  <!-- 5 · Tus datos -->
+  <section class="es-panel" role="tabpanel" id="p-dat" aria-labelledby="t-dat" hidden>
+    <h2>Tus datos: pega tus comentarios</h2>
+    <label>Un comentario por línea (hasta 300). Se analizan aquí mismo, en tu navegador: no salen de esta página.
+      <textarea id="datTexto" rows="7" maxlength="40000" placeholder="El delivery llegó tarde otra vez.&#10;La atención en caja fue muy amable.&#10;Está más caro que en la otra botica.&#10;No tenían el jarabe que buscaba."></textarea></label>
+    <div class="es-fila">
+      <button type="button" class="btn pri" id="datAnalizar">Ver mis barras por aspecto</button>
+      <button type="button" class="btn chico" id="datEjemplo">Pegar un ejemplo</button>
+    </div>
+    <p class="estado" id="datEstado" role="status" aria-live="polite"></p>
+    <div id="datRes" hidden class="es-col">
+      <div class="ap-asp" id="datBarras"></div>
+      <div class="ap-miente" id="datMiente"></div>
+      <details>
+        <summary class="btn chico" style="width:max-content">Ver cada comentario con su etiqueta</summary>
+        <div class="ap-lista" id="datLista" style="margin-top:.6em"></div>
+      </details>
+    </div>
+    <div class="ap-lunes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span><b>Qué aplicar el lunes:</b> copia los últimos comentarios de tus reseñas o de tu WhatsApp de ventas, pégalos aquí y lleva a tu equipo el tema con peor balance como la primera tarea de la semana.</span></div>
+  </section>
+
+  <p class="as-pie">Motor: el léxico de sentimiento de la clase (el mismo del laboratorio de la sesión 1), aplicado frase por frase. Es una estimación por reglas, sin IA externa: rápida y explicable, pero no entiende el sarcasmo.</p>
+</main>
+<script src="../../comun/datos-sentimiento.js"></script>
+<script src="../../comun/as.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var h = AS.h;
+  var POL = { pos: "positivo", neu: "neutro", neg: "negativo" };
+  var COL = { pos: "var(--ok)", neu: "var(--muted)", neg: "var(--bad)" };
+
+  // ---------- aspectos: palabras clave (sin tildes, por raíz) ----------
+  var ASPECTOS = [
+    { id: "precio", n: "Precio", k: ["precio", "caro", "cara", "barat", "cobr", "costo", "descuento", "oferta", "pague", "vuelto", "soles"] },
+    { id: "atencion", n: "Atención", k: ["atencion", "atend", "amable", "trato", "senorita", "vendedor", "quimico", "farmaceut", "contest", "respond", "cajer"] },
+    { id: "entrega", n: "Entrega", k: ["delivery", "entreg", "pedido", "llego", "llegaron", "motorizado", "repartidor", "demor", "envio", "trajeron"] },
+    { id: "stock", n: "Stock", k: ["stock", "habia", "falta", "agot", "acab", "encontre", "tenian", "receta", "marca", "disponib"] }
+  ];
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function aspectosDe(frase) {
+    var nt = " " + norm(frase).replace(/[^a-z0-9ñ ]/g, " ") + " ";
+    return ASPECTOS.filter(function (a) { return a.k.some(function (k) { return nt.indexOf(" " + k) >= 0; }); }).map(function (a) { return a.id; });
+  }
+  function frases(t) {
+    return String(t).split(/[.;!?]+|,\s*(?=pero\b|aunque\b)|\s(?=pero\b)/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 2; });
+  }
+  // Analiza un comentario: polaridad global + una lista de {aspecto, polaridad} por frase.
+  function analizarTexto(t) {
+    var menc = [];
+    frases(t).forEach(function (f) {
+      var as = aspectosDe(f); if (!as.length) return;
+      var p = AS.lexico(f).p;
+      as.forEach(function (a) { menc.push({ a: a, p: p, f: f }); });
+    });
+    return { p: AS.lexico(t).p, m: menc };
+  }
+  function valor(p) { return p === "pos" ? 1 : p === "neg" ? -1 : 0; }
+
+  // ---------- datos sintéticos: 60 respuestas, 2 semanas, generadas con semilla fija ----------
+  var BANCO = {
+    entrega: {
+      pos: ["El delivery llegó rápido, en menos de una hora", "El pedido llegó puntual y bien empacado", "Me trajeron el pedido rápido a la casa, excelente servicio", "El motorizado fue muy amable y el pedido llegó completo", "Pedí por la mañana y el delivery llegó perfecto antes del almuerzo", "El envío fue rápido y me avisaron por mensaje"],
+      neg: ["El delivery demoró casi tres horas, pésimo", "El pedido llegó tarde y con una caja abierta", "Pedí a las once y el motorizado llegó tarde, a las dos", "Otra vez el delivery tarde, ya es la tercera vez", "El pedido demoró tanto que tuve que comprar en otra botica", "El repartidor llegó tarde y molesto por la dirección", "La entrega fue lenta, esperé toda la tarde", "Mi pedido nunca llegó y nadie me avisó, terrible"]
+    },
+    atencion: {
+      pos: ["La señorita de caja muy amable, me explicó cómo tomar el antibiótico", "El químico farmacéutico me atendió con paciencia, excelente trato", "Buena atención, rápida y amable", "Me atendieron muy bien y me recomendaron algo más barato", "Por WhatsApp me respondieron rápido y claro", "El trato del personal es excelente, siempre amables"],
+      neg: ["Por WhatsApp tardaron en contestar, una atención lenta", "Me atendieron de mala gana, el vendedor estaba molesto", "La atención fue lenta, solo una persona en caja", "Escribí al WhatsApp y respondieron tarde, ya compré en otro lado"],
+      neu: ["Me atendieron normal, como siempre", "La atención fue la de siempre"]
+    },
+    precio: {
+      pos: ["Los precios están mejor que en la cadena de al lado", "El descuento en pañales estuvo bueno", "Buenas ofertas en vitaminas este mes", "El precio del genérico es justo, mejor que en otras boticas"],
+      neg: ["El paracetamol está más caro que en otras boticas", "Los precios subieron, todo está muy caro", "Me cobraron de más por la bolsa y nadie me lo explicó, molesto", "Caro para ser genérico, en el mercado está a la mitad"],
+      neu: ["El precio es parecido al de siempre", "Pagué lo mismo que el mes pasado"]
+    },
+    stock: {
+      pos: ["Tenían todo lo de la receta, perfecto", "Encontré la marca que buscaba, genial", "Tenían el inhalador que en otras boticas estaba agotado, gracias", "Hay buen surtido, encontré todo rápido"],
+      neg: ["No había el jarabe para la tos, falta stock", "Faltaba la insulina y tuve que ir a otra botica", "Siempre se les acaba el protector solar, un problema", "La marca de mi receta estaba agotada otra vez, decepcionante"],
+      neu: ["Tenían la mitad de la receta, el resto lo pedirán para mañana"]
+    }
+  };
+  var CANALES = ["WhatsApp", "Tienda", "Delivery"];
+  var DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  var DIASL = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+  function rng(semilla) { var a = semilla >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function generar() {
+    var r = rng(20261109), uso = {};
+    function frase(asp, pol) {
+      var b = BANCO[asp][pol] || BANCO[asp].pos, k = asp + pol;
+      uso[k] = (uso[k] == null ? Math.floor(r() * b.length) : uso[k] + 1);
+      return b[uso[k] % b.length];
+    }
+    function elegir(pesos) { var x = r(), acc = 0; for (var k in pesos) { acc += pesos[k]; if (x < acc) return k; } return k; }
+    var filas = [], inicio = Date.UTC(2026, 10, 9); // lunes 9 de noviembre de 2026
+    for (var d = 0; d < 14; d++) {
+      var dow = d % 7, finde = dow >= 5, n = finde ? 5 : 4;
+      var fecha = new Date(inicio + d * 864e5).toISOString().slice(0, 10);
+      for (var q = 0; q < n; q++) {
+        var canal = finde ? elegir({ Delivery: 0.6, WhatsApp: 0.22, Tienda: 0.18 }) : elegir({ Delivery: 0.3, WhatsApp: 0.3, Tienda: 0.4 });
+        var a1 = canal === "Delivery" && r() < 0.85 ? "entrega" : elegir(canal === "Tienda" ? { atencion: 0.45, precio: 0.3, stock: 0.25 } : { atencion: 0.4, precio: 0.3, stock: 0.3 });
+        var lista = [a1];
+        if (r() < 0.5) { var otros = ["precio", "atencion", "stock"].filter(function (x) { return x !== a1; }); lista.push(otros[Math.floor(r() * otros.length)]); }
+        var pols = lista.map(function (a) {
+          if (a === "entrega") return finde ? (r() < 0.85 ? "neg" : "pos") : (r() < 0.2 ? "neg" : "pos");
+          if (a === "atencion") return canal === "WhatsApp" ? elegir({ neg: 0.2, pos: 0.7, neu: 0.1 }) : elegir({ pos: 0.8, neu: 0.1, neg: 0.1 });
+          if (a === "precio") return elegir({ neg: 0.3, pos: 0.5, neu: 0.2 });
+          return elegir({ neg: 0.25, pos: 0.65, neu: 0.1 });
+        });
+        var texto = lista.map(function (a, k) { return frase(a, pols[k]); }).join(". ") + ".";
+        var neto = pols.reduce(function (s, p) { return s + valor(p); }, 0);
+        var nps = neto >= 2 ? 9 + Math.round(r()) : neto === 1 ? (r() < 0.6 ? 9 + Math.round(r()) : 8) : neto === 0 ? 6 + Math.floor(r() * 3) : neto === -1 ? 3 + Math.floor(r() * 4) : Math.floor(r() * 4);
+        filas.push({ fecha: fecha, dow: dow, canal: canal, nps: nps, t: texto });
+      }
+    }
+    return filas;
+  }
+  var FILAS = generar();
+  FILAS.forEach(function (f) { var x = analizarTexto(f.t); f.p = x.p; f.m = x.m; });
+
+  // ---------- pestañas ----------
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".ap-tab"));
+  function abrir(tab) {
+    tabs.forEach(function (t) {
+      var si = t === tab; t.setAttribute("aria-selected", si ? "true" : "false"); t.tabIndex = si ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !si;
+    });
+    try { history.replaceState(null, "", "#" + tab.id.slice(2)); } catch (e) { /* sin historial */ }
+  }
+  tabs.forEach(function (t, k) {
+    t.addEventListener("click", function () { abrir(t); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      var n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); abrir(n); e.preventDefault();
+    });
+  });
+  var ini = tabs.filter(function (t) { return "#" + t.id.slice(2) === location.hash; })[0]; if (ini) abrir(ini);
+
+  // ---------- 1 · NPS ----------
+  function nps(lista) {
+    var pro = lista.filter(function (f) { return f.nps >= 9; }).length, det = lista.filter(function (f) { return f.nps <= 6; }).length, n = lista.length;
+    return { n: n, pro: pro, pas: n - pro - det, det: det, pp: n ? pro / n : 0, pd: n ? det / n : 0, v: n ? Math.round((pro - det) / n * 100) : 0 };
+  }
+  function kpi(cls, et, val, sub) { return h("div", { class: "as-kpi " + (cls || "") }, [h("small", { text: et }), h("b", { text: val }), h("span", { text: sub })]); }
+  function signo(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); }
+  function pintarNPS() {
+    var g = nps(FILAS);
+    var k = $("npsKpis"); k.textContent = "";
+    k.appendChild(kpi("", "Respuestas", String(g.n), "del " + FILAS[0].fecha.split("-").reverse().join("/") + " al " + FILAS[FILAS.length - 1].fecha.split("-").reverse().join("/")));
+    k.appendChild(kpi("pos", "Promotores", String(g.pro), Math.round(g.pp * 100) + " % · notas 9 y 10"));
+    k.appendChild(kpi("", "Pasivos", String(g.pas), Math.round(g.pas / g.n * 100) + " % · notas 7 y 8"));
+    k.appendChild(kpi("", "Detractores", String(g.det), Math.round(g.pd * 100) + " % · notas 0 a 6"));
+    k.appendChild(kpi(g.v >= 0 ? "pos" : "", "NPS", signo(g.v), "de −100 a +100"));
+    var p = $("npsPila"); p.textContent = "";
+    [["det", "var(--bad)"], ["pas", "var(--muted)"], ["pro", "var(--ok)"]].forEach(function (x) {
+      p.appendChild(h("i", { style: "flex-grow:" + g[x[0]] + ";background:" + x[1], text: g[x[0]] ? Math.round(g[x[0]] / g.n * 100) + " %" : "" }));
+    });
+    $("npsFormula").innerHTML = "";
+    $("npsFormula").appendChild(document.createTextNode("NPS = % promotores − % detractores = " + Math.round(g.pp * 100) + " % − " + Math.round(g.pd * 100) + " % = "));
+    $("npsFormula").appendChild(h("span", { class: "k", text: signo(g.v) }));
+    var c = $("npsCanales"); c.textContent = "";
+    var peor = null;
+    CANALES.forEach(function (cn) {
+      var x = nps(FILAS.filter(function (f) { return f.canal === cn; }));
+      if (!peor || x.v < peor.v) peor = { c: cn, v: x.v };
+      c.appendChild(h("div", { class: "ap-canal" }, [h("small", { text: cn }), h("b", { text: signo(x.v), style: "color:" + (x.v >= 0 ? "var(--ok)" : "var(--bad)") }), h("span", { text: x.n + " respuestas · " + x.pro + " promotores, " + x.det + " detractores" })]));
+    });
+    $("npsNota").textContent = "El NPS total (" + signo(g.v) + ") esconde que " + peor.c + " va en " + signo(peor.v) + ". El número te dice que hay un problema, el comentario te dice cuál: eso es lo que miden las otras pestañas.";
+    var tb = $("tabla"); tb.textContent = "";
+    tb.appendChild(h("thead", null, [h("tr", null, [h("th", { text: "#" }), h("th", { text: "Fecha", class: "col-dia" }), h("th", { text: "Canal", class: "col-canal" }), h("th", { text: "NPS" }), h("th", { text: "Comentario" })])]));
+    var body = h("tbody");
+    FILAS.forEach(function (f, i) {
+      body.appendChild(h("tr", null, [h("td", { class: "n", text: String(i + 1) }), h("td", { class: "col-dia", text: DIAS[f.dow] + " " + f.fecha.slice(8) + "/" + f.fecha.slice(5, 7) }), h("td", { class: "col-canal", text: f.canal }), h("td", { class: "n", text: String(f.nps) }), h("td", { text: f.t })]));
+    });
+    tb.appendChild(body);
+  }
+
+  // ---------- 2 · aspectos ----------
+  function resumen(filas) {
+    var R = {}; ASPECTOS.forEach(function (a) { R[a.id] = { pos: 0, neu: 0, neg: 0, n: 0 }; });
+    filas.forEach(function (f) { f.m.forEach(function (m) { R[m.a][m.p]++; R[m.a].n++; }); });
+    ASPECTOS.forEach(function (a) { var r = R[a.id]; r.bal = r.n ? Math.round((r.pos - r.neg) / r.n * 100) : 0; });
+    var g = { pos: 0, neg: 0, n: filas.length };
+    filas.forEach(function (f) { if (f.p === "pos") g.pos++; if (f.p === "neg") g.neg++; });
+    g.bal = g.n ? Math.round((g.pos - g.neg) / g.n * 100) : 0;
+    return { R: R, g: g };
+  }
+  function barras(cont, filas) {
+    var x = resumen(filas), R = x.R, g = x.g; cont.textContent = "";
+    cont.appendChild(h("div", { class: "ap-eje", "aria-hidden": "true" }, [h("span"), h("div", null, [h("span", { text: "−100" }), h("span", { text: "0" }), h("span", { text: "+100" })]), h("span")]));
+    ASPECTOS.forEach(function (a) {
+      var r = R[a.id], b = r.bal, ancho = Math.abs(b) / 2;
+      var div = h("div", { class: "ap-div", role: "img", "aria-label": a.n + ": balance " + signo(b) + ", promedio global " + signo(g.bal) }, [
+        h("span", { class: "cero" }),
+        h("span", { class: "bar", style: "left:" + (b >= 0 ? 50 : 50 - ancho) + "%;width:" + ancho + "%;background:" + (b >= 0 ? "var(--ok)" : "var(--bad)") }),
+        h("span", { class: "prom", style: "left:" + (50 + g.bal / 2) + "%" })
+      ]);
+      cont.appendChild(h("div", { class: "ap-fila" }, [
+        h("div", { class: "nom" }, [h("b", { text: a.n }), h("small", { text: r.n ? r.n + " menciones · " + r.pos + " a favor, " + r.neg + " en contra" : "sin menciones" })]),
+        div,
+        h("span", { class: "val", text: r.n ? signo(b) : "—", style: "color:" + (!r.n ? "var(--muted)" : b >= 0 ? "var(--ok)" : "var(--bad)") })
+      ]));
+    });
+    return x;
+  }
+  function miente(el, x, sufijo) {
+    var peor = ASPECTOS.filter(function (a) { return x.R[a.id].n; }).sort(function (a, b) { return x.R[a.id].bal - x.R[b.id].bal; })[0];
+    el.textContent = "";
+    if (!peor) { el.textContent = "Ningún comentario nombra precio, atención, entrega o stock. Prueba con frases más concretas."; return; }
+    var rp = x.R[peor.id];
+    el.appendChild(h("b", { text: "El promedio miente. " }));
+    el.appendChild(document.createTextNode("El balance global de los " + x.g.n + " comentarios es " + signo(x.g.bal) + ", pero " + peor.n.toLowerCase() + " está en " + signo(rp.bal) + " (" + rp.neg + " de " + rp.n + (rp.neg === 1 ? " menciones es negativa). " : " menciones son negativas). ") + (sufijo || "")));
+  }
+  function pintarAspectos() {
+    var x = barras($("aspBarras"), FILAS);
+    var fsE = FILAS.filter(function (f) { return f.dow >= 5; }).reduce(function (a, f) { f.m.forEach(function (m) { if (m.a === "entrega") { a.n++; a.v += valor(m.p); } }); return a; }, { n: 0, v: 0 });
+    miente($("aspMiente"), x, (fsE.n ? "Y si miras solo sábado y domingo, entrega cae a " + signo(Math.round(fsE.v / fsE.n * 100)) + ". " : "") + "Con el promedio solo, decides que todo va bien.");
+    var ul = $("aspClaves"); ul.textContent = "";
+    ASPECTOS.forEach(function (a) { ul.appendChild(h("li", null, [h("b", { text: a.n + ": " }), document.createTextNode(a.k.join(", "))])); });
+  }
+
+  // ---------- 3 · patrones ----------
+  var eje = "dia";
+  function pintarPatrones() {
+    var cols = eje === "dia" ? DIAS : CANALES;
+    var M = {}; ASPECTOS.forEach(function (a) { M[a.id] = cols.map(function () { return 0; }); });
+    var ej = [];
+    FILAS.forEach(function (f) {
+      var c = eje === "dia" ? f.dow : CANALES.indexOf(f.canal);
+      f.m.forEach(function (m) { if (m.p === "neg") { M[m.a][c]++; } });
+    });
+    var max = 0, pico = null;
+    ASPECTOS.forEach(function (a) { M[a.id].forEach(function (v, c) { if (v > max) { max = v; pico = { a: a, c: c }; } }); });
+    var t = $("calor"); t.textContent = "";
+    t.appendChild(h("thead", null, [h("tr", null, [h("th", { text: "Aspecto" })].concat(cols.map(function (c) { return h("th", { text: c }); })).concat([h("th", { text: "Total" })]))]));
+    var tb = h("tbody");
+    ASPECTOS.forEach(function (a) {
+      var tot = M[a.id].reduce(function (s, v) { return s + v; }, 0);
+      tb.appendChild(h("tr", null, [h("th", { text: a.n, scope: "row" })].concat(M[a.id].map(function (v, c) {
+        var i = max ? v / max : 0;
+        return h("td", { class: pico && pico.a === a && pico.c === c ? "pico" : null, title: a.n + " · " + cols[c] + ": " + v + " quejas", style: v ? "background:color-mix(in srgb, var(--bad) " + Math.round(12 + i * 78) + "%, var(--s2));color:" + (i > 0.45 ? "#fff" : "var(--fg)") : "color:var(--muted)", text: String(v) });
+      })).concat([h("td", { text: String(tot), style: "background:transparent;color:var(--muted)" })])));
+    });
+    t.appendChild(tb);
+    // alerta: en día, comparar fin de semana vs entre semana para la entrega
+    var al = $("patAlerta");
+    if (eje === "dia") {
+      var ent = FILAS.filter(function (f) { return f.m.some(function (m) { return m.a === "entrega"; }); });
+      var fs = ent.filter(function (f) { return f.dow >= 5; }), es = ent.filter(function (f) { return f.dow < 5; });
+      var negFs = fs.filter(function (f) { return f.m.some(function (m) { return m.a === "entrega" && m.p === "neg"; }); }).length;
+      var negEs = es.filter(function (f) { return f.m.some(function (m) { return m.a === "entrega" && m.p === "neg"; }); }).length;
+      al.textContent = "Patrón: las quejas de entrega se disparan el fin de semana. Sábado y domingo: " + negFs + " de " + fs.length + " comentarios sobre entrega son negativos (" + Math.round(negFs / Math.max(1, fs.length) * 100) + " %). De lunes a viernes: " + negEs + " de " + es.length + " (" + Math.round(negEs / Math.max(1, es.length) * 100) + " %).";
+      ej = FILAS.filter(function (f) { return f.dow >= 5 && f.m.some(function (m) { return m.a === "entrega" && m.p === "neg"; }); }).slice(0, 4);
+    } else {
+      al.textContent = "Pico: " + pico.a.n.toLowerCase() + " en el canal " + cols[pico.c] + " (" + max + " quejas). Cambia a «Por día de la semana» para ver cuándo pasa.";
+      ej = FILAS.filter(function (f) { return f.canal === cols[pico.c] && f.m.some(function (m) { return m.a === pico.a.id && m.p === "neg"; }); }).slice(0, 4);
+    }
+    var le = $("patEjemplos"); le.textContent = "";
+    le.appendChild(h("p", { class: "es-nota-al-pie", text: "Comentarios detrás del pico:" }));
+    ej.forEach(function (f) { le.appendChild(h("div", { style: "--c:var(--bad)" }, [document.createTextNode(f.t), h("small", { text: DIASL[f.dow] + " " + f.fecha.slice(8) + " · " + f.canal + " · NPS " + f.nps })])); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-eje]"), function (b) {
+    b.addEventListener("click", function () {
+      eje = b.getAttribute("data-eje");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-eje]"), function (x) { var si = x === b; x.setAttribute("aria-pressed", si ? "true" : "false"); x.classList.toggle("pri", si); });
+      pintarPatrones();
+    });
+  });
+
+  // ---------- 4 · tú vs la IA ----------
+  function kappa(a, b) {
+    var cats = ["pos", "neu", "neg"], n = a.length, acu = 0, M = {};
+    cats.forEach(function (x) { M[x] = { pos: 0, neu: 0, neg: 0 }; });
+    for (var i = 0; i < n; i++) { M[a[i]][b[i]]++; if (a[i] === b[i]) acu++; }
+    var po = n ? acu / n : 0, pe = 0;
+    cats.forEach(function (c) {
+      var pa = a.filter(function (x) { return x === c; }).length / n, pb = b.filter(function (x) { return x === c; }).length / n;
+      pe += pa * pb;
+    });
+    var k = pe === 1 ? (po === 1 ? 1 : 0) : (po - pe) / (1 - pe);
+    return { po: po, pe: pe, k: k, M: M, acu: acu, n: n };
+  }
+  window.APKappa = kappa; // para pruebas
+  // 10 comentarios: mezcla de claros y mixtos, elegidos de forma fija
+  var MUESTRA = (function () {
+    // sin frases repetidas entre sí; cupos: 3 positivos claros, 3 negativos claros, 4 mixtos (elogio + queja)
+    var cupo = { pos: 3, neg: 3, mix: 4 }, vistas = {}, idx = [];
+    function tipo(f) { var ps = f.m.map(function (m) { return m.p; }); return ps.indexOf("pos") >= 0 && ps.indexOf("neg") >= 0 ? "mix" : f.p === "neu" ? "mix" : f.p; }
+    for (var paso = 0; paso < 2 && idx.length < 10; paso++) {
+      for (var k = 0; k < FILAS.length && idx.length < 10; k++) {
+        var i = (k * 7 + paso * 3) % FILAS.length, f = FILAS[i], t = tipo(f);
+        if (idx.indexOf(i) >= 0 || (paso === 0 && !cupo[t])) continue;
+        var fr = frases(f.t);
+        if (fr.some(function (x) { return vistas[x]; })) continue;
+        fr.forEach(function (x) { vistas[x] = 1; }); if (paso === 0) cupo[t]--; idx.push(i);
+      }
+    }
+    return idx.sort(function (a, b) { return a - b; }).map(function (i) { return FILAS[i]; });
+  })();
+  var tus = MUESTRA.map(function () { return null; });
+  try { var g0 = AS.cargar(); if (g0.apTus && g0.apTus.length === 10) tus = g0.apTus; } catch (e) { /* nada */ }
+  function guardarTus() { var g = AS.cargar(); g.apTus = tus; AS.guardar(g); }
+  function pintarTu() {
+    var lista = $("tuLista"); lista.textContent = "";
+    var listos = tus.filter(Boolean).length, fin = listos === 10;
+    MUESTRA.forEach(function (f, i) {
+      var item = h("div", { class: "ap-item" + (fin ? (tus[i] === f.p ? " acuerdo" : " desacuerdo") : "") }, [h("p", null, [h("b", { text: (i + 1) + ". " }), document.createTextNode(f.t)])]);
+      var bot = h("div", { class: "bot", role: "group", "aria-label": "Tu etiqueta para el comentario " + (i + 1) });
+      ["pos", "neu", "neg"].forEach(function (p) {
+        bot.appendChild(h("button", { type: "button", class: "btn chico " + p, "data-i": i, "data-p": p, "aria-pressed": tus[i] === p ? "true" : "false", text: POL[p], onclick: function () { tus[i] = p; guardarTus(); pintarTu(); } }));
+      });
+      if (fin) bot.appendChild(h("span", { class: "ia", text: "motor: " + POL[f.p] }));
+      item.appendChild(bot); lista.appendChild(item);
+    });
+    $("tuCuenta").textContent = listos + " de 10";
+    $("tuRes").hidden = !fin;
+    if (!fin) return;
+    var r = kappa(tus, MUESTRA.map(function (f) { return f.p; }));
+    var d2 = function (v) { return v.toFixed(2).replace(".", ",").replace("-", "−"); };
+    var kk = $("tuKpis"); kk.textContent = "";
+    kk.appendChild(kpi("", "Coinciden", r.acu + " de 10", "acuerdo observado"));
+    kk.appendChild(kpi("", "Acuerdo", Math.round(r.po * 100) + " %", "po = " + d2(r.po)));
+    kk.appendChild(kpi("", "Por azar", Math.round(r.pe * 100) + " %", "pe = " + d2(r.pe)));
+    kk.appendChild(kpi(r.k >= 0.6 ? "pos" : "", "Kappa", d2(r.k), "de −1 a 1"));
+    var m = $("tuMatriz"); m.textContent = "";
+    m.appendChild(h("thead", null, [h("tr", null, [h("th", { text: "Tú \\ Motor" }), h("th", { text: "positivo" }), h("th", { text: "neutro" }), h("th", { text: "negativo" })])]));
+    var tb = h("tbody");
+    ["pos", "neu", "neg"].forEach(function (a) {
+      tb.appendChild(h("tr", null, [h("th", { text: POL[a], scope: "row" })].concat(["pos", "neu", "neg"].map(function (b) { return h("td", { class: a === b ? "diag" : null, text: String(r.M[a][b]) }); }))));
+    });
+    m.appendChild(tb);
+    var cats = ["pos", "neu", "neg"], partes = cats.map(function (c) {
+      var pa = tus.filter(function (x) { return x === c; }).length, pb = MUESTRA.filter(function (f) { return f.p === c; }).length;
+      return "(" + pa + "/10 × " + pb + "/10)";
+    });
+    $("tuFormula").textContent = "po = " + r.acu + "/10 = " + d2(r.po) + " · pe = " + partes.join(" + ") + " = " + d2(r.pe) + " · κ = (po − pe) / (1 − pe) = (" + d2(r.po) + " − " + d2(r.pe) + ") / (1 − " + d2(r.pe) + ") = " + d2(r.k);
+    var banda = r.k >= 0.8 ? "casi perfecto" : r.k >= 0.6 ? "sustancial" : r.k >= 0.4 ? "moderado" : r.k >= 0.2 ? "débil" : "casi nulo";
+    var frase = "Kappa " + d2(r.k) + " es un acuerdo " + banda + " (escala de Landis y Koch): " +
+      (r.k >= 0.6 ? "el motor etiqueta parecido a ti, así que puedes usarlo para los totales, revisando a mano los comentarios mixtos."
+        : r.k >= 0.4 ? "coinciden en lo claro y se separan en los comentarios que mezclan una queja con un elogio; ahí el motor no sirve solo."
+          : "más allá del azar casi no coinciden; antes de decidir con este motor, revisen juntos los desacuerdos y ajusten las reglas.");
+    $("tuFrase").textContent = frase;
+  }
+  $("tuBorrar").addEventListener("click", function () { tus = MUESTRA.map(function () { return null; }); guardarTus(); pintarTu(); });
+
+  // ---------- 5 · tus datos ----------
+  var EJEMPLO = ["El delivery llegó tarde otra vez, ya van dos sábados seguidos", "La atención en caja fue muy amable", "Está más caro que en la otra botica", "No había el jarabe que buscaba", "Me trajeron el pedido rápido, excelente", "Buen precio en vitaminas, pero el pedido demoró", "Todo bien, gracias"].join("\n");
+  function analizarPegado() {
+    var lineas = $("datTexto").value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 2; }).slice(0, 300);
+    if (!lineas.length) { $("datEstado").textContent = "Pega al menos un comentario (uno por línea)."; $("datEstado").className = "estado mal"; $("datRes").hidden = true; return; }
+    var filas = lineas.map(function (t) { var x = analizarTexto(t); return { t: t, p: x.p, m: x.m }; });
+    var sin = filas.filter(function (f) { return !f.m.length; }).length;
+    $("datEstado").className = "estado bien";
+    $("datEstado").textContent = filas.length + " comentarios analizados · " + (filas.length - sin) + (filas.length - sin === 1 ? " nombra" : " nombran") + " al menos un aspecto · " + sin + (sin === 1 ? " no nombra" : " no nombran") + " precio, atención, entrega ni stock (" + (sin === 1 ? "cuenta" : "cuentan") + " solo para el promedio global).";
+    var x = barras($("datBarras"), filas);
+    miente($("datMiente"), x, "");
+    var li = $("datLista"); li.textContent = "";
+    filas.forEach(function (f) {
+      var asp = f.m.map(function (m) { var a = ASPECTOS.filter(function (z) { return z.id === m.a; })[0]; return a.n.toLowerCase() + " " + (m.p === "pos" ? "+" : m.p === "neg" ? "−" : "="); });
+      li.appendChild(h("div", { style: "--c:" + COL[f.p] }, [document.createTextNode(f.t), h("small", { text: POL[f.p] + (asp.length ? " · " + asp.join(", ") : " · sin aspecto") })]));
+    });
+    $("datRes").hidden = false;
+  }
+  $("datAnalizar").addEventListener("click", analizarPegado);
+  $("datEjemplo").addEventListener("click", function () { $("datTexto").value = EJEMPLO; analizarPegado(); });
+
+  pintarNPS(); pintarAspectos(); pintarPatrones(); pintarTu();
+  window.APDatos = { filas: FILAS, muestra: MUESTRA, analizarTexto: analizarTexto };
+})();
+</script>
+</body>
+</html>
