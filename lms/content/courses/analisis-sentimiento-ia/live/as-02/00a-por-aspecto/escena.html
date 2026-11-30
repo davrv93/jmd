@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentimiento por tema (Hu y Liu)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  #nRes .t { font: 500 1.2em/1.3 var(--serif); hyphens: none; }
+  #nRes .w { border-radius: .2em; padding: 0 .1em; white-space: nowrap; }
+  #nProm .t { font: 700 1.2em/1.2 var(--serif); }
+  .pol-pos { border: 2px solid var(--verde); }
+  .pol-neg { border: 2px solid var(--rojo); }
+  .pastilla { white-space: nowrap; }
+  .bar-pos { fill: var(--verde); }
+  .bar-neg { fill: var(--rojo); }
+  .num { font: 700 14px var(--mono); fill: var(--tinta); }
+  .ley-pos { fill: var(--verde); }
+  .ley-neg { fill: var(--rojo); }
+  #haloStock { fill: none; stroke: var(--rojo); stroke-width: 2.5; stroke-dasharray: 6 5; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Hu y Liu · SemEval-2014</p>
+    <h1>Sentimiento por tema: <em>el promedio</em> miente</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="A la izquierda, el comentario «La atención es excelente, pero todo está carísimo» se separa en dos temas, atención y precio, cada uno con su polaridad: positiva y negativa. A la derecha, lo que ve el dueño: un puntaje global neutral marcado como MIENTE; luego el resumen por tema de Hu y Liu para una cámara (calidad de imagen 253 positivas y 6 negativas; tamaño 134 y 10); y al final una botica con precio, atención, entrega y stock, donde el stock concentra las quejas aunque el promedio sea 3,6 de 5.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <line id="divisor" class="trazo guion" x1="478" y1="30" x2="478" y2="495"/>
+        <text id="rDueno" class="rot fuerte" x="504" y="44">LO QUE VE EL DUEÑO</text>
+        <path id="a1" class="trazo flecha" d="M88 132 C88 165 120 180 120 212"/>
+        <path id="a2" class="trazo flecha" d="M362 132 C362 165 344 180 344 212"/>
+
+        <g id="gCam" class="solo-anim">
+          <text class="rot" x="504" y="226">CALIDAD DE IMAGEN</text>
+          <rect class="bar-pos barra" x="504" y="236" width="220" height="14"/>
+          <text class="num" x="730" y="248">253</text>
+          <rect class="bar-neg barra" x="504" y="254" width="5" height="14"/>
+          <text class="num" x="515" y="266">6</text>
+          <text class="rot" x="504" y="306">TAMAÑO</text>
+          <rect class="bar-pos barra" x="504" y="316" width="117" height="14"/>
+          <text class="num" x="627" y="328">134</text>
+          <rect class="bar-neg barra" x="504" y="334" width="9" height="14"/>
+          <text class="num" x="519" y="346">10</text>
+          <text class="rot" x="504" y="392" style="font-size:12px">CÁMARA DIGITAL 1 · FIGURA 1</text>
+        </g>
+
+        <g id="gBot">
+          <text class="rot" x="504" y="206">PRECIO</text>
+          <rect class="bar-pos barra" x="504" y="214" width="64" height="12"/>
+          <text class="num" x="574" y="225">40</text>
+          <rect class="bar-neg barra" x="504" y="229" width="56" height="12"/>
+          <text class="num" x="566" y="240">35</text>
+          <text class="rot" x="504" y="271">ATENCIÓN</text>
+          <rect class="bar-pos barra" x="504" y="279" width="192" height="12"/>
+          <text class="num" x="702" y="290">120</text>
+          <rect class="bar-neg barra" x="504" y="294" width="13" height="12"/>
+          <text class="num" x="523" y="305">8</text>
+          <text class="rot" x="504" y="336">ENTREGA</text>
+          <rect class="bar-pos barra" x="504" y="344" width="48" height="12"/>
+          <text class="num" x="558" y="355">30</text>
+          <rect class="bar-neg barra" x="504" y="359" width="40" height="12"/>
+          <text class="num" x="550" y="370">25</text>
+          <text class="rot" x="504" y="401">STOCK</text>
+          <rect class="bar-pos barra" x="504" y="409" width="19" height="12"/>
+          <text class="num" x="529" y="420">12</text>
+          <rect class="bar-neg barra" x="504" y="424" width="77" height="12"/>
+          <text class="num" x="587" y="435">48</text>
+          <rect id="haloStock" class="solo-anim" x="494" y="384" width="290" height="60" rx="8"/>
+          <text class="rot" x="504" y="466" style="font-size:12px">BOTICA · EJEMPLO</text>
+        </g>
+
+        <text id="leyenda" class="rot" x="504" y="494" style="font-size:12px"><tspan class="ley-pos">■</tspan> POSITIVAS   <tspan class="ley-neg">■</tspan> NEGATIVAS</text>
+      </svg>
+
+      <div class="nt act" id="nRes" data-r="-1" style="left:3%; top:6%; width:55%">
+        <span class="k">Comentario de una clienta</span>
+        <span class="t">«La <span class="w" id="w1">atención</span> es excelente, pero todo está <span class="w" id="w2">carísimo</span>.»</span>
+      </div>
+
+      <div class="nt cmd" id="aAt" data-r="-1.5" style="left:4%; top:42%; width:22%"><span class="k">Tema 1</span><span class="t">atención</span></div>
+      <div class="nt cmd" id="aPr" data-r="1.2" style="left:31%; top:42%; width:24%"><span class="k">Tema 2 · implícito</span><span class="t">precio</span></div>
+
+      <p class="pastilla pol-pos" id="pAt" style="left:4%; top:63%">+ positiva</p>
+      <p class="pastilla pol-neg" id="pPr" style="left:31%; top:63%">− negativa</p>
+      <p class="pastilla" id="etiq" style="left:3%; top:80%">positiva · negativa · neutral · conflicto</p>
+
+      <div class="nt pol" id="nProm" data-r="1" style="left:63%; top:13%; width:33%">
+        <span class="k">El puntaje</span>
+        <div class="capas t"><span class="c1 solo-anim">+1 −1 = 0 · neutral</span><span class="c2 solo-anim">atención + · precio −</span><span class="c3">Promedio: 3,6 de 5 ★</span></div>
+        <span class="sello solo-anim" id="sello">MIENTE</span>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Un solo puntaje lo aplana todo</b><p>Una clienta escribe: «La atención es excelente, pero todo está carísimo». Un modelo que puntúa el texto entero suma un elogio y una queja, y le da cero: neutral. El dueño lee «sin problema» justo donde hay uno.</p></li>
+        <li><b>Primero: ¿de qué habla?</b><p>Hu y Liu (2004) partieron el trabajo en pasos. El primero es encontrar los temas (ellos los llamaron características) sobre los que el cliente opina. Aquí son dos: la atención y el precio.</p><p class="aparte">«Carísimo» no dice la palabra «precio»: es un tema implícito. Hu y Liu solo buscaron temas escritos de forma explícita y dejaron los implícitos para un trabajo futuro.</p></li>
+        <li><b>Luego: ¿qué dice de cada uno?</b><p>El segundo paso le da una polaridad a cada tema, no al texto. SemEval-2014 lo convirtió en una competencia pública con cuatro etiquetas; «conflicto» es elogio y queja sobre el mismo tema.</p><p class="aparte">En sus datos de restaurantes, el precio recibió 115 opiniones negativas de 321 (36 %); la comida, 209 de 1232 (17 %). Conjunto de entrenamiento, Tabla 3.</p></li>
+        <li><b>Así resumieron Hu y Liu una cámara</b><p>El tercer paso cuenta las opiniones por tema. En su ejemplo, la calidad de imagen de una cámara digital suma 253 opiniones positivas y 6 negativas; el tamaño, 134 y 10. Se ve de un vistazo qué gusta y de qué se quejan.</p><p class="aparte">Es el ejemplo ilustrativo de la Figura 1 del artículo, con los nombres traducidos; no es el resultado de sus experimentos.</p></li>
+        <li><b>Tu botica: cuatro temas, cuatro verdades</b><p>Con precio, atención, entrega y stock, un promedio de 3,6 estrellas dice «vamos bien». Por tema se ve otra cosa: la atención gusta y el stock es la queja principal. En el laboratorio, antes de puntuar un comentario, pregunta primero de qué tema habla.</p><p class="aparte">Las cifras de la botica son un ejemplo inventado para la clase.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Hu, M. y Liu, B. (2004). Mining and summarizing customer reviews. Proc. KDD 2004, pp. 168–177. · Pontiki, M. et al. (2014). SemEval-2014 Task 4: Aspect Based Sentiment Analysis. Proc. SemEval 2014, pp. 27–35.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, pulso = null;
+  var MARCA_AZUL = "rgba(31,111,235,.22)", MARCA_ROJA = "rgba(179,38,30,.2)";
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .55 }, pos);
+    tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1");
+  }
+  function girar(tl, de, a) { // la nota gira y muestra otro texto
+    tl.to("#nProm", { rotationY: 90, duration: .22, ease: "power1.in" });
+    tl.set("#nProm " + de, { autoAlpha: 0 });
+    tl.set("#nProm " + a, { autoAlpha: 1 });
+    tl.to("#nProm", { rotationY: 0, duration: .32, ease: "power2.out" });
+  }
+  function barras(tl, grupo) {
+    tl.fromTo(grupo, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+    tl.fromTo(grupo + " .barra", { scaleX: 0 }, { scaleX: 1, duration: .7, stagger: .12, ease: "power2.out", transformOrigin: "0% 50%" }, "<");
+    tl.fromTo(grupo + " text", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, stagger: .05 }, "<+.2");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. el comentario y un puntaje global que miente
+      TEO.pegar(tl, "#nRes");
+      TEO.trazar(tl, "#divisor", { duration: .7 }, "-=.1");
+      tl.fromTo("#rDueno", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .3 }, "<+.2");
+      TEO.pegar(tl, "#nProm", "+=.1");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.3");
+    },
+    function (tl) { // 2. extracción de temas
+      tl.fromTo("#w1", { backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: MARCA_AZUL, duration: .3 });
+      flecha(tl, "a1");
+      TEO.pegar(tl, "#aAt", "-=.1");
+      tl.fromTo("#w2", { backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: MARCA_AZUL, duration: .3 }, "+=.2");
+      flecha(tl, "a2");
+      TEO.pegar(tl, "#aPr", "-=.1");
+    },
+    function (tl) { // 3. polaridad por tema
+      tl.fromTo("#pAt", { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: .35, ease: "back.out(2)" });
+      tl.fromTo("#pPr", { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: .35, ease: "back.out(2)" }, "+=.15");
+      tl.to("#w2", { backgroundColor: MARCA_ROJA, duration: .3 }, "<");
+      tl.fromTo("#etiq", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 }, "+=.2");
+      tl.to("#sello", { autoAlpha: 0, duration: .25 }, "+=.1");
+      girar(tl, ".c1", ".c2");
+    },
+    function (tl) { // 4. el resumen por tema de Hu y Liu
+      barras(tl, "#gCam");
+      tl.fromTo("#leyenda", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, "-=.2");
+    },
+    function (tl) { // 5. la botica: cuatro temas
+      tl.to("#gCam", { autoAlpha: 0, duration: .3 });
+      girar(tl, ".c2", ".c3");
+      barras(tl, "#gBot");
+      tl.fromTo("#haloStock", { autoAlpha: 0, scale: .96 }, { autoAlpha: 1, scale: 1, duration: .35, transformOrigin: "50% 50%" }, "+=.2");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set("#nProm", { transformPerspective: 700 });
+      gsap.set(["#nProm .c2", "#nProm .c3", "#sello", "#gCam", "#gBot", "#haloStock", "#leyenda", "#rDueno", "#pAt", "#pPr", "#etiq"], { autoAlpha: 0 });
+      // Latido del recuadro del stock: fuera del timeline maestro; anima el trazo, no la opacidad.
+      pulso = gsap.fromTo("#haloStock", { strokeDashoffset: 0 }, { strokeDashoffset: -22, duration: .8, repeat: -1, ease: "none", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 4 && !TEO.quieto) pulso.play();
+      else pulso.pause();
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>
