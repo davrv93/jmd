@@ -128,7 +128,11 @@
       btn.disabled = false;
       if (!x.ok) { est.className = "estado mal"; est.textContent = x.msg; return; }
       s = VC.cargar();
-      s.huecos = (x.tablas.Huecos || []).map(function (h) { return { criterio: parseInt(h.criterio, 10) || 0, hueco: String(h.hueco || ""), prueba: String(h.prueba || ""), gravedad: String(h.gravedad || "media"), hecha: false }; })
+      s.huecos = (x.tablas.Huecos || []).map(function (f) { // cada fila llega como [criterio, hueco, prueba, gravedad]
+        if (!Array.isArray(f)) f = [f && f.criterio, f && f.hueco, f && f.prueba, f && f.gravedad];
+        var g = String(f[3] || "media").toLowerCase(); if (["alta", "media", "baja"].indexOf(g) < 0) g = "media";
+        return { criterio: parseInt(f[0], 10) || 0, hueco: String(f[1] || "").trim(), prueba: String(f[2] || "").trim(), gravedad: g, hecha: false };
+      })
         .filter(function (h) { return h.criterio >= 1 && h.criterio <= s.criterios.length && h.hueco; });
       VC.guardar(s);
       est.className = "estado bien"; est.textContent = (x.titulo ? x.titulo + ". " : "") + s.huecos.length + " huecos, debajo de cada criterio.";
