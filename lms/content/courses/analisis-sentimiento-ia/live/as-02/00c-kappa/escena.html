@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El kappa de Cohen</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .pt.pos { fill: var(--verde); }
+  .pt.neg { fill: var(--rojo); }
+  .cruz { fill: none; stroke: var(--rojo); stroke-width: 2.6; stroke-linecap: round; }
+  .rot.chico { font-size: 11px; letter-spacing: .1em; }
+  .banda { fill: var(--acento); }
+  .banda.pobre { fill: var(--gris); opacity: .25; }
+  #aguja line, #aguja0 line { stroke: var(--tinta); stroke-width: 3; stroke-linecap: round; }
+  #aguja circle { fill: var(--tinta); }
+  #aguja0 line { stroke: var(--gris); stroke-dasharray: 3 4; }
+  #aguja0 circle { fill: var(--gris); }
+  .leyenda { position: absolute; margin: 0; font: 700 1.25cqw/1 var(--mono); letter-spacing: .06em; color: var(--gris); white-space: nowrap; }
+  .leyenda i { display: inline-block; width: .9em; height: .9em; border-radius: 50%; vertical-align: -.12em; margin: 0 .35em 0 .9em; }
+  .leyenda i.pos { background: var(--verde); } .leyenda i.neg { background: var(--rojo); }
+  .formula.kap { font-size: 3.5cqw; }
+  .celda { width: 13%; text-align: center; align-items: center; }
+  .num { font: 700 2.1em/1 var(--serif); }
+  .valor { width: 15%; }
+  .valor .num { font-size: 1.8em; }
+  .pastilla { white-space: nowrap; }
+  .pastilla.chica { font-size: 1.2cqw; color: var(--gris); }
+  .turno .t { font-weight: 600; }
+  .turno ol { margin: .1em 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: .25em; font-weight: 650; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 3 de 3 · Cohen (1960)</p>
+    <h1>Acertar el 80 % puede ser <em>no saber nada</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Arriba, dos filas de 20 puntos: tus etiquetas (16 positivos y 4 negativos) y las de la IA (15 positivos y 5 negativos), con una cruz donde no coinciden. Abajo a la izquierda, la tabla de 2 por 2: 14 ambos positivos, 2 tú positivo e IA negativo, 1 tú negativo e IA positivo, 3 ambos negativos. A la derecha, la fórmula kappa igual a p sub o menos p sub e, entre uno menos p sub e, con p sub o 0,85, p sub e 0,65 y kappa 0,57. Al pie, la regla de Landis y Koch de pobre a casi perfecto, con una aguja en 0,57, zona moderado.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <text id="rTu" class="rot fuerte" x="40" y="61" text-anchor="middle">TÚ</text>
+        <text id="rIa" class="rot fuerte" x="40" y="111" text-anchor="middle">IA</text>
+        <circle class="pt h pos" cx="90" cy="56" r="11"/>
+        <circle class="pt h pos" cx="124" cy="56" r="11"/>
+        <circle class="pt h pos" cx="158" cy="56" r="11"/>
+        <circle class="pt h neg" cx="192" cy="56" r="11"/>
+        <circle class="pt h pos" cx="226" cy="56" r="11"/>
+        <circle class="pt h pos" cx="260" cy="56" r="11"/>
+        <circle class="pt h pos" cx="294" cy="56" r="11"/>
+        <circle class="pt h pos" cx="328" cy="56" r="11"/>
+        <circle class="pt h neg" cx="362" cy="56" r="11"/>
+        <circle class="pt h pos" cx="396" cy="56" r="11"/>
+        <circle class="pt h pos" cx="430" cy="56" r="11"/>
+        <circle class="pt h pos" cx="464" cy="56" r="11"/>
+        <circle class="pt h pos" cx="498" cy="56" r="11"/>
+        <circle class="pt h neg" cx="532" cy="56" r="11"/>
+        <circle class="pt h pos" cx="566" cy="56" r="11"/>
+        <circle class="pt h pos" cx="600" cy="56" r="11"/>
+        <circle class="pt h pos" cx="634" cy="56" r="11"/>
+        <circle class="pt h pos" cx="668" cy="56" r="11"/>
+        <circle class="pt h neg" cx="702" cy="56" r="11"/>
+        <circle class="pt h pos" cx="736" cy="56" r="11"/>
+        <circle class="pt i pos" cx="90" cy="106" r="11"/>
+        <circle class="pt i pos" cx="124" cy="106" r="11"/>
+        <circle class="pt i pos" cx="158" cy="106" r="11"/>
+        <circle class="pt i pos" cx="192" cy="106" r="11"/>
+        <circle class="pt i pos" cx="226" cy="106" r="11"/>
+        <circle class="pt i pos" cx="260" cy="106" r="11"/>
+        <circle class="pt i pos" cx="294" cy="106" r="11"/>
+        <circle class="pt i pos" cx="328" cy="106" r="11"/>
+        <circle class="pt i pos" cx="362" cy="106" r="11"/>
+        <circle class="pt i pos" cx="396" cy="106" r="11"/>
+        <circle class="pt i pos" cx="430" cy="106" r="11"/>
+        <circle class="pt i pos" cx="464" cy="106" r="11"/>
+        <circle class="pt i pos" cx="498" cy="106" r="11"/>
+        <circle class="pt i pos" cx="532" cy="106" r="11"/>
+        <circle class="pt i pos" cx="566" cy="106" r="11"/>
+        <circle class="pt i pos" cx="600" cy="106" r="11"/>
+        <circle class="pt i pos" cx="634" cy="106" r="11"/>
+        <circle class="pt i pos" cx="668" cy="106" r="11"/>
+        <circle class="pt i pos" cx="702" cy="106" r="11"/>
+        <circle class="pt i pos" cx="736" cy="106" r="11"/>
+        <circle class="pt iR neg" cx="192" cy="106" r="11"/>
+        <circle class="pt iR neg" cx="260" cy="106" r="11"/>
+        <circle class="pt iR neg" cx="362" cy="106" r="11"/>
+        <circle class="pt iR neg" cx="600" cy="106" r="11"/>
+        <circle class="pt iR neg" cx="702" cy="106" r="11"/>
+        <path class="cruz xF solo-anim" d="M187 76 L197 86 M197 76 L187 86"/>
+        <path class="cruz xF solo-anim" d="M357 76 L367 86 M367 76 L357 86"/>
+        <path class="cruz xF solo-anim" d="M527 76 L537 86 M537 76 L527 86"/>
+        <path class="cruz xF solo-anim" d="M697 76 L707 86 M707 76 L697 86"/>
+        <path class="cruz xR" d="M255 76 L265 86 M265 76 L255 86"/>
+        <path class="cruz xR" d="M527 76 L537 86 M537 76 L527 86"/>
+        <path class="cruz xR" d="M595 76 L605 86 M605 76 L595 86"/>
+        <g id="gMat">
+          <text class="rot chico mh" x="152" y="222" text-anchor="middle">IA +</text>
+          <text class="rot chico mh" x="264" y="222" text-anchor="middle">IA −</text>
+          <text class="rot chico mh" x="62" y="268" text-anchor="middle">TÚ +</text>
+          <text class="rot chico mh" x="62" y="356" text-anchor="middle">TÚ −</text>
+        </g>
+        <g id="gRegla">
+        <rect class="banda pobre" x="40" y="448" width="60" height="18"/>
+        <text class="rot chico bl" x="70" y="486" text-anchor="middle">POBRE</text>
+        <rect class="banda" x="100" y="448" width="132" height="18" style="opacity:0.18"/>
+        <text class="rot chico bl" x="166" y="486" text-anchor="middle">LEVE</text>
+        <rect class="banda" x="232" y="448" width="132" height="18" style="opacity:0.34"/>
+        <text class="rot chico bl" x="298" y="486" text-anchor="middle">ACEPTABLE</text>
+        <rect class="banda" x="364" y="448" width="132" height="18" style="opacity:0.50"/>
+        <text class="rot chico bl" x="430" y="486" text-anchor="middle">MODERADO</text>
+        <rect class="banda" x="496" y="448" width="132" height="18" style="opacity:0.66"/>
+        <text class="rot chico bl" x="562" y="486" text-anchor="middle">CONSIDERABLE</text>
+        <rect class="banda" x="628" y="448" width="132" height="18" style="opacity:0.82"/>
+        <text class="rot chico bl" x="694" y="486" text-anchor="middle">CASI PERFECTO</text>
+        <text class="rot chico bl" x="100" y="434" text-anchor="middle">0</text>
+        <text class="rot chico bl" x="232" y="434" text-anchor="middle">0,2</text>
+        <text class="rot chico bl" x="364" y="434" text-anchor="middle">0,4</text>
+        <text class="rot chico bl" x="496" y="434" text-anchor="middle">0,6</text>
+        <text class="rot chico bl" x="628" y="434" text-anchor="middle">0,8</text>
+        <text class="rot chico bl" x="760" y="434" text-anchor="middle">1</text>
+        </g>
+        <g id="aguja0" class="solo-anim"><line x1="100" y1="444" x2="100" y2="474"/><circle cx="100" cy="444" r="4"/></g>
+        <g id="aguja"><line x1="477" y1="444" x2="477" y2="474"/><circle cx="477" cy="444" r="5"/></g>
+      </svg>
+
+      <p class="leyenda" id="leyenda" style="left:57%; top:25%"><i class="pos"></i>positivo<i class="neg"></i>negativo</p>
+
+      <div class="capa" id="capaEj">
+        <p class="pastilla" id="acierto" style="left:4%; top:28%"><span class="capas"><span class="vF solo-anim">Acierto: 16 de 20 = 80 %</span><span class="vR">Acierto: 17 de 20 = 85 %</span></span></p>
+
+        <div class="nt info celda" id="c11" data-r="-1" style="left:12.5%; top:44%"><span class="k">ambos +</span><span class="num">14</span></div>
+        <div class="nt hot celda" id="c12" data-r="1.2" style="left:26.5%; top:44%"><span class="k">tú + · IA −</span><span class="num">2</span></div>
+        <div class="nt hot celda" id="c21" data-r=".8" style="left:12.5%; top:61%"><span class="k">tú − · IA +</span><span class="num">1</span></div>
+        <div class="nt info celda" id="c22" data-r="-1.2" style="left:26.5%; top:61%"><span class="k">ambos −</span><span class="num">3</span></div>
+      </div>
+
+      <p class="formula kap" id="formula" style="left:47%; top:31%"><span class="fl">κ =</span> <span class="fl">(p<sub>o</sub> − p<sub>e</sub>)</span> <span class="fl">/</span> <span class="fl">(1 − p<sub>e</sub>)</span></p>
+      <p class="pastilla chica" id="pePill" style="left:47%; top:44%"><span class="capas"><span class="vF solo-anim">p<sub>e</sub> = 0,80 × 1,00 + 0,20 × 0,00 = 0,80</span><span class="vR">p<sub>e</sub> = 0,80 × 0,75 + 0,20 × 0,25 = 0,65</span></span></p>
+
+      <div class="nt cmd valor" id="vPo" data-r="-1" style="left:47%; top:55%"><span class="k">p<sub>o</sub> · coinciden</span><span class="capas"><span class="num vF solo-anim">0,80</span><span class="num vR">0,85</span></span></div>
+      <div class="nt act valor" id="vPe" data-r="1" style="left:64%; top:55%"><span class="k">p<sub>e</sub> · por azar</span><span class="capas"><span class="num vF solo-anim">0,80</span><span class="num vR">0,65</span></span></div>
+      <div class="nt ev valor" id="vK" data-r="-.6" style="left:81%; top:55%"><span class="k">κ · kappa</span><span class="capas"><span class="num vF solo-anim">0,00</span><span class="num vR">0,57</span></span></div>
+
+      <p class="pastilla chica solo-anim" id="etq0" style="left:4%; top:76.5%">flojo · κ = 0</p>
+      <p class="pastilla" id="etq" style="left:46%; top:76%">IA · κ = 0,57 · moderado</p>
+
+      <div class="nt sis turno solo-anim" id="turno" data-r="-1.5" style="left:5%; top:40%; width:36%">
+        <span class="k">Tu laboratorio · 20 comentarios</span>
+        <ol>
+          <li>Etiquétalos a mano, sin ver a la IA.</li>
+          <li>Cuenta la tabla: en qué coinciden.</li>
+          <li>Saca p<sub>o</sub>, p<sub>e</sub> y κ.</li>
+        </ol>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El modelo que no lee</b><p>Etiquetaste 20 comentarios: 16 positivos y 4 negativos. Un «modelo» que responde siempre «positivo», sin leer nada, coincide contigo en 16. Acierto: 80 %. Suena bien, y no sabe nada.</p></li>
+        <li><b>El azar también acierta</b><p>Cohen (1960) le resta al acierto lo que se lograría por pura suerte. p<sub>e</sub> multiplica cuánto usa cada uno cada etiqueta: 0,80 × 1,00 + 0,20 × 0,00 = 0,80. Entonces κ = (0,80 − 0,80) / 0,20 = 0: nada por encima del azar.</p><p class="aparte">Cohen lo escribe p<sub>c</sub> (de <i>chance</i>, azar); hoy se ve más p<sub>e</sub>. Es lo mismo.</p></li>
+        <li><b>Una IA que sí lee</b><p>Esta IA marca 5 negativos. Coincide contigo en 14 positivos y 3 negativos: 17 de 20, un 85 %. Son solo 5 puntos más que el flojo, pero el azar ya explica menos: p<sub>e</sub> = 0,65 y κ = 0,20 / 0,35 = 0,57.</p></li>
+        <li><b>Cómo leer el número</b><p>Landis y Koch (1977) pusieron nombres a los tramos: de 0,41 a 0,60 es «moderado» y de 0,61 a 0,80, «considerable». Ellos mismos llaman a esos cortes «claramente arbitrarios»: sirven para conversar, no para aprobar o jalar.</p><p class="aparte">Con 20 comentarios el número se mueve mucho: un solo comentario de más o de menos lo cambia en torno a 0,1. Tómalo como señal, no como veredicto.</p></li>
+        <li><b>Ahora, tus 20 comentarios</b><p>En el laboratorio etiqueta 20 comentarios a mano, sin mirar a la IA, y compáralos con los de ella. Con tres etiquetas (positivo, neutro, negativo) la cuenta es la misma: p<sub>e</sub> suma tres productos. Si κ sale bajo, mira en qué se equivoca antes de creerle al gráfico.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Cohen, J. (1960). A coefficient of agreement for nominal scales. <i>Educational and Psychological Measurement, 20</i>(1), 37–46. · Landis, J. R. y Koch, G. G. (1977). The measurement of observer agreement for categorical data. <i>Biometrics, 33</i>(1), 159–174 (tramos en p. 165).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, $$ = TEO.$$;
+  var X_CERO = 100, X_IA = 477; // regla: x = 100 + κ × 660; κ = 4/7 ≈ 0,571 → 477
+
+  TEO.escena([
+    function (tl) { // 1. el modelo flojo: dos filas de puntos y su 80 %
+      tl.from(["#rTu"], { autoAlpha: 0, x: -8, duration: .3 });
+      tl.from(".pt.h", { autoAlpha: 0, attr: { r: 0 }, duration: .3, stagger: .04, ease: "back.out(2)" }, "<");
+      tl.from("#leyenda", { autoAlpha: 0, duration: .4 }, "-=.3");
+      tl.from(["#rIa"], { autoAlpha: 0, x: -8, duration: .3 }, "+=.2");
+      tl.from(".pt.i", { autoAlpha: 0, attr: { r: 0 }, duration: .25, stagger: .03, ease: "back.out(2)" }, "<");
+      tl.fromTo(".xF", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, stagger: .12 }, "+=.1");
+      tl.from("#acierto", { autoAlpha: 0, y: 10, duration: .4 });
+    },
+    function (tl) { // 2. la fórmula y el cálculo con el flojo: κ = 0
+      tl.from("#formula .fl", { autoAlpha: 0, y: 18, duration: .45, stagger: .12, ease: "back.out(2)" });
+      tl.from("#pePill", { autoAlpha: 0, y: 8, duration: .4 }, "+=.1");
+      TEO.pegar(tl, ["#vPo", "#vPe", "#vK"], "+=.1");
+    },
+    function (tl) { // 3. una IA que lee: cambian 5 puntos, aparece la tabla y bajan p_e y κ
+      tl.fromTo(".pt.iR", { autoAlpha: 0, attr: { r: 0 } }, { autoAlpha: 1, attr: { r: 11 }, duration: .3, stagger: .1, ease: "back.out(2.4)" });
+      tl.to(".xF", { autoAlpha: 0, duration: .25 }, "+=.1");
+      tl.fromTo(".xR", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, stagger: .12 }, "<");
+      tl.to("#acierto .vF", { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#acierto .vR", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      tl.from("#gMat .mh", { autoAlpha: 0, duration: .3, stagger: .06 }, "+=.1");
+      TEO.pegar(tl, ["#c11", "#c12", "#c21", "#c22"], "<");
+      [["#vPo"], ["#pePill", "#vPe"], ["#vK"]].forEach(function (grupo) {
+        grupo.forEach(function (s, j) {
+          tl.to(s + " .vF", { autoAlpha: 0, y: -6, duration: .2 }, j ? "<" : "+=.25");
+          tl.fromTo(s + " .vR", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .3 }, "<+.1");
+        });
+      });
+    },
+    function (tl) { // 4. la regla de Landis y Koch y la aguja
+      tl.from("#gRegla .banda", { autoAlpha: 0, scaleX: 0, transformOrigin: "0% 50%", duration: .3, stagger: .1 });
+      tl.from("#gRegla .bl", { autoAlpha: 0, duration: .3, stagger: .04 }, "-=.3");
+      tl.fromTo(["#aguja0", "#etq0"], { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, "+=.1");
+      tl.fromTo("#aguja", { autoAlpha: 0, x: X_CERO - X_IA }, { autoAlpha: 1, duration: .2 });
+      tl.to("#aguja", { x: 0, duration: 1.4, ease: "power2.inOut" });
+      tl.from("#etq", { autoAlpha: 0, y: 8, duration: .4 });
+    },
+    function (tl) { // 5. el caso de los alumnos: se atenúa el ejemplo y entra su tarea
+      tl.to(["#capaEj", "#gMat"], { autoAlpha: .14, duration: .5 });
+      tl.fromTo("#turno", { autoAlpha: 0, y: -26, scale: 1.12, rotation: -10 }, { autoAlpha: 1, y: 0, scale: 1, rotation: -1.5, duration: .6, ease: "back.out(1.8)" });
+      tl.from("#turno li", { autoAlpha: 0, x: -10, duration: .3, stagger: .25 });
+    }
+  ], {
+    preparar: function () {
+      gsap.set([".vR", ".pt.iR", ".xR", "#aguja0", "#etq0", "#turno"], { autoAlpha: 0 });
+      gsap.set("#aguja", { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>
