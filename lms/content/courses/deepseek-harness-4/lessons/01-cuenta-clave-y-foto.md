@@ -1,8 +1,7 @@
 ---
 id: dh4-01
 title: "Sesión 1 · Cuenta, clave y la foto de tu sistema"
-published: true
-starts_at: 2026-12-01T18:00:00-05:00
+published: false
 objectives:
   - id: dh4-01-o1
     title: Crear tu cuenta de la plataforma de DeepSeek, ver tu saldo y guardar una API key en un gestor de contraseñas sin pegarla en ningún chat

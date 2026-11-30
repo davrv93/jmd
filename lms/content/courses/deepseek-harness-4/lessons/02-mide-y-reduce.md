@@ -1,8 +1,7 @@
 ---
 id: dh4-02
 title: "Sesión 2 · Mide y reduce el consumo"
-published: true
-starts_at: 2026-12-15T18:00:00-05:00
+published: false
 objectives:
   - id: dh4-02-o1
     title: Medir una corrida del agente con tiempo, llamadas, tokens (acierto de caché, fallo y salida) y CPU/RAM, y decir de dónde sale cada número

@@ -1,8 +1,7 @@
 ---
 id: dh4-03
 title: "Sesión 3 · Describe por roles, audita y valida tu sistema"
-published: true
-starts_at: 2026-12-22T18:00:00-05:00
+published: false
 objectives:
   - id: dh4-03-o1
     title: Describir cada rol de tu sistema (pantallas, qué puede y qué NO puede) con evidencia archivo:línea que se pueda comprobar
