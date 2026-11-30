@@ -1,0 +1,95 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.p{width:1600px;height:900px;position:relative;overflow:hidden;background:#0f1330;color:#eef0ff;margin-bottom:20px;padding:46px 56px}
+h1{font-size:44px;font-weight:800;letter-spacing:-.01em}
+.sub{font-size:22px;color:#aab0dd;margin-top:8px}
+.mono{font-family:Menlo,"SF Mono",monospace}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:26px}
+.panel{background:#070a1f;border-radius:16px;border:2px solid #2a3170;height:640px;overflow:hidden;position:relative}
+.panel.rapido{border-color:#e2b84a}
+.cab{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px;background:#161b45}
+.cab b{font-size:26px}.cab span{font-size:34px;font-weight:800}
+.rapido .cab span{color:#e2b84a}
+pre{font-size:13.5px;line-height:1.38;color:#c9d0ff;padding:14px 22px;white-space:pre}
+.cursor{display:inline-block;width:9px;height:17px;background:#e2b84a;vertical-align:-3px}
+.pie{position:absolute;left:56px;right:56px;bottom:26px;font-size:19px;color:#aab0dd}
+.barras{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.grupo h2{font-size:34px;margin-bottom:22px}
+.fila{display:grid;grid-template-columns:210px 1fr 90px;align-items:center;gap:14px;margin:22px 0;font-size:27px}
+.barra{height:58px;border-radius:8px;background:#5a49d6}
+.barra.oro{background:#e2b84a}.barra.gris{background:#4a4f78}
+.fila b{font-size:36px;text-align:right}
+.term{background:#070a1f;border-radius:14px;border:2px solid #2a3170;padding:24px 30px;font-size:24px;line-height:1.6;color:#c9d0ff;margin-top:40px;white-space:pre-wrap}
+.term .c{color:#e2b84a}.term .k{color:#8f86ff}
+.nota{position:absolute;left:56px;right:56px;bottom:34px;font-size:23px;color:#aab0dd}
+</style></head><body><section class="p" id="carrera">
+<h1>Mismo modelo, misma respuesta, otra velocidad</h1>
+<div class="sub">Reescribir un archivo de 600 tokens · DeepSeek-R1-Distill-Qwen 7B · llama.cpp · lo que salió en los primeros 3,8 s</div>
+<div class="dos">
+ <div class="panel"><div class="cab"><b>Sin acelerar</b><span>30 tok/s</span></div><pre class="mono">&quot;&quot;&quot;TurboSpec — adaptive speculative decoding on MLX (greedy, exact verific
+
+Every proposed token is verified by the target model in one batched forwar
+verified prefix plus the target&#x27;s own next token is committed, so the outp
+greedy decoding except for floating-point differences between a 1-token an
+(measured in experiments/, reported as greedy_prefix_match).
+
+Proposers
+  ngram   longest-suffix lookup over prompt + generated tokens (prompt loo
+  corpus  same<i class="cursor"></i></pre></div>
+ <div class="panel rapido"><div class="cab"><b>Con n-gramas</b><span>159 tok/s</span></div><pre class="mono">&quot;&quot;&quot;TurboSpec — adaptive speculative decoding on MLX (greedy, exact verific
+
+Every proposed token is verified by the target model in one batched forwar
+verified prefix plus the target&#x27;s own next token is committed, so the outp
+greedy decoding except for floating-point differences between a 1-token an
+(measured in experiments/, reported as greedy_prefix_match).
+
+Proposers
+  ngram   longest-suffix lookup over prompt + generated tokens (prompt loo
+  corpus  same lookup over a static token corpus (repository code), option
+  eagle   EAGLE-3 head fed with target hidden states (eagle3_mlx.Eagle3Hea
+  draft   small draft model with its own trimmable KV cache (used if no EA
+Modes
+  baseline  never speculate           ngram   n-gram only
+  neural    EAGLE/draft, fixed K      hybrid  n-gram when it matches, else
+  adaptive  hybrid with K chosen from measured acceptance and the measured
+            curve, proposers switched off when they lose against plain dec
+            periodic re-probing, hysteresis, decisions logged
+  experimental  adaptive + corpus lookup
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+
+import mlx.core as mx
+from mlx_lm.models.cache import make_prompt_cache, trim_prompt_cache
+
+PREFILL_CHUNK = 512
+K_CHOICES = (1, 2, 3, 4, 6)          # verify cost jumps above 7 tokens on
+
+
+def sampling_probs_v2(logits, temperature: float, top_p: float = 1.0):
+    &quot;&quot;&quot;Row-wise sampling distribution: softmax(logits / T), then nucleus (</pre></div>
+</div>
+<div class="pie">Medido en Mac M4 Pro, en alternancia (ronda mediana de 3). A los 3,8 s, n-gramas terminó los 600 tokens y la base iba en 111. La salida final es idéntica.</div>
+</section><section class="p" id="medicion">
+<h1>Se mide, no se supone</h1>
+<div class="sub">Tokens por segundo, razonamiento incluido · 700 tokens por corrida · DeepSeek 7B en llama.cpp · Mac M4 Pro</div>
+<div class="barras">
+ <div class="grupo"><h2>Reescribir código</h2><div class="fila"><span>Sin acelerar</span><div class="barra gris" style="width:55.3%"></div><b>46</b></div><div class="fila"><span>Con n-gramas</span><div class="barra oro" style="width:100.0%"></div><b>83</b></div><div class="fila"><span>Borrador 1,5B</span><div class="barra " style="width:32.9%"></div><b>27</b></div></div>
+ <div class="grupo"><h2>Explicar con texto libre</h2><div class="fila"><span>Sin acelerar</span><div class="barra gris" style="width:56.2%"></div><b>47</b></div><div class="fila"><span>Con n-gramas</span><div class="barra oro" style="width:53.1%"></div><b>44</b></div><div class="fila"><span>Borrador 1,5B</span><div class="barra " style="width:17.0%"></div><b>14</b></div></div>
+</div>
+<div class="term mono"><span class="k">Windows</span>  <span class="c">winget install llama.cpp</span><br/><span class="k">Mac/Win</span>  <span class="c">llama-server -m deepseek-7b.gguf --spec-type ngram-simple --spec-draft-n-max 16</span></div>
+<div class="nota">Los n-gramas ganan cuando la respuesta repite lo que ya está en la conversación (código que se edita). El modelo borrador, en este equipo, frena.</div>
+</section><section class="p" id="entrenamiento">
+<h1>Entrena el modelo con tu propio historial de git</h1>
+<div class="sub">Cada commit es un ejemplo: el requerimiento y el código de antes → el cambio que hiciste tú</div>
+<div class="term mono" style="font-size:25px;margin-top:30px"><span class="k">$</span> python construir_dataset.py --repo tu-proyecto<br/>875 commits leídos · 224 ejemplos útiles · 1 descartado por parecer un secreto<br/>train 189 · valid 10 · test 25 (los 25 más nuevos, que el modelo no ve)<br/><br/><span class="k">$</span> python entrenar.py --nombre mi-adaptador   <span class="c"># LoRA, Mac M4 Pro, 5,9 GB de RAM</span><br/>Trainable parameters: 0.237% (19.399M/8190.735M)
+  iter   train_loss     tok/s     tokens
+     1    val 1.250    87.30s
+    10    1.218 ▼       40     13.7k
+    20    1.101 ▼       44     22.9k
+</div>
+<div class="nota">Después se compara con el modelo sin entrenar sobre los 25 commits nuevos: ¿los cambios aplican, compilan y se parecen a los tuyos? · En Windows: Unsloth con GPU NVIDIA o Google Colab.</div>
+</section></body></html>

@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Landing con identidad: temario del curso</title>
+<meta name="author" content="JMD Learning">
+<meta name="description" content="Temario del curso Landing con identidad: tres sesiones en vivo, cuatro horas, una landing publicada, responsiva y accesible.">
+<style>
+@font-face{font-family:"Bricolage";src:url(fuentes/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:"Atkinson";src:url(fuentes/atkinson.woff2) format("woff2");font-weight:200 800;font-style:normal}
+@font-face{font-family:"Atkinson";src:url(fuentes/atkinson-it.woff2) format("woff2");font-weight:200 800;font-style:italic}
+@page{size:210mm 297mm;margin:0}
+:root{
+  --bosque:#0E3B2C; --hoja:#0F7A4A; --brote:#2DBE78; --menta:#E6F4E8;
+  --guia:#C2187A; --rosa:#FF8AC2; --gris:#46544C; --maqueta:#C9D2CC; --salvia:#9DB8AA; --papel:#FFFFFF;
+  --titular:"Bricolage","Arial Narrow",sans-serif; --texto:"Atkinson","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:var(--texto);font-size:9.4pt;line-height:1.42;color:var(--bosque);background:var(--papel)}
+.pag{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;padding:13mm 16mm 15mm}
+.pag:last-child{break-after:auto}
+.r12{display:grid;grid-template-columns:repeat(12,1fr);column-gap:4mm}
+h1,h2,h3{font-family:var(--titular);font-stretch:78%;font-weight:800;line-height:1;letter-spacing:-.005em}
+ol,ul{list-style:none}
+strong{font-weight:700}
+code{font-family:var(--texto);font-weight:700}
+
+/* ---------- pie y ruta ---------- */
+.pie{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--gris)}
+.ruta{display:flex;gap:1mm;height:2mm;margin-bottom:7mm}
+.ruta i{display:block;background:var(--maqueta);border-radius:1mm}
+.ruta i:nth-child(1),.ruta i:nth-child(2){flex:1}
+.ruta i:nth-child(3){flex:2}
+.ruta i.aqui{background:var(--bosque)}
+
+/* ---------- portada ---------- */
+.portada{background:var(--bosque);color:var(--menta);padding:14mm 16mm}
+.portada .arriba{display:flex;justify-content:space-between;font-size:9.4pt;color:var(--salvia)}
+.portada .arriba b{color:var(--menta);font-weight:700}
+.portada h1{font-size:98pt;line-height:.86;margin-top:15mm;letter-spacing:-.012em;font-stretch:75%}
+.portada .baj{font-family:var(--titular);font-stretch:88%;font-weight:500;font-size:21pt;line-height:1.1;margin-top:6mm;color:var(--brote)}
+.portada .prom{font-size:11.4pt;line-height:1.4;margin-top:4mm;max-width:118mm}
+.dip{display:grid;grid-template-columns:1fr 1fr;column-gap:12mm;margin-top:11mm}
+.marco{height:80mm;border-radius:2.4mm;position:relative}
+.marco .cn{position:absolute;width:4.6mm;height:4.6mm;border-radius:50%;font-size:7.6pt;font-weight:700;display:grid;place-items:center;line-height:1}
+/* el promedio */
+.prm{border:.3mm solid var(--salvia);color:var(--salvia);font-family:Arial,Helvetica,sans-serif;text-align:center;padding:4mm 5mm}
+.prm .cn{background:var(--rosa);color:var(--bosque);font-family:var(--texto)}
+.prm .nav{display:flex;justify-content:space-between;align-items:center}
+.prm .nav span{width:5mm;height:5mm;border-radius:50%;border:.3mm solid var(--salvia)}
+.prm .nav em{display:flex;gap:2mm}
+.prm .nav em i{width:8mm;height:.5mm;background:var(--salvia)}
+.prm .t{font-size:11.5pt;font-weight:700;line-height:1.15;margin-top:9mm}
+.prm .s{font-size:7pt;margin-top:2mm}
+.prm .bt{display:flex;gap:2mm;justify-content:center;margin-top:3.5mm}
+.prm .bt span{font-size:6.6pt;border:.3mm solid var(--salvia);border-radius:3mm;padding:1mm 3.2mm}
+.prm .bt span:first-child{background:var(--salvia);color:var(--bosque)}
+.prm .tj{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm;margin-top:9mm}
+.prm .tj div{border:.3mm solid var(--salvia);border-radius:2.4mm;padding:2.6mm 2mm 3mm;font-size:6.8pt;font-weight:700}
+.prm .tj div::before{content:"";display:block;width:4.4mm;height:4.4mm;border-radius:50%;border:.3mm solid var(--salvia);margin:0 auto 1.6mm}
+.prm .tj div::after{content:"";display:block;height:.5mm;background:var(--salvia);margin:1.8mm 1.5mm 0;box-shadow:0 1.6mm 0 var(--salvia)}
+/* el tuyo */
+.tuy{background:var(--menta);color:var(--bosque);padding:4.5mm 5mm;border-radius:.8mm}
+.tuy::before{content:"";position:absolute;inset:0 5mm;z-index:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - .2mm),rgba(194,24,122,.2) calc(100%/12 - .2mm),rgba(194,24,122,.2) calc(100%/12))}
+.tuy>p{position:relative;z-index:1}
+.tuy .cn{background:var(--guia);color:#fff;z-index:2}
+.tuy .nav{display:flex;justify-content:space-between;align-items:baseline;font-size:7pt}
+.tuy .nav b{font-family:var(--titular);font-stretch:80%;font-weight:800;font-size:10pt}
+.tuy .t{font-family:var(--titular);font-stretch:75%;font-weight:800;font-size:23pt;line-height:.94;margin-top:8mm;width:44mm;letter-spacing:-.01em}
+.tuy .bt{display:inline-block;margin-top:5mm;background:var(--bosque);color:var(--menta);font-size:7.6pt;font-weight:700;padding:1.8mm 3.4mm;border-radius:.8mm}
+.tuy .pr{position:absolute !important;z-index:1;left:5mm;bottom:5mm;width:40mm;font-size:6.8pt;line-height:1.3;border-top:.3mm solid var(--bosque);padding-top:1.5mm}
+.tuy .foto{position:absolute;z-index:1;right:-6mm;top:16mm;width:30mm;height:50mm;background:var(--brote);border-radius:.8mm;
+  background-image:linear-gradient(to top right,transparent calc(50% - .15mm),var(--bosque) calc(50% - .15mm),var(--bosque) calc(50% + .15mm),transparent calc(50% + .15mm)),linear-gradient(to bottom right,transparent calc(50% - .15mm),var(--bosque) calc(50% - .15mm),var(--bosque) calc(50% + .15mm),transparent calc(50% + .15mm))}
+.tuy .foto span{position:absolute;left:2mm;bottom:1.6mm;font-size:6.2pt;font-weight:700;background:var(--brote);padding:0 .8mm}
+.dip h2{font-size:15pt;margin-top:5mm;font-stretch:80%}
+.dip ol{margin-top:2.2mm;font-size:8.8pt;line-height:1.35}
+.dip li{display:flex;gap:2.2mm;align-items:baseline;margin-top:1.2mm}
+.dip li b{flex:none;width:4.2mm;height:4.2mm;border-radius:50%;background:var(--rosa);color:var(--bosque);font-size:7.2pt;display:grid;place-items:center;line-height:1;transform:translateY(.6mm)}
+.portada .horas{position:absolute;left:16mm;right:16mm;bottom:13mm}
+.portada .horas p{font-size:8.6pt;color:var(--salvia);margin-bottom:2mm;display:flex;justify-content:space-between}
+.tramo{display:flex;gap:1mm}
+.tramo div{padding:2.4mm 3mm 2.6mm;border-radius:.8mm;background:rgba(230,244,232,.1);font-size:8.6pt;line-height:1.25}
+.tramo div:nth-child(1),.tramo div:nth-child(2){flex:1}
+.tramo div:nth-child(3){flex:2;background:var(--brote);color:var(--bosque)}
+.tramo b{display:block;font-family:var(--titular);font-stretch:80%;font-weight:800;font-size:12.5pt;line-height:1.05}
+
+/* ---------- páginas interiores ---------- */
+.ses{font-size:10pt;font-weight:700;color:var(--hoja)}
+.int h1{font-size:40pt;margin-top:1mm;letter-spacing:-.012em}
+.int .baj{font-family:var(--titular);font-stretch:88%;font-weight:500;font-size:15pt;line-height:1.15;color:var(--hoja);margin-top:1.5mm}
+.idea{font-size:10.6pt;line-height:1.42;max-width:150mm;margin-top:4mm}
+h2{font-size:14pt;font-stretch:82%;margin-bottom:2.4mm}
+.sec{margin-top:6mm}
+
+/* barra de minutos: 1,48 mm por minuto, la misma escala en las tres sesiones */
+.reloj{margin-top:6mm;display:flex;align-items:flex-start;gap:6mm}
+.barra{display:flex;flex:none}
+.seg{height:9mm;position:relative;border-right:.5mm solid var(--papel);font-family:var(--titular);font-stretch:80%;font-weight:800;font-size:11pt;display:grid;place-items:center;color:var(--bosque)}
+.seg.c{background:var(--menta);box-shadow:inset 0 0 0 .25mm var(--bosque)}
+.seg.p{background:var(--brote)}
+.seg.x{background:repeating-linear-gradient(135deg,var(--papel) 0,var(--papel) .7mm,var(--maqueta) .7mm,var(--maqueta) 1mm);box-shadow:inset 0 0 0 .25mm var(--maqueta)}
+.seg u{position:absolute;right:-.25mm;top:9mm;height:2mm;border-right:.25mm solid var(--guia);text-decoration:none}
+.seg u::after{content:attr(data-m);position:absolute;top:2.1mm;right:0;transform:translateX(50%);font-family:var(--texto);font-weight:400;font-size:6.8pt;color:var(--guia);line-height:1}
+.clave{font-size:8.2pt;color:var(--gris);line-height:1.35;padding-top:.4mm}
+.clave b{color:var(--bosque)}
+.clave span{display:inline-flex;align-items:center;gap:1.4mm;margin-right:3.4mm;white-space:nowrap}
+.clave i{width:3.4mm;height:3.4mm;display:inline-block}
+.clave i.c{background:var(--menta);box-shadow:inset 0 0 0 .25mm var(--bosque)}
+.clave i.p{background:var(--brote)}
+.clave i.x{background:repeating-linear-gradient(135deg,var(--papel) 0,var(--papel) .7mm,var(--maqueta) .7mm,var(--maqueta) 1mm);box-shadow:inset 0 0 0 .25mm var(--maqueta)}
+
+.cuerpo{margin-top:7mm}
+.bloques{grid-column:span 8}
+.bloques li{display:grid;grid-template-columns:5mm 1fr 13mm;column-gap:2mm;padding:1.25mm 0;border-top:.25mm solid var(--maqueta)}
+.bloques li:last-child{border-bottom:.25mm solid var(--maqueta)}
+.bloques .n{font-family:var(--titular);font-stretch:80%;font-weight:800;font-size:11pt;line-height:1.2}
+.bloques b{display:block;font-size:9.8pt}
+.bloques span{color:var(--gris);font-size:8.6pt;line-height:1.34;display:block}
+.bloques .m{text-align:right;font-size:8.6pt;color:var(--hoja);font-weight:700;white-space:nowrap}
+.logros{grid-column:span 4;background:var(--menta);padding:4mm 4mm 4.4mm;border-radius:.8mm;align-self:start}
+.logros h2{font-size:12.5pt}
+.logros li{font-size:8.8pt;line-height:1.36;padding-left:4mm;position:relative;margin-top:1.7mm}
+.logros li::before{content:"";position:absolute;left:0;top:1.35mm;width:2mm;height:2mm;background:var(--hoja)}
+
+.lista li{font-size:8.9pt;line-height:1.36;padding:1.25mm 0 1.25mm 6.4mm;position:relative;border-top:.25mm solid var(--maqueta)}
+.lista li:last-child{border-bottom:.25mm solid var(--maqueta)}
+.lista li>i{position:absolute;left:0;top:1.3mm;font-style:normal;font-family:var(--titular);font-stretch:80%;font-weight:800;font-size:9.6pt;color:var(--hoja)}
+.lista.marca li::before{content:"";position:absolute;left:.4mm;top:2.1mm;width:2.6mm;height:2.6mm;border:.3mm solid var(--bosque);border-radius:.4mm}
+.lista span{color:var(--gris)}
+.lista.hecho li::after{content:"";position:absolute;left:1.05mm;top:2.25mm;width:1.5mm;height:.8mm;border-left:.45mm solid var(--guia);border-bottom:.45mm solid var(--guia);transform:rotate(-45deg)}
+.colofon .lista li{border-color:rgba(14,59,44,.22)}
+
+table{width:100%;border-collapse:collapse;font-size:8.7pt;line-height:1.34}
+th{text-align:left;font-weight:700;font-size:8pt;color:var(--hoja);padding:0 2.4mm 1.4mm 0;border-bottom:.4mm solid var(--bosque)}
+td{vertical-align:top;padding:1.1mm 2.4mm 1.1mm 0;border-bottom:.25mm solid var(--maqueta);color:var(--gris)}
+td:first-child{font-weight:700;color:var(--bosque);white-space:nowrap}
+td.no{color:var(--guia)}
+.nota{font-size:8.4pt;color:var(--gris);margin-top:2.4mm;line-height:1.38}
+.nota b{color:var(--bosque)}
+
+.entrega{position:absolute;left:16mm;right:16mm;bottom:17mm;background:var(--bosque);color:var(--menta);padding:3.6mm 5mm 3.8mm;border-radius:.8mm;display:grid;grid-template-columns:26mm 1fr;column-gap:4mm;align-items:baseline;font-size:9.2pt;line-height:1.4}
+.entrega h2{font-size:13pt;color:var(--brote);margin:0}
+
+/* principios (sesión 2) */
+.prin{display:grid;grid-template-columns:repeat(6,1fr);column-gap:4mm}
+.prin svg{display:block;width:100%;height:12mm;background:var(--menta);border-radius:.8mm}
+.prin b{display:block;font-size:9pt;margin-top:1.4mm;white-space:nowrap}
+.prin span{display:block;font-size:7.9pt;color:var(--gris);line-height:1.3}
+
+/* página 2 */
+.mapa{display:flex;gap:1mm;margin-top:8mm}
+.mapa div{padding:4mm 4mm 4.4mm;border-radius:.8mm;background:var(--menta);font-size:8.8pt;line-height:1.36}
+.mapa div:nth-child(1),.mapa div:nth-child(2){flex:1}
+.mapa div:nth-child(3){flex:2;background:var(--brote)}
+.mapa small{font-size:8.4pt;font-weight:700;color:var(--hoja);display:block}
+.mapa div:nth-child(3) small{color:var(--bosque)}
+.mapa h2{font-size:17pt;margin:1mm 0 2.4mm;line-height:1}
+.mapa p+p{margin-top:2mm}
+.escala{position:relative;height:3mm;font-size:6.8pt;color:var(--guia);margin-top:1.2mm}
+.escala span{position:absolute;top:0;transform:translateX(-50%)}
+.escala span:first-child{transform:none}
+.escala span:last-child{transform:translateX(-100%);white-space:nowrap}
+
+/* página 6 */
+.regla{margin-top:3mm}
+.regla div{height:6.4mm;background:var(--menta);box-shadow:inset 0 0 0 .25mm var(--bosque);margin-top:1mm;display:flex;align-items:center;justify-content:flex-end;padding-right:2mm;font-size:8.2pt;font-weight:700;position:relative;white-space:nowrap}
+.regla div span{position:absolute;left:100%;margin-left:2.4mm;font-weight:400;color:var(--gris)}
+.regla div.fin{background:var(--brote)}
+.regla div.fin span{position:static;margin:0 0 0 2mm;color:var(--bosque)}
+.colofon{background:var(--menta);padding:5mm 5mm 5.4mm;border-radius:.8mm}
+.contacto{position:absolute;left:16mm;right:16mm;bottom:17mm;background:var(--bosque);color:var(--menta);padding:5mm 6mm 5.4mm;border-radius:.8mm;display:flex;justify-content:space-between;align-items:flex-end}
+.contacto h2{font-size:22pt;color:var(--menta);margin-bottom:1.4mm}
+.contacto p{font-size:9.6pt;line-height:1.45}
+.contacto .d{text-align:right;font-size:10.4pt}
+.contacto .d b{color:var(--brote)}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · PORTADA ============ -->
+<section class="pag portada">
+  <p class="arriba"><b>JMD Learning</b><span>Temario del curso</span></p>
+  <h1>Landing con identidad</h1>
+  <p class="baj">Diseño que no parece hecho por IA</p>
+  <p class="prom">Tres sesiones en vivo para crear una página que se reconoce a primera vista: con lenguaje de diseño propio, responsiva y accesible.</p>
+
+  <div class="dip">
+    <div>
+      <div class="marco prm" role="img" aria-label="Maqueta de una landing genérica: titular centrado que le sirve a cualquier empresa, dos botones y tres tarjetas iguales.">
+        <p class="nav"><span></span><em><i></i><i></i><i></i></em></p>
+        <p class="t">La solución todo en uno<br>para tu negocio</p>
+        <p class="s">Soluciones innovadoras a tu medida</p>
+        <p class="bt"><span>Empezar</span><span>Saber más</span></p>
+        <div class="tj"><div>Rápido</div><div>Seguro</div><div>Fácil</div></div>
+        <b class="cn" style="left:6mm;top:18.5mm">1</b>
+        <b class="cn" style="left:12.5mm;top:35mm">2</b>
+        <b class="cn" style="left:2.6mm;top:51mm">3</b>
+      </div>
+      <h2>El promedio</h2>
+      <ol>
+        <li><b>1</b><span>Un titular que le sirve a cualquier empresa.</span></li>
+        <li><b>2</b><span>Dos botones: ninguna acción manda.</span></li>
+        <li><b>3</b><span>Tres tarjetas iguales, todo centrado, el mismo radio.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="marco tuy" role="img" aria-label="Maqueta de una landing con identidad: titular específico alineado a la izquierda, un solo botón que dice qué pasa y una foto que sobresale de la retícula.">
+        <p class="nav"><b>Horno Lucía</b><span>Pedidos</span></p>
+        <p class="t">Pan de masa madre, recién salido a las 6&nbsp;a.&nbsp;m.</p>
+        <p class="bt">Reservar mi pan de mañana</p>
+        <p class="pr">214 familias del barrio reservan cada semana.</p>
+        <div class="foto"><span>Foto de tu horno</span></div>
+        <b class="cn" style="left:43mm;top:15mm">1</b>
+        <b class="cn" style="left:47mm;top:50.5mm">2</b>
+        <b class="cn" style="right:-8.3mm;top:13.7mm">3</b>
+      </div>
+      <h2>El tuyo</h2>
+      <ol>
+        <li><b>1</b><span>Un titular que solo le sirve a tu oferta.</span></li>
+        <li><b>2</b><span>Una acción, y el botón dice qué va a pasar.</span></li>
+        <li><b>3</b><span>La foto rompe la retícula una vez, a propósito.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="horas">
+    <p><span>Cuatro horas en total. El ancho de cada tramo es su duración.</span><span>Fechas por anunciar</span></p>
+    <div class="tramo">
+      <div><b>Sesión 1</b>Conceptos y stack, 60 min</div>
+      <div><b>Sesión 2</b>Principios de diseño, 60 min</div>
+      <div><b>Sesión 3</b>Aplicación: construir, auditar y publicar, 120 min</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 · EL CURSO EN UNA PÁGINA ============ -->
+<section class="pag int">
+  <p class="ses">El curso en una página</p>
+  <h1 style="font-size:35pt">Cuatro horas, tres archivos y una URL</h1>
+  <p class="idea">Las landings hechas con IA se parecen entre sí porque nadie decidió nada: el agente entregó el promedio. En este curso decides tú. Primero entiendes qué es una landing y con qué se construye. Después aprendes los principios para componerla y defines su lenguaje de diseño. Al final la construyes con un agente que escribe el código mientras tú diriges y verificas.</p>
+
+  <div class="mapa" style="margin-top:7mm">
+    <div>
+      <small>Sesión 1, 60 min</small>
+      <h2>Conceptos y stack</h2>
+      <p>Qué es una landing, por qué las genéricas se parecen y con qué piezas se construye.</p>
+      <p><strong>Sales con:</strong> <code>brief.md</code> y el esqueleto publicado.</p>
+    </div>
+    <div>
+      <small>Sesión 2, 60 min</small>
+      <h2>Principios de diseño</h2>
+      <p>Composición, lenguaje de diseño, facilidad de uso y maqueta de la idea. Sin código.</p>
+      <p><strong>Sales con:</strong> <code>DESIGN.md</code> y la maqueta.</p>
+    </div>
+    <div>
+      <small>Sesión 3, 120 min</small>
+      <h2>Aplicación: construir, auditar y publicar</h2>
+      <p>De los tokens a la página completa, sección por sección, con el agente. Responsive de 320 a 1440 px, accesibilidad WCAG 2.2 AA y auditorías antes de publicar.</p>
+      <p><strong>Sales con:</strong> tu landing en una URL.</p>
+    </div>
+  </div>
+  <p class="escala" aria-hidden="true"><span style="left:0">0 min</span><span style="left:25%">60</span><span style="left:50%">120</span><span style="left:100%">240 min</span></p>
+
+  <div class="r12 sec" style="margin-top:8mm">
+    <div style="grid-column:span 6">
+      <h2>Al terminar puedes</h2>
+      <ul class="lista">
+        <li><i>1</i>Explicar qué hace buena a una landing y detectar en dos segundos cuándo es genérica.</li>
+        <li><i>2</i>Definir el lenguaje de diseño de una marca en un <code>DESIGN.md</code> que un agente puede seguir.</li>
+        <li><i>3</i>Componer y maquetar una página con jerarquía, ritmo y una sola acción.</li>
+        <li><i>4</i>Dirigir a un agente de IA para construirla sin que caiga en el promedio.</li>
+        <li><i>5</i>Publicarla responsiva y accesible, y comprobarlo con pruebas.</li>
+      </ul>
+    </div>
+    <div style="grid-column:span 6">
+      <h2>Qué necesitas</h2>
+      <ul class="lista marca">
+        <li>Una laptop con Chrome, Edge o Firefox actual y conexión a internet.</li>
+        <li>Tu cuenta en jmd-learn.online. El aula trae el agente: no instalas nada.</li>
+        <li>Algo real que presentar: tu negocio, tu producto, tu servicio, un evento o tu portafolio.</li>
+        <li>Papel y lápiz para la sesión 2, o Excalidraw o Figma si lo prefieres.</li>
+        <li>No hace falta saber programar ni haber diseñado antes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:8mm">
+    <h2>Cómo se trabaja</h2>
+    <table>
+      <tr><th style="width:34mm">Archivo</th><th style="width:66mm">Qué le dice al agente</th><th>Dónde nace</th></tr>
+      <tr><td>brief.md</td><td>Qué decir: para quién es la página, qué promete, qué lo respalda y qué acción pide.</td><td>Sesión 1, con el agente como entrevistador.</td></tr>
+      <tr><td>DESIGN.md</td><td>Cómo se ve: tipografía, color, espacio, forma, imagen, movimiento y voz, con lo que sí y lo que nunca.</td><td>Sesión 2, eligiendo una de tres direcciones.</td></tr>
+      <tr><td>Maqueta</td><td>Dónde va cada cosa: el orden de las secciones a 360 px y a 1280 px.</td><td>Sesión 2, en papel, con texto real.</td></tr>
+    </table>
+  </div>
+
+  <div class="entrega">
+    <h2>La regla</h2>
+    <p>Con los tres archivos, el agente deja de entregar la landing promedio y construye la tuya. Sin ellos, rellena cada hueco con lo más común.</p>
+  </div>
+
+  <p class="pie"><span>Landing con identidad, temario</span><span>JMD Learning, página 2 de 6</span></p>
+</section>
+
+<!-- ============ 3 · SESIÓN 1 ============ -->
+<section class="pag int">
+  <div class="ruta" aria-hidden="true"><i class="aqui"></i><i></i><i></i></div>
+  <p class="ses">Sesión 1 de 3, 60 minutos</p>
+  <h1>Conceptos y stack</h1>
+  <p class="baj">Qué hace buena a una landing</p>
+  <p class="idea">Una landing no es una página bonita: es un argumento con una sola salida. Antes de elegir un color hay que saber a quién le hablas, qué le prometes y qué quieres que haga.</p>
+
+  <div class="reloj">
+    <div class="barra" aria-hidden="true">
+      <div class="seg p" style="width:11.84mm">8<u data-m="8"></u></div>
+      <div class="seg c" style="width:14.8mm">10<u data-m="18"></u></div>
+      <div class="seg c" style="width:11.84mm">8<u data-m="26"></u></div>
+      <div class="seg p" style="width:14.8mm">10<u data-m="36"></u></div>
+      <div class="seg c" style="width:25.16mm">17<u data-m="53"></u></div>
+      <div class="seg p" style="width:10.36mm">7<u data-m="60"></u></div>
+    </div>
+    <p class="clave"><span><i class="c"></i><b>Conceptos</b></span><span><i class="p"></i><b>Práctica</b></span><br>Cada casilla es un bloque y su ancho son sus minutos. La escala es la misma en las tres sesiones.</p>
+  </div>
+
+  <div class="r12 cuerpo">
+    <ol class="bloques">
+      <li><span class="n">1</span><div><b>Dos landings, la misma oferta</b><span>Prueba de los 5 segundos: ¿qué ofrece?, ¿para quién?, ¿qué hago?</span></div><span class="m">8 min</span></li>
+      <li><span class="n">2</span><div><b>Qué es una landing</b><span>Una página, una audiencia, una acción. Sus cinco partes.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">3</span><div><b>Las diez señales de lo genérico</b><span>Por qué las landings hechas con IA se parecen entre sí.</span></div><span class="m">8 min</span></li>
+      <li><span class="n">4</span><div><b>El brief de una página</b><span>Cuatro preguntas. El agente entrevista; tú corriges.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">5</span><div><b>El stack, capa por capa</b><span>Qué va en cada capa y cuándo hace falta algo más.</span></div><span class="m">17 min</span></li>
+      <li><span class="n">6</span><div><b>Esqueleto publicado y cierre</b><span>Tu <code>index.html</code> con contenido real y sin estilos, en una URL.</span></div><span class="m">7 min</span></li>
+    </ol>
+    <div class="logros">
+      <h2>Al terminar puedes</h2>
+      <ul>
+        <li>Explicar qué es una landing y nombrar sus cinco partes.</li>
+        <li>Reconocer en una página real las diez señales de lo genérico.</li>
+        <li>Escribir un brief: para quién, qué promete, qué lo respalda y qué acción pide.</li>
+        <li>Elegir el stack con criterio y dejar el esqueleto publicado.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="r12 sec">
+    <div style="grid-column:span 5">
+      <h2>Las diez señales</h2>
+      <ol class="lista">
+        <li><i>1</i>Fondo con degradado morado y azul.</li>
+        <li><i>2</i>Una sola fuente sin carácter para todo.</li>
+        <li><i>3</i>Héroe centrado: titular, subtítulo, dos botones.</li>
+        <li><i>4</i>Tres tarjetas iguales con un icono arriba.</li>
+        <li><i>5</i>Emojis haciendo de iconos.</li>
+        <li><i>6</i>Vidrio esmerilado y sombra suave en todo.</li>
+        <li><i>7</i>Un titular que le sirve a cualquier empresa.</li>
+        <li><i>8</i>Fotos de banco que no muestran el producto.</li>
+        <li><i>9</i>Todo centrado y con el mismo radio.</li>
+        <li><i>10</i>La misma animación en cada bloque al bajar.</li>
+      </ol>
+      <p class="nota">Ninguna está prohibida. El problema es usarlas sin haberlas decidido.</p>
+    </div>
+    <div style="grid-column:span 7">
+      <h2>El stack, capa por capa</h2>
+      <table>
+        <tr><th style="width:26mm">Capa</th><th style="width:43mm">Qué usamos</th><th>Para qué</th></tr>
+        <tr><td>Contenido</td><td>HTML semántico, un solo h1</td><td>Se entiende sin estilos</td></tr>
+        <tr><td>Presentación</td><td>CSS moderno: variables, grid, clamp(), container queries</td><td>Responsive sin framework</td></tr>
+        <tr><td>Comportamiento</td><td>JavaScript mínimo; GSAP solo donde aporta</td><td>Funciona si el script no carga</td></tr>
+        <tr><td>Recursos</td><td>Fuentes variables propias, AVIF o WebP, SVG</td><td>Carga rápida, sin saltos</td></tr>
+        <tr><td>Publicación</td><td>Hosting estático</td><td>Una URL que se comparte</td></tr>
+        <tr><td>Medición</td><td>Lighthouse, axe, teclado y lector de pantalla</td><td>Comprobar, no suponer</td></tr>
+      </table>
+      <p class="nota"><b>Presupuesto:</b> LCP menor a 2,5 s, CLS menor a 0,1 e INP menor a 200 ms. <b>Astro, Tailwind o React</b>, solo si el proyecto lo pide.</p>
+    </div>
+  </div>
+
+  <div class="entrega">
+    <h2>Entrega</h2>
+    <p>Tu <code>brief.md</code> y la URL del esqueleto sin estilos. Para la sesión 2 trae tres landings que te gusten y una que no, con una frase de por qué.</p>
+  </div>
+  <p class="pie"><span>Landing con identidad, temario</span><span>JMD Learning, página 3 de 6</span></p>
+</section>
+
+<!-- ============ 4 · SESIÓN 2 ============ -->
+<section class="pag int">
+  <div class="ruta" aria-hidden="true"><i></i><i class="aqui"></i><i></i></div>
+  <p class="ses">Sesión 2 de 3, 60 minutos, sin código</p>
+  <h1>Principios de diseño</h1>
+  <p class="baj">Composición, lenguaje y facilidad de uso</p>
+  <p class="idea">Lo genérico no es falta de talento: es falta de decisiones. Los principios son el vocabulario para decidir, y el lenguaje de diseño es el registro de lo decidido.</p>
+
+  <div class="reloj">
+    <div class="barra" aria-hidden="true">
+      <div class="seg p" style="width:7.4mm">5<u data-m="5"></u></div>
+      <div class="seg c" style="width:22.2mm">15<u data-m="20"></u></div>
+      <div class="seg c" style="width:14.8mm">10<u data-m="30"></u></div>
+      <div class="seg p" style="width:17.76mm">12<u data-m="42"></u></div>
+      <div class="seg c" style="width:11.84mm">8<u data-m="50"></u></div>
+      <div class="seg p" style="width:14.8mm">10<u data-m="60"></u></div>
+    </div>
+    <p class="clave"><span><i class="c"></i><b>Conceptos</b></span><span><i class="p"></i><b>Práctica</b></span><br>Seis bloques. Regla de la sesión: un protagonista por pantalla.</p>
+  </div>
+
+  <div class="r12 cuerpo">
+    <ol class="bloques">
+      <li><span class="n">1</span><div><b>Entrecerrar los ojos</b><span>Tres landings borrosas: ¿qué se ve primero?</span></div><span class="m">5 min</span></li>
+      <li><span class="n">2</span><div><b>Los principios</b><span>Los seis de abajo, y Gestalt en un minuto.</span></div><span class="m">15 min</span></li>
+      <li><span class="n">3</span><div><b>Composición</b><span>Retícula de 12 columnas, ritmo, escala y orden de lectura.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">4</span><div><b>Lenguaje de diseño</b><span>Las siete decisiones de la página. Sale tu <code>DESIGN.md</code>.</span></div><span class="m">12 min</span></li>
+      <li><span class="n">5</span><div><b>Facilidad de uso</b><span>Krug, Fitts, Hick y Jakob. Botones que dicen qué pasa.</span></div><span class="m">8 min</span></li>
+      <li><span class="n">6</span><div><b>Maquetar la idea</b><span>Cajas grises, 360 px primero. Texto real, nunca de relleno.</span></div><span class="m">10 min</span></li>
+    </ol>
+    <div class="logros">
+      <h2>Al terminar puedes</h2>
+      <ul>
+        <li>Aplicar los seis principios para que cada pantalla tenga un solo protagonista.</li>
+        <li>Componer con retícula, ritmo y balance, y decidir el orden de lectura.</li>
+        <li>Definir un lenguaje de diseño con lo que sí y lo que nunca.</li>
+        <li>Revisar la facilidad de uso y maquetar la idea en baja fidelidad.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Los seis principios</h2>
+    <div class="prin">
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="Una barra grande y dos pequeñas"><rect x="6" y="6" width="30" height="8" fill="#0E3B2C"/><rect x="6" y="17" width="20" height="2.4" fill="#0F7A4A"/><rect x="6" y="21.6" width="14" height="2.4" fill="#0F7A4A"/></svg>
+        <b>Jerarquía</b><span>Una cosa manda.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="Un bloque oscuro entre bloques claros"><rect x="6" y="7" width="10" height="16" fill="#fff" stroke="#0E3B2C" stroke-width=".5"/><rect x="19" y="7" width="10" height="16" fill="#0E3B2C"/><rect x="32" y="7" width="10" height="16" fill="#fff" stroke="#0E3B2C" stroke-width=".5"/></svg>
+        <b>Contraste</b><span>Lo distinto se nota.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="Barras colgadas de una misma línea vertical"><line x1="10" y1="3" x2="10" y2="27" stroke="#C2187A" stroke-width=".5"/><rect x="10" y="6" width="26" height="4" fill="#0E3B2C"/><rect x="10" y="13" width="18" height="4" fill="#0E3B2C"/><rect x="10" y="20" width="30" height="4" fill="#0E3B2C"/></svg>
+        <b>Alineación</b><span>Todo a una línea.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="Dos grupos de puntos separados"><g fill="#0E3B2C"><circle cx="8" cy="11" r="2.4"/><circle cx="14.5" cy="11" r="2.4"/><circle cx="8" cy="18" r="2.4"/><circle cx="14.5" cy="18" r="2.4"/><circle cx="32" cy="11" r="2.4"/><circle cx="38.5" cy="11" r="2.4"/><circle cx="32" cy="18" r="2.4"/><circle cx="38.5" cy="18" r="2.4"/></g></svg>
+        <b>Proximidad</b><span>Lo cercano va junto.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="La misma forma repetida con ritmo"><g fill="#0E3B2C"><rect x="6" y="9" width="6" height="12"/><rect x="15" y="9" width="6" height="12"/><rect x="24" y="9" width="6" height="12"/><rect x="33" y="9" width="6" height="12"/></g></svg>
+        <b>Repetición</b><span>Lo igual se reconoce.</span>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 30" role="img" aria-label="Un bloque pequeño rodeado de espacio vacío"><rect x="6" y="6" width="12" height="6" fill="#0E3B2C"/></svg>
+        <b>Espacio en blanco</b><span>El aire también dice.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:5mm">
+    <h2>Qué lleva un lenguaje de diseño</h2>
+    <table>
+      <tr><th>Decisión</th><th style="width:82mm">Qué se define</th><th>Un «nunca» de ejemplo</th></tr>
+      <tr><td>Tipografía</td><td>Una fuente para titulares, otra para texto, y la escala</td><td class="no">Nunca más de dos familias</td></tr>
+      <tr><td>Color</td><td>Un acento, neutros con su tinte y semánticos, en AA</td><td class="no">Nunca el acento de fondo de un texto largo</td></tr>
+      <tr><td>Espacio</td><td>La unidad base y sus saltos: 8, 16, 24, 40, 64, 104</td><td class="no">Nunca un valor fuera de la escala</td></tr>
+      <tr><td>Forma</td><td>Radio, borde y sombra: uno de cada uno, con motivo</td><td class="no">Nunca vidrio esmerilado por adorno</td></tr>
+      <tr><td>Imagen</td><td>Foto propia, ilustración o textura, y su recorte</td><td class="no">Nunca fotos de banco</td></tr>
+      <tr><td>Movimiento</td><td>Duración, curva y qué se mueve: lo que explica algo</td><td class="no">Nunca la misma entrada en todos los bloques</td></tr>
+      <tr><td>Voz</td><td>Tú o usted, frases cortas y palabras que no usa</td><td class="no">Nunca «soluciones innovadoras»</td></tr>
+    </table>
+    <p class="nota"><b>La prueba:</b> si tapas el logo, ¿se sigue sabiendo de quién es la página?</p>
+  </div>
+
+  <div class="entrega">
+    <h2>Entrega</h2>
+    <p>Tu <code>DESIGN.md</code> con las siete decisiones y sus «nunca», y la maqueta en 360 px y 1280 px. Antes de la sesión 3, enséñasela 5 segundos a una persona.</p>
+  </div>
+  <p class="pie"><span>Landing con identidad, temario</span><span>JMD Learning, página 4 de 6</span></p>
+</section>
+
+<!-- ============ 5 · SESIÓN 3 ============ -->
+<section class="pag int">
+  <div class="ruta" aria-hidden="true"><i></i><i></i><i class="aqui"></i></div>
+  <p class="ses">Sesión 3 de 3, 120 minutos</p>
+  <h1>Aplicación</h1>
+  <p class="baj">Construir, auditar y publicar</p>
+  <p class="idea">El agente escribe rápido, pero escribe el promedio. Lo que lo saca de ahí son tus tres archivos. En esta sesión tú diriges y verificas, y nada se da por bueno hasta que pasa una prueba.</p>
+
+  <div class="reloj" style="display:block">
+    <div class="barra" aria-hidden="true">
+      <div class="seg p" style="width:14.8mm">10<u data-m="10"></u></div>
+      <div class="seg p" style="width:22.2mm">15<u data-m="25"></u></div>
+      <div class="seg p" style="width:44.4mm">30<u data-m="55"></u></div>
+      <div class="seg x" style="width:7.4mm">5<u data-m="60"></u></div>
+      <div class="seg p" style="width:22.2mm">15<u data-m="75"></u></div>
+      <div class="seg p" style="width:29.6mm">20<u data-m="95"></u></div>
+      <div class="seg p" style="width:14.8mm">10<u data-m="105"></u></div>
+      <div class="seg p" style="width:14.8mm">10<u data-m="115"></u></div>
+      <div class="seg p" style="width:7.4mm">5<u data-m="120"></u></div>
+    </div>
+    <p class="clave" style="margin-top:6.4mm"><span><i class="p"></i><b>Práctica</b></span><span><i class="x"></i><b>Pausa</b></span>Dos horas de construcción: los conceptos entran solo cuando hacen falta.</p>
+  </div>
+
+  <div class="r12 cuerpo" style="margin-top:5mm">
+    <ol class="bloques">
+      <li><span class="n">1</span><div><b>Del DESIGN.md a los tokens</b><span>Variables CSS para todo. Ningún valor suelto.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">2</span><div><b>HTML semántico con contenido real</b><span>Idioma, regiones, un solo h1 y «Saltar al contenido».</span></div><span class="m">15 min</span></li>
+      <li><span class="n">3</span><div><b>Construir por secciones con el agente</b><span>Pedido de cuatro partes: contexto, sección, restricciones y criterio.</span></div><span class="m">30 min</span></li>
+      <li><span class="n">4</span><div><b>Pausa</b></div><span class="m">5 min</span></li>
+      <li><span class="n">5</span><div><b>Responsive</b><span>320, 768, 1280 y 1440 px. clamp(), grid y container queries.</span></div><span class="m">15 min</span></li>
+      <li><span class="n">6</span><div><b>Accesibilidad WCAG 2.2 AA</b><span>La lista de abajo y dos minutos con lector de pantalla.</span></div><span class="m">20 min</span></li>
+      <li><span class="n">7</span><div><b>El detalle que da identidad</b><span>Un solo movimiento con intención y estados con tu lenguaje.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">8</span><div><b>Auditar y publicar</b><span>Lighthouse, axe y Core Web Vitals. URL pública.</span></div><span class="m">10 min</span></li>
+      <li><span class="n">9</span><div><b>Crítica cruzada y cierre</b><span>Prueba de los 5 segundos sobre la landing de otra persona.</span></div><span class="m">5 min</span></li>
+    </ol>
+    <div class="logros">
+      <h2>Al terminar puedes</h2>
+      <ul>
+        <li>Pasar un <code>DESIGN.md</code> a tokens y construir con el agente.</li>
+        <li>Hacerla responsiva de 320 a 1440 px.</li>
+        <li>Cumplir WCAG 2.2 AA y comprobarlo.</li>
+        <li>Pasar las auditorías y publicar.</li>
+      </ul>
+      <h2 style="margin-top:5mm">Lista anti-genérico</h2>
+      <ul>
+        <li>¿El titular le sirve a otro?</li>
+        <li>¿Se reconoce sin el logo?</li>
+        <li>¿Un protagonista por pantalla?</li>
+        <li>¿Las imágenes son reales?</li>
+        <li>¿Cada animación explica algo?</li>
+        <li>¿Todo valor sale de los tokens?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:5.5mm">
+    <h2>Lista de accesibilidad WCAG 2.2 AA</h2>
+    <ul class="lista marca" style="columns:2;column-gap:4mm">
+      <li><b>Contraste.</b> <span>4,5:1 en texto; 3:1 en iconos y bordes.</span></li>
+      <li><b>Teclado.</b> <span>Todo se alcanza, en el orden de lectura.</span></li>
+      <li><b>Foco.</b> <span>Siempre visible, nunca tapado.</span></li>
+      <li><b>Estructura.</b> <span>Regiones, un h1, encabezados sin saltos.</span></li>
+      <li><b>Imágenes.</b> <span>Texto alternativo que dice lo que aportan.</span></li>
+      <li style="break-before:column"><b>Formularios.</b> <span>Cada campo con etiqueta; el error, en texto.</span></li>
+      <li><b>Tamaño táctil.</b> <span>Mínimo 24 × 24 px.</span></li>
+      <li><b>Reflow.</b> <span>Sin scroll horizontal en 320 px.</span></li>
+      <li><b>Movimiento.</b> <span>Legible con movimiento reducido.</span></li>
+      <li><b>Idioma y título.</b> <span>Declarados y correctos.</span></li>
+    </ul>
+  </div>
+
+  <div class="entrega">
+    <h2>Entrega</h2>
+    <p>El proyecto final: la URL de tu landing, tu <code>brief.md</code>, tu <code>DESIGN.md</code> y la captura de Lighthouse. Los cinco criterios están en la página siguiente.</p>
+  </div>
+  <p class="pie"><span>Landing con identidad, temario</span><span>JMD Learning, página 5 de 6</span></p>
+</section>
+
+<!-- ============ 6 · PROYECTO FINAL ============ -->
+<section class="pag int">
+  <p class="ses">Proyecto final</p>
+  <h1>Tu landing, publicada y comprobada</h1>
+  <p class="idea">Una página, una audiencia y una acción, construida desde tu brief, tu <code>DESIGN.md</code> y tu maqueta. Se evalúa con cinco criterios, y cada uno tiene una prueba que cualquiera puede repetir.</p>
+
+  <div class="sec" style="margin-top:8mm">
+    <table>
+      <tr><th style="width:30mm">Criterio</th><th>Cómo se comprueba</th></tr>
+      <tr><td>Claridad</td><td>Prueba de los 5 segundos: una persona que no la vio dice qué ofreces, para quién y qué tiene que hacer.</td></tr>
+      <tr><td>Identidad</td><td>Lista anti-genérico: con el logo tapado se sabe de quién es, y el titular no le sirve a un competidor.</td></tr>
+      <tr><td>Composición</td><td>Un protagonista por pantalla, retícula y ritmo. Todos los valores de color, tamaño y espacio salen de los tokens.</td></tr>
+      <tr><td>Responsive</td><td>De 320 a 1440 px sin scroll horizontal, y con zoom al 200 % sin perder contenido.</td></tr>
+      <tr><td>Accesibilidad</td><td>WCAG 2.2 AA: contraste, teclado y foco visible. Lighthouse con 90 o más en accesibilidad y axe sin errores.</td></tr>
+    </table>
+  </div>
+
+  <div class="sec" style="margin-top:9mm">
+    <h2>Los cuatro anchos que se revisan</h2>
+    <div class="regla" aria-hidden="true">
+      <div style="width:39.56mm">320 px<span>teléfono pequeño</span></div>
+      <div style="width:94.93mm">768 px<span>tableta</span></div>
+      <div style="width:158.22mm">1280 px<span>laptop</span></div>
+      <div class="fin" style="width:178mm">1440 px<span>escritorio</span></div>
+    </div>
+    <p class="nota">Las barras están a escala. Se diseña primero la más corta: lo que cabe en 320 px cabe en todas.</p>
+  </div>
+
+  <div class="sec colofon" style="margin-top:9mm">
+    <h2>Este temario cumple lo que enseña</h2>
+    <ul class="lista marca hecho">
+      <li><b>Tipografía.</b> <span>Texto en Atkinson Hyperlegible Next, la fuente del Braille Institute pensada para personas con baja visión: por eso el cero lleva barra y no se confunde con la O. Titulares en Bricolage Grotesque. Dos familias, ninguna más.</span></li>
+      <li><b>Contraste.</b> <span>Texto principal a 12,5:1 sobre blanco y 11:1 sobre verde claro. Texto secundario a 7:1 o más. El mínimo AA es 4,5:1.</span></li>
+      <li><b>Color.</b> <span>Un acento verde y un magenta reservado para medidas y para los «nunca».</span></li>
+      <li><b>Composición.</b> <span>Retícula de 12 columnas con márgenes de 16 mm. Las barras de minutos usan la misma escala en todas las páginas.</span></li>
+      <li><b>Lectura con asistencia.</b> <span>PDF etiquetado, con idioma declarado y descripción en las figuras.</span></li>
+    </ul>
+  </div>
+
+  <div class="contacto">
+    <div>
+      <h2>Landing con identidad</h2>
+      <p>Tres sesiones en vivo por Zoom, cuatro horas en total.<br>Fechas y precio por anunciar.</p>
+    </div>
+    <p class="d"><b>JMD Learning</b><br>jmd-learn.online<br>WhatsApp 986 149 476</p>
+  </div>
+  <p class="pie"><span>Landing con identidad, temario</span><span>JMD Learning, página 6 de 6</span></p>
+</section>
+
+</body>
+</html>

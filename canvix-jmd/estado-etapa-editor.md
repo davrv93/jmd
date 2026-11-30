@@ -1,0 +1,26 @@
+# Estado · etapa «editor» (E1-A2, E1-A4 y arreglos de la etapa 0)
+
+Rama `etapa-editor` en el worktree `~/Documents/jmd/canvix-jmd/wt-editor/` (desde `jmd` @ 9987bd7).
+Instancia propia: `http://localhost:3012/canvix` con la base `canvix_editor` (mismo contenedor `canvix-local-db`).
+El puerto 3002 asignado está ocupado por otro proceso ajeno (vista previa de HyperFrames de otro proyecto, levantada hace más de un día); no se tocó y se usa 3012.
+
+Estados: ⬜ pendiente · 🔄 en curso · ✅ hecha · ❌ rechazada · ⏸️ bloqueada
+
+| ID | Tarea | Estado | Evidencia |
+|---|---|---|---|
+| E1-A2 | Creación masiva (plantilla → CSV → columnas → vista previa → generar + ZIP de PNG) | ✅ 27-11 | `c1013d9`. `pruebas/masivo.mjs`: 50 filas (`;`, BOM, cabeceras = etiquetas) → columnas solas → vista previa de 3 → **50 diseños en 0,13 s + ZIP de 50 PNG en 1,0 s (1,2 s en total)**; tabla pegada con tabuladores y CSV ANSI (Windows-1252) desde el panel del editor. Capturas `pruebas/capturas/editor-masivo-*.png` |
+| E1-A4 | Panel «Mockups» (polera, taza, celular, caja) con perspectiva y PNG | ✅ 27-11 | `a8aa36c`. `pruebas/mockups.mjs`: PNG 1600×1600 en ~0,1 s por producto; esquinas y centro de un patrón caen donde dice la transformación en los 4; celular y caja con lados no paralelos (3,2° y 3,5°), taza con filas arqueadas (cilindro). Capturas `pruebas/capturas/editor-mockup-*.png` |
+| 3a | Redimensionar en el sitio se guarda (`width/height`) | ✅ 27-11 | `e33d9eb`. PUT lleva 1920×1080, el servidor lo guarda y otro visitante lo abre así (`editor-arreglos.mjs`, paso `redimensionar`) |
+| 3b | Kit de marca en español y sin `window.prompt` | ✅ 27-11 | `499e999`. Diálogo propio `appDialog` (prompt/confirm/alert); borrar kit ahora confirma. 0 diálogos nativos |
+| 3c | Fuente propia: se dibuja al subir y la ven otros visitantes | ✅ 28-11 | `bd6e78c`. Autor, visitante nuevo y diseño antiguo sin `fontSrc`: FontFace `loaded` y Konva mide 702 px con la fuente (670 px la de respaldo) |
+| 3d | Fuentes de Google servidas desde la app (latín + latín-1, carga por familia) | ✅ 28-11 | `56a2cc5`. 364 familias, 451 WOFF2, **11,3 MB** (`public/fonts/` = 11,54 MB con hojas, manifiesto y NOTICE; 11,45 MB en tar.gz: el WOFF2 ya viene comprimido). Editor nuevo: 13 peticiones locales a `/fonts/` (339 KB) y **0 a Google** (antes 29); 40 vistas previas del selector: 86 WOFF2, 2,4 MB, 0 a Google; con la red externa cortada una familia nueva igual carga. Licencias: 346 OFL-1.1, 16 Apache-2.0, 2 UFL-1.0 (`public/fonts/NOTICE.md`). 5 familias del catálogo que Google no sirve quedan fuera del selector |
+| 3e | Otros `alert/confirm/prompt` nativos → diálogos de la app | ✅ 28-11 | `0e819e1`. **6 llamadas nativas** en `src/` (sin pruebas): 1 `prompt` (kit de marca, en 3b), 4 `confirm` (eliminar carpeta, pasar diseños antiguos, quitar proveedor de IA, revocar llave) y 1 `alert` (error al subir fuente). Quedan 0. Probados en `editor-arreglos.mjs`: alerta de fuente, carpeta y llave, sin un solo diálogo nativo |
+| 4 | `base.mjs` y `matriz.mjs` contra la instancia propia | ✅ 28-11 | Copias `pruebas/editor-base.mjs` y `pruebas/editor-matriz.mjs` (mismas comprobaciones; solo cambian los nombres de salida `capturas/editor-*` para no pisar la evidencia de la etapa 0, y los selectores del kit de marca —ahora en español y con diálogo propio— y de la creación masiva —ahora `/api/designs/bulk`—). **Base 13/13 OK**, 0 errores, **0 peticiones a terceros** (antes 29 a Google). **Matriz: 11 FUNCIONA** — kit de marca (0 diálogos nativos), fuente propia (`loaded` al subir), redimensionar (1920×1080 guardado), enlace (el visitante recibe la fuente), creación masiva (50 diseños en 0,4 s), animación, Beat Sync, quitafondos, Lanczos, API de relleno, copias —; **borrador-magico NO FUNCIONA** y **voz-ia NO EXISTE**, igual que en la etapa 0 (son E2-A1 y E3-A2). Los 8 problemas de consola son esos mismos: 503 de `image-edit` sin proveedor y `microphone=()`. 0 peticiones a Google Fonts en todas las fases. Pruebas nuevas: `masivo.mjs` 19/19, `mockups.mjs` 16/16, `editor-arreglos.mjs` 19/19. Vitest: 1704/1708; las 4 que fallan (proveedor de IA) fallan igual en `jmd` sin tocar |
+
+## Notas de la etapa
+
+- **Puerto 3012, no 3002**: 3002 lo ocupa un proceso ajeno (vista previa de HyperFrames de `h3-ultralite`, más de un día levantado). No se detuvo. Mi servidor: `pruebas/logs/editor-3012.pid`.
+- **`node_modules` es un clon APFS (`cp -c`) del de `fork/`, no un symlink**: Turbopack se niega a resolver `next` por un symlink que sale del worktree («Could not find the Next.js package»). El clon comparte bloques con el original: costó ~23 MB de disco. No se agregó ninguna dependencia (el ZIP usa el `zip-writer` propio de Canvix, sin JSZip).
+- **Fuentes**: el exportador de PDF vectorial (`/api/fonts/ttf`) todavía busca el TTF en Google al exportar a PDF; sin internet cae a las fuentes estándar del PDF. No es parte de las 29 peticiones del editor; queda anotado para el paquete de escritorio.
+- 5 familias del catálogo original (Playwrite, Saintyplex, Sweet Pea, Tabby GG, Tulip One) no existen en Google Fonts: nunca se dibujaban. Se ocultan del selector; el catálogo y el texto «369 fuentes» de la portada no se tocaron.
+- Evidencia: `pruebas/capturas/editor-*.png` y `editor-*-informe.json`; registros en `pruebas/logs/editor-final-*.log`.

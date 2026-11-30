@@ -1,0 +1,136 @@
+/* Mi reto · Design Thinking con Claude. Mismos tokens que el Laboratorio de ideas: papel, tinta y mucho aire. */
+:root {
+  --bg: #f5f5f7; --s1: #ffffff; --s3: #ebebef;
+  --fg: #1d1d1f; --mut: #4f4f55; --lin: rgba(0, 0, 0, .16);
+  --tinta: #1d1d1f; --on-tinta: #ffffff;
+  --ok: #1f7a46; --ok-bg: rgba(31, 122, 70, .10); --bad: #b42318; --bad-bg: rgba(180, 35, 24, .09);
+  --sombra: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .05);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --disp: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000; --s1: #161617; --s3: #26262a;
+    --fg: #f5f5f7; --mut: #c2c2c7; --lin: rgba(255, 255, 255, .18);
+    --tinta: #f5f5f7; --on-tinta: #000;
+    --ok: #5fd38c; --ok-bg: rgba(95, 211, 140, .13); --bad: #ff8a80; --bad-bg: rgba(255, 138, 128, .13);
+    --sombra: 0 0 0 1px rgba(255, 255, 255, .07);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; font-size: 15px; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.marca svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.quieto { color: var(--mut); }
+
+.hoja { max-width: 640px; margin: 0 auto; padding: 24px 20px 96px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font: 700 clamp(32px, 6vw, 44px)/1.08 var(--disp); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h2 { font: 650 21px/1.25 var(--disp); letter-spacing: -.01em; margin: 0; }
+.lead { font-size: 19px; color: var(--mut); margin: 12px 0 0; text-wrap: pretty; }
+p { margin: 0; }
+
+.tarjeta { background: var(--s1); border-radius: 22px; padding: 24px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 22px; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 600; font-size: 16px; }
+.campo label .opc { font-weight: 400; color: var(--mut); }
+.campo small { color: var(--mut); font-size: 15px; }
+.campo input, .campo textarea { width: 100%; border: 1px solid var(--lin); border-radius: 14px; padding: 12px 14px; background: var(--s1); font-size: 17px; line-height: 1.45; resize: none; }
+.campo textarea { min-height: 84px; }
+.campo input:focus, .campo textarea:focus { outline: 2px solid var(--tinta); outline-offset: 1px; border-color: transparent; }
+.campo .cuenta { align-self: flex-end; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.ejemplos { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.ejemplos li { font-size: 14px; padding: 5px 11px; border-radius: 999px; background: var(--s3); color: var(--mut); }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0;
+  background: var(--tinta); color: var(--on-tinta); font-weight: 600; cursor: pointer; text-decoration: none; transition: transform .2s var(--ease), opacity .2s; }
+.boton:active { transform: scale(.98); }
+.boton:disabled { opacity: .5; cursor: default; }
+.boton.sec { background: var(--s3); color: var(--fg); }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.nota { font-size: 15px; color: var(--mut); }
+.error { color: var(--bad); background: var(--bad-bg); border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+.listo { background: var(--ok-bg); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.listo h2 { color: var(--ok); }
+
+.enlace { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.enlace output { flex: 1 1 260px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--s3); font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+
+.reto dl { margin: 0; display: flex; flex-direction: column; gap: 18px; }
+.reto dt { font-size: 14px; color: var(--mut); margin-bottom: 4px; }
+.reto dd { margin: 0; font-size: 19px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reto dd.grande { font: 600 24px/1.3 var(--disp); letter-spacing: -.01em; }
+.pensar ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.pie { font-size: 14px; color: var(--mut); }
+
+.aviso { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--tinta); color: var(--on-tinta);
+  padding: 12px 18px; border-radius: 14px; font-size: 15px; max-width: calc(100% - 32px); transition: opacity .25s, transform .35s var(--ease); }
+.aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+
+.lista { display: flex; flex-direction: column; gap: 12px; }
+.lista article { background: var(--s1); border-radius: 18px; padding: 18px 20px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 6px; }
+.lista h2 { font-size: 18px; }
+.lista p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) { .tarjeta { padding: 20px 18px; } .hoja { padding-top: 12px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------------------------------------------------------------- el reto paso a paso (portada)
+   Una pregunta por pantalla, con scroll que encaja; puntos a la derecha y barra de progreso arriba. */
+:root { --dot: #8a8a90; }
+@media (prefers-color-scheme: dark) { :root { --dot: #8e8e93; } }
+html.snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+@media (max-width: 700px), (hover: none) { html.snap { scroll-snap-type: y proximity; } }
+@media (prefers-reduced-motion: reduce) { html.snap { scroll-behavior: auto; } }
+body.modo-pasos .barra { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
+.hoja.pasos { max-width: none; padding: 0; gap: 0; display: block; }
+.progreso { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--tinta); transform-origin: 0 50%; transform: scaleX(0); z-index: 11; }
+.paso { min-height: 100vh; min-height: 100svh; scroll-snap-align: start; display: grid; align-items: center; padding: 96px 64px 64px 24px; position: relative; overflow: hidden; }
+.paso-in { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+.paso .num { position: absolute; right: 7vw; bottom: -6vh; font: 800 clamp(180px, 42vh, 420px)/1 var(--disp); letter-spacing: -.06em; color: var(--s3);
+  z-index: 0; pointer-events: none; user-select: none; }
+.intro h1 { font-size: clamp(40px, 8vw, 72px); line-height: 1.02; letter-spacing: -.035em; }
+.pal { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.pal > span { display: inline-block; }
+.cuenta-paso { font-size: 15px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
+.pregunta { font: 700 clamp(30px, 5.4vw, 46px)/1.08 var(--disp); letter-spacing: -.025em; text-wrap: balance; }
+.ayuda { font-size: 18px; color: var(--mut); text-wrap: pretty; }
+.paso .campo input, .paso .campo textarea { font-size: 21px; padding: 16px 18px; border-radius: 18px; background: var(--s1); box-shadow: var(--sombra); border-color: transparent; }
+.paso .campo textarea { min-height: 64px; }
+.paso .fila { margin-top: 6px; }
+.boton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tecla { font-size: 14px; color: var(--mut); }
+@media (hover: none) { .tecla { display: none; } }
+.listo-chico { font-size: 16px; background: var(--ok-bg); border-radius: 14px; padding: 10px 14px; align-self: flex-start; }
+.resumen { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.resumen dt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--mut); margin-bottom: 2px; }
+.resumen dd { margin: 0; font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.resumen dd.vacio { color: var(--mut); font-style: italic; }
+.cambiar { border: 0; background: none; padding: 6px 2px; font-size: 14px; font-weight: 600; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.dots { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 10; }
+.dots button { width: 30px; height: 30px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 999px; }
+.dots button span { display: block; width: 8px; height: 8px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--dot);
+  transition: height .45s var(--ease), background-color .25s, box-shadow .25s; }
+.dots button.hecho span { background: var(--dot); box-shadow: none; }
+.dots button[aria-current] span { height: 26px; background: var(--tinta); box-shadow: none; }
+.dots button:hover span { box-shadow: inset 0 0 0 1.5px var(--tinta); }
+
+.listo h2 { display: flex; align-items: center; gap: 10px; }
+.ok-ico { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 600px) {
+  .paso { padding: 84px 46px 40px 18px; align-items: start; }
+  .paso .num { right: -4vw; bottom: -3vh; font-size: 52vw; }
+  .dots { right: 6px; }
+  .pregunta { font-size: 30px; }
+}

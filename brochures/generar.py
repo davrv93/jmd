@@ -183,9 +183,7 @@ def brochure(c):
 <section class="bloque"><h2>Temario</h2><ol>{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in c['temario'])}</ol></section>
 <section class="proyecto"><h2>Te llevas</h2>{e(c['proyecto'])}</section>
 </div>
-<section class="asi"><div><b>Clases en vivo</b>Cada sesión termina con algo hecho por ti, no solo visto.</div>
-<div><b>Tu aula en jmd-learn.online</b>El material y la práctica guiada de cada sesión, en un solo lugar.</div>
-<div><b>Insignias</b>Ganas una por cada sesión que completas.</div></section>
+<section class="asi">{''.join(f'<div><b>{e(a)}</b>{e(b)}</div>' for a, b in c.get('asi') or [("Clases en vivo", "Cada sesión termina con algo hecho por ti, no solo visto."), ("Tu aula en jmd-learn.online", "El material y la práctica guiada de cada sesión, en un solo lugar."), ("Insignias", "Ganas una por cada sesión que completas.")])}</section>
 </main>
 <footer class="pie"><div><div class="fechas">{''.join(lineas)}</div><div class="datos">{''.join(datos)}</div></div>
 <div class="cta"><div>Inscripciones y consultas<b>WhatsApp {WHATSAPP_VISTO}</b>jmd-learn.online</div>{qr_svg(wa)}</div></footer>

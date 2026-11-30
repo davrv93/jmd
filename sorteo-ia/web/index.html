@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120f26">
+<title>Sorteo IA para Todos</title>
+<meta name="description" content="Sorteo de la charla gratuita «IA Generativa para Todos»: inscríbete con tu nombre y participa por H3 Ultra, Canva Free y MicroImage Studio.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --fondo: #120f26; --panel: #1d1940; --borde: #3a3470; --tinta: #f6f3ff; --suave: #b9b2e0; --oro: #ffcf4a; --coral: #ff6b5a; --menta: #3ee0b0; --violeta: #8f7dff; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image: radial-gradient(circle at 12% 8%, rgba(143,125,255,.28), transparent 42%), radial-gradient(circle at 92% 30%, rgba(255,107,90,.18), transparent 38%), radial-gradient(rgba(255,255,255,.05) 1.5px, transparent 1.5px);
+    background-size: auto, auto, 24px 24px; padding: 20px 16px 44px; }
+  main { width: 100%; max-width: 480px; margin: 0 auto; display: grid; gap: 16px; }
+  .ceja { margin: 4px 0 0; font: 700 12px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .16em; color: var(--menta); text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(34px, 10vw, 46px); line-height: 1; letter-spacing: -.02em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--oro), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin: 0; color: var(--suave); font-size: 16px; }
+  .sub b { color: var(--tinta); }
+  .caja { background: var(--panel); border: 2px solid var(--borde); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+  label { font-weight: 700; font-size: 15px; }
+  label small { font-weight: 500; color: var(--suave); }
+  input { width: 100%; min-height: 54px; padding: 10px 14px; font: inherit; font-size: 19px; border: 2px solid var(--borde); border-radius: 14px; background: #0d0b1d; color: var(--tinta); }
+  input::placeholder { color: #6f68a0; }
+  input:focus { outline: 3px solid var(--oro); outline-offset: 1px; border-color: transparent; }
+  .campo { display: grid; gap: 6px; }
+  button { min-height: 58px; border: 0; border-radius: 16px; background: linear-gradient(90deg, var(--oro), #ffa94a); color: #1a1230; font: inherit; font-weight: 800; font-size: 21px; cursor: pointer; box-shadow: 0 6px 0 #b9761d; transition: transform .08s; }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #b9761d; }
+  button:disabled { opacity: .6; cursor: default; }
+  .msg { margin: 0; min-height: 1.3em; font-weight: 700; color: var(--coral); font-size: 15px; }
+  .msg:empty { display: none; }
+  #listo { display: none; text-align: center; border-color: var(--menta); background: linear-gradient(180deg, rgba(62,224,176,.16), var(--panel)); }
+  #listo.ver { display: grid; }
+  #listo h2 { margin: 0; font-size: 30px; line-height: 1.1; color: var(--menta); }
+  #listo p { margin: 0; }
+  #listo .nom { font-size: 22px; font-weight: 800; }
+  #listo.gano { border-color: var(--oro); background: linear-gradient(180deg, rgba(255,207,74,.22), var(--panel)); }
+  #listo.gano h2 { color: var(--oro); }
+  .conteo { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 4px 0; }
+  .conteo b { font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tinta); }
+  .conteo span { color: var(--suave); }
+  h3 { margin: 0; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .premios { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .premios li { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #15122f; border: 2px solid var(--borde); }
+  .premios .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 20px; color: #1a1230; }
+  .premios li:nth-child(1) .n { background: var(--oro); }
+  .premios li:nth-child(2) .n { background: var(--menta); }
+  .premios li:nth-child(3) .n { background: var(--violeta); }
+  .premios .t { font-size: 14px; color: var(--suave); }
+  .premios .p { font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .premios .g { font-size: 14px; font-weight: 700; color: var(--oro); }
+  .premios .g:empty { display: none; }
+  .resto { margin: 0; padding: 14px; border-radius: 14px; border: 2px dashed var(--coral); background: rgba(255,107,90,.08); font-weight: 600; }
+  .resto b { color: var(--coral); font-size: 20px; }
+  .pie { color: var(--suave); font-size: 14px; margin: 0; text-align: center; }
+  .conf { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: caer linear forwards; z-index: 5; pointer-events: none; }
+  @keyframes caer { to { transform: translateY(110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .conf { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="ceja">JMD Learning · Charla gratuita en vivo</p>
+  <h1>Sorteo <em>IA para Todos</em></h1>
+  <p class="sub"><b>IA Generativa para Todos</b> · ¡Adiós a las PC de la NASA!</p>
+
+  <section class="caja" id="entrada">
+    <div class="campo">
+      <label for="nombre">Tu nombre</label>
+      <input id="nombre" maxlength="40" autocomplete="name" placeholder="Nombre y apellido" enterkeyhint="next">
+    </div>
+    <div class="campo">
+      <label for="wa">WhatsApp <small>(opcional, para enviarte tu descuento)</small></label>
+      <input id="wa" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej.: 987 654 321" enterkeyhint="go">
+    </div>
+    <button type="button" id="participar">Participar</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="caja" id="listo" aria-live="polite">
+    <h2 id="listo-t">Ya estás participando</h2>
+    <p class="nom" id="listo-n"></p>
+    <p id="listo-p">Quédate en la charla: el sorteo se hace en vivo.</p>
+  </section>
+
+  <div class="conteo" aria-live="polite"><b id="total">0</b><span id="total-t">personas participando</span></div>
+
+  <section class="caja">
+    <h3>Se sortean tres inscripciones</h3>
+    <ul class="premios">
+      <li><span class="n">1</span><div><div class="t">Inscripción a</div><div class="p">H3 Ultra</div><div class="g" id="g0"></div></div></li>
+      <li><span class="n">2</span><div><div class="t">Inscripción a</div><div class="p">Canva Free</div><div class="g" id="g1"></div></div></li>
+      <li><span class="n">3</span><div><div class="t">Inscripción a</div><div class="p">MicroImage Studio</div><div class="g" id="g2"></div></div></li>
+    </ul>
+    <p class="resto">Si no sales sorteado: <b>40 % de descuento</b> en uno de los tres cursos.</p>
+  </section>
+  <p class="pie" id="pie">Un nombre por persona. El sorteo lo hace el profe en vivo.</p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PREMIOS = ["H3 Ultra", "Canva Free", "MicroImage Studio"], enviando = false, celebrado = false;
+  function decir(t) { $("msg").textContent = t || ""; }
+  function confeti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = ["#ffcf4a", "#ff6b5a", "#8f7dff", "#3ee0b0", "#f6f3ff"];
+    for (var i = 0; i < 70; i++) { var d = document.createElement("i"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = c[i % c.length]; d.style.animationDuration = 2 + Math.random() * 2.5 + "s"; d.style.animationDelay = Math.random() * 0.8 + "s"; document.body.appendChild(d); setTimeout(function (x) { x.remove(); }, 6000, d); }
+  }
+  function pintar(e) {
+    $("total").textContent = e.total;
+    $("total-t").textContent = e.total === 1 ? "persona participando" : "personas participando";
+    for (var i = 0; i < 3; i++) $("g" + i).textContent = "";
+    (e.ganadores || []).forEach(function (g) { $("g" + g.premio).textContent = "Ganó: " + g.nombre; });
+    if (e.yo) {
+      $("entrada").style.display = "none";
+      var c = $("listo"), gano = e.yo.premio >= 0;
+      c.className = "caja ver" + (gano ? " gano" : "");
+      $("listo-n").textContent = e.yo.nombre;
+      if (gano) {
+        $("listo-t").textContent = "¡Ganaste!";
+        $("listo-p").textContent = "Te llevas la inscripción a " + PREMIOS[e.yo.premio] + ". El profe te escribe para coordinar.";
+        if (!celebrado) { celebrado = true; confeti(); }
+      } else if ((e.ganadores || []).length >= 3) {
+        $("listo-t").textContent = "¡Tienes 40 % de descuento!";
+        $("listo-p").textContent = "No saliste sorteado, pero tienes 40 % de descuento en uno de los tres cursos.";
+      } else {
+        $("listo-t").textContent = "Ya estás participando";
+        $("listo-p").textContent = "Quédate en la charla: el sorteo se hace en vivo.";
+      }
+    } else if (e.cerrado) {
+      $("participar").disabled = true;
+      decir("Las inscripciones ya cerraron.");
+    }
+  }
+  function estado() {
+    fetch("api/estado", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(pintar).catch(function () {});
+  }
+  function participar() {
+    if (enviando) return;
+    var nombre = $("nombre").value.trim();
+    if (nombre.length < 2) { decir("Escribe tu nombre para participar."); $("nombre").focus(); return; }
+    enviando = true; $("participar").disabled = true; decir("");
+    fetch("api/participar", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre: nombre, wa: $("wa").value }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        enviando = false; $("participar").disabled = false;
+        if (!x.ok) { decir(x.d.error || "No se pudo inscribir. Intenta otra vez."); return; }
+        pintar(x.d);
+      })
+      .catch(function () { enviando = false; $("participar").disabled = false; decir("Sin conexión. Intenta otra vez."); });
+  }
+  $("participar").addEventListener("click", participar);
+  $("nombre").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); $("wa").focus(); } });
+  $("wa").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); participar(); } });
+  estado();
+  setInterval(function () { if (!document.hidden) estado(); }, 4000);
+})();
+</script>
+</body>
+</html>

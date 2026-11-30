@@ -2,6 +2,7 @@ import { $, component$, type QRL, useSignal, useStore, useVisibleTask$ } from "@
 import { api, errMsg, requireLogin, type AccesoAlumno } from "~/lib/api";
 import { Icon } from "~/components/icon";
 import { LiveVisor, type EstadoProyectos } from "~/components/live-visor";
+import { LiveArchivos } from "~/components/live-archivos";
 
 // Herramientas del instructor en la mesa del LIVE:
 // · PantallaAlumno: lo que tiene delante un alumno, en grande: su DeepSeek Harness (la misma sesión: puedes escribirle
@@ -18,6 +19,7 @@ export const PantallaAlumno = component$((props: { lesson: string; escena: strin
   const dsh = useStore({ url: "", error: "", cargando: true, vuelta: 0 });
   const ruta = useSignal("");
   const proy = useStore<EstadoProyectos>({ lista: [], conocidas: [], cargada: false, manual: false });
+  const vista = useSignal<"pantalla" | "archivos">("pantalla");
 
   const cargar = $(async () => {
     dsh.cargando = true;
@@ -44,7 +46,11 @@ export const PantallaAlumno = component$((props: { lesson: string; escena: strin
         <header class="mesa-capa-cab">
           <Icon name="monitor" size={16} />
           <b>{props.nombre}</b>
-          <span class="xs muted">Su DeepSeek Harness y su visor, en vivo. Lo que escribas aquí lo ve en su pantalla.</span>
+          <span class="xs muted">Mira su trabajo en vivo o descarga los archivos que generó.</span>
+          <div class="mesa-pantalla-vistas" role="tablist" aria-label="Vista del alumno">
+            <button id="mesa-tab-pantalla" type="button" class="lv-tab" role="tab" aria-selected={vista.value === "pantalla"} aria-controls="mesa-panel-pantalla" onClick$={() => (vista.value = "pantalla")}>Pantalla</button>
+            <button id="mesa-tab-archivos" type="button" class="lv-tab" role="tab" aria-selected={vista.value === "archivos"} aria-controls="mesa-panel-archivos" onClick$={() => (vista.value = "archivos")}>Archivos</button>
+          </div>
           <button type="button" class="lv-ico-btn" aria-label="Recargar" title="Recargar" onClick$={cargar}>
             <Icon name="refresh" size={15} />
           </button>
@@ -52,7 +58,7 @@ export const PantallaAlumno = component$((props: { lesson: string; escena: strin
             <Icon name="x" size={16} />
           </button>
         </header>
-        <div class="mesa-pantalla-cuerpo">
+        <div id="mesa-panel-pantalla" role="tabpanel" aria-labelledby="mesa-tab-pantalla" class="mesa-pantalla-cuerpo" hidden={vista.value !== "pantalla"}>
           <section class="mesa-pantalla-dsh" aria-label="Su DeepSeek Harness">
             {dsh.url ? (
               <iframe key={dsh.vuelta} src={dsh.url} title={`DeepSeek Harness de ${props.nombre}`} allow="clipboard-read; clipboard-write" />
@@ -63,6 +69,9 @@ export const PantallaAlumno = component$((props: { lesson: string; escena: strin
           <section class="mesa-pantalla-visor" aria-label="Su visor">
             <LiveVisor lesson={props.lesson} escena={props.escena} sub={props.sub} ruta={ruta} proy={proy} />
           </section>
+        </div>
+        <div id="mesa-panel-archivos" role="tabpanel" aria-labelledby="mesa-tab-archivos" class="mesa-pantalla-archivos" hidden={vista.value !== "archivos"}>
+          <LiveArchivos sub={props.sub} />
         </div>
       </div>
     </div>

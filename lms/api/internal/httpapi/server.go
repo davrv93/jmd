@@ -255,6 +255,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/v1/vista/version", s.authed(s.vistaVersion))
 	mux.Handle("GET /api/v1/vista/proyectos", s.authed(s.vistaProyectos))
 	mux.Handle("GET /api/v1/vista/{sub}/proyectos", s.authed(s.vistaProyectos))
+	mux.Handle("GET /api/v1/vista/{sub}/archivos", s.authed(s.vistaArchivos))
 	mux.Handle("GET /api/v1/vista/{sub}/version", s.authed(s.vistaVersion))
 	for _, m := range metodosVista {
 		mux.Handle(m+" /vista/{sub}/api/{resto...}", s.authed(s.vistaAPI))

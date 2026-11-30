@@ -1066,7 +1066,7 @@ body { background: var(--liso); }
 .lv-tab[aria-selected="true"] .ico { color: var(--accent); }
 .lv-tab:focus-visible { outline-offset: -3px; }
 .lv-tab-corto { display: none; }
-/* Panel estrecho: pestañas sin icono y «Skills» en vez de «Mis skills», para que quepan las cuatro. */
+/* Panel estrecho: pestañas abreviadas y sin icono para que quepan o se desplacen. */
 @container lvpanel (max-width: 34rem) {
   .lv-tab { gap: 0; padding: 0 .45rem; letter-spacing: .04em; }
   .lv-tab .ico, .lv-tab-largo { display: none; }
@@ -1079,6 +1079,34 @@ body { background: var(--liso); }
 /* La terminal llena su pestaña de borde a borde; el FitAddon la reajusta con cada cambio de tamaño. */
 .lv-tp-terminal { background: var(--lv-term-bg); }
 .lv-tp-terminal .term { flex: 1 1 0; height: auto; min-height: 0; border: 0; border-radius: 0; padding: .45rem .25rem .25rem .7rem; }
+
+/* Archivos generados en /trabajo: una lista operativa, compartida por alumno e instructor. */
+.aula-archivos { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--s1); }
+.aula-archivos-barra { flex: none; display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border-bottom: 1px solid var(--line); background: var(--s2); }
+.aula-archivos-filtro { flex: 1; min-width: 7rem; display: flex; align-items: center; gap: .4rem; padding: 0 .55rem; border: 1px solid var(--line2); border-radius: 7px; background: var(--s1); color: var(--muted); }
+.aula-archivos-filtro:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.aula-archivos-filtro input { min-width: 0; width: 100%; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--fg); font: inherit; font-size: .86rem; box-shadow: none; }
+.aula-archivos-filtro input:focus { outline: 0; box-shadow: none; }
+.aula-archivos-estado { flex: none; min-height: 25px; padding: .28rem .75rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.aula-archivos-lista { min-height: 0; overflow: auto; list-style: none; margin: 0; padding: .25rem .45rem .65rem; }
+.aula-archivos-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; min-height: 52px; padding: .45rem .4rem; border-bottom: 1px solid var(--line); }
+.aula-archivo-icono { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--accent-bg); color: var(--accent); }
+.aula-archivo-datos { min-width: 0; display: grid; gap: .08rem; }
+.aula-archivo-datos b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; font-weight: 650; }
+.aula-archivo-ruta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .72rem; }
+.aula-archivo-meta { display: grid; min-width: 5.7rem; text-align: right; color: var(--muted); font-size: .72rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.aula-archivo-descarga { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+.aula-archivo-no { max-width: 6.6rem; color: var(--faint); font-size: .7rem; text-align: center; }
+.aula-archivos-vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; padding: 1.5rem; text-align: center; color: var(--muted); }
+.aula-archivos-vacio .ico { display: grid; place-items: center; width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--s2); color: var(--accent); }
+.aula-archivos-vacio b { color: var(--fg); font-size: .96rem; }
+.aula-archivos-vacio span { max-width: 28rem; font-size: .84rem; }
+.aula-archivos-vacio.error .ico { background: var(--bad-bg); color: var(--bad); }
+@container lvpanel (max-width: 32rem) {
+  .aula-archivos-lista li { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; }
+  .aula-archivo-meta { grid-column: 2; grid-row: 2; display: flex; gap: .6rem; min-width: 0; text-align: left; }
+  .aula-archivo-descarga, .aula-archivo-no { grid-column: 3; grid-row: 1 / span 2; }
+}
 .lv-dshv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lv-dsh-barra { display: flex; align-items: center; gap: .3rem; padding: .25rem .4rem .25rem .7rem; border-bottom: 1px solid var(--line); font-size: .78rem; color: var(--muted); min-width: 0; }
 .lv-dsh-modo { display: flex; align-items: center; gap: .4rem; margin-right: auto; white-space: nowrap; }
@@ -1156,8 +1184,9 @@ body { background: var(--liso); }
   .lv-solo-movil { display: inline-flex !important; }
   .lv.sin-act .lv-act { display: flex; }
   .lv-act { border-right: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  .lv-act-barra { flex-direction: row; width: 100%; padding: 0; }
-  .lv-act-btn { flex: 1 1 0; width: auto; min-width: 0; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .lv-act-barra { flex-direction: row; width: 100%; padding: 0; overflow-x: auto; scrollbar-width: none; }
+  .lv-act-barra::-webkit-scrollbar { display: none; }
+  .lv-act-btn { flex: 1 0 4.25rem; width: auto; min-width: 0; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
   .lv-act-btn .ico { width: 21px; height: 21px; }
   .lv-act-btn::before { left: 24%; right: 24%; top: 0; bottom: auto; width: auto; height: 2px; border-radius: 0 0 2px 2px; }
   .lv-act-btn[aria-pressed="true"] { color: var(--accent); }
@@ -1183,6 +1212,12 @@ body { background: var(--liso); }
   .lv-ocultable-xs, .lv .live-libre, .lv-escena-n { display: none; }
   .lv-escena-tab { padding: 0 .4rem 0 .8rem; }
   .lv-escena-acc { gap: .2rem; }
+}
+@media (max-width: 40rem) {
+  .aula-archivos-barra { align-items: stretch; flex-wrap: wrap; }
+  .aula-archivos-filtro { flex-basis: 100%; }
+  .aula-archivos-barra > .btn, .aula-archivo-descarga { min-height: 44px; }
+  .aula-archivos-barra > .btn { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .lv-act-btn, .lv-div { transition: none; } }
 
@@ -1703,10 +1738,13 @@ a.hr-clase:hover { text-decoration: none; background: var(--s2); }
 .mesa-capa-cab .xs { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mesa-pantalla { width: min(100%, 1600px); height: 100%; }
 .mesa-pantalla-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.mesa-pantalla-cuerpo[hidden], .mesa-pantalla-archivos[hidden] { display: none; }
 .mesa-pantalla-dsh, .mesa-pantalla-visor { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .mesa-pantalla-dsh { border-right: 1px solid var(--line); }
 .mesa-pantalla-dsh iframe { flex: 1; width: 100%; border: 0; background: var(--s1); }
 .mesa-pantalla-dsh .live-vacio { margin: auto; padding: 2rem; text-align: center; }
+.mesa-pantalla-vistas { align-self: stretch; display: flex; }
+.mesa-pantalla-archivos { flex: 1; min-height: 0; display: flex; }
 @media (max-width: 900px) { .mesa-pantalla-cuerpo { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .mesa-pantalla-dsh { border-right: 0; border-bottom: 1px solid var(--line); } }
 .mesa-accesos { width: min(100%, 40rem); padding-bottom: .9rem; }
 .mesa-accesos > :not(header) { margin-left: .9rem; margin-right: .9rem; }

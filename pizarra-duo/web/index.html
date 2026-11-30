@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pizarra Dúo · JMD Learning</title>
+<meta name="description" content="Dibuja con otra persona en tiempo real: modo libre o dibuja y adivina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fbf6ee; --panel:#ffffff; --texto:#1f1d1a; --suave:#6f685e; --borde:#e8dfd1; --a:#ff5a36; --b:#2f6bff; --ok:#1f9d55; --mal:#d93a2b; --sombra:0 10px 30px rgba(60,40,10,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --panel:#221f19; --texto:#f5efe4; --suave:#b3aa9b; --borde:#3a352c; --sombra:0 10px 30px rgba(0,0,0,.35); } }
+  * { box-sizing:border-box }
+  html, body { margin:0; background:var(--bg); color:var(--texto); font:16px/1.45 Inter, system-ui, sans-serif; }
+  button, input { font:inherit; color:inherit }
+  .oculto { display:none !important }
+  h1, h2, .display { font-family:Fredoka, Inter, sans-serif; letter-spacing:.2px }
+  :focus-visible { outline:3px solid var(--b); outline-offset:2px }
+
+  /* Inicio */
+  #inicio { min-height:100svh; display:grid; place-items:center; padding:24px 16px }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:22px; padding:28px; width:min(440px,100%); box-shadow:var(--sombra) }
+  .logo { display:flex; align-items:center; gap:12px; margin-bottom:6px }
+  .logo svg { width:54px; height:54px; flex:none }
+  .logo h1 { margin:0; font-size:34px; line-height:1 }
+  .logo h1 span { color:var(--a) }
+  .lema { color:var(--suave); margin:6px 0 22px }
+  label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px }
+  input[type=text] { width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--borde); background:var(--bg); }
+  .btn { border:0; border-radius:12px; padding:12px 16px; font-weight:700; cursor:pointer; background:var(--borde); }
+  .btn:disabled { opacity:.5; cursor:not-allowed }
+  .btn.primario { background:var(--a); color:#fff }
+  .btn.azul { background:var(--b); color:#fff }
+  .fila { display:flex; gap:10px; margin-top:12px } .fila > * { flex:1 }
+  .separador { display:flex; align-items:center; gap:10px; color:var(--suave); font-size:13px; margin:20px 0 4px }
+  .separador::before, .separador::after { content:""; flex:1; height:1px; background:var(--borde) }
+  #codigoUnir { text-transform:uppercase; letter-spacing:6px; font-weight:700; text-align:center }
+  .nota { color:var(--suave); font-size:13px; margin-top:16px }
+  .error { color:var(--mal); min-height:1.3em; margin:10px 0 0; font-weight:600 }
+
+  /* Juego */
+  #juego { max-width:1100px; margin:0 auto; padding:12px 16px 24px; display:grid; gap:12px }
+  .barra { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between }
+  .marca { display:flex; align-items:center; gap:8px; font-family:Fredoka; font-weight:700; font-size:22px }
+  .marca svg { width:34px; height:34px }
+  .sala { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+  .codigo { font-family:Fredoka; font-weight:700; letter-spacing:4px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:6px 12px }
+  .jugadores { display:flex; gap:10px; flex-wrap:wrap }
+  .jug { display:flex; align-items:center; gap:8px; background:var(--panel); border:2px solid var(--borde); border-radius:999px; padding:6px 14px 6px 6px; font-weight:600 }
+  .jug .ava { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:#fff; font-family:Fredoka; font-weight:700 }
+  .jug .pts { font-family:Fredoka; font-weight:700; font-variant-numeric:tabular-nums }
+  .jug .punto { width:9px; height:9px; border-radius:50%; background:#bbb }
+  .jug.on .punto { background:var(--ok) }
+  .jug.turno { border-color:var(--a) }
+  .principal { display:grid; grid-template-columns:1fr 280px; gap:12px; align-items:start }
+  @media (max-width:860px) { .principal { grid-template-columns:1fr } }
+  .aviso { background:var(--panel); border:1px solid var(--borde); border-radius:16px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  .aviso .msg { font-family:Fredoka; font-size:22px; font-weight:600 }
+  .aviso .msg b { color:var(--a) }
+  .pista { font-family:Fredoka; font-size:26px; letter-spacing:6px; font-weight:700 }
+  .tiempo { font-family:Fredoka; font-weight:700; font-size:24px; font-variant-numeric:tabular-nums; min-width:56px; text-align:right }
+  .tiempo.poco { color:var(--mal) }
+  .lienzo-caja { position:relative; background:#fff; border-radius:18px; border:1px solid var(--borde); box-shadow:var(--sombra); overflow:hidden; aspect-ratio:4 / 3; touch-action:none }
+  canvas { display:block; width:100%; height:100%; cursor:crosshair; touch-action:none }
+  canvas.bloqueado { cursor:not-allowed }
+  .velo { position:absolute; inset:0; display:grid; place-items:center; background:rgba(251,246,238,.92); text-align:center; padding:20px; color:#1f1d1a }
+  .velo h2 { margin:0 0 6px; font-size:34px }
+  .velo p { margin:0 0 14px; color:#6f685e }
+  .herramientas { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--panel); border:1px solid var(--borde); border-radius:16px; padding:10px }
+  .color { width:34px; height:34px; border-radius:50%; border:3px solid transparent; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(0,0,0,.15) }
+  .color[aria-pressed=true], .grosor[aria-pressed=true], .herr[aria-pressed=true] { border-color:var(--texto) }
+  .grosor, .herr { height:38px; min-width:38px; border-radius:10px; border:2px solid var(--borde); background:var(--bg); cursor:pointer; display:grid; place-items:center; padding:0 10px; font-weight:600 }
+  .grosor i { display:block; border-radius:50%; background:var(--texto) }
+  .sep { width:1px; height:28px; background:var(--borde) }
+  .lado { display:flex; flex-direction:column; gap:12px }
+  #cajaAdivinar { order:-1 }
+  a.btn { color:inherit; text-decoration:none }
+  .caja { background:var(--panel); border:1px solid var(--borde); border-radius:16px; padding:14px }
+  .caja h3 { margin:0 0 10px; font-family:Fredoka; font-size:18px }
+  .modos { display:grid; gap:8px }
+  .modo { text-align:left; border:2px solid var(--borde); background:var(--bg); border-radius:12px; padding:10px 12px; cursor:pointer }
+  .modo b { display:block; font-family:Fredoka; font-size:17px }
+  .modo span { color:var(--suave); font-size:13px }
+  .modo[aria-pressed=true] { border-color:var(--a) }
+  #formAdivinar { display:flex; gap:8px }
+  #formAdivinar input { flex:1 }
+  .intentos { list-style:none; margin:10px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; max-height:160px; overflow:auto }
+  .intentos li { background:var(--bg); border:1px solid var(--borde); border-radius:999px; padding:3px 10px; font-size:14px }
+  .intentos li.ok { background:var(--ok); color:#fff; border-color:var(--ok) }
+  .mini { font-size:13px; color:var(--suave) }
+  .confirmar { display:flex; gap:6px; align-items:center }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--texto); color:var(--bg); padding:10px 16px; border-radius:12px; font-weight:600; box-shadow:var(--sombra); max-width:calc(100% - 32px); z-index:9 }
+  .estado-red { font-size:13px; color:var(--mal); font-weight:600 }
+</style>
+</head>
+<body>
+
+<section id="inicio">
+  <div class="tarjeta">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="44" rx="10" fill="#fff" stroke="#1f1d1a" stroke-width="3"/><path d="M14 40c6-14 12-14 16-6s10 8 18-10" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round"/><path d="M14 22c8 0 10 10 20 8" fill="none" stroke="#2f6bff" stroke-width="5" stroke-linecap="round"/></svg>
+      <h1>Pizarra <span>Dúo</span></h1>
+    </div>
+    <p class="lema">Dibujen juntos en tiempo real, cada uno desde su celular o su computadora. O jueguen a dibujar y adivinar.</p>
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" type="text" maxlength="20" autocomplete="nickname" placeholder="¿Cómo te llamas?">
+    <div class="fila"><button class="btn primario" id="btnCrear" type="button">Crear sala</button></div>
+    <div class="separador">o entra a la sala de alguien</div>
+    <label for="codigoUnir">Código de la sala</label>
+    <div class="fila">
+      <input id="codigoUnir" type="text" maxlength="4" autocomplete="off" placeholder="ABCD" style="flex:1.4">
+      <button class="btn azul" id="btnUnir" type="button">Entrar</button>
+    </div>
+    <p class="error" id="errInicio" role="alert"></p>
+    <p class="nota">Sin cuenta ni descargas. La sala dura mientras la usen y se borra sola después de unas horas.</p>
+  </div>
+</section>
+
+<section id="juego" class="oculto">
+  <div class="barra">
+    <div class="marca"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="44" rx="10" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M14 40c6-14 12-14 16-6s10 8 18-10" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round"/></svg>Pizarra Dúo</div>
+    <div class="sala">
+      <span class="mini">Sala</span><span class="codigo" id="codigoSala">····</span>
+      <button class="btn" id="btnInvitar" type="button">Invitar</button>
+      <a class="btn" id="btnWhats" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>
+      <span class="estado-red" id="red" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="jugadores" id="jugadores"></div>
+
+  <div class="principal">
+    <div style="display:grid; gap:12px">
+      <div class="aviso">
+        <div class="msg" id="msg">Cargando…</div>
+        <div class="pista" id="pista"></div>
+        <div class="tiempo" id="tiempo"></div>
+      </div>
+      <div class="lienzo-caja" id="caja">
+        <canvas id="lienzo" aria-label="Pizarra compartida"></canvas>
+        <div class="velo oculto" id="velo"></div>
+      </div>
+      <div class="herramientas" id="herramientas" role="toolbar" aria-label="Herramientas de dibujo">
+        <div id="colores" style="display:flex; gap:6px; flex-wrap:wrap"></div>
+        <span class="sep"></span>
+        <button class="grosor" type="button" data-g="0.006" aria-label="Fino"><i style="width:6px;height:6px"></i></button>
+        <button class="grosor" type="button" data-g="0.013" aria-label="Medio"><i style="width:11px;height:11px"></i></button>
+        <button class="grosor" type="button" data-g="0.03" aria-label="Grueso"><i style="width:18px;height:18px"></i></button>
+        <span class="sep"></span>
+        <button class="herr" type="button" id="btnGoma" aria-pressed="false">Goma</button>
+        <button class="herr" type="button" id="btnDeshacer">Deshacer</button>
+        <span id="zonaBorrar"><button class="herr" type="button" id="btnBorrar">Borrar todo</button></span>
+      </div>
+    </div>
+
+    <div class="lado">
+      <div class="caja">
+        <h3>Modo</h3>
+        <div class="modos">
+          <button class="modo" type="button" data-modo="adivina"><b>Dibuja y adivina</b><span>6 rondas de 80 s, se turnan. Quien adivina antes, suma más.</span></button>
+          <button class="modo" type="button" data-modo="libre"><b>Libre</b><span>Los dos dibujan a la vez en la misma pizarra.</span></button>
+        </div>
+      </div>
+      <div class="caja" id="cajaAdivinar">
+        <h3 id="tituloAdivinar">¿Qué es?</h3>
+        <form id="formAdivinar" autocomplete="off">
+          <input type="text" id="adivina" maxlength="30" placeholder="Escribe tu respuesta">
+          <button class="btn primario" type="submit">Enviar</button>
+        </form>
+        <ul class="intentos" id="intentos" aria-live="polite"></ul>
+        <button class="btn" type="button" id="btnPasar" style="margin-top:10px; width:100%">Pasar palabra</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="oculto" role="status"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const COLORES = ['#1f1d1a', '#ff5a36', '#ffb020', '#1f9d55', '#2f6bff', '#8b5cf6', '#ec4899', '#8b5a2b'];
+  const AVA = ['#ff5a36', '#2f6bff'];
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const cargar = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+
+  let sala = '', tk = '', fuente = null, estado = null, yo = -1, n = 0, resincronizando = false;
+  let color = COLORES[0], grosor = 0.013, goma = false;
+  const trazos = new Map();   // id → {autor,color,grosor,puntos}
+  const orden = [];           // ids en orden de dibujo
+
+  // ── utilidades ──
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('oculto'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('oculto'), 2600); }
+  async function api(ruta, datos) {
+    const r = await fetch('api/' + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sala, t: tk, ...datos }) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) throw new Error(j.error || 'No se pudo conectar');
+    return j;
+  }
+  const enlace = () => location.origin + location.pathname + '?sala=' + sala;
+
+  // ── inicio ──
+  $('nombre').value = cargar('pizarra.nombre');
+  const qs = new URLSearchParams(location.search).get('sala');
+  if (qs) $('codigoUnir').value = qs.toUpperCase().slice(0, 4);
+  $('codigoUnir').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); });
+
+  async function entrar(crear) {
+    const nombre = $('nombre').value.trim();
+    $('errInicio').textContent = '';
+    if (!nombre) { $('errInicio').textContent = 'Escribe tu nombre primero.'; $('nombre').focus(); return; }
+    guardar('pizarra.nombre', nombre);
+    try {
+      if (crear) { sala = ''; tk = ''; const r = await api('crear', { nombre }); sala = r.sala; tk = r.t; }
+      else {
+        sala = $('codigoUnir').value.trim().toUpperCase();
+        if (sala.length !== 4) { $('errInicio').textContent = 'El código tiene 4 letras.'; return; }
+        tk = cargar('pizarra.t.' + sala);
+        const r = await api('unir', { nombre }); tk = r.t;
+      }
+      guardar('pizarra.t.' + sala, tk);
+      history.replaceState(null, '', '?sala=' + sala);
+      abrirJuego();
+    } catch (e) { $('errInicio').textContent = e.message; }
+  }
+  $('btnCrear').addEventListener('click', () => entrar(true));
+  $('btnUnir').addEventListener('click', () => entrar(false));
+  $('codigoUnir').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(false); });
+
+  // Reingreso directo si este navegador ya estaba en la sala del enlace.
+  if (qs && cargar('pizarra.t.' + qs.toUpperCase()) && cargar('pizarra.nombre')) { $('codigoUnir').value = qs.toUpperCase(); entrar(false); }
+
+  // ── juego ──
+  function abrirJuego() {
+    $('inicio').classList.add('oculto'); $('juego').classList.remove('oculto');
+    $('codigoSala').textContent = sala;
+    $('btnWhats').href = 'https://wa.me/?text=' + encodeURIComponent('¡Dibujemos juntos en Pizarra Dúo! Entra aquí: ' + enlace());
+    ajustar();
+    conectar();
+  }
+
+  function conectar() {
+    if (fuente) fuente.close();
+    fuente = new EventSource('api/eventos?sala=' + encodeURIComponent(sala) + '&t=' + encodeURIComponent(tk));
+    fuente.onopen = () => { $('red').textContent = ''; };
+    fuente.onerror = () => { $('red').textContent = 'Reconectando…'; };
+    fuente.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'inicio') {
+        resincronizando = false; n = m.n || 0;
+        trazos.clear(); orden.length = 0;
+        for (const t of m.trazos || []) { trazos.set(t.id, t); orden.push(t.id); }
+        // El trazo que estoy haciendo ahora tiene más puntos aquí que en el servidor: manda el local.
+        if (actual) { if (!trazos.has(actual.id)) orden.push(actual.id); trazos.set(actual.id, actual); }
+        redibujar(); pintarEstado(m);
+        return;
+      }
+      if (m.t === 'estado') { pintarEstado(m); return; }
+      // Eventos de la pizarra numerados: si falta alguno, se pide la pizarra completa otra vez.
+      if (m.n !== n + 1) { resincronizar(); return; }
+      n = m.n;
+      if (m.t === 'trazo') {
+        if (m.autor === yo) return;   // mi propio trazo ya está dibujado aquí
+        let t = trazos.get(m.id);
+        if (!t) { t = { id: m.id, autor: m.autor, color: m.color, grosor: m.grosor, puntos: [] }; trazos.set(m.id, t); orden.push(m.id); }
+        const desde = t.puntos.length; t.puntos.push(...m.puntos); dibujarTramo(t, Math.max(0, desde - 1));
+      } else if (m.t === 'quitar') { trazos.delete(m.id); const i = orden.indexOf(m.id); if (i >= 0) orden.splice(i, 1); redibujar(); }
+      else if (m.t === 'borrar') { trazos.clear(); orden.length = 0; redibujar(); }
+    };
+  }
+  function resincronizar() { if (resincronizando || !sala) return; resincronizando = true; conectar(); }
+  // Al volver a la pestaña (por ejemplo, después de usar WhatsApp) se trae la pizarra completa.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { resincronizando = false; resincronizar(); } });
+
+  // ── estado ──
+  let fin = 0, ultimoEstado = '';
+  function pintarEstado(m) {
+    estado = m; yo = m.yo;
+    const p = m.partida;
+    $('jugadores').replaceChildren(...m.jugadores.map((j, i) => {
+      const d = document.createElement('div');
+      d.className = 'jug' + (j && j.conectado ? ' on' : '') + (p && p.fase === 'dibujando' && p.dibujante === i ? ' turno' : '');
+      const a = document.createElement('span'); a.className = 'ava'; a.style.background = AVA[i]; a.textContent = j ? j.nombre[0].toUpperCase() : '?';
+      const n = document.createElement('span'); n.textContent = j ? j.nombre + (i === yo ? ' (tú)' : '') : 'Esperando a alguien…';
+      const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = j && m.modo === 'adivina' && p ? j.puntos + ' pts' : '';
+      const dot = document.createElement('span'); dot.className = 'punto';
+      d.append(a, n, pts, dot); return d;
+    }));
+    document.querySelectorAll('.modo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m.modo && (m.modo === 'libre' || !!p))));
+    const otro = m.jugadores[1 - yo];
+    const dibujo = puedoDibujar();
+    $('lienzo').classList.toggle('bloqueado', !dibujo);
+    $('herramientas').style.opacity = dibujo ? 1 : 0.45;
+    const adivino = p && p.fase === 'dibujando' && p.dibujante !== yo;
+    $('cajaAdivinar').classList.toggle('oculto', !p || p.fase === 'final');
+    $('formAdivinar').classList.toggle('oculto', !adivino);
+    $('btnPasar').classList.toggle('oculto', !(p && p.fase === 'dibujando' && p.dibujante === yo));
+    $('tituloAdivinar').textContent = adivino ? '¿Qué es?' : (p && p.dibujante === yo && p.fase === 'dibujando' ? 'Tu turno de dibujar' : 'Respuestas');
+    $('intentos').replaceChildren(...(p ? p.intentos || [] : []).map((x) => { const li = document.createElement('li'); li.textContent = x.texto; if (x.ok) li.className = 'ok'; return li; }));
+
+    const msg = $('msg'), velo = $('velo');
+    msg.replaceChildren(); $('pista').textContent = ''; velo.classList.add('oculto');
+    if (!otro) {
+      msg.textContent = 'Esperando a tu dúo: comparte el código ' + sala + ' con «Invitar». Mientras, puedes ir dibujando.';
+    } else if (!p) {
+      msg.append('Modo libre: dibujen juntos. ');
+    } else if (p.fase === 'dibujando') {
+      if (p.dibujante === yo) { msg.append('Dibuja: '); const b = document.createElement('b'); b.textContent = p.palabra; msg.append(b); }
+      else { msg.textContent = 'Adivina lo que dibuja ' + (otro ? otro.nombre : 'tu dúo'); $('pista').textContent = p.pista; }
+    } else if (p.fase === 'revelar') {
+      msg.append(p.acierto ? '¡Adivinado! Era ' : 'Se acabó. Era '); const b = document.createElement('b'); b.textContent = p.palabra; msg.append(b);
+    } else if (p.fase === 'final') {
+      const [a, b] = m.jugadores; const r = a.puntos === b.puntos ? '¡Empate!' : (a.puntos > b.puntos ? a.nombre : b.nombre) + ' gana';
+      msg.textContent = 'Partida terminada';
+      velo.classList.remove('oculto');
+      velo.replaceChildren(caja(r, a.nombre + ' ' + a.puntos + ' · ' + b.puntos + ' ' + b.nombre, 'Otra partida', () => api('modo', { modo: 'adivina' }).catch((e) => toast(e.message)), 'Dibujar libre', () => api('modo', { modo: 'libre' }).catch((e) => toast(e.message))));
+    }
+    if (p && p.fase !== 'final') {
+      fin = performance.now() + p.ms;
+      const clave = p.ronda + p.fase;
+      if (clave !== ultimoEstado && adivino) $('adivina').focus();
+      ultimoEstado = clave;
+      msg.prepend(Object.assign(document.createElement('span'), { className: 'mini', textContent: 'Ronda ' + p.ronda + '/' + p.total + ' · ' }));
+    } else fin = 0;
+  }
+  function caja(titulo, texto, b1, f1, b2, f2) {
+    const d = document.createElement('div');
+    const h = document.createElement('h2'); h.textContent = titulo;
+    const p = document.createElement('p'); p.textContent = texto;
+    const f = document.createElement('div'); f.className = 'fila'; f.style.justifyContent = 'center';
+    for (const [t, fn, cl] of [[b1, f1, 'btn primario'], [b2, f2, 'btn']]) if (t) { const b = document.createElement('button'); b.type = 'button'; b.className = cl; b.textContent = t; b.onclick = fn; f.append(b); }
+    d.append(h, p, f); return d;
+  }
+  setInterval(() => {
+    const el = $('tiempo');
+    if (!fin) { el.textContent = ''; return; }
+    const s = Math.max(0, Math.ceil((fin - performance.now()) / 1000));
+    el.textContent = s + ' s'; el.classList.toggle('poco', s <= 10 && estado?.partida?.fase === 'dibujando');
+  }, 250);
+
+  function puedoDibujar() {
+    const p = estado && estado.partida;
+    return !!estado && (estado.modo === 'libre' || !p || p.fase === 'final' || p.dibujante === yo);
+  }
+
+  // ── lienzo ──
+  const cv = $('lienzo'), ctx = cv.getContext('2d');
+  // La pizarra mide SIEMPRE 4:3 (fijado aquí, no solo con CSS): así el dibujo es idéntico en toda pantalla.
+  function ajustar() {
+    const caja = $('caja'); caja.style.height = Math.round(caja.clientWidth * 3 / 4) + (caja.offsetWidth - caja.clientWidth) + 'px';
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    redibujar();
+  }
+  addEventListener('resize', ajustar);
+  if (window.ResizeObserver) { let w0 = 0; new ResizeObserver(() => { const w = $('caja').clientWidth; if (w && w !== w0) { w0 = w; ajustar(); } }).observe($('caja')); }
+  function estilo(t) { ctx.strokeStyle = t.color; ctx.lineWidth = Math.max(1, t.grosor * cv.width); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+  function dibujarTramo(t, desde) {
+    const P = t.puntos, W = cv.width, H = cv.height;
+    if (!P.length) return;
+    estilo(t); ctx.beginPath();
+    if (P.length === 1 || desde >= P.length - 1) { const [x, y] = P[P.length - 1]; ctx.moveTo(x * W, y * H); ctx.lineTo(x * W + 0.01, y * H); }
+    else { ctx.moveTo(P[desde][0] * W, P[desde][1] * H); for (let i = desde + 1; i < P.length; i++) ctx.lineTo(P[i][0] * W, P[i][1] * H); }
+    ctx.stroke();
+  }
+  function redibujar() {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    for (const id of orden) { const t = trazos.get(id); if (t) dibujarTramo(t, 0); }
+  }
+
+  // Envío: UNA petición en vuelo; mientras viaja, los puntos nuevos se juntan y salen todos en la siguiente.
+  // Así el retraso nunca pasa de una ida y vuelta, aunque la red sea lenta (antes se encolaban lotes sin fin).
+  let actual = null, enVuelo = false;
+  const salida = [];   // [{t, pts}] en orden de trazo
+  function enviar(t, pts) {
+    const u = salida[salida.length - 1];
+    if (u && u.t === t) u.pts.push(...pts); else salida.push({ t, pts: [...pts] });
+    bombear();
+  }
+  async function bombear() {
+    if (enVuelo || !salida.length) return;
+    enVuelo = true;
+    const u = salida[0], lote = u.pts.splice(0, 400);
+    if (!u.pts.length) salida.shift();
+    try { await api('trazo', { id: u.t.id, color: u.t.color, grosor: u.t.grosor, puntos: lote }); }
+    catch (e) { toast(e.message); }
+    enVuelo = false; bombear();
+  }
+  const punto = (e) => { const r = cv.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; };
+  cv.addEventListener('pointerdown', (e) => {
+    if (!puedoDibujar()) { toast('Ahora dibuja la otra persona. ¡Adivina!'); return; }
+    cv.setPointerCapture(e.pointerId);
+    const id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    actual = { id, autor: yo, color: goma ? '#ffffff' : color, grosor: goma ? grosor * 2.2 : grosor, puntos: [punto(e)] };
+    trazos.set(id, actual); orden.push(id); enviar(actual, [actual.puntos[0]]);
+    dibujarTramo(actual, 0);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!actual) return;
+    const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const desde = actual.puntos.length - 1;
+    const nuevos = lista.map(punto); actual.puntos.push(...nuevos); enviar(actual, nuevos);
+    dibujarTramo(actual, desde);
+  });
+  const soltar = () => { actual = null; };
+  cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+
+  // ── herramientas ──
+  $('colores').replaceChildren(...COLORES.map((c) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'color'; b.style.background = c; b.setAttribute('aria-label', 'Color ' + c);
+    b.onclick = () => { color = c; goma = false; marcar(); }; b.dataset.c = c; return b;
+  }));
+  document.querySelectorAll('.grosor').forEach((b) => b.onclick = () => { grosor = +b.dataset.g; marcar(); });
+  $('btnGoma').onclick = () => { goma = !goma; marcar(); };
+  function marcar() {
+    document.querySelectorAll('.color').forEach((b) => b.setAttribute('aria-pressed', String(!goma && b.dataset.c === color)));
+    document.querySelectorAll('.grosor').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.g === grosor)));
+    $('btnGoma').setAttribute('aria-pressed', String(goma));
+  }
+  marcar();
+  $('btnDeshacer').onclick = () => { if (puedoDibujar()) api('deshacer', {}).catch((e) => toast(e.message)); };
+  $('btnBorrar').onclick = () => {
+    if (!puedoDibujar()) return;
+    const z = $('zonaBorrar'), btn = $('btnBorrar');
+    if (z.querySelector('.confirmar')) return;
+    const d = document.createElement('span'); d.className = 'confirmar';
+    const t = document.createElement('span'); t.className = 'mini'; t.textContent = '¿Borrar todo?';
+    const si = Object.assign(document.createElement('button'), { type: 'button', className: 'herr', textContent: 'Sí' });
+    const no = Object.assign(document.createElement('button'), { type: 'button', className: 'herr', textContent: 'No' });
+    const volver = () => { d.remove(); btn.classList.remove('oculto'); btn.focus(); };
+    si.onclick = () => { volver(); api('borrar', {}).catch((e) => toast(e.message)); };
+    no.onclick = volver;
+    d.append(t, si, no); btn.classList.add('oculto'); z.prepend(d); si.focus();
+  };
+  document.querySelectorAll('.modo').forEach((b) => b.onclick = () => api('modo', { modo: b.dataset.modo }).catch((e) => toast(e.message)));
+  $('formAdivinar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = $('adivina').value.trim(); if (!texto) return;
+    $('adivina').value = '';
+    try { const r = await api('adivinar', { texto }); if (!r.ok) toast('Nop, intenta otra vez'); } catch (err) { toast(err.message); }
+  });
+  $('btnPasar').onclick = () => api('pasar', {}).catch((e) => toast(e.message));
+  async function copiar() {
+    try { if (navigator.share) { await navigator.share({ title: 'Pizarra Dúo', text: 'Dibujemos juntos', url: enlace() }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(enlace()); toast('Enlace copiado'); } catch { toast(enlace()); }
+  }
+  $('btnInvitar').onclick = copiar;
+})();
+</script>
+</body>
+</html>

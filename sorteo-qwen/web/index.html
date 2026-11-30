@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo Qwen Coder · JMD Learning</title>
+<meta name="description" content="Gira una vez y llévate un cupón para el Grupo 3 (domingos 22 y 29 de noviembre, 8:00 a. m.) de Orquestación con Qwen Coder: de S/ 35 baja a S/ 30, S/ 28 o S/ 25. Nadie se va sin premio.">
+<meta property="og:title" content="Sorteo · Orquestación con Qwen Coder">
+<meta property="og:description" content="Gira una vez: 1 premio mayor (S/ 25), 3 cupones (S/ 28) y S/ 30 para todos los demás. Cierra el viernes 20 de noviembre a las 5:00 p. m.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#4b3cc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234b3cc4'/%3E%3Cpath d='M16 4 A12 12 0 0 1 24.5 7.5 L16 16Z' fill='%23f5c400'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23120e2a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --fondo: #f5f3ff; --rejilla: rgba(75,60,196,.07); --tinta: #17142e; --suave: #4f4a6e; --tarjeta: #ffffff; --borde: #d6cff7;
+    --acento: #4b3cc4; --acento-hover: #3a2d9e; --sobre-acento: #ffffff; --oro: #f5c400; --oro-tinta: #2a1f00; --cian: #2ec4b6; --cian-tinta: #062b27;
+    --ok: #0f6e45; --ok-fondo: #e7f8ef; --error: #a8200d; --foco: #e0a800; --sombra: 0 10px 30px -18px rgba(23,20,46,.45);
+    --term: #100d1f; --term-borde: #2c2650; --term-texto: #d9d4ff; --term-verde: #63e6a6; --term-ambar: #ffd257; --term-gris: #8f88bd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #0b0917; --rejilla: rgba(157,140,255,.07); --tinta: #eeebff; --suave: #b8b2dc; --tarjeta: #161229; --borde: #312a57;
+      --acento: #a495ff; --acento-hover: #bfb4ff; --sobre-acento: #120e2a; --ok: #63e6a6; --ok-fondo: #10291f; --error: #ff9b8a; --foco: #ffd257;
+      --sombra: 0 10px 30px -18px rgba(0,0,0,.9); --term: #07060f; --term-borde: #2c2650;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image: linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px); background-size: 28px 28px; overflow-x: hidden; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  main { width: 100%; max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 18px; }
+  a { color: var(--acento); }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+
+  header { display: grid; gap: 8px; }
+  .ceja { margin: 0; font: 700 12px/1.3 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
+  .ceja b { color: var(--tinta); font-weight: 700; }
+  h1 { margin: 0; font-size: clamp(30px, 8.4vw, 52px); line-height: 1.02; letter-spacing: -.025em; }
+  h1 span { color: var(--acento); }
+  .sub { margin: 0; color: var(--suave); font-size: 17px; max-width: 56ch; }
+  .precio { margin: 4px 0 0; font-weight: 800; font-size: 20px; line-height: 1.35; }
+  .precio s { color: var(--suave); font-weight: 600; text-decoration-thickness: 2px; }
+  .precio .flecha { color: var(--acento); }
+
+  .grupos { display: grid; gap: 10px; grid-template-columns: 1fr; padding: 0; margin: 0; list-style: none; }
+  .grupo { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; box-shadow: var(--sombra); }
+  .grupo .n { grid-row: span 2; width: 46px; height: 46px; border-radius: 12px; background: var(--acento); color: var(--sobre-acento); display: grid; place-items: center; font: 800 18px/1 ui-monospace, Menlo, monospace; }
+  .grupo strong { font-size: 16px; }
+  .grupo span { color: var(--suave); font-size: 14px; }
+
+  .fila-info { display: grid; gap: 10px; }
+  .reloj { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; box-shadow: var(--sombra); }
+  .reloj p { margin: 0; font-size: 14px; color: var(--suave); }
+  .digitos { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .digitos div { min-width: 58px; text-align: center; background: var(--term); color: var(--term-ambar); border-radius: 10px; padding: 6px 6px 4px; font: 800 22px/1.1 ui-monospace, Menlo, monospace; }
+  .digitos small { display: block; font: 600 10px/1.4 system-ui, sans-serif; color: var(--term-gris); letter-spacing: .06em; text-transform: uppercase; }
+  .premios { display: grid; gap: 6px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; box-shadow: var(--sombra); }
+  .premio { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: 15px; }
+  .ficha { min-width: 54px; text-align: center; border-radius: 8px; padding: 3px 6px; font: 800 14px/1.3 ui-monospace, Menlo, monospace; }
+  .f100 { background: var(--oro); color: var(--oro-tinta); }
+  .f80 { background: var(--cian); color: var(--cian-tinta); }
+  .f60 { background: #4b3cc4; color: #fff; }
+  .premio em { font-style: normal; color: var(--suave); font-size: 13px; text-align: right; }
+  .grandes { margin: 4px 0 0; font-size: 13px; color: var(--suave); }
+
+  .juego { display: grid; gap: 16px; align-items: start; }
+  .ruleta-w { position: relative; width: min(100%, 360px); margin: 0 auto; }
+  .ruleta-w svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .led { fill: #3a3363; }
+  .led.on { fill: var(--oro); }
+  .girando .led { animation: titila .32s steps(2) infinite; }
+  .girando .led:nth-child(even) { animation-delay: .16s; }
+  @keyframes titila { 0% { fill: #3a3363; } 50% { fill: #ffd257; } }
+
+  .terminal { background: var(--term); border: 1px solid var(--term-borde); border-radius: 14px; overflow: hidden; color: var(--term-texto); font: 13px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .terminal .barra { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--term-borde); color: var(--term-gris); font-size: 12px; }
+  .terminal .barra i { width: 10px; height: 10px; border-radius: 50%; background: #3a3363; display: inline-block; }
+  .terminal .barra i:first-child { background: #ff6b5e; } .terminal .barra i:nth-child(2) { background: #ffd257; } .terminal .barra i:nth-child(3) { background: #63e6a6; }
+  .terminal .barra span { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #log { margin: 0; padding: 10px 12px 12px; min-height: 132px; white-space: pre-wrap; word-break: break-word; }
+  #log .v { color: var(--term-verde); } #log .a { color: var(--term-ambar); } #log .g { color: var(--term-gris); }
+  .cursor { display: inline-block; width: 8px; height: 15px; background: var(--term-verde); vertical-align: -2px; animation: parpadeo 1s steps(2) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; box-shadow: var(--sombra); display: grid; gap: 12px; }
+  .tarjeta h2 { margin: 0; font-size: 22px; line-height: 1.15; }
+  label { font-weight: 700; font-size: 15px; display: block; margin-bottom: 6px; }
+  .campo { display: grid; }
+  input, select { width: 100%; min-height: 50px; padding: 10px 14px; font: inherit; font-size: 17px; color: var(--tinta); background: var(--fondo); border: 2px solid var(--borde); border-radius: 12px; }
+  input:focus-visible, select:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; border-color: var(--acento); }
+  .tel { display: flex; align-items: stretch; }
+  .tel span { display: grid; place-items: center; padding: 0 12px; border: 2px solid var(--borde); border-right: 0; border-radius: 12px 0 0 12px; background: var(--tarjeta); font-weight: 700; color: var(--suave); }
+  .tel input { border-radius: 0 12px 12px 0; min-width: 0; }
+  .ayuda { margin: 4px 0 0; font-size: 13px; color: var(--suave); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 18px; border: 0; border-radius: 14px; background: var(--acento); color: var(--sobre-acento); font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; text-decoration: none; text-align: center; }
+  .btn:hover { background: var(--acento-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.wa { background: #128c4a; color: #fff; }
+  .btn.wa:hover { background: #0e7a40; }
+  .btn.sec { background: transparent; color: var(--acento); border: 2px solid var(--acento); min-height: 48px; font-size: 16px; }
+  .msg { margin: 0; min-height: 1.5em; font-weight: 700; color: var(--error); }
+
+  #res[hidden], #cerrado[hidden], #entrada[hidden] { display: none; }
+  #res.p100 { border: 2px solid var(--oro); } #res.p80 { border: 2px solid var(--cian); }
+  .grande { font: 800 46px/1 ui-monospace, Menlo, monospace; letter-spacing: -.02em; }
+  .codigo { font: 800 28px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; padding: 14px; border: 2px dashed var(--acento); border-radius: 12px; text-align: center; background: var(--fondo); }
+  #res p { margin: 0; }
+  .acciones { display: grid; gap: 10px; }
+
+  .curso { display: grid; gap: 12px; }
+  .roles { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .roles li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 15px; }
+  .roles li b.ic { width: 30px; height: 30px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); display: grid; place-items: center; font: 800 13px/1 ui-monospace, Menlo, monospace; color: var(--acento); }
+  .logro { background: var(--term); color: var(--term-texto); border-radius: 14px; padding: 14px; display: grid; gap: 10px; border: 1px solid var(--term-borde); }
+  .logro p { margin: 0; font-size: 14px; }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cifras div { text-align: center; }
+  .cifras b { display: block; font: 800 24px/1.1 ui-monospace, Menlo, monospace; color: var(--term-verde); }
+  .cifras span { font-size: 11px; color: var(--term-gris); }
+  #lista ul { margin: 6px 0 0; padding-left: 18px; }
+  footer { color: var(--suave); font-size: 13px; display: grid; gap: 6px; }
+  footer p { margin: 0; }
+  .conf { position: fixed; top: -16px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 9; animation: caer linear forwards; }
+  @keyframes caer { to { transform: translateY(110vh) rotate(680deg); } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (min-width: 720px) {
+    main { padding-top: 32px; gap: 22px; }
+    .grupos { grid-template-columns: repeat(3, 1fr); }
+    .grupos.solo { grid-template-columns: 1fr; }
+    .fila-info { grid-template-columns: 1fr 1fr; }
+    .juego { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .curso { grid-template-columns: 1.2fr 1fr; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .girando .led, .cursor { animation: none; }
+    .conf { display: none; }
+    * { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="ceja">JMD Learning · <b>Grupo 3 · domingos</b> · sorteo</p>
+    <h1>Orquestación con <span>Qwen Coder</span></h1>
+    <p class="sub">Gira la ruleta una sola vez y llévate un cupón para el Grupo 3 de este domingo. Nadie se va sin premio.</p>
+    <p class="precio"><s>S/ 35</s> <span class="flecha" aria-hidden="true">→</span> con cupón pagas S/ 30, S/ 28 o S/ 25</p>
+  </header>
+
+  <ul class="grupos solo" aria-label="Grupo 3 (hora de Lima, en vivo por Zoom)">
+    <li class="grupo"><div class="n" aria-hidden="true">G3</div><strong>Grupo 3 · dom 22 y dom 29 nov</strong><span>8:00 a. m. – 9:15 a. m. · 2 sesiones por Zoom</span></li>
+  </ul>
+
+  <div class="fila-info">
+    <section class="reloj" aria-labelledby="t-reloj">
+      <p id="t-reloj">El sorteo cierra el <strong>viernes 20 de noviembre a las 5:00 p. m.</strong> (hora de Lima)</p>
+      <div class="digitos" id="digitos" aria-hidden="true">
+        <div><span id="d-d">–</span><small>días</small></div><div><span id="d-h">–</span><small>horas</small></div><div><span id="d-m">–</span><small>min</small></div><div><span id="d-s">–</span><small>seg</small></div>
+      </div>
+      <p class="sr" id="reloj-sr"></p>
+    </section>
+    <section class="premios" aria-label="Premios">
+      <div class="premio"><span class="ficha f100">S/ 25</span><span><strong>1 premio mayor</strong>: pagas S/ 25</span><em id="q100"></em></div>
+      <div class="premio"><span class="ficha f80">S/ 28</span><span><strong>3 cupones</strong>: pagas S/ 28</span><em id="q80"></em></div>
+      <div class="premio"><span class="ficha f60">S/ 30</span><span><strong>Todos los demás</strong>: pagas S/ 30</span><em>sin límite</em></div>
+      <p class="grandes" id="grandes"></p>
+    </section>
+  </div>
+
+  <div class="juego">
+    <div>
+      <div class="ruleta-w" id="ruleta-w">
+        <svg id="svg" viewBox="-170 -178 340 348" role="img" aria-label="Ruleta de premios: una casilla del premio mayor (S/ 25), tres de cupón (S/ 28) y el resto de S/ 30">
+          <g id="leds"></g>
+          <g id="rueda"></g>
+          <path d="M-14 -176 L14 -176 L0 -142 Z" fill="var(--oro)" stroke="#120e2a" stroke-width="3" stroke-linejoin="round"/>
+          <circle r="42" fill="#120e2a" stroke="var(--oro)" stroke-width="3"/>
+          <text y="2" text-anchor="middle" fill="#f5c400" font-family="ui-monospace, Menlo, monospace" font-weight="800" font-size="15">QWEN</text>
+          <text y="16" text-anchor="middle" fill="#cfc8ff" font-family="system-ui, sans-serif" font-size="8" letter-spacing=".5">orquestador</text>
+        </svg>
+      </div>
+    </div>
+    <div style="display:grid;gap:14px">
+      <form class="tarjeta" id="entrada" novalidate>
+        <h2>Participa</h2>
+        <div class="campo"><label for="nombre">Nombre y apellido</label><input id="nombre" name="nombre" maxlength="40" autocomplete="name" placeholder="Por ejemplo, Ana Rojas" required></div>
+        <div class="campo"><label for="wa">Tu WhatsApp</label>
+          <div class="tel"><span aria-hidden="true">+51</span><input id="wa" name="wa" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" placeholder="987 654 321" aria-describedby="wa-ayuda" required></div>
+          <p class="ayuda" id="wa-ayuda">9 dígitos. Para reclamar el premio escribes desde este mismo número.</p>
+        </div>
+        <button class="btn" type="submit" id="girar">Girar la ruleta</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="tarjeta" id="res" hidden aria-live="polite" aria-atomic="true" tabindex="-1">
+        <h2 id="res-t"></h2>
+        <div class="grande" id="res-g"></div>
+        <p id="res-p"></p>
+        <div class="codigo mono" id="res-c"></div>
+        <div class="campo"><label for="grupo">¿En qué grupo te inscribes?</label>
+          <select id="grupo">
+            <option value="Grupo 3 (dom 22 y 29 nov, 8:00 a. m.)">Grupo 3 · dom 22 y 29 nov · 8:00 a. m.</option>
+          </select>
+        </div>
+        <div class="acciones">
+          <a class="btn wa" id="reclamar" href="https://wa.me/51986149476" target="_blank" rel="noopener">Reclamar por WhatsApp</a>
+          <button class="btn sec" type="button" id="copiar">Copiar código</button>
+        </div>
+        <p class="ayuda" id="res-n"></p>
+      </section>
+
+      <section class="tarjeta" id="cerrado" hidden>
+        <h2>Sorteo cerrado</h2>
+        <p style="margin:0">Gracias por participar. Si ganaste, reclama tu cupón por WhatsApp al 986 149 476 desde el número que registraste.</p>
+        <div id="lista"></div>
+      </section>
+
+      <div class="terminal" aria-hidden="true">
+        <div class="barra"><i></i><i></i><i></i><span>~/sorteo · qwen-orquesta</span></div>
+        <pre id="log"><span class="g">$</span> qwen-orquesta --sorteo
+<span class="g"># esperando tu giro</span> <span class="cursor"></span></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="curso" aria-labelledby="t-curso">
+    <div class="tarjeta">
+      <h2 id="t-curso">¿Qué vas a hacer en el curso?</h2>
+      <p style="margin:0;color:var(--suave)">Orquestar varios agentes de IA con Qwen Coder corriendo en tu propia máquina, sin pagar por cada pedido:</p>
+      <ul class="roles">
+        <li><b class="ic" aria-hidden="true">P</b><span><strong>Planificador</strong> que parte el trabajo en tareas pequeñas.</span></li>
+        <li><b class="ic" aria-hidden="true">E</b><span><strong>Ejecutores</strong> que escriben el código, cada uno en su parte.</span></li>
+        <li><b class="ic" aria-hidden="true">V</b><span><strong>Verificador</strong> con pruebas ocultas que atrapan los falsos positivos.</span></li>
+        <li><b class="ic" aria-hidden="true">↑</b><span><strong>Escalado</strong> a un modelo más fuerte solo cuando el local falla.</span></li>
+      </ul>
+    </div>
+    <div class="logro">
+      <p class="mono" style="color:var(--term-ambar)">$ cat logro.txt</p>
+      <p>En una prueba, Qwen 14b local, orquestado, construyó la lógica de un dashboard de ventas (login, KPIs, CSV para Excel y PDF) y escaló a Claude una sola vez, cuando falló.</p>
+      <div class="cifras">
+        <div><b>17/17</b><span>pruebas ocultas</span></div>
+        <div><b>9,9</b><span>minutos</span></div>
+        <div><b>1</b><span>escalado</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Inscripción por WhatsApp: <a href="https://wa.me/51986149476" target="_blank" rel="noopener">986 149 476</a> · Precio normal S/ 35 · 2 sesiones en vivo por Zoom.</p>
+    <p>Bases: un giro por persona, por número de WhatsApp y por navegador. El premio lo decide el servidor, no tu equipo. Los cupones valen para el Grupo 3 (domingos 22 y 29 de noviembre, 8:00 a. m.) y se entregan escribiendo desde el WhatsApp registrado. Al cierre se publican los premios con nombre e inicial del apellido; tu número nunca se muestra.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg", SEG = 16, PASO = 360 / SEG, R = 150;
+  var reducir = matchMedia("(prefers-reduced-motion: reduce)");
+  var tipos = [], angulo = 0, girando = false, mostrado = null, desfase = 0, cierre = 0, ultimo = null, cerradoVisto = false;
+  // Premios: 29 = mayor (S/ 25), 20 = cupón (S/ 28), 14 = todos (S/ 30). Precio normal S/ 35; nadie paga menos de S/ 25.
+  var PAGA = { 29: 25, 20: 28, 14: 30 };
+  // Nivel de un premio, de esta tabla o de la anterior (100/80/60 sobre S/ 50), para color y casilla.
+  function nivel(p) { return p === 29 ? "mayor" : p === 20 ? "cupon" : "resto"; }
+  for (var i = 0; i < SEG; i++) tipos.push(i === 0 ? 29 : (i % 4 === 0 ? 20 : 14));
+
+  function el(tag, at, padre) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (padre) padre.appendChild(e); return e; }
+  function pt(r, a) { var t = a * Math.PI / 180; return (r * Math.sin(t)).toFixed(2) + " " + (-r * Math.cos(t)).toFixed(2); }
+
+  // Ruleta: 16 casillas, la 0 es el premio mayor, la 4/8/12 son cupones, el resto paga S/ 30.
+  (function dibujar() {
+    var rueda = $("rueda"), leds = $("leds");
+    el("circle", { r: R + 10, fill: "#120e2a" }, leds);
+    for (var j = 0; j < 32; j++) { var a = j * 360 / 32 + 360 / 64, t = a * Math.PI / 180; el("circle", { cx: ((R + 4) * Math.sin(t)).toFixed(2), cy: (-(R + 4) * Math.cos(t)).toFixed(2), r: 2.6, "class": "led" + (j % 4 === 0 ? " on" : "") }, leds); }
+    for (var i = 0; i < SEG; i++) {
+      var p = tipos[i], a0 = (i - .5) * PASO, a1 = (i + .5) * PASO;
+      var color = p === 29 ? "#f5c400" : p === 20 ? "#2ec4b6" : (i % 2 ? "#2e2480" : "#5242d1");
+      var tinta = p === 29 ? "#2a1f00" : p === 20 ? "#062b27" : "#ffffff";
+      el("path", { d: "M0 0 L" + pt(R - 2, a0) + " A" + (R - 2) + " " + (R - 2) + " 0 0 1 " + pt(R - 2, a1) + " Z", fill: color, stroke: "rgba(255,255,255,.28)", "stroke-width": 1 }, rueda);
+      var g = el("g", { transform: "rotate(" + (i * PASO) + ")" }, rueda);
+      var t1 = el("text", { y: -118, "text-anchor": "middle", fill: tinta, "font-family": "ui-monospace, Menlo, monospace", "font-weight": 800, "font-size": 13 }, g); t1.textContent = "S/ " + PAGA[p];
+      var t2 = el("text", { y: -100, "text-anchor": "middle", fill: tinta, "font-family": "system-ui, sans-serif", "font-weight": 700, "font-size": 10, opacity: .9 }, g); t2.textContent = "−" + p + " %";
+      if (p === 29) { var t3 = el("text", { y: -82, "text-anchor": "middle", fill: tinta, "font-family": "system-ui, sans-serif", "font-weight": 800, "font-size": 8, "letter-spacing": ".6" }, g); t3.textContent = "MAYOR"; }
+    }
+  })();
+
+  function rotar(a) { $("rueda").setAttribute("transform", "rotate(" + a.toFixed(3) + ")"); }
+  function casillaDe(premio) { var c = []; for (var i = 0; i < SEG; i++) if (nivel(tipos[i]) === nivel(premio)) c.push(i); return c[Math.floor(Math.random() * c.length)]; }
+  function destino(premio) {
+    var i = casillaDe(premio), jit = (Math.random() - .5) * PASO * .6;
+    var objetivo = ((-i * PASO + jit) % 360 + 360) % 360, actual = ((angulo % 360) + 360) % 360;
+    return angulo + 360 * 6 + ((objetivo - actual + 360) % 360);
+  }
+
+  var log = $("log");
+  function linea(html, limpiar) { if (limpiar) log.innerHTML = ""; log.insertAdjacentHTML("beforeend", html + "\n"); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function girarA(r, luego) {
+    var fin = destino(r.premio), ini = angulo, dur = 6000, t0 = null;
+    var pasos = [
+      [0, '<span class="g">$</span> qwen-orquesta --sorteo'],
+      [500, '<span class="a">[planificador]</span> participante: ' + esc(r.corto)],
+      [1500, '<span class="a">[ejecutor-1]</span> girando la ruleta…'],
+      [2700, '<span class="a">[ejecutor-2]</span> el servidor ya eligió tu premio'],
+      [3900, '<span class="a">[verificador]</span> pruebas ocultas 17/17 <span class="v">✓</span>']
+    ];
+    if (reducir.matches) {
+      pasos.forEach(function (p, k) { linea(p[1], k === 0); });
+      angulo = fin % 360; rotar(angulo); luego(); return;
+    }
+    $("ruleta-w").classList.add("girando");
+    pasos.forEach(function (p, k) { setTimeout(function () { linea(p[1], k === 0); }, p[0]); });
+    function paso(ts) {
+      if (t0 === null) t0 = ts;
+      var x = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - x, 4);
+      angulo = ini + (fin - ini) * e; rotar(angulo);
+      if (x < 1) requestAnimationFrame(paso); else { $("ruleta-w").classList.remove("girando"); luego(); }
+    }
+    requestAnimationFrame(paso);
+  }
+
+  function confeti() {
+    if (reducir.matches) return;
+    var c = ["#f5c400", "#2ec4b6", "#a495ff", "#63e6a6", "#ff6b5e"];
+    for (var i = 0; i < 60; i++) { var d = document.createElement("i"); d.className = "conf"; d.style.left = Math.random() * 100 + "%"; d.style.background = c[i % c.length]; d.style.animationDuration = 2 + Math.random() * 2.4 + "s"; d.style.animationDelay = Math.random() * .7 + "s"; document.body.appendChild(d); setTimeout(function (x) { x.remove(); }, 5600, d); }
+  }
+
+  function enlaceWA() {
+    if (!mostrado) return;
+    var r = mostrado, que = "un cupón (pago S/ " + r.paga + " en lugar de S/ " + (r.base || 35) + ")";
+    var txt = "Hola, soy " + r.nombre + ". Gané en el sorteo de Orquestación con Qwen Coder: " + que + ", código " + r.codigo + ". Quiero inscribirme en el " + $("grupo").value + ".";
+    $("reclamar").href = "https://wa.me/51986149476?text=" + encodeURIComponent(txt);
+  }
+
+  function mostrar(r, enfocar) {
+    mostrado = r;
+    $("entrada").hidden = true;
+    var caja = $("res"); caja.hidden = false; caja.className = "tarjeta p" + ({ mayor: 100, cupon: 80, resto: 60 })[nivel(r.premio)];
+    var nom = r.corto.split(" ")[0];
+    var n = nivel(r.premio);
+    $("res-t").textContent = n === "mayor" ? "¡" + nom + ", sacaste el premio mayor!" : n === "cupon" ? "¡" + nom + ", sacaste un cupón!" : "¡" + nom + ", ganaste tu descuento!";
+    $("res-g").textContent = "S/ " + r.paga;
+    $("res-p").innerHTML = "Pagas S/ " + r.paga + " en lugar de <s>S/ " + (r.base || 35) + "</s>, en el grupo que elijas. Este es tu código:";
+    $("res-c").textContent = r.codigo;
+    $("res-n").textContent = "Reclámalo desde tu WhatsApp " + r.tel + ". Giro n.º " + r.n + ".";
+    enlaceWA();
+    if (enfocar) caja.focus({ preventScroll: false });
+  }
+
+  function decir(t) { $("msg").textContent = t || ""; }
+
+  function validar(nombre, wa) {
+    if (nombre.split(/\s+/).filter(Boolean).length < 2 || /[0-9<>]/.test(nombre)) return "Escribe tu nombre y tu apellido.";
+    var d = wa.replace(/\D/g, ""); if (d.length === 11 && d.indexOf("51") === 0) d = d.slice(2);
+    if (!/^9\d{8}$/.test(d)) return "Escribe tu WhatsApp de 9 dígitos, empezando por 9.";
+    return "";
+  }
+
+  $("entrada").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (girando) return;
+    var nombre = $("nombre").value.trim(), wa = $("wa").value.trim(), err = validar(nombre, wa);
+    if (err) { decir(err); (err.indexOf("WhatsApp") >= 0 ? $("wa") : $("nombre")).focus(); return; }
+    girando = true; $("girar").disabled = true; decir("Girando…");
+    fetch("api/girar", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre: nombre, whatsapp: wa }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) { girando = false; $("girar").disabled = false; decir(x.d.error || "No se pudo girar."); return; }
+        if (x.d.repetido) { angulo = destino(x.d.premio) % 360; rotar(angulo); decir(""); girando = false; mostrar(x.d, true); linea('<span class="g"># desde este navegador ya giraste</span>'); return; }
+        girarA(x.d, function () {
+          girando = false; decir("");
+          linea('<span class="v">[resultado]</span> −' + x.d.premio + " % · pagas S/ " + x.d.paga + " · " + esc(x.d.codigo));
+          mostrar(x.d, true); if (nivel(x.d.premio) !== "resto") confeti(); estado();
+        });
+      })
+      .catch(function () { girando = false; $("girar").disabled = false; decir("Sin conexión. Intenta otra vez."); });
+  });
+  $("grupo").addEventListener("change", enlaceWA);
+  $("copiar").addEventListener("click", function () {
+    var c = mostrado && mostrado.codigo; if (!c) return;
+    var ok = function () { $("res-n").textContent = "Código " + c + " copiado."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(c).then(ok, function () { $("res-n").textContent = "Copia este código: " + c; });
+    else $("res-n").textContent = "Copia este código: " + c;
+  });
+
+  function dos(n) { return (n < 10 ? "0" : "") + n; }
+  function tic() {
+    if (!cierre) return;
+    var ms = Math.max(0, cierre - (Date.now() + desfase)), s = Math.floor(ms / 1000);
+    $("d-d").textContent = Math.floor(s / 86400); $("d-h").textContent = dos(Math.floor(s % 86400 / 3600)); $("d-m").textContent = dos(Math.floor(s % 3600 / 60)); $("d-s").textContent = dos(s % 60);
+    if (s % 60 === 0) $("reloj-sr").textContent = ms > 0 ? "Faltan " + Math.floor(s / 86400) + " días, " + Math.floor(s % 86400 / 3600) + " horas y " + Math.floor(s % 3600 / 60) + " minutos." : "El sorteo cerró.";
+    if (ms === 0 && !cerradoVisto) { cerradoVisto = true; estado(); }
+  }
+
+  function nombres(lista) { return lista.map(function (f) { return esc(f.nombre); }).join(", "); }
+  function pintar(e) {
+    ultimo = e;
+    cierre = Date.parse(e.cierre); desfase = Date.parse(e.ahora) - Date.now();
+    $("q100").textContent = e.quedan100 > 0 ? "en juego" : "ya salió";
+    $("q80").textContent = e.quedan80 > 0 ? "quedan " + e.quedan80 + " de " + e.inicial80 : "ya salieron";
+    var g = e.grandes || [];
+    $("grandes").textContent = (e.participantes === 1 ? "Ya giró 1 persona" : "Ya giraron " + e.participantes + " personas") + (g.length ? ". Premios grandes: " + g.map(function (f) { return f.nombre + " (S/ " + f.paga + ")"; }).join(", ") + "." : ".");
+    tic();
+    if (e.yo && !girando && !mostrado) { angulo = destino(e.yo.premio) % 360; rotar(angulo); mostrar(e.yo, false); }
+    if (e.cerrado) {
+      cerradoVisto = true;
+      $("entrada").hidden = true; $("cerrado").hidden = false;
+      var t = e.entregados || [], b = t.filter(function (f) { return nivel(f.premio) === "mayor"; }), o = t.filter(function (f) { return nivel(f.premio) === "cupon"; }), s = t.filter(function (f) { return nivel(f.premio) === "resto"; });
+      $("lista").innerHTML = t.length ? "<strong>Premios entregados</strong><ul>" +
+        "<li>Premio mayor (S/ 25): " + (b.length ? nombres(b) : "no salió") + "</li>" +
+        "<li>Cupones (S/ 28): " + (o.length ? nombres(o) : "no salieron") + "</li>" +
+        "<li>Todos los demás (S/ 30): " + (s.length ? nombres(s) : "nadie") + "</li></ul>" : "<p style='margin:0'>No hubo participantes.</p>";
+      $("d-d").textContent = "0"; $("d-h").textContent = "00"; $("d-m").textContent = "00"; $("d-s").textContent = "00";
+    }
+  }
+  function estado() { fetch("api/estado", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(pintar).catch(function () {}); }
+  estado(); setInterval(estado, 15000); setInterval(tic, 1000);
+})();
+</script>
+</body>
+</html>

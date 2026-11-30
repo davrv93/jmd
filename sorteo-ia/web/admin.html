@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Sorteo IA para Todos · Pantalla</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --fondo: #120f26; --panel: #1d1940; --borde: #3a3470; --tinta: #f6f3ff; --suave: #b9b2e0; --oro: #ffcf4a; --coral: #ff6b5a; --menta: #3ee0b0; --violeta: #8f7dff; --fila: 104px; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 18px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image: radial-gradient(circle at 8% 0%, rgba(143,125,255,.30), transparent 40%), radial-gradient(circle at 100% 100%, rgba(255,107,90,.20), transparent 40%), radial-gradient(rgba(255,255,255,.045) 1.5px, transparent 1.5px);
+    background-size: auto, auto, 26px 26px; }
+  .app { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 22px 28px 16px; max-width: 1800px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .ceja { margin: 0 0 4px; font: 700 13px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .16em; color: var(--menta); text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(36px, 4.2vw, 64px); line-height: 1; letter-spacing: -.02em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--oro), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin: 6px 0 0; color: var(--suave); font-size: clamp(16px, 1.5vw, 22px); }
+  .sub b { color: var(--tinta); }
+  .entra { display: flex; align-items: center; gap: 22px; padding: 12px 22px; border-radius: 20px; background: var(--panel); border: 2px solid var(--borde); }
+  .entra .num { font-size: clamp(44px, 4.6vw, 72px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--menta); }
+  .entra .lbl { font-size: 16px; color: var(--suave); line-height: 1.25; }
+  .entra .url { font: 800 clamp(18px, 1.7vw, 26px)/1.2 ui-monospace, Menlo, monospace; color: var(--tinta); }
+  .entra .est { font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  .entra .est.abierto { color: var(--menta); }
+  .entra .est.cerrado { color: var(--coral); }
+
+  .cuerpo { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(420px, 1.55fr) minmax(280px, 1.15fr); gap: 20px; min-height: 0; }
+  .col { display: grid; align-content: start; gap: 14px; min-width: 0; }
+  h2 { margin: 0; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+
+  .premio { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: var(--panel); border: 3px solid var(--borde); cursor: pointer; transition: border-color .2s, transform .2s; }
+  .premio:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  .premio .n { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 28px; color: #1a1230; }
+  .premio[data-p="0"] .n { background: var(--oro); }
+  .premio[data-p="1"] .n { background: var(--menta); }
+  .premio[data-p="2"] .n { background: var(--violeta); }
+  .premio .t { font-size: 14px; color: var(--suave); }
+  .premio .p { font-size: clamp(22px, 2vw, 30px); font-weight: 900; line-height: 1.1; }
+  .premio .g { margin-top: 4px; font-size: clamp(18px, 1.6vw, 24px); font-weight: 800; color: var(--oro); overflow-wrap: anywhere; }
+  .premio .g:empty { display: none; }
+  .premio.sel { border-color: var(--oro); transform: translateX(6px); box-shadow: 0 0 0 4px rgba(255,207,74,.18); }
+  .premio.hecho { cursor: default; background: linear-gradient(90deg, rgba(255,207,74,.16), var(--panel)); border-color: rgba(255,207,74,.5); }
+  .resto-mini { margin: 0; padding: 14px 16px; border-radius: 16px; border: 2px dashed var(--coral); background: rgba(255,107,90,.08); font-weight: 600; font-size: 17px; }
+  .resto-mini b { color: var(--coral); }
+
+  .escena { display: grid; gap: 16px; align-content: start; }
+  .reel { position: relative; height: calc(var(--fila) * 3); border-radius: 26px; overflow: hidden; background: #0c0a1c; border: 3px solid var(--borde); }
+  .reel::before, .reel::after { content: ""; position: absolute; left: 0; right: 0; height: var(--fila); z-index: 2; pointer-events: none; }
+  .reel::before { top: 0; background: linear-gradient(#0c0a1c, rgba(12,10,28,.35)); }
+  .reel::after { bottom: 0; background: linear-gradient(rgba(12,10,28,.35), #0c0a1c); }
+  .ventana { position: absolute; left: 12px; right: 12px; top: var(--fila); height: var(--fila); border-radius: 18px; border: 3px solid var(--oro); box-shadow: 0 0 0 6px rgba(255,207,74,.12), inset 0 0 40px rgba(255,207,74,.12); z-index: 1; pointer-events: none; }
+  .tira { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .tira div { height: var(--fila); display: grid; place-items: center; padding: 0 24px; font-size: clamp(34px, 3.4vw, 58px); font-weight: 900; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tinta); }
+  .tira div.vacio { color: #5d5690; font-size: clamp(22px, 2vw, 30px); font-weight: 700; white-space: normal; text-align: center; }
+  .reel.listo .tira div.gana { color: var(--oro); text-shadow: 0 0 28px rgba(255,207,74,.55); animation: latido 1s ease-in-out 2; }
+  @keyframes latido { 50% { transform: scale(1.06); } }
+  .girar { min-height: 92px; border: 0; border-radius: 24px; background: linear-gradient(90deg, var(--oro), #ffa94a); color: #1a1230; font: inherit; font-weight: 900; font-size: clamp(30px, 3vw, 46px); cursor: pointer; box-shadow: 0 8px 0 #b9761d; transition: transform .08s; }
+  .girar small { display: block; font-size: clamp(15px, 1.3vw, 20px); font-weight: 800; opacity: .8; }
+  .girar:active { transform: translateY(5px); box-shadow: 0 3px 0 #b9761d; }
+  .girar:disabled { opacity: .5; cursor: default; }
+  .revela { display: none; text-align: center; padding: 18px; border-radius: 22px; border: 3px solid var(--oro); background: linear-gradient(180deg, rgba(255,207,74,.2), var(--panel)); }
+  .revela.ver { display: block; animation: aparece .5s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes aparece { from { transform: scale(.85); opacity: 0; } }
+  .revela .que { font-size: clamp(18px, 1.6vw, 24px); font-weight: 800; color: var(--oro); }
+  .revela .quien { font-size: clamp(40px, 4.4vw, 76px); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+
+  .fin { display: none; gap: 14px; padding: 22px; border-radius: 24px; border: 3px dashed var(--coral); background: rgba(255,107,90,.10); }
+  .fin h3 { margin: 0; font-size: clamp(28px, 2.8vw, 46px); line-height: 1.1; }
+  .fin h3 b { color: var(--coral); }
+  .cuerpo.final .fin { display: grid; }
+  .cuerpo.final .reel, .cuerpo.final .girar { display: none; }
+
+  .nombres { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; max-height: calc(100vh - 290px); overflow: auto; padding: 2px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 2px solid var(--borde); font-weight: 700; font-size: var(--tam, 22px); line-height: 1.15; }
+  .chip.gano { background: rgba(255,207,74,.18); border-color: var(--oro); color: var(--oro); }
+  .chip .m { width: 1.3em; height: 1.3em; border-radius: 50%; display: inline-grid; place-items: center; font-size: .7em; font-weight: 900; color: #1a1230; background: var(--oro); }
+  .chip .x { all: unset; cursor: pointer; width: 1.2em; height: 1.2em; border-radius: 50%; display: none; place-items: center; font-size: .7em; color: var(--suave); background: rgba(255,255,255,.08); }
+  .chip:hover .x, .chip .x:focus-visible { display: inline-grid; }
+  .chip.confirmar { border-color: var(--coral); color: var(--coral); }
+  .chip.confirmar .x { display: inline-grid; background: var(--coral); color: #fff; }
+  .vacio-lista { color: var(--suave); font-size: 20px; }
+  .fin .nombres { max-height: none; }
+
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn { min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 2px solid var(--borde); background: var(--panel); color: var(--tinta); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn:hover { border-color: var(--suave); }
+  .btn.alerta { border-color: var(--coral); background: var(--coral); color: #fff; }
+  .aviso { margin: 0 0 0 auto; font-weight: 700; color: var(--coral); min-height: 1.2em; }
+  .conf { position: fixed; top: -20px; width: 12px; height: 18px; border-radius: 2px; animation: caer linear forwards; z-index: 50; pointer-events: none; }
+  @keyframes caer { to { transform: translateY(110vh) rotate(720deg); } }
+
+  @media (max-width: 1100px) {
+    .cuerpo { grid-template-columns: 1fr 1.4fr; }
+    .col.lista { grid-column: 1 / -1; }
+    .nombres { max-height: none; }
+  }
+  @media (max-width: 720px) {
+    :root { --fila: 76px; }
+    .app { padding: 16px; }
+    .cuerpo { grid-template-columns: 1fr; }
+    .escena { order: -1; }
+    .premio.sel { transform: none; }
+    .entra { width: 100%; justify-content: space-between; }
+  }
+  @media (prefers-reduced-motion: reduce) { .conf { display: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <p class="ceja">JMD Learning · Charla gratuita en vivo</p>
+      <h1>Sorteo <em>IA para Todos</em></h1>
+      <p class="sub"><b>IA Generativa para Todos</b> · ¡Adiós a las PC de la NASA!</p>
+    </div>
+    <div class="entra">
+      <div class="num" id="total">0</div>
+      <div><div class="lbl" id="total-t">participantes</div><div class="url">jmd-learn.online/sorteo-ia</div><div class="est abierto" id="est">Inscripciones abiertas</div></div>
+    </div>
+  </header>
+
+  <div class="cuerpo" id="cuerpo">
+    <section class="col">
+      <h2>Premios · toca uno para elegirlo</h2>
+      <button class="premio" data-p="0" type="button"><span class="n">1</span><div><div class="t">Inscripción a</div><div class="p">H3 Ultra</div><div class="g"></div></div></button>
+      <button class="premio" data-p="1" type="button"><span class="n">2</span><div><div class="t">Inscripción a</div><div class="p">Canva Free</div><div class="g"></div></div></button>
+      <button class="premio" data-p="2" type="button"><span class="n">3</span><div><div class="t">Inscripción a</div><div class="p">MicroImage Studio</div><div class="g"></div></div></button>
+      <p class="resto-mini">Los demás: <b>40 % de descuento</b> en uno de los tres cursos.</p>
+    </section>
+
+    <section class="col escena">
+      <div class="reel" id="reel"><div class="ventana"></div><div class="tira" id="tira"></div></div>
+      <div class="revela" id="revela" aria-live="assertive"><div class="que" id="revela-q"></div><div class="quien" id="revela-n"></div></div>
+      <button class="girar" id="girar" type="button">Girar<small id="girar-p"></small></button>
+      <div class="fin" id="fin">
+        <h3>Todos los demás: <b>40 % de descuento</b> en uno de los tres cursos</h3>
+        <div class="nombres" id="resto"></div>
+      </div>
+    </section>
+
+    <section class="col lista">
+      <h2 id="lista-t">Participantes</h2>
+      <div class="nombres" id="nombres"></div>
+    </section>
+  </div>
+
+  <footer>
+    <button class="btn" id="cerrar" type="button">Cerrar inscripciones</button>
+    <button class="btn" id="reiniciar" type="button">Reiniciar</button>
+    <a class="btn" id="csv" href="#" download>Descargar lista (con WhatsApp)</a>
+    <p class="aviso" id="aviso" role="status"></p>
+  </footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var k = new URLSearchParams(location.search).get("k") || "", q = "k=" + encodeURIComponent(k);
+  var PREMIOS = ["H3 Ultra", "Canva Free", "MicroImage Studio"];
+  var E = null, sel = 0, elegidoAMano = false, girando = false, quitarID = 0, quitarT = 0;
+  var FILA = function () { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fila")) || 104; };
+  $("csv").href = "api/admin/lista.csv?" + q;
+
+  function aviso(t) { $("aviso").textContent = t || ""; if (t) setTimeout(function () { if ($("aviso").textContent === t) $("aviso").textContent = ""; }, 6000); }
+  function api(ruta, metodo) {
+    return fetch("api/admin/" + ruta + (ruta.indexOf("?") >= 0 ? "&" : "?") + q, { method: metodo || "GET", cache: "no-store" })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "No se pudo."); return d; }); });
+  }
+  function confeti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = ["#ffcf4a", "#ff6b5a", "#8f7dff", "#3ee0b0", "#f6f3ff"];
+    for (var i = 0; i < 140; i++) { var d = document.createElement("i"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = c[i % c.length]; d.style.animationDuration = 2.2 + Math.random() * 2.8 + "s"; d.style.animationDelay = Math.random() * 1 + "s"; document.body.appendChild(d); setTimeout(function (x) { x.remove(); }, 7000, d); }
+  }
+  function ganadorDe(p) { for (var i = 0; i < E.ganadores.length; i++) if (E.ganadores[i].premio === p) return E.ganadores[i]; return null; }
+  function candidatos() { return E.personas.filter(function (x) { return x.premio < 0; }); }
+  function chip(x, conQuitar) {
+    var c = document.createElement("span"); c.className = "chip" + (x.premio >= 0 ? " gano" : "") + (quitarID === x.id ? " confirmar" : "");
+    if (x.premio >= 0) { var m = document.createElement("span"); m.className = "m"; m.textContent = x.premio + 1; c.appendChild(m); }
+    c.appendChild(document.createTextNode(quitarID === x.id ? "¿Quitar a " + x.nombre + "?" : x.nombre));
+    if (conQuitar && x.premio < 0) {
+      var b = document.createElement("button"); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = "Quitar este nombre (toca dos veces)"; b.setAttribute("aria-label", "Quitar a " + x.nombre);
+      b.addEventListener("click", function () { quitar(x.id); }); c.appendChild(b);
+    }
+    return c;
+  }
+  function tamano(n) { return n > 120 ? "15px" : n > 70 ? "17px" : n > 35 ? "19px" : "23px"; }
+  function pintar() {
+    if (!E) return;
+    var n = E.personas.length, hechos = E.ganadores.length;
+    $("total").textContent = n;
+    $("total-t").textContent = n === 1 ? "participante" : "participantes";
+    $("est").textContent = E.cerrado ? "Inscripciones cerradas" : "Inscripciones abiertas";
+    $("est").className = "est " + (E.cerrado ? "cerrado" : "abierto");
+    $("cerrar").textContent = E.cerrado ? "Reabrir inscripciones" : (cerrarArmado ? "¿Cerrar? Toca otra vez" : "Cerrar inscripciones");
+    if (!elegidoAMano || ganadorDe(sel)) { sel = E.siguiente; elegidoAMano = false; }
+    document.querySelectorAll(".premio").forEach(function (b) {
+      var p = +b.dataset.p, g = ganadorDe(p);
+      b.classList.toggle("hecho", !!g); b.classList.toggle("sel", !g && p === sel && !girando);
+      b.querySelector(".g").textContent = g ? "🏆 " + g.nombre : "";
+      b.setAttribute("aria-pressed", String(p === sel));
+    });
+    var cand = candidatos();
+    $("girar-p").textContent = sel >= 0 ? "Premio " + (sel + 1) + " · " + PREMIOS[sel] : "";
+    $("girar").disabled = girando || sel < 0 || cand.length === 0;
+    var final = hechos >= 3 && !girando;
+    $("cuerpo").classList.toggle("final", final);
+    var lista = $("nombres"); lista.textContent = ""; lista.style.setProperty("--tam", tamano(n));
+    if (!n) { var v = document.createElement("p"); v.className = "vacio-lista"; v.textContent = "Todavía nadie. Entra a jmd-learn.online/sorteo-ia y escribe tu nombre."; lista.appendChild(v); }
+    E.personas.forEach(function (x) { lista.appendChild(chip(x, true)); });
+    $("lista-t").textContent = "Participantes (" + n + ")";
+    var resto = $("resto"); resto.textContent = ""; resto.style.setProperty("--tam", tamano(cand.length));
+    cand.forEach(function (x) { resto.appendChild(chip(x, false)); });
+    if (final && !cand.length) { var v2 = document.createElement("p"); v2.className = "vacio-lista"; v2.textContent = "No quedan más participantes."; resto.appendChild(v2); }
+    if (!girando && !$("tira").dataset.fijo) tiraEnReposo(cand);
+  }
+  function filaDiv(t, cls) { var d = document.createElement("div"); d.textContent = t; if (cls) d.className = cls; return d; }
+  function tiraEnReposo(cand) {
+    var t = $("tira"); t.style.transition = "none"; t.style.transform = "translateY(0)"; t.textContent = "";
+    if (!cand.length) { t.appendChild(filaDiv("")); t.appendChild(filaDiv("Esperando participantes…", "vacio")); t.appendChild(filaDiv("")); return; }
+    t.appendChild(filaDiv(cand.length > 2 ? cand[cand.length - 1].nombre : ""));
+    t.appendChild(filaDiv("¿Quién será?", "vacio"));
+    t.appendChild(filaDiv(cand[0].nombre));
+  }
+  function girar() {
+    if (girando || !E || sel < 0) return;
+    var cand = candidatos(), premio = sel;
+    if (!cand.length) return;
+    girando = true; $("girar").disabled = true; $("revela").className = "revela"; $("reel").classList.remove("listo");
+    api("girar?premio=" + premio, "POST").then(function (d) {
+      var g = d.ganador, t = $("tira"), filas = [], vueltas = Math.max(34, Math.min(60, cand.length * 3));
+      // tira decorativa: nombres al azar y, en la penúltima posición visible, el ganador que eligió el servidor.
+      for (var i = 0; i < vueltas; i++) filas.push(cand[Math.floor(Math.random() * cand.length)].nombre);
+      var otros = cand.filter(function (x) { return x.id !== g.id; });
+      filas.push(g.nombre);
+      filas.push(otros.length ? otros[Math.floor(Math.random() * otros.length)].nombre : "");
+      t.style.transition = "none"; t.style.transform = "translateY(0)"; t.textContent = "";
+      t.appendChild(filaDiv(""));
+      filas.forEach(function (nm, j) { t.appendChild(filaDiv(nm, j === filas.length - 2 ? "gana" : "")); });
+      t.dataset.fijo = "1";
+      var destino = (filas.length - 2) * FILA(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 5600;
+      void t.offsetHeight;
+      t.style.transition = "transform " + dur + "ms cubic-bezier(.12,.68,.1,1)";
+      t.style.transform = "translateY(" + (-destino) + "px)";
+      setTimeout(function () {
+        $("reel").classList.add("listo");
+        $("revela-q").textContent = "¡Gana la inscripción a " + PREMIOS[g.premio] + "!";
+        $("revela-n").textContent = g.nombre;
+        $("revela").className = "revela ver";
+        confeti();
+        girando = false; elegidoAMano = false; E = d; pintar();
+      }, dur + 150);
+    }).catch(function (err) { girando = false; aviso(err.message); cargar(); });
+  }
+  var cerrarArmado = false, cerrarT = 0, reiniciarArmado = false, reiniciarT = 0;
+  $("cerrar").addEventListener("click", function () {
+    if (E && E.cerrado) { api("cerrar?abrir=1", "POST").then(function (d) { E = d; pintar(); }).catch(function (e) { aviso(e.message); }); return; }
+    if (!cerrarArmado) { cerrarArmado = true; $("cerrar").classList.add("alerta"); $("cerrar").textContent = "¿Cerrar? Toca otra vez"; clearTimeout(cerrarT); cerrarT = setTimeout(function () { cerrarArmado = false; $("cerrar").classList.remove("alerta"); pintar(); }, 4000); return; }
+    cerrarArmado = false; clearTimeout(cerrarT); $("cerrar").classList.remove("alerta");
+    api("cerrar", "POST").then(function (d) { E = d; pintar(); aviso("Inscripciones cerradas."); }).catch(function (e) { aviso(e.message); });
+  });
+  $("reiniciar").addEventListener("click", function () {
+    if (!reiniciarArmado) { reiniciarArmado = true; $("reiniciar").classList.add("alerta"); $("reiniciar").textContent = "¿Borrar todo? Toca otra vez"; clearTimeout(reiniciarT); reiniciarT = setTimeout(function () { reiniciarArmado = false; $("reiniciar").classList.remove("alerta"); $("reiniciar").textContent = "Reiniciar"; }, 4000); return; }
+    reiniciarArmado = false; clearTimeout(reiniciarT); $("reiniciar").classList.remove("alerta"); $("reiniciar").textContent = "Reiniciar";
+    api("reiniciar", "POST").then(function (d) { E = d; delete $("tira").dataset.fijo; $("revela").className = "revela"; elegidoAMano = false; pintar(); aviso("Sorteo reiniciado."); }).catch(function (e) { aviso(e.message); });
+  });
+  function quitar(id) {
+    if (quitarID !== id) { quitarID = id; clearTimeout(quitarT); quitarT = setTimeout(function () { quitarID = 0; pintar(); }, 4000); pintar(); return; }
+    quitarID = 0; clearTimeout(quitarT);
+    api("quitar?id=" + id, "POST").then(function (d) { E = d; pintar(); }).catch(function (e) { aviso(e.message); });
+  }
+  document.querySelectorAll(".premio").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = +b.dataset.p;
+      if (girando || !E || ganadorDe(p)) return;
+      sel = p; elegidoAMano = true; delete $("tira").dataset.fijo; $("revela").className = "revela"; pintar();
+    });
+  });
+  $("girar").addEventListener("click", girar);
+  function cargar() { if (girando) return; api("estado").then(function (d) { if (girando) return; E = d; pintar(); }).catch(function () {}); }
+  cargar();
+  setInterval(function () { if (!document.hidden) cargar(); }, 2500);
+})();
+</script>
+</body>
+</html>

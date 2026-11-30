@@ -12,6 +12,9 @@ objectives:
     title: Ordenar la entrevista en un mapa de empatía y encontrar un insight
   - id: dtc-01-o4
     title: Escribir un punto de vista y una pregunta «¿Cómo podríamos…?»
+recording:
+  url: "https://us06web.zoom.us/rec/share/4k6LbwBluxWHQf52nfP-54o-eLWUwK2zYGz77LHI_JiTPBQ1jQHZ5-OKJhsX-oJX.vnny8vl9iL2Mjs7B?pwd=DNzzzj_AwoEMOlN0-AAAIAAAAM3CRI7zRBzqObw7KLDXprI8Yh4126jRmmOOTU8NTws5_DEDQ2SW0VolRqEoLnB8RzAwMDAwNA"
+  passcode: "Z!=3iNX2"
 materials:
   - id: dtc-01-v1
     title: "Video · Qué es el Design Thinking (51 s)"

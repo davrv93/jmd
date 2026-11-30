@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/davrv93/jmd/lms/api/internal/aula"
 )
@@ -47,6 +48,68 @@ func TestVistaMimeNoPermitido415(t *testing.T) {
 		if r := e.call("GET", "/vista/"+idAna+"/"+ruta, ana, false, nil, ""); r.code != 415 {
 			t.Errorf("%s: %d", ruta, r.code)
 		}
+	}
+}
+
+func TestVistaDescargaPermitida(t *testing.T) {
+	f := &aulaFalsa{archivos: map[string][]byte{
+		"ventas_igv18_verificado.xlsx": []byte("xlsx"),
+		"notas.txt":                    []byte("hola"),
+		"index.html":                   []byte("<h1>hola</h1>"),
+	}}
+	e, ana, _, idAna, _ := vistaEnv(t, f)
+
+	r := e.call("GET", "/vista/"+idAna+"/ventas_igv18_verificado.xlsx", ana, false, nil, "")
+	if r.code != 200 || r.hdr.Get("Content-Type") != mimeDescarga[".xlsx"] {
+		t.Fatalf("xlsx: %d %v %s", r.code, r.hdr, r.raw)
+	}
+	if got := r.hdr.Get("Content-Disposition"); !strings.Contains(got, `attachment; filename="ventas_igv18_verificado.xlsx"`) || !strings.Contains(got, "filename*=UTF-8''ventas_igv18_verificado.xlsx") {
+		t.Errorf("Content-Disposition: %q", got)
+	}
+	if f.maxLeer != maxDescarga || r.hdr.Get("Cache-Control") != "no-store" || r.hdr.Get("X-Content-Type-Options") != "nosniff" {
+		t.Errorf("tope/cabeceras: max=%d hdr=%v", f.maxLeer, r.hdr)
+	}
+
+	r = e.call("GET", "/vista/"+idAna+"/notas.txt?descargar=1", ana, false, nil, "")
+	if r.code != 200 || !strings.HasPrefix(r.hdr.Get("Content-Disposition"), "attachment;") || f.maxLeer != maxDescarga {
+		t.Errorf("txt forzado: %d max=%d %v", r.code, f.maxLeer, r.hdr)
+	}
+
+	// HTML/CSS/JS conservan el visor aunque llegue el parámetro de descarga.
+	r = e.call("GET", "/vista/"+idAna+"/index.html?descargar=1", ana, false, nil, "")
+	if r.code != 200 || r.hdr.Get("Content-Disposition") != "" || f.maxLeer != maxVista || !strings.Contains(string(r.raw), "consola") {
+		t.Errorf("html no se descarga: %d max=%d %v", r.code, f.maxLeer, r.hdr)
+	}
+}
+
+func TestVistaTiposDescargables(t *testing.T) {
+	quiero := map[string]string{
+		".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+		".xls":  "application/vnd.ms-excel", ".csv": "text/csv; charset=utf-8",
+		".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+		".pdf":  "application/pdf", ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+		".zip": "application/zip", ".txt": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8",
+		".md": "text/plain; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
+	}
+	if len(mimeDescarga) != len(quiero) {
+		t.Fatalf("lista cerrada: got=%v quiero=%v", mimeDescarga, quiero)
+	}
+	for ext, mime := range quiero {
+		if mimeDescarga[ext] != mime || !archivoDescargable("x"+ext) {
+			t.Errorf("%s: %q", ext, mimeDescarga[ext])
+		}
+	}
+	for _, ruta := range []string{"x.exe", "x.py", "x.html", "x.jpeg"} {
+		if archivoDescargable(ruta) {
+			t.Errorf("%s no debe ser descargable", ruta)
+		}
+	}
+}
+
+func TestVistaContentDispositionUTF8(t *testing.T) {
+	got := contentDisposition(`reportes/ventas "niñez" 18%.xlsx`)
+	if !strings.Contains(got, `filename="ventas _ni_ez_ 18_.xlsx"`) || !strings.Contains(got, "filename*=UTF-8''ventas%20%22ni%C3%B1ez%22%2018%25.xlsx") {
+		t.Fatalf("Content-Disposition inválido: %q", got)
 	}
 }
 
@@ -273,6 +336,28 @@ func TestVistaProyectos(t *testing.T) {
 	}
 	if o := e.call("GET", "/api/v1/vista/"+idAna+"/proyectos", beto, false, nil, ""); o.code != 403 {
 		t.Errorf("ajenos: %d", o.code)
+	}
+}
+
+func TestVistaArchivosListaYAcceso(t *testing.T) {
+	f := &aulaFalsa{listaArchivos: []aula.Archivo{
+		{Ruta: "ventas.xlsx", Bytes: 1234, Modificado: time.Unix(20, 0).UTC()},
+		{Ruta: "programa.py", Bytes: 50, Modificado: time.Unix(10, 0).UTC()},
+	}}
+	e, ana, beto, idAna, _ := vistaEnv(t, f)
+	r := e.call("GET", "/api/v1/vista/"+idAna+"/archivos", ana, false, nil, "")
+	if r.code != 200 || len(r.list) != 2 {
+		t.Fatalf("lista: %d %s", r.code, r.raw)
+	}
+	if r.list[0]["ruta"] != "ventas.xlsx" || r.list[0]["descargable"] != true || r.list[1]["descargable"] != false {
+		t.Errorf("descargables: %s", r.raw)
+	}
+	if o := e.call("GET", "/api/v1/vista/"+idAna+"/archivos", beto, false, nil, ""); o.code != 403 {
+		t.Errorf("otro alumno: %d %s", o.code, o.raw)
+	}
+	profe := e.login("profe@x.test", "profe1234")
+	if o := e.call("GET", "/api/v1/vista/"+idAna+"/archivos", profe, false, nil, ""); o.code != 200 {
+		t.Errorf("instructor: %d %s", o.code, o.raw)
 	}
 }
 

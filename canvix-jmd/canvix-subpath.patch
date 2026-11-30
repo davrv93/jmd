@@ -1,0 +1,124 @@
+diff --git a/next.config.ts b/next.config.ts
+index b139afa..7b8b5b1 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -83,6 +83,9 @@ const nextConfig: NextConfig = {
+     CANVIX_BUILD_TIME: buildTime,
+   },
+   output: "standalone",
++  // canvix-jmd: served under a sub-path (https://jmd-learn.online/canvix/).
++  // basePath also prefixes /_next/static, so no separate assetPrefix is needed.
++  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+   async headers() {
+     return [
+       {
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 2b151b5..c29121f 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -9,6 +9,25 @@ import { Toaster } from "@/components/ui/toaster";
+  * every generated URL (canonical, og:image, sitemap) absolute and correct
+  * in production; SITE_URL is the deployed origin (canvix.app).
+  */
++// canvix-jmd: sub-path deploy. The app calls fetch('/api/...'), new
++// EventSource('/api/...') and sets img.src = '/api/media/...' with
++// root-absolute paths in ~100 places; Next's basePath only rewrites its own
++// links and assets. This shim, run before any app code, prefixes those
++// same-origin root-absolute URLs with the base path. Empty base = no-op.
++const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
++const BASE_PATH_SHIM = BASE_PATH
++  ? `(function(){var B=${JSON.stringify(BASE_PATH)};
++function own(p){return p===B||p.indexOf(B+"/")===0||p.indexOf(B+"?")===0||p.indexOf(B+"#")===0}
++function fix(u){if(typeof u!=="string"||u.charAt(0)!=="/"||u.charAt(1)==="/"||u.charCodeAt(1)===92||own(u))return u;return B+u}
++function fixUrl(x){try{var v=new URL(x,location.href);if(v.origin===location.origin&&!own(v.pathname))return fix(v.pathname)+v.search+v.hash}catch(e){}return null}
++var F=window.fetch;if(F){window.fetch=function(i,o){if(typeof i==="string")i=fix(i);else if(i instanceof URL){var a=fixUrl(i.href);if(a)i=a}else if(typeof Request!=="undefined"&&i instanceof Request){var b=fixUrl(i.url);if(b)i=new Request(b,i)}return F.call(this,i,o)}}
++var ES=window.EventSource;if(ES){var E=function(u,c){return new ES(typeof u==="string"?fix(u):u,c)};E.prototype=ES.prototype;E.CONNECTING=0;E.OPEN=1;E.CLOSED=2;window.EventSource=E}
++var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(){if(typeof arguments[1]==="string")arguments[1]=fix(arguments[1]);return XO.apply(this,arguments)};
++["HTMLImageElement","HTMLVideoElement","HTMLAudioElement","HTMLSourceElement"].forEach(function(n){var C=window[n];if(!C)return;var d=Object.getOwnPropertyDescriptor(C.prototype,"src");if(!d||!d.set)return;Object.defineProperty(C.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,fix(v))}})});
++var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(k==="src"&&(this instanceof HTMLImageElement||this instanceof HTMLMediaElement||this instanceof HTMLSourceElement))v=fix(v);return SA.call(this,k,v)};
++})();`
++  : "";
++
+ const SITE_URL =
+   process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://canvix.app";
+ 
+@@ -35,7 +54,7 @@ export const metadata: Metadata = {
+   ],
+   authors: [{ name: "Ashiq Hussain Mir" }],
+   alternates: { canonical: "/" },
+-  icons: { icon: "/canvix.svg" },
++  icons: { icon: `${BASE_PATH}/canvix.svg` },
+   openGraph: {
+     title: "Canvix — Design anything, free forever",
+     description:
+@@ -86,6 +105,7 @@ export default function RootLayout({
+   return (
+     <html lang="en" suppressHydrationWarning>
+       <head>
++        {BASE_PATH_SHIM ? <script dangerouslySetInnerHTML={{ __html: BASE_PATH_SHIM }} /> : null}
+         <link rel="preconnect" href="https://fonts.googleapis.com" />
+         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+         {/* 60-family design font library (Google Fonts) — subset weights for performance */}
+diff --git a/src/lib/design-url.ts b/src/lib/design-url.ts
+index 3db4089..2cf26fa 100644
+--- a/src/lib/design-url.ts
++++ b/src/lib/design-url.ts
+@@ -15,6 +15,22 @@
+ 
+ export const DESIGN_ID_RE = /^[a-zA-Z0-9_-]{5,40}$/
+ 
++/** canvix-jmd: sub-path the app is served under ('' at the domain root). */
++const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
++
++/** Prefix an app-relative path with the base path. */
++function withBase(path: string): string {
++  if (!BASE || path === BASE || path.startsWith(BASE + '/')) return path
++  return BASE + (path === '/' ? '/' : path)
++}
++
++/** location.pathname without the base path. */
++function appPathname(): string {
++  const p = window.location.pathname
++  if (BASE && (p === BASE || p.startsWith(BASE + '/'))) return p.slice(BASE.length) || '/'
++  return p
++}
++
+ /** Canonical path for a design id. */
+ export function designPath(id: string): string {
+   return `/design/${id}`
+@@ -23,15 +39,16 @@ export function designPath(id: string): string {
+ /** Absolute share URL for a design id (origin + canonical path). */
+ export function designShareUrl(id: string): string {
+   const origin = typeof window !== 'undefined' ? window.location.origin : ''
+-  return `${origin}${designPath(id)}`
++  return `${origin}${withBase(designPath(id))}`
+ }
+ 
+ /** Replace the address bar without touching history (SPA — popstate is not routed). */
+ export function replaceUrl(path: string): void {
+   if (typeof window === 'undefined') return
+   try {
+-    if (window.location.pathname !== path || window.location.search) {
+-      window.history.replaceState(null, '', path)
++    const full = withBase(path)
++    if (window.location.pathname !== full || window.location.search) {
++      window.history.replaceState(null, '', full)
+     }
+   } catch {
+     /* SSR / security-context guard */
+@@ -45,7 +62,7 @@ export function replaceUrl(path: string): void {
+ export function readDesignIdFromLocation(): string | null {
+   if (typeof window === 'undefined') return null
+   try {
+-    const m = window.location.pathname.match(/^\/design\/([a-zA-Z0-9_-]{5,40})\/?$/)
++    const m = appPathname().match(/^\/design\/([a-zA-Z0-9_-]{5,40})\/?$/)
+     if (m) return m[1]
+     const params = new URLSearchParams(window.location.search)
+     const q = params.get('design') ?? params.get('d')
+@@ -59,5 +76,5 @@ export function readDesignIdFromLocation(): string | null {
+ /** True when the URL is a /design/<id> path (vs. a legacy query link). */
+ export function isDesignPath(): boolean {
+   if (typeof window === 'undefined') return false
+-  return /^\/design\/[a-zA-Z0-9_-]{5,40}\/?$/.test(window.location.pathname)
++  return /^\/design\/[a-zA-Z0-9_-]{5,40}\/?$/.test(appPathname())
+ }

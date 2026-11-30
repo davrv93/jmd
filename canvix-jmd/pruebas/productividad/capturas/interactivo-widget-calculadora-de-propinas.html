@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Propinas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    width: 100%;
+    height: 100%;
+    background: #f0fdf4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #166534;
+    overflow: hidden;
+  }
+  .card {
+    background: #ffffff;
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    max-height: 900px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 12px;
+    color: #15803d;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex-grow: 1;
+    align-content: center;
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    h1 { font-size: 1.2rem; margin-bottom: 6px; }
+    .card { padding: 12px; }
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within {
+    border-color: #22c55e;
+  }
+  .prefix {
+    padding: 0 12px;
+    font-weight: bold;
+    color: #64748b;
+    background: #f1f5f9;
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  input[type="number"] {
+    width: 100%;
+    height: 48px;
+    border: none;
+    background: transparent;
+    padding: 0 12px;
+    font-size: 1.2rem;
+    color: #0f172a;
+    outline: none;
+  }
+  .percentages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .btn-pct {
+    height: 48px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-pct.active {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    height: 48px;
+    padding: 0 8px;
+  }
+  .btn-count {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #e2e8f0;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #334155;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-count:active { background: #cbd5e1; }
+  .count-val {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #0f172a;
+  }
+  .results {
+    background: #f0fdf4;
+    border: 2px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    color: #166534;
+  }
+  .result-row.total {
+    font-size: 1.25rem;
+    font-weight: bold;
+    border-top: 2px dashed #bbf7d0;
+    padding-top: 8px;
+    color: #14532d;
+  }
+  .amount {
+    font-family: monospace;
+    font-size: 1.3rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Calculadora de Propinas 🇵🇪</h1>
+  
+  <div class="grid">
+    <div style="display: flex; flex-direction: column; gap: 16px; justify-content: center;">
+      <!-- Monto -->
+      <div class="input-group">
+        <label for="monto">Monto de consumo</label>
+        <div class="input-row">
+          <span class="prefix">S/</span>
+          <input type="number" id="monto" value="100" min="0" step="any">
+        </div>
+      </div>
+
+      <!-- Porcentaje -->
+      <div class="input-group">
+        <label>Propina sugerida</label>
+        <div class="percentages">
+          <button class="btn-pct" data-val="10">10%</button>
+          <button class="btn-pct active" data-val="12.5">12.5%</button>
+          <button class="btn-pct" data-val="15">15%</button>
+          <button class="btn-pct" data-val="20">20%</button>
+        </div>
+      </div>
+
+      <!-- Personas -->
+      <div class="input-group">
+        <label>Número de personas</label>
+        <div class="counter">
+          <button class="btn-count" id="menos">-</button>
+          <span class="count-val" id="num-personas">2</span>
+          <button class="btn-count" id="mas">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="results">
+      <div class="result-row">
+        <span>Propina total:</span>
+        <span class="amount" id="res-propina">S/ 12.50</span>
+      </div>
+      <div class="result-row">
+        <span>Consumo por persona:</span>
+        <span class="amount" id="res-consumo-persona">S/ 50.00</span>
+      </div>
+      <div class="result-row">
+        <span>Propina por persona:</span>
+        <span class="amount" id="res-propina-persona">S/ 6.25</span>
+      </div>
+      <div class="result-row total">
+        <span>Total por persona:</span>
+        <span class="amount" id="res-total-persona">S/ 56.25</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inputMonto = document.getElementById('monto');
+  const btnPcts = document.querySelectorAll('.btn-pct');
+  const btnMenos = document.getElementById('menos');
+  const btnMas = document.getElementById('mas');
+  const spanPersonas = document.getElementById('num-personas');
+
+  const resPropina = document.getElementById('res-propina');
+  const resConsumoPersona = document.getElementById('res-consumo-persona');
+  const resPropinaPersona = document.getElementById('res-propina-persona');
+  const resTotalPersona = document.getElementById('res-total-persona');
+
+  let estado = {
+    monto: 100,
+    porcentaje: 12.5,
+    personas: 2
+  };
+
+  function calcular() {
+    let monto = parseFloat(estado.monto);
+    if (isNaN(monto) || monto < 0) monto = 0;
+    let personas = parseInt(estado.personas);
+    if (isNaN(personas) || personas < 1) personas = 1;
+
+    let totalPropina = monto * (estado.porcentaje / 100);
+    let totalPagar = monto + totalPropina;
+
+    let propinaPorPersona = totalPropina / personas;
+    let consumoPorPersona = monto / personas;
+    let totalPorPersona = totalPagar / personas;
+
+    resPropina.textContent = `S/ ${totalPropina.toFixed(2)}`;
+    resConsumoPersona.textContent = `S/ ${consumoPorPersona.toFixed(2)}`;
+    resPropinaPersona.textContent = `S/ ${propinaPorPersona.toFixed(2)}`;
+    resTotalPersona.textContent = `S/ ${totalPorPersona.toFixed(2)}`;
+  }
+
+  inputMonto.addEventListener('input', (e) => {
+    estado.monto = e.target.value;
+    calcular();
+  });
+
+  btnPcts.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btnPcts.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      estado.porcentaje = parseFloat(btn.getAttribute('data-val'));
+      calcular();
+    });
+  });
+
+  btnMenos.addEventListener('click', () => {
+    if (estado.personas > 1) {
+      estado.personas--;
+      spanPersonas.textContent = estado.personas;
+      calcular();
+    }
+  });
+
+  btnMas.addEventListener('click', () => {
+    if (estado.personas < 99) {
+      estado.personas++;
+      spanPersonas.textContent = estado.personas;
+      calcular();
+    }
+  });
+
+  calcular();
+</script>
+
+</body>
+</html>

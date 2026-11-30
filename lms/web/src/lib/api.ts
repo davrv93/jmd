@@ -571,6 +571,7 @@ export const api = {
   liveEvento: (lesson: string, tipo: "terminal" | "agente" | "visor" | "error", detalle = "") =>
     req<{ ok: boolean }>("POST", `/api/v1/live/${encodeURIComponent(lesson)}/evento`, { tipo, detalle }),
   vistaProyectos: () => req<{ ruta: string; nombre: string; mod: number }[]>("GET", "/api/v1/vista/proyectos"),
+  vistaArchivos: (sub: string) => req<ArchivoAula[]>("GET", `/api/v1/vista/${encodeURIComponent(sub)}/archivos`),
   // dir: carpeta (un segmento) del proyecto que se mira; vacío = todo /trabajo.
   vistaVersion: (dir = "") => req<{ version: string; t: string }>("GET", "/api/v1/vista/version" + (dir ? `?dir=${encodeURIComponent(dir)}` : "")),
   liveEvidencia: (lesson: string, escena: string, tipo: "microfono" | "flyer" | "hallazgo" | "captura", detalle = "") =>
@@ -619,6 +620,13 @@ export const api = {
   skillsDetectadas: () => req<{ nombres: string[] }>("GET", "/api/v1/mis-skills/detectadas"),
   importarSkill: (nombre: string) => req<Skill>("POST", "/api/v1/mis-skills/importar", { nombre }),
 };
+
+export interface ArchivoAula {
+  ruta: string;
+  bytes: number;
+  modificado: string;
+  descargable: boolean;
+}
 
 // Entrada del muro del LIVE (en memoria). id es público (no deja ver al autor); mia y me_gusta son de quien pregunta.
 export interface EntradaMuro {

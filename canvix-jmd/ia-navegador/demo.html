@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quitar fondo en el navegador</title>
+<style>
+  :root { --fondo: #f6f7f9; --tinta: #1b1f24; --suave: #5b6470; --acento: #0a7e8c; --borde: #d9dee5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--fondo); color: var(--tinta); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--suave); margin: 0 0 16px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  select, button, input { font: inherit; }
+  button { background: var(--acento); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  progress { width: 220px; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  figure { margin: 0; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; }
+  figure img { width: 100%; height: auto; display: block;
+    background: repeating-conic-gradient(#e7eaee 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #estado { font-variant-numeric: tabular-nums; color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quitar fondo en el navegador</h1>
+  <p>El modelo corre en este equipo (onnxruntime-web). La imagen no sale del navegador.</p>
+  <div class="fila">
+    <input type="file" id="archivo" accept="image/png,image/jpeg,image/webp">
+    <select id="modelo">
+      <option value="u2netp">Rápido · u2netp (4,4 MB)</option>
+      <option value="isnet-int8">Preciso · IS-Net int8 (43 MB)</option>
+    </select>
+    <button id="quitar" disabled>Quitar fondo</button>
+    <progress id="barra" max="100" value="0" hidden></progress>
+  </div>
+  <div id="estado">Elige una imagen.</div>
+  <div class="lado">
+    <figure><img id="antes" alt="Imagen original"></figure>
+    <figure><img id="despues" alt="Imagen sin fondo"></figure>
+  </div>
+</main>
+<script type="module">
+import { QuitaFondo } from './ia/navegador.mjs'
+const q = new URLSearchParams(location.search)
+const qf = new QuitaFondo({ base: './', ep: q.get('ep') || 'auto', hilos: q.get('hilos') ? Number(q.get('hilos')) : 'auto' })
+const $ = (id) => document.getElementById(id)
+let archivo = null
+$('archivo').onchange = () => { archivo = $('archivo').files[0]; $('antes').src = URL.createObjectURL(archivo); $('quitar').disabled = !archivo }
+$('quitar').onclick = async () => {
+  $('quitar').disabled = true; $('barra').hidden = false
+  try {
+    const r = await qf.quitar(archivo, { modelo: $('modelo').value, alProgreso: (fase, pct) => { $('barra').value = pct; $('estado').textContent = `${fase}… ${pct}%` } })
+    $('despues').src = URL.createObjectURL(r.blob)
+    $('estado').textContent = `${r.modelo} · ${r.ep} · ${r.hilos} hilo(s) · ${r.ms.total} ms (inferencia ${r.ms.inferencia} ms)`
+  } catch (e) { $('estado').textContent = 'No se pudo: ' + e.message }
+  finally { $('quitar').disabled = false; $('barra').hidden = true }
+}
+
+/** Para el arnés: recorta una imagen servida y la compara (IoU del alfa > 0,5) con una referencia. */
+async function alfa(blobOUrl) {
+  const b = typeof blobOUrl === 'string' ? await (await fetch(blobOUrl)).blob() : blobOUrl
+  const bmp = await createImageBitmap(b)
+  const c = new OffscreenCanvas(bmp.width, bmp.height); const g = c.getContext('2d'); g.drawImage(bmp, 0, 0)
+  const d = g.getImageData(0, 0, bmp.width, bmp.height).data
+  const a = new Uint8Array(bmp.width * bmp.height); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]
+  return { a, w: bmp.width, h: bmp.height }
+}
+window.prueba = async ({ imagen, modelo, ref }) => {
+  const blob = await (await fetch(imagen)).blob()
+  const r = await qf.quitar(blob, { modelo })
+  const out = { modelo: r.modelo, ep: r.ep, hilos: r.hilos, ms: r.ms, ancho: r.ancho, alto: r.alto, aislado: crossOriginIsolated, gpu: !!navigator.gpu }
+  if (ref) {
+    const [x, y] = [await alfa(r.blob), await alfa(ref)]
+    if (x.w === y.w && x.h === y.h) {
+      let i2 = 0, u2 = 0, mae = 0
+      for (let i = 0; i < x.a.length; i++) { const p = x.a[i] > 127, s = y.a[i] > 127; if (p && s) i2++; if (p || s) u2++; mae += Math.abs(x.a[i] - y.a[i]) }
+      out.iou = +(i2 / Math.max(1, u2)).toFixed(3); out.mae = +(mae / x.a.length / 255).toFixed(3)
+    }
+  }
+  out.png = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(r.blob) })
+  return out
+}
+window.liberar = () => qf.liberar()
+window.listo = true
+</script>
+</body>
+</html>

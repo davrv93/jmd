@@ -22,9 +22,11 @@ type aulaFalsa struct {
 	destino   string // host:puerto al que Dial conecta (un httptest)
 
 	// Skills montadas: contenedor → ruta (/trabajo/skills/<nombre>/SKILL.md) → contenido.
-	montadas   map[string]map[string]string
-	execs      []string // todo lo que pasó por Exec (para comprobar «aula parar; aula iniciar», etc.)
-	dirVersion string   // última carpeta pedida a Version
+	montadas      map[string]map[string]string
+	execs         []string // todo lo que pasó por Exec (para comprobar «aula parar; aula iniciar», etc.)
+	dirVersion    string   // última carpeta pedida a Version
+	listaArchivos []aula.Archivo
+	maxLeer       int64
 }
 
 func (a *aulaFalsa) Crear(_ context.Context, id string) (bool, error) {
@@ -97,7 +99,8 @@ func (a *aulaFalsa) Borrar(_ context.Context, _ string) error { return nil }
 func (a *aulaFalsa) Listar(context.Context) ([]string, error) { return nil, nil }
 
 // Archivos y destino de red del falso, para las pruebas del visor.
-func (a *aulaFalsa) Leer(_ context.Context, _, ruta string, _ int64) ([]byte, error) {
+func (a *aulaFalsa) Leer(_ context.Context, _, ruta string, max int64) ([]byte, error) {
+	a.maxLeer = max
 	if b, ok := a.archivos[ruta]; ok {
 		return b, nil
 	}
@@ -111,6 +114,12 @@ func (a *aulaFalsa) Version(_ context.Context, _, dir string) (string, error) {
 }
 func (a *aulaFalsa) Proyectos(context.Context, string) ([]aula.Proyecto, error) {
 	return []aula.Proyecto{{Ruta: "veterinaria/index.html", Nombre: "veterinaria", Mod: 2}, {Ruta: "osito/frontend/index.html", Nombre: "Mi asistente (Robo)", Mod: 1}}, nil
+}
+func (a *aulaFalsa) ListarArchivos(context.Context, string) ([]aula.Archivo, error) {
+	if a.listaArchivos != nil {
+		return a.listaArchivos, nil
+	}
+	return []aula.Archivo{}, nil
 }
 func (a *aulaFalsa) Dial(ctx context.Context, _ string, _ int) (net.Conn, error) {
 	if a.destino == "" {

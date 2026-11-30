@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Arnés IA del navegador</title>
+<style>body{font:14px system-ui;margin:16px;background:#fff;color:#111}</style></head>
+<body>
+<p>Arnés de medidas de la IA del navegador (sin interfaz: lo maneja <code>medir-tareas.mjs</code>).</p>
+<script type="module">
+import { IANavegador } from './ia/cliente.mjs'
+const q = new URLSearchParams(location.search)
+const ia = new IANavegador({ base: './ia', modelos: './modelos', ep: q.get('ep') || 'wasm', hilos: q.get('hilos') ? Number(q.get('hilos')) : 'auto', inactivoMs: 600000 })
+const blob = async (url) => (await fetch(url)).blob()
+const aDataUrl = (b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b) })
+/** { tarea, entrada, imagenes: { campo: url }, devolver: bool } → { info, salida (imágenes como dataURL si devolver) } */
+window.correr = async ({ tarea, entrada = {}, imagenes = {}, devolver = false, ladoEntrada = null }) => {
+  const e = { ...entrada }
+  for (const [k, url] of Object.entries(imagenes)) e[k] = await blob(url)
+  const t0 = performance.now()
+  const { salida, info } = await ia.ejecutar(tarea, e, { mantener: true, ...(ladoEntrada ? { ladoEntrada } : {}) })
+  const out = { info, ms_cliente: Math.round(performance.now() - t0), salida: {} }
+  for (const [k, v] of Object.entries(salida)) {
+    if (v instanceof Blob) out.salida[k] = devolver ? await aDataUrl(v) : { bytes: v.size }
+    else if (ArrayBuffer.isView(v)) out.salida[k] = { largo: v.length }
+    else out.salida[k] = v
+  }
+  return out
+}
+window.liberar = () => ia.liberar()
+window.entorno = () => ({ aislado: crossOriginIsolated, gpu: !!navigator.gpu, nucleos: navigator.hardwareConcurrency, jspi: typeof WebAssembly.Suspending === 'function' })
+window.listo = true
+</script>
+</body>
+</html>

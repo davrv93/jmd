@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiz del Sistema Solar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body, html {
+    width: 100%; height: 100%;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0b0d19;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  .widget-container {
+    width: 100%; height: 100%;
+    max-width: 1200px; max-height: 900px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: radial-gradient(circle at center, #1a1c38 0%, #0b0d19 100%);
+  }
+  .header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 15px;
+  }
+  .title {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: bold;
+    color: #4da6ff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress {
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: #a0aec0;
+  }
+  .card {
+    width: 100%;
+    max-width: 700px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: clamp(20px, 4vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    line-height: 1.4;
+    text-align: center;
+  }
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    color: #fff;
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(77, 166, 255, 0.2);
+    border-color: #4da6ff;
+    transform: translateY(-2px);
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+  .option-btn.correct {
+    background: rgba(46, 204, 113, 0.3);
+    border-color: #2ecc71;
+    color: #e2fef0;
+  }
+  .option-btn.incorrect {
+    background: rgba(231, 76, 60, 0.3);
+    border-color: #e74c3c;
+    color: #fdeaea;
+  }
+  .footer-nav {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+  .action-btn {
+    min-height: 48px;
+    padding: 0 30px;
+    background: #4da6ff;
+    color: #0b0d19;
+    font-weight: bold;
+    font-size: 1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    display: none;
+  }
+  .action-btn:hover {
+    background: #3b8fd9;
+    transform: translateY(-2px);
+  }
+  .results-container {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .score-badge {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: bold;
+    color: #4da6ff;
+  }
+  .results-message {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<div class="widget-container">
+  <div class="header">
+    <div class="title">🪐 Sistema Solar</div>
+    <div class="progress" id="progress-indicator">Pregunta 1 de 5</div>
+  </div>
+
+  <div class="card" id="quiz-card">
+    <div id="question-container">
+      <div class="question-text" id="question-text">Cargando pregunta...</div>
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+    
+    <div class="results-container" id="results-container" style="display: none;">
+      <div class="score-badge" id="final-score">0/5</div>
+      <div class="results-message" id="results-message">¡Buen trabajo!</div>
+      <button class="action-btn" id="restart-btn" style="display: block;">Volver a intentar</button>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="action-btn" id="next-btn">Siguiente</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "¿Cuál es el planeta más grande del sistema solar?",
+      options: ["Saturno", "Júpiter", "Neptuno", "Tierra"],
+      correct: 1
+    },
+    {
+      q: "¿Qué planeta es conocido como el planeta rojo?",
+      options: ["Venus", "Marte", "Mercurio", "Júpiter"],
+      correct: 1
+    },
+    {
+      q: "¿Cuál es el planeta más cercano al Sol?",
+      options: ["Venus", "Tierra", "Mercurio", "Marte"],
+      correct: 2
+    },
+    {
+      q: "¿Qué cuerpo celeste fue reclasificado como planeta enano en 2006?",
+      options: ["Plutón", "Ceres", "Eris", "Titan"],
+      correct: 0
+    },
+    {
+      q: "¿Cuál es el planeta que posee el sistema de anillos más brillante y visible?",
+      options: ["Urano", "Júpiter", "Saturno", "Neptuno"],
+      correct: 2
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let answered = false;
+
+  const questionText = document.getElementById("question-text");
+  const optionsGrid = document.getElementById("options-grid");
+  const progressIndicator = document.getElementById("progress-indicator");
+  const nextBtn = document.getElementById("next-btn");
+  const questionContainer = document.getElementById("question-container");
+  const resultsContainer = document.getElementById("results-container");
+  const finalScore = document.getElementById("final-score");
+  const resultsMessage = document.getElementById("results-message");
+  const restartBtn = document.getElementById("restart-btn");
+
+  function loadQuestion() {
+    answered = false;
+    nextBtn.style.display = "none";
+    
+    const q = questions[currentQuestion];
+    progressIndicator.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+    questionText.textContent = q.q;
+    optionsGrid.innerHTML = "";
+
+    q.options.forEach((opt, index) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => selectOption(index, btn));
+      optionsGrid.appendChild(btn);
+    });
+  }
+
+  function selectOption(selectedIndex, selectedBtn) {
+    if (answered) return;
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = optionsGrid.querySelectorAll(".option-btn");
+
+    buttons.forEach((btn, index) => {
+      btn.disabled = true;
+      if (index === q.correct) {
+        btn.classList.add("correct");
+      } else if (index === selectedIndex) {
+        btn.classList.add("incorrect");
+      }
+    });
+
+    if (selectedIndex === q.correct) {
+      score++;
+    }
+
+    if (currentQuestion < questions.length - 1) {
+      nextBtn.textContent = "Siguiente";
+    } else {
+      nextBtn.textContent = "Ver resultados";
+    }
+    nextBtn.style.display = "block";
+  }
+
+  nextBtn.addEventListener("click", () => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      loadQuestion();
+    } else {
+      showResults();
+    }
+  });
+
+  function showResults() {
+    questionContainer.style.display = "none";
+    nextBtn.style.display = "none";
+    progressIndicator.textContent = "¡Completado!";
+    
+    finalScore.textContent = `${score} / ${questions.length}`;
+    
+    let msg = "";
+    if (score === 5) {
+      msg = "¡Excelente! Conoces el sistema solar a la perfección. 🌟";
+    } else if (score >= 3) {
+      msg = "¡Muy bien! Tienes buenos conocimientos astronómicos. 🚀";
+    } else {
+      msg = "¡Buen intento! Sigue explorando el universo. 🔭";
+    }
+    resultsMessage.textContent = msg;
+    resultsContainer.style.display = "flex";
+  }
+
+  restartBtn.addEventListener("click", () => {
+    currentQuestion = 0;
+    score = 0;
+    resultsContainer.style.display = "none";
+    questionContainer.style.display = "block";
+    loadQuestion();
+  });
+
+  // Inicializar quiz
+  loadQuestion();
+</script>
+
+</body>
+</html>

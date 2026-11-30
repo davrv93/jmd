@@ -25,6 +25,7 @@ type AulaMotor interface {
 	Leer(ctx context.Context, nombre, ruta string, max int64) ([]byte, error)
 	Version(ctx context.Context, nombre, dir string) (string, error)
 	Proyectos(ctx context.Context, nombre string) ([]aula.Proyecto, error)
+	ListarArchivos(ctx context.Context, nombre string) ([]aula.Archivo, error)
 	Dial(ctx context.Context, userID string, puerto int) (net.Conn, error)
 	// ExecTope: ExecStdin con otro tope de tiempo (stdin puede ser nil). Lo usa el botón de DeepSeek Harness.
 	ExecTope(ctx context.Context, nombre, script string, stdin []byte, tope time.Duration) (string, error)

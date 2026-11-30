@@ -11,13 +11,15 @@ import { avisarEscena, temaActual, urlEscena, type ConexionLive } from "~/lib/li
 import { contar, moneda } from "~/lib/mario";
 import { LiveMuro } from "~/components/live-muro";
 import { OpinionClase } from "~/components/opiniones";
+import { LiveArchivos } from "~/components/live-archivos";
 
 // Pestañas del panel de trabajo (a la derecha o abajo de la escena, como el panel de un editor).
-type Pestana = "terminal" | "visor" | "agente" | "skills";
+type Pestana = "terminal" | "visor" | "agente" | "archivos" | "skills";
 const PESTANAS: readonly (readonly [Pestana, string, string, string])[] = [
   ["terminal", "Terminal", "Terminal", "terminal"],
   ["visor", "Visor", "Visor", "eye"],
   ["agente", "DeepSeek Harness", "DeepSeek", "sparkles"],
+  ["archivos", "Archivos", "Archivos", "folder"],
   ["skills", "Mis skills", "Skills", "wand"],
 ];
 const esPestana = (x: unknown): x is Pestana => PESTANAS.some(([id]) => id === x);
@@ -30,6 +32,7 @@ const ACTIVIDAD: readonly (readonly [Actividad, string, string, string])[] = [
   ["terminal", "Terminal", "Terminal", "terminal"],
   ["visor", "Visor", "Visor", "eye"],
   ["agente", "DeepSeek Harness", "DeepSeek", "sparkles"],
+  ["archivos", "Archivos", "Archivos", "folder"],
   ["skills", "Mis skills", "Skills", "wand"],
   ["ayuda", "Ayuda de la escena", "Ayuda", "help"],
 ];
@@ -84,7 +87,7 @@ function moverFoco(e: KeyboardEvent, caja: HTMLElement): HTMLElement | null {
 
 // LiveAlumno: la pantalla del alumno del LIVE, con la forma de un editor de código. En escritorio
 // (≥ 1100 px): barra de actividad a la izquierda, la escena en el centro, el panel de trabajo
-// (Terminal, Visor, Agente, Mis skills) a la derecha o abajo con un divisor que se arrastra, la ayuda
+// (Terminal, Visor, Agente, Archivos, Mis skills) a la derecha o abajo con un divisor que se arrastra, la ayuda
 // en una barra lateral y una barra de estado abajo. En tablet y móvil, cada vista a pantalla completa
 // con las pestañas abajo.
 // Escenas cuyo iframe puede descargar archivos (el MP4 de la flor, la música): el sandbox lleva allow-downloads
@@ -126,6 +129,7 @@ export const LiveAlumno = component$(
     const termAbierta = useSignal(false); // la terminal se queda montada al cambiar de pestaña
     const skillsAbierta = useSignal(false); // «Mis skills» también: sigue atenta a la prueba aunque cambies de pestaña
     const dshAbierta = useSignal(false); // DeepSeek Harness también: cambiar de pestaña no corta la conversación
+    const archivosAbierta = useSignal(false); // conserva lista y filtro al cambiar de pestaña
     const prueba = useStore<PruebaSkill>({ estado: "", nombre: "", desde: 0 });
     const disp = useStore({ pos: "derecha" as Posicion, derecha: INICIAL.derecha, abajo: INICIAL.abajo, max: false, actividad: true });
     const movil = useSignal(false); // < 1100 px: vistas a pantalla completa
@@ -263,6 +267,7 @@ export const LiveAlumno = component$(
       if (p === "terminal") termAbierta.value = true;
       if (p === "skills") skillsAbierta.value = true;
       if (p === "agente") dshAbierta.value = true;
+      if (p === "archivos") archivosAbierta.value = true;
       if (movil.value) ayuda.value = false; // en el teléfono, una vista a la vez
       guardar();
       setTimeout(() => {
@@ -1069,6 +1074,9 @@ export const LiveAlumno = component$(
                   )}
                 </LiveDsh>
               )}
+            </div>
+            <div id="lv-tp-archivos" role="tabpanel" aria-labelledby="lv-tab-archivos" class="lv-tp lv-tp-archivos" hidden={panel.value !== "archivos"}>
+              {archivosAbierta.value && session.me && <LiveArchivos sub={session.me.id} />}
             </div>
             <div id="lv-tp-skills" role="tabpanel" aria-labelledby="lv-tab-skills" class="lv-tp lv-tp-skills" hidden={panel.value !== "skills"}>
               {skillsAbierta.value && <MisSkills prueba={prueba} onIr$={irA} nueva={props.skillNueva} />}

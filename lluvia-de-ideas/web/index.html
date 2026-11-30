@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lluvia de ideas · JMD Learning</title>
+<meta name="description" content="Atrapa todas las ideas que puedas y esquiva los juicios. Un minijuego de Design Thinking de JMD Learning. ¿Me ganas?">
+<link rel="canonical" href="https://jmd-learn.online/lluvia-de-ideas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JMD Learning">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="Lluvia de ideas · JMD Learning">
+<meta property="og:description" content="Atrapa todas las ideas que puedas y esquiva los juicios. ¿Me ganas?">
+<meta property="og:url" content="https://jmd-learn.online/lluvia-de-ideas/">
+<meta property="og:image" content="https://jmd-learn.online/lluvia-de-ideas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lluvia de ideas: notas adhesivas que caen hacia el frasco de Chispa, con el logo de JMD Learning">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lluvia de ideas · JMD Learning">
+<meta name="twitter:description" content="Atrapa todas las ideas que puedas y esquiva los juicios. ¿Me ganas?">
+<meta name="twitter:image" content="https://jmd-learn.online/lluvia-de-ideas/og.png">
+<meta name="theme-color" content="#fbf5e6">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="escena" class="escena">
+  <canvas id="lienzo" aria-label="Zona de juego: mueve a Chispa para atrapar ideas" role="img"></canvas>
+
+  <!-- HUD durante la partida -->
+  <div id="hud" class="hud" hidden>
+    <a class="hud-logo" href="https://jmd-learn.online/" target="_blank" rel="noopener" aria-label="JMD Learning (se abre en otra pestaña)"><img src="jmd-logo.svg" alt="" width="30" height="30"></a>
+    <div class="hud-puntos" aria-live="off"><span class="hud-et">Puntos</span><b id="hudPuntos">0</b></div>
+    <div class="hud-racha" aria-hidden="true"><span class="hud-et">Racha</span><b id="hudRacha">×1</b></div>
+    <div class="hud-vidas" id="hudVidas" aria-label="Vidas: 3"></div>
+    <button class="hud-btn" id="btnPausa" type="button" aria-label="Pausa (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button class="hud-btn" id="btnSonido" type="button" aria-label="Silenciar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="parlante" d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M16 8.5c1.2 1 1.2 6 0 7M18.6 6c2.5 2.4 2.5 9.6 0 12"/><path class="tache" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+    <div class="hud-tiempo" aria-hidden="true"><i id="hudTiempo"></i></div>
+  </div>
+  <div id="doble" class="doble" hidden><b>¡Sí, y además…! ×2</b> construye sobre otra idea<i id="dobleBarra"></i></div>
+  <div id="cuenta" class="cuenta" hidden aria-live="assertive"></div>
+
+  <!-- Inicio -->
+  <section id="inicio" class="panel" aria-labelledby="titulo">
+    <div class="tarjeta">
+      <a class="marca" href="https://jmd-learn.online/" rel="noopener"><img src="jmd-logo.svg" alt="" width="44" height="44"><span>JMD Learning</span></a>
+      <p class="antetitulo">Design Thinking · minijuego</p>
+      <h1 id="titulo">Lluvia de ideas</h1>
+      <p class="bajada">Mueve a Chispa y llena su frasco con todas las ideas que puedas. Las nubes de juicio apagan ideas: esquívalas.</p>
+      <ul class="leyenda">
+        <li><span class="ic ic-nota" aria-hidden="true"></span><span><b>Idea</b> +10 · seguidas suben tu racha</span></li>
+        <li><span class="ic ic-foco" aria-hidden="true"></span><span><b>Idea audaz</b> +50 · rara y rápida</span></li>
+        <li><span class="ic ic-globo" aria-hidden="true"></span><span><b>«Sí, y además…»</b> puntos dobles por 8&nbsp;s</span></li>
+        <li><span class="ic ic-nube" aria-hidden="true"></span><span><b>Juicio</b> («Muy caro», «Eso no funciona»…) te quita una de tus 3 vidas</span></li>
+      </ul>
+      <form id="formNombre" class="nombre" novalidate>
+        <label for="nombre">¿Cómo te llamas?</label>
+        <div class="fila">
+          <input id="nombre" name="nombre" autocomplete="nickname" maxlength="24" minlength="2" required placeholder="Tu nombre o apodo" enterkeyhint="go">
+          <button class="btn btn-primario" type="submit">Jugar</button>
+        </div>
+        <p class="ayuda" id="nombreAyuda">Se verá en la tabla pública. De 2 a 24 caracteres.</p>
+      </form>
+      <div id="yaNombre" class="ya-nombre" hidden>
+        <p>Juegas como <b id="nombreActual"></b> · <button type="button" class="enlace" id="btnCambiar">Cambiar</button></p>
+        <button class="btn btn-primario btn-grande" id="btnJugar" type="button">Jugar</button>
+      </div>
+      <p class="teclas">Arrastra con el dedo o el mouse · teclado: ← → o A D · P pausa</p>
+    </div>
+    <div class="tarjeta tarjeta-tabla">
+      <h2>Tabla de ideas</h2>
+      <div class="pestanas" role="tablist" aria-label="Periodo de la tabla">
+        <button role="tab" type="button" id="tabHoy" aria-selected="true" aria-controls="tablaInicio" data-periodo="hoy">Hoy</button>
+        <button role="tab" type="button" id="tabSiempre" aria-selected="false" aria-controls="tablaInicio" data-periodo="siempre" tabindex="-1">Siempre</button>
+      </div>
+      <ol class="tabla" id="tablaInicio" role="tabpanel" aria-live="polite"></ol>
+    </div>
+  </section>
+
+  <!-- Fin -->
+  <section id="fin" class="panel" hidden aria-labelledby="finTitulo">
+    <div class="tarjeta tarjeta-fin">
+      <a class="marca marca-chica" href="https://jmd-learn.online/" rel="noopener"><img src="jmd-logo.svg" alt="" width="34" height="34"><span>JMD Learning</span></a>
+      <h2 id="finTitulo">¡Se acabó el tiempo!</h2>
+      <p class="puntaje"><b id="finPuntos">0</b><span>puntos</span></p>
+      <ul class="datos">
+        <li><b id="finIdeas">0</b><span>ideas atrapadas</span></li>
+        <li><b id="finRacha">0</b><span>mejor racha</span></li>
+        <li><b id="finPuesto">—</b><span id="finPuestoEt">puesto de hoy</span></li>
+      </ul>
+      <p class="estado" id="finEstado" role="status"></p>
+      <blockquote class="cita" id="finCita"></blockquote>
+      <div class="acciones">
+        <button class="btn btn-primario btn-grande" id="btnOtra" type="button">Jugar otra vez</button>
+      </div>
+      <div class="compartir">
+        <p class="compartir-titulo" id="compartirTitulo">Comparte en tu red social</p>
+        <button class="btn btn-azul" id="btnCompartir" type="button">Comparte en tu red social</button>
+        <div class="redes" id="redes">
+          <a class="red" id="redWhatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="red" id="redFacebook" target="_blank" rel="noopener">Facebook</a>
+          <a class="red" id="redX" target="_blank" rel="noopener">X</a>
+          <a class="red" id="redLinkedin" target="_blank" rel="noopener">LinkedIn</a>
+          <button class="red" id="redCopiar" type="button">Copiar enlace</button>
+        </div>
+      </div>
+    </div>
+    <div class="tarjeta tarjeta-tabla">
+      <h2>Tabla de ideas</h2>
+      <div class="pestanas" role="tablist" aria-label="Periodo de la tabla">
+        <button role="tab" type="button" aria-selected="true" aria-controls="tablaFin" data-periodo="hoy">Hoy</button>
+        <button role="tab" type="button" aria-selected="false" aria-controls="tablaFin" data-periodo="siempre" tabindex="-1">Siempre</button>
+      </div>
+      <ol class="tabla" id="tablaFin" role="tabpanel" aria-live="polite"></ol>
+    </div>
+  </section>
+
+  <div id="pausa" class="velo" hidden>
+    <div class="tarjeta tarjeta-chica">
+      <h2>En pausa</h2>
+      <p>Tus ideas te esperan.</p>
+      <button class="btn btn-primario btn-grande" id="btnSeguir" type="button">Seguir</button>
+    </div>
+  </div>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+</div>
+<noscript><p class="sin-js">Este juego necesita JavaScript.</p></noscript>
+<script src="dibujo.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

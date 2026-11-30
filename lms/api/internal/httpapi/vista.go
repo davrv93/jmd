@@ -20,7 +20,8 @@ import (
 // Visor del modo LIVE: el LMS sirve, como estático, lo que el alumno guarda en /trabajo de su contenedor
 // y reenvía las llamadas /api del asistente. Nada se monta en el proceso del LMS: todo pasa por el aula.
 
-const maxVista = 5 << 20 // 5 MB por archivo
+const maxVista = 5 << 20     // 5 MB por archivo
+const maxDescarga = 20 << 20 // 20 MB por archivo descargable
 
 // mimeVista: lista cerrada de extensiones servibles y su tipo. No se adivina por contenido.
 var mimeVista = map[string]string{
@@ -30,6 +31,47 @@ var mimeVista = map[string]string{
 	".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon",
 	".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8",
 	".woff": "font/woff", ".woff2": "font/woff2", ".map": "application/json; charset=utf-8", ".wasm": "application/wasm",
+}
+
+// mimeDescarga: formatos que el aula deja guardar. Los que también están en mimeVista conservan
+// su vista en línea salvo que se pida ?descargar=1; los demás siempre salen como adjunto.
+var mimeDescarga = map[string]string{
+	".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	".xls":  "application/vnd.ms-excel",
+	".csv":  "text/csv; charset=utf-8",
+	".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	".pdf":  "application/pdf",
+	".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+	".zip":  "application/zip",
+	".txt":  "text/plain; charset=utf-8",
+	".json": "application/json; charset=utf-8",
+	".md":   "text/plain; charset=utf-8",
+	".png":  "image/png",
+	".jpg":  "image/jpeg",
+}
+
+func archivoDescargable(ruta string) bool {
+	_, ok := mimeDescarga[strings.ToLower(path.Ext(ruta))]
+	return ok
+}
+
+// contentDisposition produce el fallback ASCII primero y filename* UTF-8 después (RFC 6266 §4.3 y apéndice D).
+func contentDisposition(ruta string) string {
+	nombre := path.Base(ruta)
+	var ascii strings.Builder
+	for _, r := range nombre {
+		if r >= 0x20 && r <= 0x7e && r != '"' && r != '\\' && r != '%' {
+			ascii.WriteRune(r)
+		} else {
+			ascii.WriteByte('_')
+		}
+	}
+	fallback := strings.TrimSpace(ascii.String())
+	if fallback == "" || fallback == "." || fallback == ".." {
+		fallback = "archivo"
+	}
+	utf8 := strings.ReplaceAll(url.QueryEscape(nombre), "+", "%20")
+	return `attachment; filename="` + fallback + `"; filename*=UTF-8''` + utf8
 }
 
 // cspVista: la página del alumno sale a internet como en su laptop (CDN, Google Fonts, imágenes y APIs por HTTPS):
@@ -126,33 +168,48 @@ func (s *Server) vistaServir(w http.ResponseWriter, r *http.Request, p *Principa
 		writeErr(w, 400, "ruta_invalida", "ruta no permitida")
 		return
 	}
-	ct, ok := mimeVista[strings.ToLower(path.Ext(ruta))]
-	if !ok {
+	ext := strings.ToLower(path.Ext(ruta))
+	ctVista, vistaOK := mimeVista[ext]
+	ctDescarga, descargaOK := mimeDescarga[ext]
+	descargar := descargaOK && (r.URL.Query().Get("descargar") == "1" || !vistaOK)
+	if !vistaOK && !descargaOK {
 		writeErr(w, 415, "tipo_no_permitido", "ese tipo de archivo no se sirve en el visor")
 		return
 	}
-	raw, err := s.Aula.Leer(r.Context(), aula.Nombre(sub), ruta, maxVista)
+	ct, max := ctVista, int64(maxVista)
+	if descargar {
+		ct, max = ctDescarga, int64(maxDescarga)
+	}
+	raw, err := s.Aula.Leer(r.Context(), aula.Nombre(sub), ruta, max)
 	switch {
 	case errors.Is(err, aula.ErrNoExiste):
 		vistaVacia(w, ruta)
 		return
 	case errors.Is(err, aula.ErrGrande):
-		writeErr(w, 413, "demasiado_grande", "el archivo pasa de 5 MB")
+		if descargar {
+			writeErr(w, 413, "demasiado_grande", "el archivo pasa de 20 MB")
+		} else {
+			writeErr(w, 413, "demasiado_grande", "el archivo pasa de 5 MB")
+		}
 		return
 	case err != nil:
 		internal(w, err)
 		return
 	}
 	tocarAula(sub)
-	if strings.HasPrefix(ct, "text/html") {
+	if !descargar && strings.HasPrefix(ct, "text/html") {
 		raw = inyectarConsola(raw)
 	}
 	h := w.Header()
 	h.Set("Content-Type", ct)
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
-	h.Set("X-Frame-Options", "SAMEORIGIN")
-	h.Set("Content-Security-Policy", cspVista)
+	if descargar {
+		h.Set("Content-Disposition", contentDisposition(ruta))
+	} else {
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		h.Set("Content-Security-Policy", cspVista)
+	}
 	w.WriteHeader(200)
 	_, _ = w.Write(raw)
 }
@@ -225,6 +282,35 @@ func (s *Server) vistaProyectos(w http.ResponseWriter, r *http.Request, p *Princ
 	lista, err := s.Aula.Proyectos(r.Context(), aula.Nombre(sub))
 	if err != nil || lista == nil {
 		lista = []aula.Proyecto{}
+	}
+	writeJSON(w, 200, lista)
+}
+
+// vistaArchivos: GET /api/v1/vista/{sub}/archivos. Lista /trabajo para el dueño o el instructor de su grupo.
+func (s *Server) vistaArchivos(w http.ResponseWriter, r *http.Request, p *Principal) {
+	sub := r.PathValue("sub")
+	if !s.vistaAcceso(w, r, p, sub) {
+		return
+	}
+	if !s.aulaListo(w) {
+		return
+	}
+	// Igual que el visor: el dueño puede encender su aula al abrir el panel. El instructor no enciende
+	// contenedores ajenos; si está apagado recibe una lista vacía y puede actualizar cuando el alumno entre.
+	if s.Aula.Estado(r.Context(), sub) != "corriendo" && sub == p.ID {
+		if _, err := s.Aula.Crear(r.Context(), sub); err != nil {
+			internal(w, err)
+			return
+		}
+	}
+	lista, err := s.Aula.ListarArchivos(r.Context(), aula.Nombre(sub))
+	if err != nil || lista == nil {
+		lista = []aula.Archivo{}
+	} else {
+		tocarAula(sub)
+	}
+	for i := range lista {
+		lista[i].Descargable = archivoDescargable(lista[i].Ruta)
 	}
 	writeJSON(w, 200, lista)
 }

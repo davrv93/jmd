@@ -5,11 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 LLAVE=${LLAVE:?LLAVE=ruta de la llave}
 H=ubuntu@3.151.56.55
-rsync -az --delete -e "ssh -i $LLAVE" web/ $H:openmontage-web/
+# app/ es la descarga de Backlot para escritorio (la publica ~/Documents/jmd/backlot-escritorio/publicar.sh): no se borra.
+rsync -az --delete --exclude /app/ -e "ssh -i $LLAVE" web/ $H:openmontage-web/
 scp -i "$LLAVE" nginx.conf $H:openmontage-web.nginx.conf
 ssh -i "$LLAVE" $H bash -s <<'REMOTO'
 set -euo pipefail
-sudo mkdir -p /var/www/openmontage && sudo rsync -a --delete ~/openmontage-web/ /var/www/openmontage/
+sudo mkdir -p /var/www/openmontage && sudo rsync -a --delete --exclude /app/ ~/openmontage-web/ /var/www/openmontage/
 sudo install -m 644 ~/openmontage-web.nginx.conf /etc/nginx/snippets/openmontage-web.conf
 if ! sudo grep -q "openmontage-web.conf" /etc/nginx/sites-enabled/jmd-learn; then
   sudo cp -p /etc/nginx/sites-enabled/jmd-learn "/tmp/jmd-learn.antes-openmontage-$(date +%s)"

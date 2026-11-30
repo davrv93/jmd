@@ -532,6 +532,74 @@ type Proyecto struct {
 	Mod    int64  `json:"mod"`    // última modificación (segundos Unix)
 }
 
+// Archivo es un archivo de /trabajo que puede mostrarse en el panel del aula.
+// Descargable lo completa la capa HTTP, que es la dueña de la lista de tipos permitidos.
+type Archivo struct {
+	Ruta        string    `json:"ruta"`
+	Bytes       int64     `json:"bytes"`
+	Modificado  time.Time `json:"modificado"`
+	Descargable bool      `json:"descargable"`
+}
+
+var carpetasArchivosOmitidas = map[string]bool{
+	"node_modules": true,
+	".git":         true,
+	".cache":       true,
+	".agents":      true,
+	".dsh":         true,
+}
+
+// ListarArchivos devuelve hasta 300 archivos de /trabajo, a no más de tres niveles y del más
+// reciente al más antiguo. El filtrado se repite al interpretar la salida para no depender solo de find.
+func (a *Aula) ListarArchivos(ctx context.Context, nombre string) ([]Archivo, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	script := `find /trabajo -mindepth 1 -maxdepth 3 \( -name node_modules -o -name .git -o -name .cache -o -name .agents -o -name .dsh \) -prune -o -type f -exec stat -c '%Y %s %n' {} + 2>/dev/null | sort -nr | head -n 300`
+	out, err := a.exec(ctx, "exec", nombre, "sh", "-c", script)
+	if err != nil {
+		return nil, err
+	}
+	return archivosDe(out), nil
+}
+
+func archivosDe(out string) []Archivo {
+	res := make([]Archivo, 0, 64)
+	for _, linea := range strings.Split(out, "\n") {
+		campos := strings.SplitN(strings.TrimSpace(linea), " ", 3)
+		if len(campos) != 3 || !strings.HasPrefix(campos[2], "/trabajo/") {
+			continue
+		}
+		ruta := strings.TrimPrefix(campos[2], "/trabajo/")
+		partes := strings.Split(ruta, "/")
+		if len(partes) == 0 || len(partes) > 3 || ruta == "." || path.IsAbs(ruta) || path.Clean(ruta) != ruta || strings.ContainsRune(ruta, 0) || strings.Contains(ruta, "\\") {
+			continue
+		}
+		omitida := false
+		for _, parte := range partes {
+			if carpetasArchivosOmitidas[parte] {
+				omitida = true
+				break
+			}
+		}
+		if omitida {
+			continue
+		}
+		var mod, bytes int64
+		if _, err := fmt.Sscan(campos[0], &mod); err != nil || mod < 0 {
+			continue
+		}
+		if _, err := fmt.Sscan(campos[1], &bytes); err != nil || bytes < 0 {
+			continue
+		}
+		res = append(res, Archivo{Ruta: ruta, Bytes: bytes, Modificado: time.Unix(mod, 0).UTC()})
+	}
+	sort.SliceStable(res, func(i, j int) bool { return res[i].Modificado.After(res[j].Modificado) })
+	if len(res) > 300 {
+		res = res[:300]
+	}
+	return res
+}
+
 // Proyectos lista, del más reciente al más antiguo, las carpetas de /trabajo (hasta 3 niveles) que tienen
 // un index.html: lo que el alumno va creando. El asistente («osito/frontend») va con su nombre propio y el
 // resto de /trabajo/osito no cuenta. El index.html de la raíz es solo la puerta al asistente y no se lista.

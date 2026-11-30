@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Prueba de voz</title>
+<p>Página de prueba sin ventanas (la maneja voz-lab/medir.mjs).</p>
+<script type="module">
+// Puente mínimo: window.cargar(modelo) y window.hablar(texto, velocidad) devuelven promesas.
+let w = null, pend = null
+function nuevo() {
+  w = new Worker('/voz/piper-trabajador.mjs', { type: 'module' })
+  w.onmessage = (e) => {
+    const d = e.data
+    if (d.tipo === 'progreso') { window.ultimoProgreso = d; return }
+    const r = pend; pend = null
+    if (!r) return
+    if (d.tipo === 'error') r.mal(new Error(d.mensaje)); else r.ok(d)
+  }
+}
+const pedir = (msg) => new Promise((ok, mal) => { pend = { ok, mal }; w.postMessage(msg) })
+window.cargar = async (modelo, trozo, optimizacion) => {
+  if (!w) nuevo()
+  const t0 = performance.now()
+  const r = await pedir({ tipo: 'cargar', modeloUrl: `${location.origin}/modelos/${modelo}.onnx`, configUrl: `${location.origin}/modelos/${modelo}.onnx.json`, ortBase: `${location.origin}/ort`, trozo, optimizacion })
+  return { ...r, msPared: Math.round(performance.now() - t0) }
+}
+window.hablar = async (texto, velocidad = 1) => {
+  const t0 = performance.now()
+  const r = await pedir({ tipo: 'hablar', id: Math.random().toString(36).slice(2), texto, velocidad })
+  const b = new Uint8Array(r.wav)
+  let s = ''
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000))
+  return { segundos: r.segundos, ms: r.ms, msPared: Math.round(performance.now() - t0), frases: r.frases, ipa: r.ipa, wav64: btoa(s) }
+}
+window.terminar = () => { w?.terminate(); w = null }
+window.listo = true
+</script>
