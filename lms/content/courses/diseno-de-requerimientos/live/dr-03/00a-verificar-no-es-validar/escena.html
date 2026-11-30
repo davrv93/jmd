@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar no es validar (Boehm)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .nodo { width: 27%; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .lbl { white-space: nowrap; font-size: 1.15cqw; }
+  #nPro .sello { right: -.7em; top: -1em; }
+  #narra { font: 650 1.45cqw/1.25 var(--sans); padding: .55em 1em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · Barry Boehm y la NASA</p>
+    <h1>Cumplir lo escrito no es <em>servir</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Tres notas en triángulo: la necesidad arriba a la izquierda, la especificación abajo a la izquierda y el producto a la derecha. De la necesidad baja una flecha hacia la especificación: escribirla. Del producto sale una flecha hacia la especificación, verificar, y otra hacia la necesidad, validar. En el caso de la Mars Climate Orbiter, la especificación pedía el impulso en newton-segundos y el programa SM_FORCES lo entregó en libras-segundo, un factor de 4,45: la nave llegó a Marte unos 170 km más abajo de lo previsto y se perdió. En el caso de los alumnos, la especificación son sus seis criterios y el producto es lo que construyó DeepSeek.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="aEsc" class="trazo flecha" d="M136 122 L136 340"/>
+        <path id="aVer" class="trazo flecha" d="M492 278 C410 300 330 372 254 386"/>
+        <path id="aVal" class="trazo flecha" d="M492 214 C410 190 330 88 254 74"/>
+        <circle id="punto" class="solo-anim" cx="492" cy="278" r="9"/>
+      </svg>
+
+      <div class="nt act nodo" id="nNec" data-r="-1.2" style="left:4%; top:6%"><span class="k">Necesidad</span>
+        <span class="capas t"><span class="c0">Lo que de verdad hace falta</span><span class="c1 solo-anim">Entrar en órbita de Marte</span><span class="c2 solo-anim">Quien lo usa, en su día real</span></span></div>
+      <div class="nt info nodo" id="nEsp" data-r="1" style="left:4%; top:68%"><span class="k">Especificación</span>
+        <span class="capas t"><span class="c0">Lo que quedó escrito</span><span class="c1 solo-anim">La interfaz pide el impulso en N·s</span><span class="c2 solo-anim">Tus seis criterios</span></span></div>
+      <div class="nt cmd nodo" id="nPro" data-r="-.8" style="left:62%; top:40%"><span class="k">Producto</span>
+        <span class="capas t"><span class="c0">Lo que se construyó</span><span class="c1 solo-anim">SM_FORCES lo entrega en lbf·s</span><span class="c2 solo-anim">Lo que construyó DeepSeek</span></span>
+        <span class="sello solo-anim" id="sello">× 4,45</span></div>
+
+      <p class="pastilla lbl" id="lEsc" style="left:2%; top:44%">escribir</p>
+      <p class="pastilla lbl" id="lVal" style="left:37%; top:17%">VALIDAR · ¿construí lo correcto?</p>
+      <p class="pastilla lbl" id="lVer" style="left:37%; top:61%">VERIFICAR · ¿lo construí bien?</p>
+
+      <p class="cita solo-anim" id="cita" style="left:50%; top:76%; width:48%">«Verificación: ¿estoy construyendo bien el producto? Validación: ¿estoy construyendo el producto correcto?»<small>Boehm (1984)</small></p>
+
+      <p class="pastilla solo-anim" id="narra" style="left:50%; top:78%; width:48%"><span class="capas">
+        <span>23-09-1999: la nave enciende motores para entrar en órbita</span>
+        <span>Va unos 170 km más abajo de lo previsto</span>
+        <span>Se pierde la señal. No vuelve nunca</span>
+      </span></p>
+
+      <div class="nt hot solo-anim" id="nTu" data-r="2" style="left:50%; top:72%; width:46%"><span class="k">Hoy</span><span class="t">Verificas criterio por criterio. Y antes de darlo por bueno, lo ve quien lo va a usar.</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Dos preguntas, no una</b><p>Boehm separó dos preguntas que solemos mezclar. Verificar: ¿lo construí bien, según lo escrito? Validar: ¿construí lo correcto, lo que de verdad hacía falta? Un producto puede pasar una y fallar la otra.</p></li>
+        <li><b>Verificar mira el papel</b><p>Verificar compara el producto con la especificación, línea por línea. No pregunta si sirve: pregunta si hace lo que dice el documento. En este curso, el documento son tus criterios.</p></li>
+        <li><b>Validar mira el mundo</b><p>Validar compara el producto con la necesidad real: la persona, su día, su apuro. Un criterio bien cumplido no sirve si el criterio pedía otra cosa.</p></li>
+        <li><b>La Mars Climate Orbiter</b><p>La interfaz pedía el impulso de los propulsores en newton-segundos. El programa SM_FORCES lo entregó en libras-segundo, 4,45 veces menos. Nueve meses de pequeños errores: la nave llegó 170 km más abajo de lo previsto y se perdió.</p><p class="aparte">La junta investigadora de la NASA lista entre las causas que la verificación y validación no cubrió el software de tierra. Los navegantes vieron la desviación, pero sus dudas no salieron de conversaciones informales.</p></li>
+        <li><b>En tu módulo</b><p>Tu especificación son tus seis criterios y el producto es lo que construyó DeepSeek. Hoy verificas: cada criterio, en pantalla. Y como verificar no basta, muéstraselo a quien lo va a usar antes de darlo por bueno.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Boehm, B. W. (1984). Verifying and validating software requirements and design specifications. IEEE Software 1(1), 75–88. · NASA (1999). Mars Climate Orbiter Mishap Investigation Board, Phase I Report, 10 de noviembre de 1999, pp. 6–7 y 16.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, narra = [], punto = $("#punto"), notas = ["#nNec", "#nEsp", "#nPro"];
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .7 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .2 }, "-=.1");
+  }
+  function girar(tl, de, a) { // las tres notas giran de canto y cambian de texto
+    tl.to(notas, { rotationY: 90, duration: .22, stagger: .06, ease: "power1.in" });
+    tl.set(notas.map(function (n) { return n + " ." + de; }), { autoAlpha: 0 });
+    tl.set(notas.map(function (n) { return n + " ." + a; }), { autoAlpha: 1 });
+    tl.to(notas, { rotationY: 0, duration: .32, stagger: .06, ease: "power2.out" });
+  }
+
+  TEO.escena([
+    function (tl) { // 1. las tres piezas y la cita
+      TEO.pegar(tl, ["#nNec", "#nEsp"]);
+      flecha(tl, "aEsc");
+      tl.fromTo("#lEsc", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, "-=.2");
+      TEO.pegar(tl, "#nPro", "+=.1");
+      tl.fromTo("#cita", { autoAlpha: 0 }, { autoAlpha: 1, duration: .01 });
+      tl.from(TEO.palabras($("#cita")), { autoAlpha: 0, y: 10, duration: .4, stagger: .05 });
+      tl.from("#cita small", { autoAlpha: 0, duration: .4 });
+    },
+    function (tl) { // 2. verificar: producto contra especificación
+      flecha(tl, "aVer");
+      tl.fromTo("#lVer", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .35 });
+      tl.set(punto, { attr: { cx: 492, cy: 278 } });
+      tl.fromTo(punto, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 });
+      TEO.viajar(tl, punto, $("#aVer"), 1.1);
+      tl.to(punto, { autoAlpha: 0, duration: .3 }, "+=.2");
+    },
+    function (tl) { // 3. validar: producto contra necesidad
+      flecha(tl, "aVal");
+      tl.fromTo("#lVal", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .35 });
+      tl.set(punto, { attr: { cx: 492, cy: 214 } });
+      tl.fromTo(punto, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 });
+      TEO.viajar(tl, punto, $("#aVal"), 1.1);
+      tl.to(punto, { autoAlpha: 0, duration: .3 }, "+=.2");
+    },
+    function (tl) { // 4. la Mars Climate Orbiter
+      tl.to("#cita", { autoAlpha: 0, duration: .3 });
+      girar(tl, "c0", "c1");
+      tl.to("#nPro", { x: -6, duration: .06, repeat: 5, yoyo: true, ease: "none" }, "+=.3");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 }, "+=.2");
+      narra.forEach(function (s, k) {
+        if (k) tl.to(narra[k - 1], { autoAlpha: 0, duration: .2 }, "+=1.3");
+        tl.to(s, { autoAlpha: 1, duration: .3 }, k ? "<+.1" : undefined);
+      });
+    },
+    function (tl) { // 5. el caso de los alumnos
+      tl.to(["#narra", "#sello"], { autoAlpha: 0, duration: .3 });
+      girar(tl, "c1", "c2");
+      TEO.pegar(tl, "#nTu", "+=.1");
+    }
+  ], {
+    preparar: function () {
+      ["aEsc", "aVer", "aVal"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set(punto, { autoAlpha: 0 });
+      gsap.set(["#lEsc", "#lVer", "#lVal", "#cita", "#narra", "#sello"], { autoAlpha: 0 });
+      gsap.set(notas, { transformPerspective: 700 });
+      gsap.set(".c1, .c2", { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría 1"
+  });
+})();
+</script>
+</body>
+</html>

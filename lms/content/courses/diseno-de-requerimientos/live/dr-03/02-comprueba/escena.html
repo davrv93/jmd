@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprueba criterio por criterio · Requerimientos con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<style>
+  .crit { padding: .7em .8em; border-radius: 8px; background: rgba(127,127,127,.08); color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.12); margin-bottom: .6em; border-left: 5px solid rgba(127,127,127,.35); }
+  .crit.cumple { border-left-color: #1F7A3E; }
+  .crit.falla { border-left-color: #B3261E; }
+  .crit.nopude { border-left-color: #C46A12; }
+  .crit .cab { display: flex; gap: .6em; align-items: baseline; }
+  .crit .n { font: 800 1.15em/1.2 var(--serif, Georgia); min-width: 1.3em; }
+  .crit .txt { min-width: 0; overflow-wrap: break-word; }
+  .crit .txt b { color: var(--acento, #C46A12); }
+  .crit .vueltas { margin-left: auto; font-size: .8em; opacity: .75; white-space: nowrap; }
+  .crit .botones { display: flex; flex-wrap: wrap; gap: .4em; margin: .55em 0 .4em; }
+  .crit .botones .btn[aria-pressed=true] { outline: 3px solid currentColor; outline-offset: 1px; }
+  .crit textarea { width: 100%; }
+  .crit pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.12); border-radius: 6px; padding: .6em; margin: .4em 0; }
+  .hueco-ia { font-size: .88em; padding: .45em .6em; border-radius: 6px; background: rgba(196,106,18,.12); margin-top: .4em; }
+  .hueco-ia.hecha { opacity: .55; text-decoration: line-through; }
+  .guia { white-space: pre-wrap; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); max-height: 14em; overflow: auto; }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Paso 2 de 4 · 25 minutos</p>
+  <h1>Comprueba <em>criterio</em> por criterio</h1>
+  <p class="es-sub">Para cada criterio: ponlo en su situación «Dado…» con el panel de pruebas, haz lo del «cuando…» y mira si pasa lo del «entonces…». Tú eres el oráculo. Lo que falla vuelve al agente con una corrección de una frase.</p>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <div class="metrica" id="metrica"></div>
+      <div id="lista"></div>
+    </section>
+
+    <section class="es-panel">
+      <h2>Segunda opinión</h2>
+      <p class="es-nota-al-pie">Cuando hayas marcado tus criterios, DeepSeek lee lo que dices que probaste y busca lo que todavía no quedó demostrado: el camino feliz que sí probaste y el borde que no.</p>
+      <div class="es-fila">
+        <button type="button" class="btn ia" id="opinion">¿Qué me faltó probar?</button>
+      </div>
+      <p class="estado" id="estadoIA" role="status" aria-live="polite"></p>
+      <div id="huecos"></div>
+      <details id="guiaBox">
+        <summary>La tabla del agente (pasos para probar)</summary>
+        <div class="guia" id="guia"></div>
+      </details>
+      <p class="es-nota-al-pie">Regla de la clase: «no cumple» con una corrección precisa vale más que un «cumple» sin probar.</p>
+    </section>
+  </div>
+</main>
+<script src="../../comun/es.js"></script>
+<script src="../../comun/sh.js"></script>
+<script src="../../comun/vc.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var s = VC.cargar();
+  $("guia").textContent = s.guia || "No pegaste la tabla del agente en el paso 1.";
+
+  function rev(k) { s.revisiones[k] = s.revisiones[k] || { estado: "", visto: "", vueltas: 0 }; return s.revisiones[k]; }
+  function marcar(k, estado) {
+    s = VC.cargar(); var r = rev(k);
+    if (!s.primeraMarca) s.primeraMarca = new Date().toISOString();
+    s.ultimaMarca = new Date().toISOString();
+    r.estado = r.estado === estado ? "" : estado; VC.guardar(s); pintar();
+    if (r.estado === "cumple") ES.evidencia("criterio " + (k + 1) + " cumple: " + (r.visto || s.criterios[k]).slice(0, 150));
+  }
+
+  function tarjeta(c, k) {
+    var r = rev(k);
+    var txt = ES.h("div", { class: "txt" }); txt.appendChild(VC.resaltar(c));
+    var visto = ES.h("textarea", { rows: "2", maxlength: "400", "aria-label": "Qué hiciste y qué viste en el criterio " + (k + 1), placeholder: "Qué hice y qué vi: «Activé SUNAT caído, emití una boleta y quedó como pendiente»." });
+    visto.value = r.visto || "";
+    visto.addEventListener("input", function () { s = VC.cargar(); rev(k).visto = visto.value; VC.guardar(s); var p = el.querySelector("pre"); if (p) p.textContent = VC.correccion(s, k); });
+    var b = function (estado, texto, cls) {
+      return ES.h("button", { type: "button", class: "btn chico " + cls, "aria-pressed": String(r.estado === estado), text: texto, onclick: function () { marcar(k, estado); } });
+    };
+    var hijos = [
+      ES.h("div", { class: "cab" }, [ES.h("span", { class: "n", text: String(k + 1) }), txt, r.vueltas ? ES.h("span", { class: "vueltas", text: r.vueltas + (r.vueltas === 1 ? " corrección" : " correcciones") }) : null]),
+      ES.h("div", { class: "botones" }, [b("cumple", "Cumple", "ok"), b("falla", "No cumple", "mal"), b("nopude", "No se pudo probar", "")]),
+      visto
+    ];
+    if (r.estado === "falla") {
+      hijos.push(ES.h("pre", { text: VC.correccion(s, k) }));
+      hijos.push(ES.h("div", { class: "es-fila" }, [
+        ES.h("button", { type: "button", class: "btn pri chico", text: "Copiar la corrección", onclick: function () { ES.copiar(VC.correccion(VC.cargar(), k)).then(function () { ES.toast("Pégala en DeepSeek Harness."); }); } }),
+        ES.h("button", { type: "button", class: "btn chico", text: "Ya la corrigió: vuelvo a probar", onclick: function () { s = VC.cargar(); var x = rev(k); x.vueltas = (x.vueltas || 0) + 1; x.estado = ""; VC.guardar(s); pintar(); } })
+      ]));
+    }
+    if (r.estado === "nopude") hijos.push(ES.h("p", { class: "es-nota-al-pie", text: "Si no se pudo probar es porque falta una forma de ponerlo en su «Dado…». Pídele al agente que lo agregue al panel de pruebas." }));
+    (s.huecos || []).forEach(function (h, j) {
+      if (Number(h.criterio) !== k + 1) return;
+      hijos.push(ES.h("div", { class: "hueco-ia" + (h.hecha ? " hecha" : "") }, [
+        ES.h("b", { text: "DeepSeek (" + h.gravedad + "): " }), h.hueco + " → " + h.prueba + " ",
+        ES.h("button", { type: "button", class: "btn chico", text: h.hecha ? "Deshacer" : "Ya lo probé", onclick: function () { s = VC.cargar(); s.huecos[j].hecha = !s.huecos[j].hecha; VC.guardar(s); pintar(); } })
+      ]));
+    });
+    var el = ES.h("div", { class: "crit " + (r.estado || "") }, hijos);
+    return el;
+  }
+
+  function pintar() {
+    var L = $("lista"); L.innerHTML = "";
+    if (!s.criterios.length) { L.appendChild(ES.h("p", { class: "estado mal", text: "No hay criterios: vuelve a la bienvenida y trae tu pitch de la sesión 2." })); }
+    s.criterios.forEach(function (c, k) { L.appendChild(tarjeta(c, k)); });
+    var c = VC.cuenta(s), M = $("metrica"); M.innerHTML = "";
+    [[c.cumple + "/" + s.criterios.length, "cumplen"], [c.falla, "no cumplen"], [c.nopude, "sin probar"], [c.vueltas, "correcciones"]].forEach(function (x) {
+      M.appendChild(ES.h("div", null, [ES.h("b", { text: String(x[0]) }), ES.h("span", { text: x[1] })]));
+    });
+  }
+
+  $("opinion").addEventListener("click", function () {
+    s = VC.cargar(); var est = $("estadoIA");
+    var marcados = s.criterios.filter(function (_, k) { return (s.revisiones[k] || {}).estado; }).length;
+    if (marcados < 2) { est.className = "estado mal"; est.textContent = "Marca al menos dos criterios antes de pedir la segunda opinión."; return; }
+    var muestra = s.criterios.map(function (c, k) {
+      var r = s.revisiones[k] || {};
+      return { n: k + 1, criterio: c.slice(0, 300), resultado: r.estado || "sin comprobar", lo_que_hizo_y_vio: (r.visto || "").slice(0, 300) };
+    });
+    est.className = "estado"; est.textContent = "DeepSeek está leyendo tu comprobación…"; this.disabled = true; var btn = this;
+    ES.ia(ES.ESCENA, "Busca lo que no quedó demostrado en mi comprobación de " + (s.tramo || "mi módulo").slice(0, 120),
+      { razon: (s.negocio || "Mi negocio").slice(0, 120), rubro: (s.tramo || "mi módulo").slice(0, 120), regimen: "Verificación" }, muestra).then(function (x) {
+      btn.disabled = false;
+      if (!x.ok) { est.className = "estado mal"; est.textContent = x.msg; return; }
+      s = VC.cargar();
+      s.huecos = (x.tablas.Huecos || []).map(function (h) { return { criterio: parseInt(h.criterio, 10) || 0, hueco: String(h.hueco || ""), prueba: String(h.prueba || ""), gravedad: String(h.gravedad || "media"), hecha: false }; })
+        .filter(function (h) { return h.criterio >= 1 && h.criterio <= s.criterios.length && h.hueco; });
+      VC.guardar(s);
+      est.className = "estado bien"; est.textContent = (x.titulo ? x.titulo + ". " : "") + s.huecos.length + " huecos, debajo de cada criterio.";
+      var H = $("huecos"); H.innerHTML = "";
+      pintar();
+    });
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

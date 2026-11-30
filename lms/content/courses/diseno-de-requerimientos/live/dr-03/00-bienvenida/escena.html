@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy la IA construye y tú compruebas · Requerimientos con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<style>
+  .lista-crit { margin: .4em 0 0; padding-left: 1.3em; font-size: .93em; }
+  .lista-crit li { margin-bottom: .3em; overflow-wrap: break-word; }
+  .lista-crit b { color: var(--acento, #C46A12); }
+  textarea { width: 100%; }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Sesión 3 · La IA construye, tú compruebas</p>
+  <h1>Hoy la IA <em>construye</em> y tú compruebas</h1>
+  <p class="es-sub">En la sesión 1 mapeaste el proceso y en la sesión 2 le diste forma con un pitch y seis criterios. Hoy un agente en DeepSeek Harness construye el módulo y tú decides, criterio por criterio, si cumple.</p>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <h2>Tu pitch y tus criterios</h2>
+      <p class="estado" id="origen" role="status" aria-live="polite"></p>
+      <ol class="lista-crit" id="lista"></ol>
+      <details id="pegar">
+        <summary>No están aquí: pegar lo que copié en la sesión 2</summary>
+        <label>Pega el texto de «Copiar pitch y criterios para la sesión 3»<textarea id="texto" rows="6" placeholder="# Pitch: Venta registrada → Boleta aceptada por SUNAT · Botica San Pedro&#10;…&#10;## Criterios de aceptación&#10;1. Dado que…, cuando…, entonces…"></textarea></label>
+        <div class="es-fila"><button type="button" class="btn pri" id="importar">Traer mis criterios</button></div>
+      </details>
+      <div class="es-fila">
+        <button type="button" class="btn chico" id="ejemplo">Usar el ejemplo de la botica</button>
+        <button type="button" class="btn chico" id="recargar">Volver a traer de la sesión 2</button>
+      </div>
+      <p class="es-nota-al-pie">Se guarda en este navegador. Si en la sesión 2 usaste otro equipo, pega el texto que copiaste o descargaste.</p>
+    </section>
+
+    <section class="es-panel">
+      <h2>La clase de hoy</h2>
+      <ol class="explica">
+        <li><b>Teoría:</b> verificar no es validar (Boehm y la Mars Climate Orbiter) y lo que se siente no es lo que se mide (METR, 2025).</li>
+        <li><b>El encargo:</b> le das al agente tu pitch y tus criterios, con reglas para que construya solo eso.</li>
+        <li><b>Comprueba:</b> cada criterio se marca como cumple, no cumple o no se pudo probar. Lo que falla vuelve al agente con una corrección de una frase.</li>
+        <li><b>El costo:</b> cuánto gastó el agente en tokens y en soles, frente al apetito que le pusiste.</li>
+        <li><b>El expediente:</b> mapa, pitch, criterios y resultados en un solo documento, y el muro del grupo.</li>
+      </ol>
+      <p class="es-nota-al-pie">Usa tu propia clave de DeepSeek si la tienes: así ves en tu cuenta cuánto gastó el agente. Anota tu saldo antes de empezar.</p>
+    </section>
+  </div>
+</main>
+<script src="../../comun/es.js"></script>
+<script src="../../comun/sh.js"></script>
+<script src="../../comun/vc.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var s = VC.cargar();
+  function pintar() {
+    var o = $("origen"), L = $("lista"); L.innerHTML = "";
+    var txt = { sesion2: "Trajimos tu pitch de la sesión 2", pegado: "Usamos el texto que pegaste", ejemplo: "Usamos el ejemplo de la botica" }[s.origen];
+    if (s.criterios.length) {
+      o.className = "estado bien";
+      o.textContent = txt + ": " + (s.tramo || "tu módulo") + (s.negocio ? " · " + s.negocio : "") + ", con " + s.criterios.length + " criterios" + (s.apetito ? " y un apetito de " + s.apetito : "") + ".";
+      s.criterios.forEach(function (c) { var li = ES.h("li"); li.appendChild(VC.resaltar(c)); L.appendChild(li); });
+      $("pegar").open = false;
+    } else {
+      o.className = "estado mal"; o.textContent = "No encontramos tu pitch de la sesión 2 en este navegador.";
+      $("pegar").open = true;
+    }
+  }
+  $("importar").addEventListener("click", function () {
+    var n = VC.importarTexto(s, $("texto").value);
+    if (!n) { ES.toast("No encontré criterios «Dado…, cuando…, entonces…» en el texto."); return; }
+    VC.guardar(s); pintar(); ES.toast("Listo: " + n + " criterios.");
+  });
+  $("ejemplo").addEventListener("click", function () { VC.usarEjemplo(s); VC.guardar(s); pintar(); });
+  $("recargar").addEventListener("click", function () {
+    if (VC.importarSesion2(s)) { s.carpeta = ""; VC.guardar(s); s = VC.cargar(); pintar(); ES.toast("Traído de la sesión 2."); }
+    else ES.toast("No hay pitch de la sesión 2 en este navegador.");
+  });
+  VC.guardar(s); pintar();
+})();
+</script>
+</body>
+</html>

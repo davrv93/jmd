@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El encargo: pitch y criterios para el agente · Requerimientos con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<style>
+  .doc { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22em; overflow: auto; font: .82em/1.45 var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.10); color: inherit; border-radius: 8px; padding: .8em; box-shadow: 0 1px 2px rgba(0,0,0,.12); margin: 0; }
+  .pasos { margin: 0; padding-left: 1.3em; }
+  .pasos li { margin-bottom: .55em; }
+  .pasos code { font: .9em var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.15); padding: .05em .35em; border-radius: 4px; }
+  textarea { width: 100%; }
+  .chico-in { max-width: 9em; }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Paso 1 de 4 · 22 minutos</p>
+  <h1>El encargo: <em>solo</em> lo que dice tu pitch</h1>
+  <p class="es-sub">No le pidas «haz el sistema». Dale el pitch, los criterios y unas reglas: construye solo esto, agrega un panel para probar cada «Dado…» y no me digas que cumple, que eso lo compruebo yo.</p>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <ol class="pasos">
+        <li><b>Anota tu saldo de DeepSeek</b> (platform.deepseek.com → Usage), si usas tu propia clave.
+          <div class="es-fila"><label style="margin:0">Saldo antes (US$)<input type="text" inputmode="decimal" id="antes" class="chico-in" placeholder="4,85"></label></div></li>
+        <li><b>Copia el encargo</b> y pégalo en la pestaña <b>DeepSeek Harness</b> del panel.
+          <div class="es-fila"><button type="button" class="btn pri" id="copiar">Copiar el encargo</button></div></li>
+        <li><b>Responde si el agente pregunta.</b> Si quiere agregar algo que no está en el pitch, dile que no: «Eso es un no-go. Sigue solo con el pitch».</li>
+        <li><b>Ábrelo en el Visor</b> cuando termine: <code id="ruta">modulo-mio/</code>. Pega aquí la tabla que te devolvió (pasos para probar cada criterio).
+          <label>La tabla del agente<textarea id="guia" rows="4" placeholder="criterio | pasos para probarlo | qué debería ver"></textarea></label>
+          <div class="es-fila"><button type="button" class="btn ok" id="corre">Mi módulo abre en el Visor</button></div></li>
+      </ol>
+      <p class="estado" id="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="es-panel">
+      <div class="es-fila" style="justify-content:space-between">
+        <h2>El encargo</h2>
+        <span class="chk" id="cuantos"></span>
+      </div>
+      <pre class="doc" id="doc"></pre>
+      <details>
+        <summary>Si el agente se desvía</summary>
+        <ul class="es-nota-al-pie">
+          <li>Agrega pantallas o reportes: «Eso no está en el pitch. Quítalo».</li>
+          <li>Instala librerías o pide un servidor: «Sin dependencias ni backend: HTML, JS y localStorage».</li>
+          <li>Dice que «todo funciona»: «No me digas que cumple. Dame los pasos para probar cada criterio».</li>
+          <li>Cambia un criterio: «Los criterios no se tocan. Si uno no se puede, dímelo y paramos».</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="../../comun/es.js"></script>
+<script src="../../comun/sh.js"></script>
+<script src="../../comun/vc.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var s = VC.cargar();
+  $("ruta").textContent = s.carpeta + "/";
+  $("antes").value = s.costo.antes || ""; $("guia").value = s.guia || "";
+  var est = $("estado");
+  if (!s.criterios.length) {
+    $("doc").textContent = "Todavía no hay criterios: vuelve a la bienvenida y trae tu pitch de la sesión 2 (o usa el ejemplo de la botica).";
+    $("copiar").disabled = true; $("cuantos").textContent = "0 criterios";
+  } else {
+    $("doc").textContent = VC.encargo(s); $("cuantos").textContent = s.criterios.length + " criterios";
+  }
+  $("antes").addEventListener("input", function () { s = VC.cargar(); s.costo.antes = $("antes").value.trim(); VC.guardar(s); });
+  $("guia").addEventListener("input", function () { s = VC.cargar(); s.guia = $("guia").value; VC.guardar(s); });
+  $("copiar").addEventListener("click", function () {
+    s = VC.cargar(); if (!s.inicio) { s.inicio = new Date().toISOString(); VC.guardar(s); }
+    ES.copiar(VC.encargo(s)).then(function (ok) {
+      ES.toast(ok ? "Copiado: pégalo en DeepSeek Harness." : "No se pudo copiar: selecciona el texto y cópialo a mano.");
+      est.className = "estado bien"; est.textContent = "Encargo entregado. Mientras el agente trabaja, mira qué archivos crea y si respeta los no-gos.";
+    });
+  });
+  $("corre").addEventListener("click", function () {
+    s = VC.cargar();
+    s.fin = new Date().toISOString();
+    if (s.inicio && !s.costo.minConstruir) s.costo.minConstruir = String(Math.max(1, Math.round((Date.parse(s.fin) - Date.parse(s.inicio)) / 60000)));
+    VC.guardar(s);
+    est.className = "estado bien";
+    est.textContent = "Listo" + (s.costo.minConstruir ? ": el agente tardó " + (s.costo.minConstruir === "1" ? "1 minuto" : "unos " + s.costo.minConstruir + " minutos") : "") + ". Ahora toca «Lo logré» y pasa a comprobar.";
+    ES.evidencia("módulo construido en /trabajo/" + s.carpeta + "/");
+  });
+})();
+</script>
+</body>
+</html>

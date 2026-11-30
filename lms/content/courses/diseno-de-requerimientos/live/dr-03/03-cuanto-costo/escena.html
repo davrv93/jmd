@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuánto costó, en tokens y en minutos · Requerimientos con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<style>
+  .rej { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: .5em .8em; }
+  .rej label { margin: 0; }
+  fieldset { border: 1px solid rgba(127,127,127,.35); border-radius: 8px; padding: .6em .8em .8em; margin: 0 0 .8em; }
+  legend { font-weight: 700; padding: 0 .3em; }
+  .grande { font: 800 2.2em/1.1 var(--serif, Georgia); margin: .1em 0; }
+  .comparar { margin: .6em 0 0; padding-left: 1.2em; }
+  .comparar li { margin-bottom: .35em; }
+  .precios { font-size: .85em; border-collapse: collapse; width: 100%; }
+  .precios th, .precios td { text-align: right; padding: .2em .4em; border-bottom: 1px solid rgba(127,127,127,.25); }
+  .precios th:first-child, .precios td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Paso 3 de 4 · 7 minutos</p>
+  <h1>Cuánto <em>costó</em>, en tokens y en minutos</h1>
+  <p class="es-sub">El agente cobra por token: lo que lee (entrada) y lo que escribe (salida). Tu tiempo comprobando también cuenta. Ponlos al lado del apetito que le diste al módulo.</p>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <fieldset>
+        <legend>Por saldo (lo más simple)</legend>
+        <div class="rej">
+          <label>Saldo antes (US$)<input type="text" inputmode="decimal" id="antes" placeholder="4,85"></label>
+          <label>Saldo después (US$)<input type="text" inputmode="decimal" id="despues" placeholder="4,79"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>O por tokens (platform.deepseek.com → Usage)</legend>
+        <div class="rej">
+          <label>Modelo<select id="modelo"><option value="flash">deepseek-flash</option><option value="pro">deepseek-v4-pro</option></select></label>
+          <label>Tarifa<select id="tarifa"><option value="pico">Pico</option><option value="valle">Valle (mitad)</option></select></label>
+          <label>Entrada en caché<input type="text" inputmode="numeric" id="hit" placeholder="850000"></label>
+          <label>Entrada sin caché<input type="text" inputmode="numeric" id="miss" placeholder="120000"></label>
+          <label>Salida<input type="text" inputmode="numeric" id="out" placeholder="45000"></label>
+        </div>
+      </fieldset>
+      <div class="rej">
+        <label>Tipo de cambio (S/ por US$)<input type="text" inputmode="decimal" id="tc"></label>
+        <label>Minutos del agente<input type="text" inputmode="numeric" id="minConstruir"></label>
+        <label>Tus minutos comprobando<input type="text" inputmode="numeric" id="minComprobar"></label>
+      </div>
+    </section>
+
+    <section class="es-panel">
+      <h2>Tu módulo costó</h2>
+      <p class="grande" id="total">—</p>
+      <p class="es-nota-al-pie" id="como"></p>
+      <ul class="comparar" id="comparar"></ul>
+      <details>
+        <summary>Precios por millón de tokens (US$)</summary>
+        <table class="precios" id="precios"></table>
+        <p class="es-nota-al-pie">Fuente: DeepSeek, «Models &amp; Pricing», api-docs.deepseek.com, leída el 30-11-2026. Pico: 01:00–04:00 y 06:00–10:00 UTC de lunes a viernes, es decir, en Lima de domingo a jueves de 8:00 a 11:00 p. m. y de lunes a viernes de 1:00 a 5:00 a. m. El resto del tiempo cuesta la mitad. Los precios cambian: revisa la página antes de presupuestar.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="../../comun/es.js"></script>
+<script src="../../comun/sh.js"></script>
+<script src="../../comun/vc.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var s = VC.cargar();
+  if (!s.costo.tarifa) s.costo.tarifa = VC.esPico() ? "pico" : "valle";
+  if (!s.costo.minComprobar && s.primeraMarca && s.ultimaMarca) s.costo.minComprobar = String(Math.max(1, Math.round((Date.parse(s.ultimaMarca) - Date.parse(s.primeraMarca)) / 60000)));
+  VC.guardar(s);
+  var CAMPOS = ["antes", "despues", "modelo", "tarifa", "hit", "miss", "out", "tc", "minConstruir", "minComprobar"];
+  CAMPOS.forEach(function (c) {
+    $(c).value = s.costo[c] || "";
+    $(c).addEventListener(c === "modelo" || c === "tarifa" ? "change" : "input", function () { s = VC.cargar(); s.costo[c] = $(c).value.trim(); VC.guardar(s); pintar(); });
+  });
+  var P = VC.PRECIOS, T = $("precios");
+  T.appendChild(ES.h("tr", null, ["Modelo (pico)", "Caché", "Sin caché", "Salida"].map(function (x) { return ES.h("th", { text: x }); })));
+  ["flash", "pro"].forEach(function (m) {
+    T.appendChild(ES.h("tr", null, [P[m].nombre, P[m].hit, P[m].miss, P[m].out].map(function (x) { return ES.h("td", { text: String(x).replace(".", ",") }); })));
+  });
+
+  function pintar() {
+    var k = VC.costo(s), C = $("comparar"); C.innerHTML = "";
+    if (!k.metodo) { $("total").textContent = "—"; $("como").textContent = "Escribe tu saldo antes y después, o los tokens de tu cuenta."; return; }
+    $("total").textContent = VC.dinero(k.pen, "PEN");
+    $("como").textContent = VC.dinero(k.usd) + (k.metodo === "saldo" ? ", por diferencia de saldo." : ", por " + String(Math.round(k.tokens)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " tokens con tarifa " + (s.costo.tarifa || "pico") + ".");
+    var c = VC.cuenta(s), ok = c.cumple;
+    var li = function (t) { C.appendChild(ES.h("li", { text: t })); };
+    if (s.apetito) li("Apetito del pitch: " + s.apetito + ". Lo que construyó el agente cabe en minutos; el apetito era para decidir qué entra, no para medir al agente.");
+    if (s.costo.minConstruir) li("El agente tardó " + s.costo.minConstruir + " min; tú comprobaste " + (s.costo.minComprobar || "?") + " min.");
+    if (ok) li("Costo por criterio cumplido: " + VC.dinero(k.pen / ok, "PEN") + " (" + ok + " de " + s.criterios.length + ").");
+    if (c.vueltas) li("Cada corrección es otra vuelta del agente, que relee los archivos: " + c.vueltas + (c.vueltas === 1 ? " vuelta." : " vueltas."));
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>
