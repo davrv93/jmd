@@ -1,6 +1,8 @@
 ---
 id: g4-01
 title: "Grupo 4 · Clase 1 · Instalar las herramientas y entender qué hay detrás"
+starts_at: 2026-10-18T21:10:00-05:00
+duration: 85
 published: true
 objectives:
   - id: g4-01-o1

@@ -1,6 +1,8 @@
 ---
 id: g4-02
 title: "Grupo 4 · Clase 2 · Construir un asistente con skills, plan de trabajo y Edge AI"
+starts_at: 2026-10-20T21:15:00-05:00
+duration: 90
 published: true
 objectives:
   - id: g4-02-o1

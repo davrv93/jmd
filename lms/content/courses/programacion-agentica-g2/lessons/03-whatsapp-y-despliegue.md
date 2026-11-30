@@ -1,6 +1,8 @@
 ---
 id: g2-03
 title: "Grupo 2 · Clase 3 · Tu chatbot de WhatsApp: wireframe, prototipo, Lit, Bun + Elysia, PostgreSQL y pruebas"
+starts_at: 2026-10-17T21:45:00-05:00
+duration: 150
 published: true
 objectives:
   - id: g2-03-o1

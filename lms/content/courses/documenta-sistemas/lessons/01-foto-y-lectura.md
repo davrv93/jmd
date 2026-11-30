@@ -2,7 +2,6 @@
 id: ds-01
 title: "Sesión 1 · La foto del sistema y la lectura por secciones"
 published: false
-starts_at: 2026-11-29T19:30:00-05:00
 objectives:
   - id: ds-01-o1
     title: "Entender por qué documentar es leer la «foto» (un inventario reproducible) y no releer todo el código, y qué ahorra eso de contexto"
