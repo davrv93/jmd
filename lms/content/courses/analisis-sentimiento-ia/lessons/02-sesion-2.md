@@ -8,6 +8,9 @@ objectives:
   - {id: as-02-o1, title: "Medir el sentimiento por aspecto (precio, atención, entrega) y no solo el global"}
   - {id: as-02-o2, title: "Diseñar una encuesta que se pueda analizar: abiertas, cerradas y sesgos"}
   - {id: as-02-o3, title: "Validar a la IA con una muestra etiquetada a mano (kappa de Cohen)"}
+recording:
+  url: "https://us06web.zoom.us/rec/share/pWFnNbr3Xo2Rp1e7FxT-qkyR_yvmSwPphmIWazJHuKT6j8VpUACwBrEaf11OQ0FJ.7_uxwFqVYjHfB_6I?pwd=DCsfawkGdJpCI6FgYwAAIAAAACPtniB_d4Bl-h0yVNhBIqjbEfzmOLB3Ao7RnYGgPdXNyPwtbbBmzMuLWixblOGaizAwMDAwNA"
+  passcode: "!eb$IN2?"
 cycle:
   - id: ver
     title: Ver la clase
