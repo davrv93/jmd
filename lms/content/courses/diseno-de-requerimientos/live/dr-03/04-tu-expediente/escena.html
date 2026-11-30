@@ -6,6 +6,7 @@
 <title>El expediente del módulo · Requerimientos con IA</title>
 <link rel="stylesheet" href="../../comun/escena.css">
 <link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/vc.css">
 <style>
   .doc { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; font: .8em/1.45 var(--mono); background: var(--s2); color: inherit; border-radius: .6em; padding: .8em; margin: .5em 0 0; }
   .cadena { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: .5em; counter-reset: paso; }
@@ -20,7 +21,7 @@
   .matriz caption { text-align: left; font-size: .9em; color: var(--muted); padding-bottom: .4em; }
   .matriz th { text-align: left; font-size: .85em; color: var(--muted); font-weight: 700; padding: .35em .5em; border-bottom: 2px solid var(--line2); }
   .matriz td { vertical-align: top; padding: .55em .5em; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  .matriz td.n { font: 800 1.15em/1.2 Georgia, serif; }
+  .matriz td.n { font: 800 1em/1.5 var(--mono); color: var(--muted); }
   .matriz .mapa { display: block; font-size: .85em; color: var(--muted); margin-bottom: .2em; }
   .matriz .vacio { color: var(--muted); font-style: italic; }
   .matriz td > b { color: var(--warn); }
@@ -46,6 +47,7 @@
   <h1>Del pedido al módulo, <em>sin perder el hilo</em></h1>
   <p class="es-sub">Cada criterio se puede seguir hacia atrás hasta el mapa de la sesión 1 y hacia adelante hasta lo que viste en pantalla, lo que corregiste y lo que señaló la IA. Guárdalo junto al módulo: dentro de un mes, quien lo toque va a saber qué se pidió, qué se dejó fuera y cómo se comprobó.</p>
 
+  <div id="vacio"></div>
   <div class="metrica" id="metrica"></div>
 
   <section class="es-panel" aria-labelledby="tCadena">
@@ -91,6 +93,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var s = VC.cargar(), c = VC.cuenta(s), k = VC.costo(s);
+  if (!s.criterios.length) $("vacio").appendChild(VC.vacioUI(function () { location.reload(); }));
   var doc = VC.expediente(s);
   $("doc").textContent = doc;
   var h = ES.h, NOMBRE = { cumple: "Cumple", falla: "No cumple", nopude: "No se pudo probar" };

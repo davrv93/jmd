@@ -6,6 +6,7 @@
 <title>Comprueba criterio por criterio · Requerimientos con IA</title>
 <link rel="stylesheet" href="../../comun/escena.css">
 <link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/vc.css">
 <style>
   .crit { padding: .7em .8em; border-radius: .7em; background: var(--s2); color: inherit; border: 1px solid var(--line); margin-bottom: .6em; }
   .crit.cumple { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
@@ -15,11 +16,12 @@
   .res.cumple { background: var(--ok-bg); color: var(--ok); } .res.falla { background: var(--bad-bg); color: var(--bad); } .res.nopude { background: var(--warn-bg); color: var(--warn); }
   .prueba { font-size: .8em; margin: .45em 0 0; padding-left: 2em; color: var(--muted); }
   .prueba b { color: var(--fg); }
-  .hist { font-size: .78em; margin-top: .35em; }
+  .hist { font-size: .88em; margin-top: .35em; }
+  .es .hist > summary { font-size: .92em; }
   .hist ol { margin: .3em 0 0; padding-left: 1.2em; color: var(--muted); }
   .hist time { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 700; }
   .crit .cab { display: flex; gap: .6em; align-items: baseline; }
-  .crit .n { font: 800 1.15em/1.2 Georgia, serif; min-width: 1.3em; }
+  .crit .n { font: 800 1em/1.6 var(--mono); min-width: 1.3em; color: var(--muted); }
   .crit .txt { min-width: 0; overflow-wrap: break-word; }
   .crit .txt b { color: var(--warn); }
   .crit .lado { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .25em; }
@@ -27,10 +29,10 @@
   .crit .botones { display: flex; flex-wrap: wrap; gap: .4em; margin: .55em 0 .4em; }
   .crit .botones .btn[aria-pressed=true] { outline: 3px solid currentColor; outline-offset: 1px; }
   .crit textarea { width: 100%; }
-  .crit pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.12); border-radius: 6px; padding: .6em; margin: .4em 0; }
+  .crit pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8em/1.5 system-ui, sans-serif; background: var(--s1); border: 1px solid var(--line); border-radius: .5em; padding: .6em .7em; margin: .4em 0; }
   .hueco-ia { font-size: .88em; padding: .45em .6em; border-radius: .5em; background: var(--s1); border: 1px dashed var(--line2); margin-top: .4em; }
   .hueco-ia.hecha { opacity: .55; text-decoration: line-through; }
-  .guia { white-space: pre-wrap; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); max-height: 14em; overflow: auto; }
+  .guia { white-space: pre-wrap; font: .78em/1.45 var(--mono); max-height: 14em; overflow: auto; background: var(--s2); border-radius: .5em; padding: .6em; margin-top: .3em; }
 </style>
 </head>
 <body>
@@ -130,7 +132,7 @@
   var abiertos = {};
   function pintar() {
     var L = $("lista"); L.innerHTML = "";
-    if (!s.criterios.length) { L.appendChild(ES.h("p", { class: "estado mal", text: "No hay criterios: vuelve a la bienvenida y trae tu pitch de la sesión 2." })); }
+    if (!s.criterios.length) { L.appendChild(VC.vacioUI(function () { location.reload(); })); }
     s.criterios.forEach(function (c, k) { L.appendChild(tarjeta(c, k)); });
     var c = VC.cuenta(s), M = $("metrica"); M.innerHTML = "";
     [[c.cumple + "/" + s.criterios.length, "cumplen"], [c.falla, "no cumplen"], [c.nopude, "sin probar"], [c.vueltas, "correcciones"]].forEach(function (x) {

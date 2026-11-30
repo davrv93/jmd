@@ -103,26 +103,78 @@
     return frag;
   }
 
-  function encargo(s) {
+  function reglas(s) {
     var n = s.criterios.length;
     return [
-      "Vas a construir UN módulo, no un sistema completo. Todo lo que necesitas está en el pitch y en los " + n + " criterios de aceptación de abajo.",
-      "",
-      "Reglas:",
-      "1. Construye solo lo que dice la solución del pitch. Respeta los no-gos: no los implementes ni en parte.",
-      "2. Hazlo como una página web estática en /trabajo/" + s.carpeta + "/ (index.html, app.js y estilos.css), sin backend, sin dependencias ni CDN. Guarda los datos en localStorage y carga datos de ejemplo realistas de " + (s.negocio || "mi negocio") + ".",
-      "3. Agrega un «Panel de pruebas» plegable que me deje poner el módulo en cada situación «Dado…» de los criterios (por ejemplo, simular que un sistema externo no responde o rechaza) sin tocar el código, y un botón para volver a los datos de ejemplo.",
-      "4. No cambies, quites ni reinterpretes los criterios. Si uno es ambiguo o no cabe en el pitch, dímelo antes de programar.",
-      "5. Al terminar, no me digas que cumple: eso lo compruebo yo. Respóndeme con una tabla de " + n + " filas: criterio | pasos para probarlo en pantalla | qué debería ver.",
-      "6. Responde en español y no imprimas claves.",
-      "",
-      "Apetito: " + (s.apetito || "pequeño") + ". Si algo no cabe en el apetito, déjalo fuera y dime qué dejaste.",
-      "",
-      s.pitch || "(sin pitch)",
-      "",
+      "Construye solo lo que dice la solución del pitch. Respeta los no-gos: no los implementes ni en parte.",
+      "Hazlo como una página web estática en /trabajo/" + s.carpeta + "/ (index.html, app.js y estilos.css), sin backend, sin dependencias ni CDN. Guarda los datos en localStorage y carga datos de ejemplo realistas de " + (s.negocio || "mi negocio") + ".",
+      "Agrega un «Panel de pruebas» plegable que me deje poner el módulo en cada situación «Dado…» de los criterios (por ejemplo, simular que un sistema externo no responde o rechaza) sin tocar el código, y un botón para volver a los datos de ejemplo.",
+      "No cambies, quites ni reinterpretes los criterios. Si uno es ambiguo o no cabe en el pitch, dímelo antes de programar.",
+      "Al terminar, no me digas que cumple: eso lo compruebo yo. Respóndeme con una tabla de " + n + " filas: criterio | pasos para probarlo en pantalla | qué debería ver.",
+      "Responde en español y no imprimas claves."
+    ];
+  }
+  function introEncargo(s) {
+    return "Vas a construir UN módulo, no un sistema completo. Todo lo que necesitas está en el pitch y en los " + s.criterios.length + " criterios de aceptación de abajo.";
+  }
+  function apetitoEncargo(s) { return "Apetito: " + (s.apetito || "pequeño") + ". Si algo no cabe en el apetito, déjalo fuera y dime qué dejaste."; }
+
+  function encargo(s) {
+    return [introEncargo(s), "", "Reglas:"].concat(reglas(s).map(function (r, i) { return (i + 1) + ". " + r; }), [
+      "", apetitoEncargo(s), "", s.pitch || "(sin pitch)", "",
       "## Criterios de aceptación",
       s.criterios.map(function (c, k) { return (k + 1) + ". " + c; }).join("\n")
-    ].join("\n");
+    ]).join("\n");
+  }
+
+  // El mismo encargo, para leerlo en pantalla: secciones, listas y las palabras clave resaltadas.
+  function encargoVista(s) {
+    var h = ES.h, box = h("div", { class: "encargo" });
+    var conRuta = function (t) {
+      var f = document.createDocumentFragment(), r = "/trabajo/" + s.carpeta + "/", i = t.indexOf(r);
+      if (i < 0) { f.appendChild(document.createTextNode(t)); return f; }
+      f.appendChild(document.createTextNode(t.slice(0, i))); f.appendChild(h("code", { class: "ruta", text: r })); f.appendChild(document.createTextNode(t.slice(i + r.length)));
+      return f;
+    };
+    box.appendChild(h("p", { text: introEncargo(s) }));
+    box.appendChild(h("h3", { text: "Reglas para el agente" }));
+    box.appendChild(h("ol", null, reglas(s).map(function (r) { var li = h("li"); li.appendChild(conRuta(r)); return li; })));
+    box.appendChild(h("p", { text: apetitoEncargo(s) }));
+    box.appendChild(h("h3", { text: "Pitch" + (s.tramo ? ": " + s.tramo : "") }));
+    var secciones = String(s.pitch || "").split(/\n(?=##\s)/).filter(function (x) { return /^##\s/.test(x); });
+    if (!secciones.length) box.appendChild(h("p", { text: s.pitch || "(sin pitch)" }));
+    secciones.forEach(function (sec) {
+      var lineas = sec.split("\n"), titulo = lineas.shift().replace(/^##\s*\d*\.?\s*/, ""), cuerpo = lineas.join("\n").trim();
+      if (/^criterios/i.test(titulo)) return;
+      box.appendChild(h("div", { class: "seccion-pitch" }, [h("b", { text: titulo }), h("p", { text: cuerpo.replace(/\n+-\s*/g, " · ").replace(/\n+/g, " ") || "—" })]));
+    });
+    box.appendChild(h("h3", { text: "Criterios de aceptación" }));
+    box.appendChild(h("ol", null, s.criterios.map(function (c) {
+      var li = h("li");
+      String(c).split(/(\b(?:dado|dada|dados|dadas|cuando|entonces)\b)/i).forEach(function (p) {
+        if (/^(dado|dada|dados|dadas|cuando|entonces)$/i.test(p)) li.appendChild(h("span", { class: "crit-k", text: p })); else if (p) li.appendChild(document.createTextNode(p));
+      });
+      return li;
+    })));
+    return box;
+  }
+
+  // Sin criterios en este navegador (por ejemplo, el instructor que proyecta): ejemplo o pegar, aquí mismo.
+  function vacioUI(alListo) {
+    var h = ES.h, ta = h("textarea", { rows: "5", "aria-label": "Texto copiado en la sesión 2", placeholder: "# Pitch: …\n## Criterios de aceptación\n1. Dado que…, cuando…, entonces…" });
+    var est = h("p", { class: "estado", role: "status", "aria-live": "polite" });
+    return h("div", { class: "vacio" }, [
+      h("h3", { text: "Todavía no hay criterios en este navegador" }),
+      h("p", { text: "Las escenas leen el pitch y los criterios que hiciste en la sesión 2 en este mismo navegador. Si no están, usa el ejemplo de la botica o pega lo que copiaste." }),
+      h("div", { class: "es-fila" }, [h("button", { type: "button", class: "btn pri", text: "Usar el ejemplo de la botica", onclick: function () { var s = cargar(); usarEjemplo(s); guardar(s); alListo(); } })]),
+      h("details", null, [h("summary", { text: "Pegar lo que copié en la sesión 2" }), ta,
+        h("div", { class: "es-fila", style: "margin-top:.5em" }, [h("button", { type: "button", class: "btn", text: "Traer mis criterios", onclick: function () {
+          var s = cargar(), n = importarTexto(s, ta.value);
+          if (!n) { est.className = "estado mal"; est.textContent = "No encontré criterios «Dado…, cuando…, entonces…» en el texto."; return; }
+          guardar(s); alListo();
+        } })])]),
+      est
+    ]);
   }
 
   function correccion(s, k) {
@@ -339,5 +391,5 @@
   window.VC = { cargar: cargar, guardar: guardar, importarTexto: importarTexto, importarSesion2: importarSesion2, usarEjemplo: usarEjemplo,
     partes: partes, resaltar: resaltar, encargo: encargo, correccion: correccion, cuenta: cuenta,
     PRECIOS: PRECIOS, esPico: esPico, num: num, costo: costo, dinero: dinero, expediente: expediente,
-    anotar: anotar, hora: hora, guiaFilas: guiaFilas, trazas: trazas, cadena: cadena, mapa1: mapa1 };
+    anotar: anotar, hora: hora, encargoVista: encargoVista, vacioUI: vacioUI, guiaFilas: guiaFilas, trazas: trazas, cadena: cadena, mapa1: mapa1 };
 })();
