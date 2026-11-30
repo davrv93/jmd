@@ -7,20 +7,28 @@
 <link rel="stylesheet" href="../../comun/escena.css">
 <link rel="stylesheet" href="../../comun/es.css">
 <style>
-  .crit { padding: .7em .8em; border-radius: 8px; background: rgba(127,127,127,.08); color: inherit; box-shadow: 0 1px 2px rgba(0,0,0,.12); margin-bottom: .6em; border-left: 5px solid rgba(127,127,127,.35); }
-  .crit.cumple { border-left-color: #1F7A3E; }
-  .crit.falla { border-left-color: #B3261E; }
-  .crit.nopude { border-left-color: #C46A12; }
+  .crit { padding: .7em .8em; border-radius: .7em; background: var(--s2); color: inherit; border: 1px solid var(--line); margin-bottom: .6em; }
+  .crit.cumple { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+  .crit.falla { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+  .crit.nopude { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+  .res { font-size: .7em; font-weight: 700; padding: .15em .6em; border-radius: 999px; white-space: nowrap; background: var(--s3); color: var(--muted); }
+  .res.cumple { background: var(--ok-bg); color: var(--ok); } .res.falla { background: var(--bad-bg); color: var(--bad); } .res.nopude { background: var(--warn-bg); color: var(--warn); }
+  .prueba { font-size: .8em; margin: .45em 0 0; padding-left: 2em; color: var(--muted); }
+  .prueba b { color: var(--fg); }
+  .hist { font-size: .78em; margin-top: .35em; }
+  .hist ol { margin: .3em 0 0; padding-left: 1.2em; color: var(--muted); }
+  .hist time { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 700; }
   .crit .cab { display: flex; gap: .6em; align-items: baseline; }
-  .crit .n { font: 800 1.15em/1.2 var(--serif, Georgia); min-width: 1.3em; }
+  .crit .n { font: 800 1.15em/1.2 Georgia, serif; min-width: 1.3em; }
   .crit .txt { min-width: 0; overflow-wrap: break-word; }
-  .crit .txt b { color: var(--acento, #C46A12); }
-  .crit .vueltas { margin-left: auto; font-size: .8em; opacity: .75; white-space: nowrap; }
+  .crit .txt b { color: var(--warn); }
+  .crit .lado { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .25em; }
+  .crit .vueltas { font-size: .78em; color: var(--muted); white-space: nowrap; }
   .crit .botones { display: flex; flex-wrap: wrap; gap: .4em; margin: .55em 0 .4em; }
   .crit .botones .btn[aria-pressed=true] { outline: 3px solid currentColor; outline-offset: 1px; }
   .crit textarea { width: 100%; }
   .crit pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.12); border-radius: 6px; padding: .6em; margin: .4em 0; }
-  .hueco-ia { font-size: .88em; padding: .45em .6em; border-radius: 6px; background: rgba(196,106,18,.12); margin-top: .4em; }
+  .hueco-ia { font-size: .88em; padding: .45em .6em; border-radius: .5em; background: var(--s1); border: 1px dashed var(--line2); margin-top: .4em; }
   .hueco-ia.hecha { opacity: .55; text-decoration: line-through; }
   .guia { white-space: pre-wrap; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); max-height: 14em; overflow: auto; }
 </style>
@@ -62,12 +70,16 @@
   var s = VC.cargar();
   $("guia").textContent = s.guia || "No pegaste la tabla del agente en el paso 1.";
 
+  var NOMBRE = { cumple: "Cumple", falla: "No cumple", nopude: "No se pudo probar" };
+  var guia = VC.guiaFilas(s);
   function rev(k) { s.revisiones[k] = s.revisiones[k] || { estado: "", visto: "", vueltas: 0 }; return s.revisiones[k]; }
   function marcar(k, estado) {
     s = VC.cargar(); var r = rev(k);
     if (!s.primeraMarca) s.primeraMarca = new Date().toISOString();
     s.ultimaMarca = new Date().toISOString();
-    r.estado = r.estado === estado ? "" : estado; VC.guardar(s); pintar();
+    r.estado = r.estado === estado ? "" : estado;
+    VC.anotar(s, k, r.estado ? "Marcó «" + NOMBRE[r.estado] + "»" : "Quitó la marca", r.estado ? r.visto : "");
+    VC.guardar(s); pintar();
     if (r.estado === "cumple") ES.evidencia("criterio " + (k + 1) + " cumple: " + (r.visto || s.criterios[k]).slice(0, 150));
   }
 
@@ -81,15 +93,18 @@
       return ES.h("button", { type: "button", class: "btn chico " + cls, "aria-pressed": String(r.estado === estado), text: texto, onclick: function () { marcar(k, estado); } });
     };
     var hijos = [
-      ES.h("div", { class: "cab" }, [ES.h("span", { class: "n", text: String(k + 1) }), txt, r.vueltas ? ES.h("span", { class: "vueltas", text: r.vueltas + (r.vueltas === 1 ? " corrección" : " correcciones") }) : null]),
+      ES.h("div", { class: "cab" }, [ES.h("span", { class: "n", text: String(k + 1) }), txt, ES.h("div", { class: "lado" }, [
+        ES.h("span", { class: "res " + (r.estado || ""), text: NOMBRE[r.estado] || "Sin comprobar" }),
+        r.vueltas ? ES.h("span", { class: "vueltas", text: r.vueltas + (r.vueltas === 1 ? " corrección" : " correcciones") }) : null])]),
+      guia[k] ? ES.h("p", { class: "prueba" }, [ES.h("b", { text: "Cómo probarlo, según el agente: " }), guia[k].pasos + (guia[k].debe ? " → debería ver: " + guia[k].debe : "")]) : null,
       ES.h("div", { class: "botones" }, [b("cumple", "Cumple", "ok"), b("falla", "No cumple", "mal"), b("nopude", "No se pudo probar", "")]),
       visto
     ];
     if (r.estado === "falla") {
       hijos.push(ES.h("pre", { text: VC.correccion(s, k) }));
       hijos.push(ES.h("div", { class: "es-fila" }, [
-        ES.h("button", { type: "button", class: "btn pri chico", text: "Copiar la corrección", onclick: function () { ES.copiar(VC.correccion(VC.cargar(), k)).then(function () { ES.toast("Pégala en DeepSeek Harness."); }); } }),
-        ES.h("button", { type: "button", class: "btn chico", text: "Ya la corrigió: vuelvo a probar", onclick: function () { s = VC.cargar(); var x = rev(k); x.vueltas = (x.vueltas || 0) + 1; x.estado = ""; VC.guardar(s); pintar(); } })
+        ES.h("button", { type: "button", class: "btn pri chico", text: "Copiar la corrección", onclick: function () { s = VC.cargar(); VC.anotar(s, k, "Copió la corrección al agente", rev(k).visto); VC.guardar(s); ES.copiar(VC.correccion(s, k)).then(function () { ES.toast("Pégala en DeepSeek Harness."); }); pintar(); } }),
+        ES.h("button", { type: "button", class: "btn chico", text: "Ya la corrigió: vuelvo a probar", onclick: function () { s = VC.cargar(); var x = rev(k); x.vueltas = (x.vueltas || 0) + 1; x.estado = ""; VC.anotar(s, k, "El agente corrigió: vuelve a probar (corrección " + x.vueltas + ")"); VC.guardar(s); pintar(); } })
       ]));
     }
     if (r.estado === "nopude") hijos.push(ES.h("p", { class: "es-nota-al-pie", text: "Si no se pudo probar es porque falta una forma de ponerlo en su «Dado…». Pídele al agente que lo agregue al panel de pruebas." }));
@@ -97,13 +112,22 @@
       if (Number(h.criterio) !== k + 1) return;
       hijos.push(ES.h("div", { class: "hueco-ia" + (h.hecha ? " hecha" : "") }, [
         ES.h("b", { text: "DeepSeek (" + h.gravedad + "): " }), h.hueco + " → " + h.prueba + " ",
-        ES.h("button", { type: "button", class: "btn chico", text: h.hecha ? "Deshacer" : "Ya lo probé", onclick: function () { s = VC.cargar(); s.huecos[j].hecha = !s.huecos[j].hecha; VC.guardar(s); pintar(); } })
+        ES.h("button", { type: "button", class: "btn chico", text: h.hecha ? "Deshacer" : "Ya lo probé", onclick: function () { s = VC.cargar(); s.huecos[j].hecha = !s.huecos[j].hecha; VC.anotar(s, k, s.huecos[j].hecha ? "Probó lo que señaló DeepSeek" : "Desmarcó lo que señaló DeepSeek", s.huecos[j].hueco); VC.guardar(s); pintar(); } })
       ]));
     });
+    var hist = r.historial || [];
+    if (hist.length) {
+      var d = ES.h("details", { class: "hist" }, [ES.h("summary", { text: "Historial de este criterio (" + hist.length + ")" }),
+        ES.h("ol", null, hist.map(function (e) { return ES.h("li", null, [ES.h("time", { datetime: e.t, text: VC.hora(e.t) }), " · " + e.ev + (e.d ? ": " + e.d : "")]); }))]);
+      if (abiertos[k]) d.open = true;
+      d.addEventListener("toggle", function () { abiertos[k] = d.open; });
+      hijos.push(d);
+    }
     var el = ES.h("div", { class: "crit " + (r.estado || "") }, hijos);
     return el;
   }
 
+  var abiertos = {};
   function pintar() {
     var L = $("lista"); L.innerHTML = "";
     if (!s.criterios.length) { L.appendChild(ES.h("p", { class: "estado mal", text: "No hay criterios: vuelve a la bienvenida y trae tu pitch de la sesión 2." })); }
@@ -134,6 +158,8 @@
         return { criterio: parseInt(f[0], 10) || 0, hueco: String(f[1] || "").trim(), prueba: String(f[2] || "").trim(), gravedad: g, hecha: false };
       })
         .filter(function (h) { return h.criterio >= 1 && h.criterio <= s.criterios.length && h.hueco; });
+      VC.anotar(s, null, "Pidió la segunda opinión de DeepSeek", s.huecos.length + " huecos");
+      s.huecos.forEach(function (h) { VC.anotar(s, h.criterio - 1, "DeepSeek señaló un hueco (" + h.gravedad + ")", h.hueco + " → " + h.prueba); });
       VC.guardar(s);
       est.className = "estado bien"; est.textContent = (x.titulo ? x.titulo + ". " : "") + s.huecos.length + " huecos, debajo de cada criterio.";
       var H = $("huecos"); H.innerHTML = "";

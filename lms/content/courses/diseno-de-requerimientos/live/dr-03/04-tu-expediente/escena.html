@@ -7,24 +7,74 @@
 <link rel="stylesheet" href="../../comun/escena.css">
 <link rel="stylesheet" href="../../comun/es.css">
 <style>
-  .doc { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; font: .8em/1.45 var(--mono, ui-monospace, Menlo, monospace); background: rgba(127,127,127,.10); color: inherit; border-radius: 8px; padding: .8em; box-shadow: 0 1px 2px rgba(0,0,0,.12); margin: 0 0 .6em; }
+  .doc { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; font: .8em/1.45 var(--mono); background: var(--s2); color: inherit; border-radius: .6em; padding: .8em; margin: .5em 0 0; }
+  .cadena { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: .5em; counter-reset: paso; }
+  .cadena li { counter-increment: paso; background: var(--s2); border: 1px solid var(--line); border-radius: .6em; padding: .5em .7em .6em; display: flex; flex-direction: column; gap: .2em; min-width: 0; }
+  .cadena .de { font: 700 .66em var(--mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .cadena .de::before { content: counter(paso) " · "; color: var(--accent); }
+  .cadena b { font-size: .82em; }
+  .cadena span.v { font-size: .78em; overflow-wrap: anywhere; }
+  .cadena li.falta { border-style: dashed; background: transparent; }
+  .cadena li.falta span.v { color: var(--muted); font-style: italic; }
+  .matriz { width: 100%; border-collapse: collapse; font-size: .78em; }
+  .matriz caption { text-align: left; font-size: .9em; color: var(--muted); padding-bottom: .4em; }
+  .matriz th { text-align: left; font-size: .85em; color: var(--muted); font-weight: 700; padding: .35em .5em; border-bottom: 2px solid var(--line2); }
+  .matriz td { vertical-align: top; padding: .55em .5em; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .matriz td.n { font: 800 1.15em/1.2 Georgia, serif; }
+  .matriz .mapa { display: block; font-size: .85em; color: var(--muted); margin-bottom: .2em; }
+  .matriz .vacio { color: var(--muted); font-style: italic; }
+  .matriz td > b { color: var(--warn); }
+  .res { display: inline-block; font-weight: 700; padding: .15em .6em; border-radius: 999px; white-space: nowrap; background: var(--s3); color: var(--muted); }
+  .res.cumple { background: var(--ok-bg); color: var(--ok); } .res.falla { background: var(--bad-bg); color: var(--bad); } .res.nopude { background: var(--warn-bg); color: var(--warn); }
+  .matriz .nota-res { display: block; font-size: .9em; color: var(--muted); margin-top: .25em; }
+  .matriz ul, .matriz ol { margin: .2em 0 0; padding-left: 1.1em; }
+  .matriz li.hecha { color: var(--muted); text-decoration: line-through; }
+  .matriz time { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .matriz details ol { color: var(--muted); }
+  @media (max-width: 760px) {
+    .matriz thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .matriz, .matriz caption, .matriz tbody, .matriz tr, .matriz td { display: block; width: 100%; }
+    .matriz tr { border: 1px solid var(--line); border-radius: .6em; padding: .3em .6em; margin-bottom: .6em; background: var(--s2); }
+    .matriz td { border: 0; padding: .3em 0; }
+    .matriz td[data-k]::before { content: attr(data-k); display: block; font-size: .8em; font-weight: 700; color: var(--muted); }
+  }
 </style>
 </head>
 <body>
 <main class="es">
   <p class="es-paso">Paso 4 de 4 · 8 minutos</p>
-  <h1>Del pedido al módulo, <em>en un solo documento</em></h1>
-  <p class="es-sub">El mapa de la sesión 1, el pitch de la sesión 2 y la comprobación de hoy. Guárdalo junto al módulo: dentro de un mes, quien lo toque va a saber qué se pidió, qué se dejó fuera y cómo se comprobó.</p>
+  <h1>Del pedido al módulo, <em>sin perder el hilo</em></h1>
+  <p class="es-sub">Cada criterio se puede seguir hacia atrás hasta el mapa de la sesión 1 y hacia adelante hasta lo que viste en pantalla, lo que corregiste y lo que señaló la IA. Guárdalo junto al módulo: dentro de un mes, quien lo toque va a saber qué se pidió, qué se dejó fuera y cómo se comprobó.</p>
+
+  <div class="metrica" id="metrica"></div>
+
+  <section class="es-panel" aria-labelledby="tCadena">
+    <h2 id="tCadena">La cadena, del pedido al costo</h2>
+    <ol class="cadena" id="cadena"></ol>
+  </section>
+
+  <section class="es-panel" aria-labelledby="tMatriz">
+    <h2 id="tMatriz">Matriz de trazabilidad</h2>
+    <table class="matriz" id="matriz">
+      <caption>Una fila por criterio. El evento del mapa se deduce de las palabras que comparte con el criterio; el historial va en hora de Lima.</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Criterio</th><th scope="col">Cómo probarlo, según el agente</th><th scope="col">Lo que hice y vi</th><th scope="col">Resultado</th><th scope="col">Huecos de la IA</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
 
   <div class="es-2">
     <section class="es-panel">
-      <div class="metrica" id="metrica"></div>
-      <pre class="doc" id="doc"></pre>
+      <h2>El documento</h2>
+      <p class="es-nota-al-pie">Cadena, matriz, historial con horas, mapa, pitch, la tabla del agente y el costo, en un .md.</p>
       <div class="es-fila">
         <button type="button" class="btn pri" id="agente">Copiar para que el agente lo guarde</button>
         <button type="button" class="btn" id="bajar">Descargar .md</button>
         <button type="button" class="btn" id="copiar">Copiar</button>
       </div>
+      <details>
+        <summary>Ver el texto completo</summary>
+        <pre class="doc" id="doc"></pre>
+      </details>
       <p class="estado" id="estado" role="status" aria-live="polite"></p>
     </section>
     <section class="es-panel">
@@ -43,6 +93,29 @@
   var s = VC.cargar(), c = VC.cuenta(s), k = VC.costo(s);
   var doc = VC.expediente(s);
   $("doc").textContent = doc;
+  var h = ES.h, NOMBRE = { cumple: "Cumple", falla: "No cumple", nopude: "No se pudo probar" };
+  VC.cadena(s).forEach(function (x) {
+    $("cadena").appendChild(h("li", { class: x.v ? "" : "falta" }, [h("span", { class: "de", text: x.s }), h("b", { text: x.t }), h("span", { class: "v", text: x.v || x.falta })]));
+  });
+  var tb = $("matriz").tBodies[0], vacio = function (t) { return h("span", { class: "vacio", text: t }); };
+  VC.trazas(s).forEach(function (t) {
+    var crit = h("td", { "data-k": "Criterio" }, [t.toca.length ? h("span", { class: "mapa", text: "Mapa: " + t.toca.join(" · ") }) : null]);
+    crit.appendChild(VC.resaltar(t.criterio));
+    var hist = t.historial.length ? h("details", null, [h("summary", { text: "Historial (" + t.historial.length + ")" }),
+      h("ol", null, t.historial.map(function (e) { return h("li", null, [h("time", { datetime: e.t, text: VC.hora(e.t) }), " · " + e.ev + (e.d ? ": " + e.d : "")]); }))]) : null;
+    tb.appendChild(h("tr", null, [
+      h("td", { class: "n", text: String(t.n) }),
+      crit,
+      h("td", { "data-k": "Cómo probarlo, según el agente" }, [t.prueba ? t.prueba.pasos + (t.prueba.debe ? " → " + t.prueba.debe : "") : vacio("El agente no dio pasos para este criterio.")]),
+      h("td", { "data-k": "Lo que hice y vi" }, [t.visto || vacio("Sin anotar.")]),
+      h("td", { "data-k": "Resultado" }, [h("span", { class: "res " + t.estado, text: t.resultado }),
+        t.vueltas ? h("span", { class: "nota-res", text: t.vueltas + (t.vueltas === 1 ? " corrección" : " correcciones") }) : null, hist]),
+      h("td", { "data-k": "Huecos de la IA" }, [t.huecos.length ? h("ul", null, t.huecos.map(function (x) {
+        return h("li", { class: x.hecha ? "hecha" : "" }, [x.hueco + " (" + x.gravedad + (x.hecha ? ", probado" : "") + ")"]);
+      })) : vacio("—")])
+    ]));
+  });
+  if (!s.criterios.length) tb.appendChild(h("tr", null, [h("td", { colspan: "6" }, [vacio("No hay criterios: vuelve a la bienvenida y trae tu pitch de la sesión 2.")])]));
   [[c.cumple + "/" + s.criterios.length, "criterios cumplen"], [c.vueltas, "correcciones"], [k.metodo ? VC.dinero(k.pen, "PEN") : "—", "costo"], [s.apetito || "—", "apetito"]].forEach(function (x) {
     $("metrica").appendChild(ES.h("div", null, [ES.h("b", { text: String(x[0]) }), ES.h("span", { text: x[1] })]));
   });
@@ -61,6 +134,8 @@
     ES.muroPublicar(resumen()).then(function (x) {
       if (x.estado === 200 || x.estado === 201) {
         est.className = "estado bien"; est.textContent = "Publicado en el muro."; ES.evidencia("expediente: " + resumen().slice(0, 170)); leerMuro();
+        s = VC.cargar(); VC.anotar(s, null, "Publicó su resultado en el muro", resumen()); VC.guardar(s);
+        $("publicar").disabled = true; $("publicar").textContent = "Publicado";
       } else { est.className = "estado mal"; est.textContent = "No se pudo publicar (" + ((x.b && x.b.message) || x.estado) + ")."; }
     });
   });

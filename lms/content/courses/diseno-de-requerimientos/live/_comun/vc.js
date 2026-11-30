@@ -8,7 +8,7 @@
 
   function vacio() {
     return { negocio: "", tramo: "", apetito: "", pitch: "", criterios: [], origen: "", carpeta: "",
-      revisiones: {}, huecos: [], guia: "", inicio: "", fin: "", primeraMarca: "", ultimaMarca: "",
+      revisiones: {}, huecos: [], bitacora: [], guia: "", inicio: "", fin: "", primeraMarca: "", ultimaMarca: "",
       costo: { modelo: "flash", tarifa: "", hit: "", miss: "", out: "", antes: "", despues: "", tc: "3,45", minConstruir: "", minComprobar: "" } };
   }
   function cargar() {
@@ -44,7 +44,8 @@
     if (!m.criterios.length && !m.pitch.solucion) return false;
     s.negocio = m.negocio || ""; s.tramo = m.tramo || "";
     s.apetito = m.apetito.cantidad ? m.apetito.cantidad + " " + m.apetito.unidad : "";
-    s.pitch = pitchDe(m); s.criterios = m.criterios.slice(0, 12); s.origen = "sesion2"; s.revisiones = {};
+    s.pitch = pitchDe(m); s.criterios = m.criterios.slice(0, 12); s.origen = "sesion2"; s.revisiones = {}; s.huecos = [];
+    anotar(s, null, "Trajo " + s.criterios.length + " criterios del pitch de la sesión 2");
     return true;
   }
 
@@ -66,6 +67,7 @@
     if (a && a[1].trim() !== "—") s.apetito = a[1].trim();
     s.pitch = pitch; s.criterios = crit.slice(0, 12); s.origen = "pegado"; s.revisiones = {}; s.huecos = [];
     s.carpeta = carpeta(s.negocio);
+    if (crit.length) anotar(s, null, "Pegó el texto de la sesión 2: " + crit.length + " criterios");
     return crit.length;
   }
 
@@ -83,6 +85,7 @@
       piezas: [], pitch: JSON.parse(JSON.stringify(E.pitch)), criticas: [], criterios: [] };
     s.negocio = E.negocio; s.tramo = E.tramo; s.apetito = "2 semanas"; s.pitch = pitchDe(sh);
     s.criterios = EJEMPLO_CRITERIOS.slice(); s.origen = "ejemplo"; s.revisiones = {}; s.huecos = []; s.carpeta = carpeta(E.negocio);
+    anotar(s, null, "Usó el ejemplo de la botica: " + s.criterios.length + " criterios");
   }
 
   // Parte un criterio en Dado / cuando / entonces (para mostrarlo y para decir «lo que debías ver»).
@@ -142,6 +145,125 @@
     return c;
   }
 
+  // ---- Trazabilidad ----
+  // Cada paso queda anotado con su hora: en el criterio (k) o en la bitácora de la sesión (k = null).
+  function anotar(s, k, ev, d) {
+    var e = { t: new Date().toISOString(), ev: String(ev) };
+    if (d) e.d = String(d).slice(0, 300);
+    if (k == null) {
+      if (!Array.isArray(s.bitacora)) s.bitacora = [];
+      s.bitacora.push(e); if (s.bitacora.length > 80) s.bitacora.shift();
+      return;
+    }
+    var r = s.revisiones[k] = s.revisiones[k] || { estado: "", visto: "", vueltas: 0 };
+    if (!Array.isArray(r.historial)) r.historial = [];
+    r.historial.push(e); if (r.historial.length > 40) r.historial.shift();
+  }
+  function hora(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit", timeZone: "America/Lima" }); }
+    catch (e) { return String(iso).slice(11, 16); }
+  }
+
+  // Un apartado «## n. Título» del pitch (formato de SH.texto).
+  function seccion(txt, n) {
+    var L = String(txt || "").split("\n"), out = [], dentro = false, re = new RegExp("^##\\s*" + n + "\\.");
+    for (var i = 0; i < L.length; i++) {
+      if (/^##\s/.test(L[i])) { if (dentro) break; dentro = re.test(L[i]); continue; }
+      if (dentro) out.push(L[i]);
+    }
+    var t = out.join("\n").trim();
+    return t === "—" ? "" : t;
+  }
+
+  // Un apartado en una línea: las listas «- x» quedan separadas por comas.
+  function plano(t) { return String(t || "").replace(/:\s*\n+\s*-\s*/g, ": ").replace(/\n+\s*-\s*/g, ", ").replace(/\s*\n+\s*/g, " ").trim(); }
+
+  // Lo que viene de la sesión 1: el pedido, el tramo y sus eventos.
+  function mapa1(s) {
+    var m = null, r = { pedido: "", proceso: "", frase: "", desde: "", hasta: "", eventos: [] };
+    try { m = JSON.parse(localStorage.getItem("es-dr-01-v1") || "null"); } catch (e) { m = null; }
+    if (m && m.notas && m.notas.length) {
+      r.pedido = m.pedido || ""; r.proceso = m.proceso || ""; r.frase = (m.tramo && m.tramo.frase) || "";
+      var ids = m.notas.map(function (n) { return n.id; });
+      var a = ids.indexOf(m.tramo && m.tramo.desde), b = ids.indexOf(m.tramo && m.tramo.hasta), notas = m.notas;
+      if (a >= 0) { if (b < 0) b = a; notas = m.notas.slice(Math.min(a, b), Math.max(a, b) + 1); r.desde = notas[0].texto; r.hasta = notas[notas.length - 1].texto; }
+      r.eventos = notas.filter(function (n) { return n.tipo === "evento"; }).map(function (n) { return n.texto; });
+    }
+    if (!r.eventos.length) {
+      var sh = null;
+      try { sh = JSON.parse(localStorage.getItem("sh-dr-02-v1") || "null"); } catch (e) { sh = null; }
+      if (sh && Array.isArray(sh.eventos) && s.origen !== "ejemplo") r.eventos = sh.eventos.slice(0, 12);
+      else if (s.origen === "ejemplo") r.eventos = SH.EJEMPLO.eventos.slice();
+    }
+    return r;
+  }
+
+  // La tabla que devolvió el agente: «criterio | pasos | qué debería ver», en markdown o con barras sueltas.
+  function guiaFilas(s) {
+    var filas = {}, orden = 0;
+    String(s.guia || "").split("\n").forEach(function (l) {
+      if (l.indexOf("|") < 0) return;
+      var c = l.split("|").map(function (x) { return x.trim(); });
+      if (c[0] === "") c.shift();
+      if (c.length && c[c.length - 1] === "") c.pop();
+      if (c.length < 2 || /^:?-{2,}/.test(c[0])) return;
+      if (!/\d/.test(c[0]) && /^(#|n\.?|n°|criterio)$/i.test(c[0])) return; // cabecera
+      var m = c[0].length <= 14 ? c[0].match(/\d+/) : null;
+      var k = m ? parseInt(m[0], 10) - 1 : orden;
+      orden++;
+      if (k < 0 || k >= s.criterios.length || filas[k]) return;
+      filas[k] = c.length >= 3 ? { pasos: c[c.length - 2], debe: c[c.length - 1] } : { pasos: c[1], debe: "" };
+    });
+    return filas;
+  }
+
+  // Qué eventos del mapa toca un criterio: los que comparten más raíces de palabras (5 letras) con él.
+  var VACIAS = ["cuando", "entonces", "dado", "que", "para", "desde", "hasta", "sobre", "entre", "queda", "estado"];
+  function raices(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/)
+      .filter(function (w) { return w.length >= 5 && VACIAS.indexOf(w) < 0; }).map(function (w) { return w.slice(0, 5); });
+  }
+  function tocaEventos(criterio, eventos) {
+    var rc = raices(criterio), mejor = 0, res = [];
+    eventos.forEach(function (ev) {
+      var n = 0; raices(ev).forEach(function (r) { if (rc.indexOf(r) >= 0) n++; });
+      if (n > mejor) { mejor = n; res = [ev]; } else if (n && n === mejor) res.push(ev);
+    });
+    return mejor >= 2 ? res.slice(0, 2) : [];
+  }
+
+  var NOMBRE = { cumple: "Cumple", falla: "No cumple", nopude: "No se pudo probar" };
+  // Una fila por criterio: de dónde viene, cómo se prueba, qué se vio, qué se corrigió y qué dijo la IA.
+  function trazas(s) {
+    var guia = guiaFilas(s), m1 = mapa1(s);
+    return s.criterios.map(function (c, k) {
+      var r = s.revisiones[k] || {};
+      return { n: k + 1, criterio: c, partes: partes(c), toca: tocaEventos(c, m1.eventos), prueba: guia[k] || null,
+        visto: r.visto || "", estado: r.estado || "", resultado: NOMBRE[r.estado] || "Sin comprobar", vueltas: r.vueltas || 0,
+        huecos: (s.huecos || []).filter(function (h) { return Number(h.criterio) === k + 1; }), historial: r.historial || [] };
+    });
+  }
+
+  // La cadena completa, del pedido al costo.
+  function cadena(s) {
+    var m1 = mapa1(s), c = cuenta(s), k = costo(s), b = s.bitacora || [];
+    var hito = function (re) { var x = b.filter(function (e) { return re.test(e.ev); }); return x.length ? x[x.length - 1] : null; };
+    var enc = hito(/^Copió el encargo/), vis = hito(/^El módulo abre/);
+    var tramo = m1.desde ? m1.desde + " → " + m1.hasta : (s.tramo || "");
+    var huecos = (s.huecos || []).length, probados = (s.huecos || []).filter(function (h) { return h.hecha; }).length;
+    return [
+      { s: "Sesión 1", t: "Pedido", v: m1.pedido ? "«" + m1.pedido + "»" : "", falta: "No hay mapa de la sesión 1 en este navegador." },
+      { s: "Sesión 1", t: "Tramo del mapa", v: tramo + (m1.frase ? ". «" + m1.frase + "»" : ""), falta: "Sin tramo." },
+      { s: "Sesión 2", t: "Problema", v: seccion(s.pitch, 1), falta: "Sin problema en el pitch." },
+      { s: "Sesión 2", t: "Solución y no-gos", v: [seccion(s.pitch, 3).split("\n")[0], seccion(s.pitch, 5) ? "No-gos: " + plano(seccion(s.pitch, 5)) : ""].filter(Boolean).join(" "), falta: "Sin solución en el pitch." },
+      { s: "Sesión 2", t: "Criterios", v: s.criterios.length ? s.criterios.length + " criterios Dado / cuando / entonces" + (s.apetito ? ", apetito " + s.apetito : "") : "", falta: "Sin criterios." },
+      { s: "Sesión 3", t: "Encargo", v: enc ? "Entregado a las " + hora(enc.t) + (vis ? "; el módulo abrió a las " + hora(vis.t) + " en /trabajo/" + s.carpeta + "/" : "") : "", falta: "Todavía no copias el encargo." },
+      { s: "Sesión 3", t: "Comprobación", v: c.sin === s.criterios.length ? "" : c.cumple + " de " + s.criterios.length + " cumplen, " + c.vueltas + (c.vueltas === 1 ? " corrección" : " correcciones") + (huecos ? ", " + huecos + " huecos de la IA (" + probados + " probados)" : ""), falta: "Todavía no marcas ningún criterio." },
+      { s: "Sesión 3", t: "Costo", v: k.metodo ? dinero(k.pen, "PEN") + " (" + dinero(k.usd) + ")" : "", falta: "Sin medir." }
+    ];
+  }
+
   // Precios de la API de DeepSeek por millón de tokens, en USD (página oficial «Models & Pricing», leída el
   // 30-11-2026). Valle = mitad de pico. Pico: 01:00–04:00 y 06:00–10:00 UTC, de lunes a viernes.
   var PRECIOS = {
@@ -165,24 +287,41 @@
     return (mon === "PEN" ? "S/ " : "US$ ") + x.toFixed(d).replace(".", ",");
   }
 
+  function celda(t) { return String(t || "").replace(/\|/g, "/").replace(/\s*\n\s*/g, " ").trim() || "—"; }
   function expediente(s) {
     var c = cuenta(s), k = costo(s);
     var out = ["# Expediente del módulo: " + (s.tramo || "mi módulo") + (s.negocio ? " · " + s.negocio : ""), "",
       "Carpeta: /trabajo/" + s.carpeta + "/", ""];
+    out.push("## Cadena de trazabilidad", "");
+    cadena(s).forEach(function (x, i) { out.push((i + 1) + ". **" + x.t + "** (" + x.s + "): " + (x.v || x.falta)); });
+    out.push("", "## Matriz de trazabilidad", "",
+      "| # | Evento del mapa | Criterio | Cómo probarlo (según el agente) | Lo que hice y vi | Resultado | Correcciones | Huecos de la IA |",
+      "|---|---|---|---|---|---|---|---|");
+    trazas(s).forEach(function (t) {
+      var pr = t.prueba ? t.prueba.pasos + (t.prueba.debe ? " → " + t.prueba.debe : "") : "";
+      var hu = t.huecos.map(function (h) { return h.hueco + " (" + h.gravedad + (h.hecha ? ", probado" : "") + ")"; }).join("; ");
+      out.push("| " + [t.n, t.toca.join(", "), t.criterio, pr, t.visto, t.resultado, t.vueltas, hu].map(celda).join(" | ") + " |");
+    });
+    out.push("", "Cumplen " + c.cumple + " de " + s.criterios.length + " criterios, con " + c.vueltas + (c.vueltas === 1 ? " corrección." : " correcciones."));
+    var conHist = trazas(s).filter(function (t) { return t.historial.length; });
+    if (conHist.length) {
+      out.push("", "## Historial por criterio (hora de Lima)");
+      conHist.forEach(function (t) {
+        out.push("", "### Criterio " + t.n);
+        t.historial.forEach(function (e) { out.push("- " + hora(e.t) + " · " + e.ev + (e.d ? ": " + e.d.replace(/\n/g, " ") : "")); });
+      });
+    }
+    if ((s.bitacora || []).length) {
+      out.push("", "## Bitácora de la sesión (hora de Lima)");
+      s.bitacora.forEach(function (e) { out.push("- " + hora(e.t) + " · " + e.ev + (e.d ? ": " + e.d.replace(/\n/g, " ") : "")); });
+    }
     var mapa = null;
     try { mapa = JSON.parse(localStorage.getItem("es-dr-01-v1") || "null"); } catch (e) { mapa = null; }
     if (mapa && mapa.notas && mapa.notas.length) {
-      try { out.push(ES.aTexto(mapa).replace(/^# /, "## Sesión 1 · "), ""); } catch (e) { /* mapa con otro formato */ }
+      try { out.push("", ES.aTexto(mapa).replace(/^# /, "## Sesión 1 · ")); } catch (e) { /* mapa con otro formato */ }
     }
-    out.push((s.pitch || "# Pitch\n—").replace(/^# /, "## Sesión 2 · "), "");
-    out.push("## Sesión 3 · Comprobación criterio por criterio", "");
-    out.push("| # | Criterio | Resultado | Vueltas | Lo que hice y vi |", "|---|---|---|---|---|");
-    var nombre = { cumple: "Cumple", falla: "No cumple", nopude: "No se pudo probar" };
-    s.criterios.forEach(function (cr, i) {
-      var r = s.revisiones[i] || {};
-      out.push("| " + (i + 1) + " | " + cr.replace(/\|/g, "/") + " | " + (nombre[r.estado] || "Sin comprobar") + " | " + (r.vueltas || 0) + " | " + (r.visto || "").replace(/\|/g, "/").replace(/\n/g, " ") + " |");
-    });
-    out.push("", "Cumplen " + c.cumple + " de " + s.criterios.length + " criterios, con " + c.vueltas + (c.vueltas === 1 ? " corrección." : " correcciones."));
+    out.push("", (s.pitch || "# Pitch\n—").replace(/^# /, "## Sesión 2 · "));
+    if (String(s.guia || "").trim()) out.push("", "## Sesión 3 · La tabla del agente, tal como la entregó", "", String(s.guia).trim());
     if (s.huecos.length) {
       out.push("", "### Segunda opinión de DeepSeek (huecos en la comprobación)");
       s.huecos.forEach(function (h) { out.push("- Criterio " + h.criterio + " (" + h.gravedad + "): " + h.hueco + " → " + h.prueba + (h.hecha ? " (probado)" : "")); });
@@ -199,5 +338,6 @@
 
   window.VC = { cargar: cargar, guardar: guardar, importarTexto: importarTexto, importarSesion2: importarSesion2, usarEjemplo: usarEjemplo,
     partes: partes, resaltar: resaltar, encargo: encargo, correccion: correccion, cuenta: cuenta,
-    PRECIOS: PRECIOS, esPico: esPico, num: num, costo: costo, dinero: dinero, expediente: expediente };
+    PRECIOS: PRECIOS, esPico: esPico, num: num, costo: costo, dinero: dinero, expediente: expediente,
+    anotar: anotar, hora: hora, guiaFilas: guiaFilas, trazas: trazas, cadena: cadena, mapa1: mapa1 };
 })();

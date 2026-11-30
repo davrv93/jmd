@@ -72,8 +72,16 @@
   }
   $("antes").addEventListener("input", function () { s = VC.cargar(); s.costo.antes = $("antes").value.trim(); VC.guardar(s); });
   $("guia").addEventListener("input", function () { s = VC.cargar(); s.guia = $("guia").value; VC.guardar(s); });
+  $("guia").addEventListener("change", function () {
+    s = VC.cargar(); var n = Object.keys(VC.guiaFilas(s)).length;
+    if (!s.guia.trim()) return;
+    VC.anotar(s, null, "Pegó la tabla del agente", n + " de " + s.criterios.length + " criterios con pasos para probar"); VC.guardar(s);
+    est.className = n ? "estado bien" : "estado mal";
+    est.textContent = n ? "Leí pasos para " + n + " de " + s.criterios.length + " criterios. Los verás en cada tarjeta del paso 2." : "No encontré filas «criterio | pasos | qué debería ver». Pídele al agente la tabla con barras |.";
+  });
   $("copiar").addEventListener("click", function () {
-    s = VC.cargar(); if (!s.inicio) { s.inicio = new Date().toISOString(); VC.guardar(s); }
+    s = VC.cargar(); if (!s.inicio) s.inicio = new Date().toISOString();
+    VC.anotar(s, null, "Copió el encargo al agente", s.criterios.length + " criterios, carpeta /trabajo/" + s.carpeta + "/"); VC.guardar(s);
     ES.copiar(VC.encargo(s)).then(function (ok) {
       ES.toast(ok ? "Copiado: pégalo en DeepSeek Harness." : "No se pudo copiar: selecciona el texto y cópialo a mano.");
       est.className = "estado bien"; est.textContent = "Encargo entregado. Mientras el agente trabaja, mira qué archivos crea y si respeta los no-gos.";
@@ -82,6 +90,7 @@
   $("corre").addEventListener("click", function () {
     s = VC.cargar();
     s.fin = new Date().toISOString();
+    VC.anotar(s, null, "El módulo abre en el Visor", "/trabajo/" + s.carpeta + "/");
     if (s.inicio && !s.costo.minConstruir) s.costo.minConstruir = String(Math.max(1, Math.round((Date.parse(s.fin) - Date.parse(s.inicio)) / 60000)));
     VC.guardar(s);
     est.className = "estado bien";
