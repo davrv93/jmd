@@ -24,6 +24,14 @@ materials:
     kind: slides
     slides_dir: materials/guia-visual-s3
     objective_ids: [ipt-03-o1, ipt-03-o2, ipt-03-o3, ipt-03-o4]
+  - id: ipt-03-video-senales
+    title: "Video (1:30): por qué tu texto suena a máquina y cómo se corrige"
+    kind: video
+    file: materials/grabaciones/ipt-03-suena-a-maquina.mp4
+  - id: ipt-03-video-tus-datos
+    title: "Video (1:30): reescribe con lo que solo tú sabes y declara el uso de IA"
+    kind: video
+    file: materials/grabaciones/ipt-03-reescribe-con-tus-datos.mp4
   - id: ipt-03-pl-roles
     title: "Plantilla · DESCRIPCION_POR_ROLES.md"
     kind: doc
