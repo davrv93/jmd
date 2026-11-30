@@ -11,8 +11,8 @@ objectives:
   - id: oq3-02-o3
     title: Levantar un motor local de más de 100 tok/s (Mac con MLX o Windows con llama.cpp) y conectarlo a la orquesta
 recording:
-  url: "https://us06web.zoom.us/rec/share/i7eeJ7afihpMmfdKZH9u49jxs3aTVOSGOK5tr6DkXGJbTbpry3Wf7KDkuISk3sdh.bt5jMeakbeddS8qB?pwd=DH2gke2VvFlrGlA8LwAAIAAAALJGXQ8MI3u71bxp9F_0MJH1NquH9ZSVqxbojZH2Yrb3_6aV54Rbt-qZEidvwGH2hjAwMDAwNA"
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/_X1WwI1_-J2-u1ew0zH_fwv7IQ37LM7weHLX4Ia3SQP-b17v5Hv8S_lLP7DwXNSb.SL8gqP7Myvh_FnEY?pwd=DNOqMsqR_-Yn_27iNQAAIAAAAAOXBZbpcO9cQC2l-1Trm5EhE3MvW7m7AuhuSfylVjnfiKO2KvJ1vZFFclUQUMKJZDAwMDAwNA"
+  passcode: "ZTb+t8mm"
 cycle:
   - id: ver
     title: La meta de hoy
