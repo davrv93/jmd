@@ -4,6 +4,29 @@ title: "Sesión 2 · Métricas, encuestas y patrones"
 starts_at: 2026-11-29T22:15:00-05:00
 duration: 60
 published: true
+objectives:
+  - {id: as-02-o1, title: "Medir el sentimiento por aspecto (precio, atención, entrega) y no solo el global"}
+  - {id: as-02-o2, title: "Diseñar una encuesta que se pueda analizar: abiertas, cerradas y sesgos"}
+  - {id: as-02-o3, title: "Validar a la IA con una muestra etiquetada a mano (kappa de Cohen)"}
+cycle:
+  - id: ver
+    title: Ver la clase
+    tool: zoom
+    phase: experiencia
+    description: Asiste en vivo o mira la grabación.
+    check: Has visto la clase completa (o la grabación)
+  - id: laboratorio
+    title: Analizar un conjunto de textos
+    tool: lms
+    phase: conceptualizacion
+    description: En el Laboratorio de sentimiento elige un ejemplo o sube tu CSV y recorre los indicadores, el árbol de emociones y los patrones.
+    check: Analizaste al menos un conjunto de textos
+  - id: decision
+    title: Tu decisión
+    tool: lms
+    phase: experimentacion
+    description: Escribe qué decisión tomarías con lo que viste y publícala en el muro.
+    check: Publicaste tu decisión en el muro
 ---
 ## Sesión 2 · Métricas, encuestas y patrones
 
