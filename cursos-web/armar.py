@@ -213,7 +213,7 @@ def leer_curso(cid):
             if isinstance(ini, str):
                 ini = dt.datetime.fromisoformat(ini)
             ini = ini.replace(tzinfo=None)
-            minutos = (y.get("agenda") or {}).get("minutos") or fm.get("duration") or 90
+            minutos = fm.get("duration") or (y.get("agenda") or {}).get("minutos") or 90  # la de la sesión manda, como en horario_instructor.py
             ses.append(dict(titulo=fm.get("title") or mod["title"], ini=ini, fin=ini + dt.timedelta(minutes=minutos)))
     ses.sort(key=lambda s: s["ini"])
     if cid in SOLO_PENDIENTES:  # ya empezó, pero se vende lo que queda: sin las sesiones pasadas y renumerado 1, 2…
@@ -384,7 +384,7 @@ def pagina(c, resumenes):
     primera = min(s["ini"] for _, _, ses in datos for s in ses if s["ini"] > HOY)
     chip = f"Próximo inicio: {DIAS_L[primera.weekday()].lower()} {primera.day} de {['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'][primera.month - 1]}"
     n_ses = len(datos[0][2])
-    min_ses = int((datos[0][2][0]["fin"] - datos[0][2][0]["ini"]).total_seconds() // 60)
+    min_ses = max(int((s["fin"] - s["ini"]).total_seconds() // 60) for s in datos[0][2])  # la sesión más larga
     dur = f"{min_ses // 60} h" + (f" {min_ses % 60} min" if min_ses % 60 else "") if min_ses >= 60 else f"{min_ses} min"
     formato = f"{n_ses} sesión en vivo de {dur}" if n_ses == 1 else f"{n_ses} sesiones en vivo de {dur}"
     msg = f"Hola, quiero inscribirme en el curso {titulo}"
@@ -680,7 +680,7 @@ if __name__ == "__main__":
             primera_futura = min(s["ini"] for _, _, ses in datos for s in ses if s["ini"] > HOY)
             chip = f"Próximo inicio: {DIAS_L[primera_futura.weekday()].lower()} {primera_futura.day} de {['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'][primera_futura.month - 1]}"
             n_ses = len(datos[0][2])
-            min_ses = int((datos[0][2][0]["fin"] - datos[0][2][0]["ini"]).total_seconds() // 60)
+            min_ses = max(int((s["fin"] - s["ini"]).total_seconds() // 60) for s in datos[0][2])  # la sesión más larga
             dur = f"{min_ses // 60} h" + (f" {min_ses % 60} min" if min_ses % 60 else "") if min_ses >= 60 else f"{min_ses} min"
             formato = f"{n_ses} sesión en vivo de {dur}" if n_ses == 1 else f"{n_ses} sesiones en vivo de {dur}"
 
