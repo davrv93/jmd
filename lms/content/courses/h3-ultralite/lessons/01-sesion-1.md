@@ -3,7 +3,7 @@ id: h3u-01
 title: "Sesión 1 · MiniMax H3 en tu computadora"
 starts_at: 2026-12-01T21:00:00-05:00
 published: true
-duration: 90
+duration: 85
 objectives:
   - id: h3u-01-o1
     title: Explicar cómo una frase se convierte en video con sonido (lector de texto, DiT y VAE)

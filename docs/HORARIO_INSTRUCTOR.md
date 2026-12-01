@@ -1,6 +1,6 @@
 # Horario del instructor · JMD Learning
 
-Generado el 01-12-2026 12:36 (hora de Lima) desde el contenido del LMS, con las clases desde el martes 1 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
+Generado el 01-12-2026 12:41 (hora de Lima) desde el contenido del LMS, con las clases desde el martes 1 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
 
 Reglas del instructor: no da clases del viernes a la puesta del sol al sábado a la puesta del sol (sábado bíblico), ni lunes y jueves entre 6:00 y 9:00 p. m. Entre clases deja al menos 15 minutos.
 
@@ -22,7 +22,7 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 |---|---|---|---|---|
 | DeepSeek Harness | Grupo 1 | 1: mar 1/12 | 7:30 p. m. a 9:00 p. m. | cerrada |
 | Tienda web con facturación | Grupo 2 | 2: mar 1/12, mar 8/12 | 7:45 p. m. a 8:35 p. m. | cerrada |
-| H3 UltraLite | Grupo 1 | 3: mar 1/12, mié 2/12, sáb 5/12 | 9:00 p. m. a 10:30 p. m.; 9:15 p. m. a 10:45 p. m. | cerrada |
+| H3 UltraLite | Grupo 1 | 3: mar 1/12, mié 2/12, sáb 5/12 | 9:00 p. m. a 10:25 p. m.; 9:15 p. m. a 10:25 p. m. | cerrada |
 | Diseño de interfaces | Grupo 1 | 1: mar 1/12 | 9:15 p. m. a 10:45 p. m. | cerrada |
 | DeepSeek | Grupo 1 | 1: mié 2/12 | 6:30 p. m. a 7:45 p. m. | cerrada |
 | Seguridad con IA | Grupo 1 | 1: mié 2/12 | 7:45 p. m. a 9:00 p. m. | cerrada |
@@ -56,14 +56,14 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 ### Martes 1 de diciembre
 - 7:30 p. m. a 9:00 p. m. · **DeepSeek Harness · Grupo 1 (lo dicta otra persona)** · Sesión 3 · Describe por roles, audita y valida tu sistema
 - 7:45 p. m. a 8:35 p. m. · **Tienda web con facturación · Grupo 2** · Sesión 1 · Tu tienda y tu catálogo
-- 9:00 p. m. a 10:30 p. m. · **H3 UltraLite · Grupo 1** · Sesión 1 · MiniMax H3 en tu computadora
+- 9:00 p. m. a 10:25 p. m. · **H3 UltraLite · Grupo 1** · Sesión 1 · MiniMax H3 en tu computadora
 - 9:15 p. m. a 10:45 p. m. · **Diseño de interfaces · Grupo 1 (lo dicta otra persona)** · Sesión 3 · Del diseño al código: tokens, responsive y accesibilidad
 
 ### Miércoles 2 de diciembre
 - 6:30 p. m. a 7:45 p. m. · **DeepSeek · Grupo 1** · Sesión 2 · Mide, encadena y entrega software de calidad
 - 7:45 p. m. a 9:00 p. m. · **Seguridad con IA · Grupo 1** · Sesión 3 · Brotli y las dependencias que se olvidan
 - 9:00 p. m. a 11:00 p. m. · **MicroImage Studio · Grupo 1 (lo dicta otra persona)** · Sesión 1 · Rostros que no existen: la red generativa por dentro
-- 9:15 p. m. a 10:45 p. m. · **H3 UltraLite · Grupo 1** · Sesión 2 · Del pedido al video con sonido
+- 9:15 p. m. a 10:25 p. m. · **H3 UltraLite · Grupo 1** · Sesión 2 · Del pedido al video con sonido
 - 9:15 p. m. a 10:30 p. m. · **Taller de personajes · Grupo 1 (lo dicta otra persona)** · Sesión 1 · Crea tu personaje (con artista invitada)
 - 9:15 p. m. a 10:30 p. m. · **Elaboración de tutoriales en video · Grupo 1 (lo dicta otra persona)** · Sesión 1 · Del tema al guion: estructura de un buen tutorial
 
@@ -76,7 +76,7 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 
 ### Sábado 5 de diciembre
 - 7:00 p. m. a 9:00 p. m. · **Programación agéntica · Grupo 9** · Grupo 9 · Clase 1 · Tu landing con IA
-- 9:15 p. m. a 10:45 p. m. · **H3 UltraLite · Grupo 1** · Sesión 3 · Tu video final: vertical HD, logo y etiqueta
+- 9:15 p. m. a 10:25 p. m. · **H3 UltraLite · Grupo 1** · Sesión 3 · Tu video final: vertical HD, logo y etiqueta
 
 ### Domingo 6 de diciembre
 - 8:00 a. m. a 9:15 a. m. · **Elaboración de tutoriales en video · Grupo 1** · Sesión 2 · Pantallas simuladas, animación y voz con IA
