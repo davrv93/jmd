@@ -1,9 +1,9 @@
 ---
 id: tpe-02
 title: "Sesión 2 · Tu personaje en un modelo de IA"
-starts_at: 2026-12-03T19:30:00-05:00
+starts_at: 2026-12-08T20:30:00-05:00
 published: true
-duration: 90
+duration: 60
 objectives:
   - {id: tpe-02-o1, title: "Entender qué hace un modelo de imágenes con tu dibujo de referencia"}
   - {id: tpe-02-o2, title: "Usar el modelo en tu equipo, sin suscripciones"}
@@ -13,6 +13,6 @@ recording:
   passcode: ""
 ---
 
-**Jueves 3 de diciembre, 7:30 p. m. – 9:00 p. m. (hora de Lima).** En vivo por Zoom.
+**Martes 8 de diciembre, 8:30 p. m. – 9:30 p. m. (hora de Lima).** En vivo por Zoom.
 
 Llevas la hoja de tu personaje a un modelo de IA que corre en tu equipo y generas variaciones: poses, ropa y estilos.

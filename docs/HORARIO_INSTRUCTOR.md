@@ -1,6 +1,6 @@
 # Horario del instructor · JMD Learning
 
-Generado el 01-12-2026 12:41 (hora de Lima) desde el contenido del LMS, con las clases desde el martes 1 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
+Generado el 01-12-2026 12:47 (hora de Lima) desde el contenido del LMS, con las clases desde el martes 1 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
 
 Reglas del instructor: no da clases del viernes a la puesta del sol al sábado a la puesta del sol (sábado bíblico), ni lunes y jueves entre 6:00 y 9:00 p. m. Entre clases deja al menos 15 minutos.
 
@@ -9,12 +9,10 @@ Reglas del instructor: no da clases del viernes a la puesta del sol al sábado a
 1. **Seguidas sin 15 min de margen** el miércoles 2 de diciembre: DeepSeek · Grupo 1 (6:30 p. m. a 7:45 p. m.) y Seguridad con IA · Grupo 1 (7:45 p. m. a 9:00 p. m.).
 2. **Se pisan** el domingo 6 de diciembre: JMCanvix · Grupo 1 (11:30 a. m. a 12:45 p. m.) y Potencia tus agentes · Grupo 2 (11:30 a. m. a 12:45 p. m.).
 3. **Seguidas sin 15 min de margen** el domingo 6 de diciembre: Claude Code PRO · Grupo 2 (2:00 p. m. a 3:00 p. m.) y Dashboards y BI con IA · Grupo 1 (3:00 p. m. a 5:00 p. m.).
-4. **Se pisan** el martes 8 de diciembre: Tienda web con facturación · Grupo 2 (7:45 p. m. a 8:35 p. m.) y Taller de personajes · Grupo 1 (8:30 p. m. a 10:00 p. m.).
-5. **Se pisan** el martes 8 de diciembre: Taller de personajes · Grupo 1 (8:30 p. m. a 10:00 p. m.) y Construye tu asistente personal · Grupo 10 (9:00 p. m. a 11:00 p. m.).
-6. **Lunes o jueves entre 6 y 9 p. m.**: Taller de personajes · Grupo 1, jueves 3 de diciembre de 7:30 p. m. a 9:00 p. m.
+4. **Se pisan** el martes 8 de diciembre: Tienda web con facturación · Grupo 2 (7:45 p. m. a 8:35 p. m.) y Taller de personajes · Grupo 1 (8:30 p. m. a 9:30 p. m.).
+5. **Se pisan** el martes 8 de diciembre: Taller de personajes · Grupo 1 (8:30 p. m. a 9:30 p. m.) y Construye tu asistente personal · Grupo 10 (9:00 p. m. a 11:00 p. m.).
+6. **Se pisan** el miércoles 9 de diciembre: Taller de personajes · Grupo 1 (8:30 p. m. a 9:30 p. m.) y Construye tu asistente personal · Grupo 10 (9:00 p. m. a 11:00 p. m.).
 7. **Dato contradictorio**: Chatbot avanzado (Grupo 2): el LMS lo tiene los domingos a las 7:30 p. m., pero su video promocional anuncia domingos 15, 22 y 29 de noviembre de 2:00 a 3:00 p. m. Si vale la hora del video, se cruza con Claude Code PRO Grupo 2 (domingos 2:00 a 3:00 p. m.). Hay que decidir cuál es la buena y corregir el otro.
-
-Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro instructor; si las dicta él, hay que moverlas.
 
 ## Cursos y grupos
 
@@ -27,7 +25,7 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 | DeepSeek | Grupo 1 | 1: mié 2/12 | 6:30 p. m. a 7:45 p. m. | cerrada |
 | Seguridad con IA | Grupo 1 | 1: mié 2/12 | 7:45 p. m. a 9:00 p. m. | cerrada |
 | MicroImage Studio | Grupo 1 | 2: mié 2/12, mié 9/12 | 9:00 p. m. a 11:00 p. m. | cerrada |
-| Taller de personajes | Grupo 1 | 3: mié 2/12, jue 3/12, mar 8/12 | 7:30 p. m. a 9:00 p. m.; 8:30 p. m. a 10:00 p. m.; 9:15 p. m. a 10:30 p. m. | cerrada |
+| Taller de personajes | Grupo 1 | 3: mié 2/12, mar 8/12, mié 9/12 | 8:30 p. m. a 9:30 p. m.; 9:15 p. m. a 10:30 p. m. | cerrada |
 | Elaboración de tutoriales en video | Grupo 1 | 3: mié 2/12, dom 6/12, sáb 12/12 | 8:00 a. m. a 9:15 a. m.; 9:15 p. m. a 10:30 p. m. | cerrada |
 | Ready Set Go! Videojuegos con IA | Grupo 1 | 2: jue 3/12, jue 10/12 | 9:15 p. m. a 10:45 p. m.; 9:15 p. m. a 11:15 p. m. | cerrada |
 | Design Thinking con Claude | Grupo 1 | 2: vie 4/12, vie 11/12 | 3:00 p. m. a 4:15 p. m. | cerrada |
@@ -68,7 +66,6 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 - 9:15 p. m. a 10:30 p. m. · **Elaboración de tutoriales en video · Grupo 1 (lo dicta otra persona)** · Sesión 1 · Del tema al guion: estructura de un buen tutorial
 
 ### Jueves 3 de diciembre
-- 7:30 p. m. a 9:00 p. m. · **Taller de personajes · Grupo 1** · Sesión 2 · Tu personaje en un modelo de IA
 - 9:15 p. m. a 10:45 p. m. · **Ready Set Go! Videojuegos con IA · Grupo 1** · Clase 3 · Arte, animación y música con IA
 
 ### Viernes 4 de diciembre
@@ -94,10 +91,11 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 
 ### Martes 8 de diciembre
 - 7:45 p. m. a 8:35 p. m. · **Tienda web con facturación · Grupo 2** · Sesión 2 · Facturación, cuentas y reportes
-- 8:30 p. m. a 10:00 p. m. · **Taller de personajes · Grupo 1** · Sesión 3 · Anima tu personaje
+- 8:30 p. m. a 9:30 p. m. · **Taller de personajes · Grupo 1** · Sesión 2 · Tu personaje en un modelo de IA
 - 9:00 p. m. a 11:00 p. m. · **Construye tu asistente personal · Grupo 10** · Grupo 10 · Clase 2 · Construir un asistente con skills, plan de trabajo y Edge AI
 
 ### Miércoles 9 de diciembre
+- 8:30 p. m. a 9:30 p. m. · **Taller de personajes · Grupo 1** · Sesión 3 · Anima tu personaje
 - 9:00 p. m. a 11:00 p. m. · **MicroImage Studio · Grupo 1 (lo dicta otra persona)** · Sesión 2 · Tu app de rostros en el navegador
 - 9:00 p. m. a 11:00 p. m. · **Construye tu asistente personal · Grupo 10** · Grupo 10 · Clase 3 · Tu chatbot de WhatsApp: wireframe, prototipo, Lit, Bun + Elysia, PostgreSQL y pruebas
 
