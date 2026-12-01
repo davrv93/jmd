@@ -1,6 +1,7 @@
 ---
 id: tpe-03
 title: "Sesión 3 · Anima tu personaje"
+starts_at: 2026-12-08T20:30:00-05:00
 published: true
 duration: 90
 objectives:
@@ -12,6 +13,6 @@ recording:
   passcode: ""
 ---
 
-**Fecha por confirmar: se avisa por WhatsApp.** En vivo por Zoom.
+**Martes 8 de diciembre, 8:30 p. m. – 10:00 p. m. (hora de Lima).** En vivo por Zoom.
 
 Animas a tu personaje con los modelos de IA y presentas tu proyecto final.
