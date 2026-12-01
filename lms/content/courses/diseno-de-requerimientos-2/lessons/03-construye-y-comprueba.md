@@ -2,7 +2,6 @@
 id: dr2-03
 title: "Sesión 3 · La IA construye, tú compruebas"
 published: true
-starts_at: 2026-12-17T19:30:00-05:00
 objectives:
   - id: dr2-03-o1
     title: Entregar el pitch y los criterios a un agente en DeepSeek Harness para que construya el módulo

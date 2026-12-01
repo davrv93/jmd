@@ -2,7 +2,6 @@
 id: dr2-02
 title: "Sesión 2 · Darle forma al módulo con Shape Up"
 published: true
-starts_at: 2026-12-10T19:30:00-05:00
 objectives:
   - id: dr2-02-o1
     title: Fijar el apetito del módulo (cuánto tiempo vale) antes de estimar

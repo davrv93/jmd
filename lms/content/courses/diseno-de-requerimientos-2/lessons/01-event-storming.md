@@ -2,7 +2,6 @@
 id: dr2-01
 title: "Sesión 1 · Del pedido al mapa: Event Storming con IA"
 published: true
-starts_at: 2026-12-03T19:30:00-05:00
 objectives:
   - id: dr2-01-o1
     title: Distinguir un pedido vago de un requerimiento que se puede construir y comprobar

@@ -41,7 +41,8 @@ OTRO_INSTRUCTOR = {"microimage-studio", "python-api", "web-scraping-etico-2", "b
 
 # Sesiones sueltas que dicta otra persona (id de la lección). 28-11-2026: tv-01 (Tutoriales en video, mié 2 dic
 # 9:15 p. m.) pasa a otro profe para liberar esa noche a H3 UltraLite, sesión 2.
-OTRO_SESION = {"tv-01"}
+# 01-12-2026: tpe-01 (Taller de personajes, mié 2 dic 9:15 p. m.) la dicta la artista invitada.
+OTRO_SESION = {"tv-01", "tpe-01"}
 
 # Datos que no están en el LMS y que el dueño dio por otro lado. Se listan como cruces pendientes.
 AVISOS_EXTERNOS = [
