@@ -11,6 +11,9 @@ objectives:
     title: Entender por qué un modelo de casi 14 GB cabe en una Mac (cuantizar y leer por partes)
   - id: h3u-01-o3
     title: Escribir un pedido que funcione con la fórmula lugar, sujeto, acción, luz y sonido
+recording:
+  url: "https://us06web.zoom.us/rec/share/A4OxPJHF9O8UxEjOJSs-rIpQhjXLchjTTzvHveXh6BVheeg2FOt5TtD1KMZX0roo.gZbRR_6Lv3tD7dH0?pwd=DAmyHu91Mqnk6CtBSwAAIAAAACL50wKz4tUWcHnIOC5DZkXUXk3KGc-EDru5b1w6bY9h1oupvaXZ0K2Fp42LJsmoxjAwMDAwNA"
+  passcode: "e6h9^UG6"
 materials:
   - id: h3u-01-v1
     title: "Video · Ositos panda en el bambú, generado con H3 UltraLite (2 s)"

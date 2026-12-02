@@ -13,8 +13,8 @@ objectives:
   - id: tw2-01-o3
     title: "Armar tus primeras fichas con nombre, presentación, precio y categoría, listas para copiar"
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/U0RFnikG5qhlgZr2qtlOcGzFSXdY87Zzu1kNLu1bX56gpcYAXULOtBXpqOrpSfj0.HiZCFWno70Gil6dK?pwd=DB-xzE_R-I2bXQuFWQAAIAAAALv_WXgArjnOjwFTb1KRf3hULP-TQ23hfXSdcrgsjYX4ZJaeqpwlTfd__7BPcOcpJjAwMDAwNA"
+  passcode: "YB1*Lf8d"
 materials:
   - id: tw2-01-video
     title: "Video de la sesión 1: de la vitrina al pedido"
