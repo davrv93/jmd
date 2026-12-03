@@ -1,7 +1,7 @@
 ---
 id: mis-01
 title: "Sesión 1 · Rostros que no existen: la red generativa por dentro"
-starts_at: 2026-12-02T21:00:00-05:00
+starts_at: 2026-12-02T22:15:00-05:00
 published: true
 duration: 120
 objectives:
