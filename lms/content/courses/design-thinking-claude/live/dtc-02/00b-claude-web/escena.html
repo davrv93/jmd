@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu Claude del taller · Design Thinking</title>
+<style>
+  :root {
+    --crema: #faf9f5; --tinta: #1f1e1d; --tenue: #6f675d; --linea: #e4ddd2; --naranja: #d97757;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #efe9df; }
+  body {
+    font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta);
+    display: grid; grid-template-rows: auto 1fr; gap: 10px;
+    padding: 14px 16px 74px; /* deja libre la barra de agenda */
+  }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font: 600 clamp(19px, 2vw, 26px)/1.15 var(--serif, Georgia, serif); letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: var(--naranja); }
+  .sub { margin: 3px 0 0; font-size: 13.5px; color: var(--tenue); }
+  .marco {
+    position: relative; min-height: 0; border: 1px solid var(--linea); border-radius: 14px;
+    background: var(--crema); overflow: hidden; box-shadow: 0 18px 50px -30px rgba(36,31,26,.5);
+  }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--crema); }
+  .etiqueta {
+    position: absolute; right: 12px; bottom: 12px; z-index: 2;
+    background: rgba(31,30,29,.82); color: #f7f4ee; border-radius: 999px;
+    padding: 5px 12px; font: 600 11px var(--mono); letter-spacing: .04em; pointer-events: none;
+  }
+  .nota {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+    background: #fdf1ec; border: 1px solid #f0d3c6; color: #8a4a32; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tu <em>Claude</em> del taller: de la idea al MVP</h1>
+      <p class="sub">Pregunta, genera ideas con SCAMPER, elige con criterios y baja a un prototipo. Todo queda en tu chat.</p>
+    </div>
+    <span class="nota">✻ Herramienta académica · réplica no oficial · por dentro DeepSeek</span>
+  </header>
+
+  <div class="marco">
+    <iframe id="marco" title="Claude Web del taller" allow="clipboard-write"></iframe>
+    <span class="etiqueta">claude-web · taller</span>
+  </div>
+
+<script>
+  (function () {
+    // El chat vive en la misma web pública; se carga aquí sin barra lateral para que quepa.
+    var marco = document.getElementById('marco');
+    var tema = new URLSearchParams(location.search).get('tema');
+    marco.src = '/claude-web/?visor=1' + (tema ? '&tema=' + encodeURIComponent(tema) : '');
+  })();
+</script>
+</body>
+</html>
