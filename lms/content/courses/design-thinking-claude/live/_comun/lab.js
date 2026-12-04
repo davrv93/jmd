@@ -178,8 +178,8 @@
       ] },
     { id: "crazy8", mov: "imaginar", fase: "ide", escena: "03-crazy-8", t: "Crazy 8",
       h: "Ocho ideas, ocho minutos, una hoja",
-      d: "Dobla una hoja en ocho. Dibuja una idea por minuto: dibujar obliga a pensar cómo se vería, no solo cómo se llama.",
-      ia: { h: "Dibujar te obliga a imaginar cómo se ve la idea. Ocho minutos sin pantalla.", m: "Nada, a propósito. Esta estación es a mano." },
+      d: "Dobla una hoja en ocho —o usa los ocho recuadros de abajo—. Una idea por minuto: dibujar o escribir obliga a pensar cómo se vería, no solo cómo se llama.",
+      ia: { h: "Dibujar te obliga a imaginar cómo se ve la idea. Ocho minutos, en papel o en los recuadros.", m: "Nada, a propósito: esta estación la haces tú. La pantalla solo guarda tus ocho recuadros." },
       clave: ["idea_rara"],
       b: [
         { k: "reloj", s: 480, t: "8 minutos", d: "Cada minuto, al siguiente recuadro. Monitos y flechas bastan." },
