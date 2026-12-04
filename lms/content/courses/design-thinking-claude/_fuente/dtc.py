@@ -161,10 +161,15 @@ def laboratorio(leccion, sid, titulo, fase_lms, paso, minutos, estacion, *, anex
 
 
 def limpiar(leccion):
+    """Borra las escenas generadas. Respeta las láminas de teoría animada (skill teoria-animada: 01a-…, 03a-…,
+    04a-… en dtc-02), que se escriben a mano y cargan teoria.css: este generador no las conoce."""
     d = LIVE / leccion
     if d.exists():
         for x in d.iterdir():
             if x.is_dir() and not x.name.startswith("_"):
+                html_escena = x / "escena.html"
+                if html_escena.exists() and "teoria.css" in html_escena.read_text(encoding="utf-8"):
+                    continue
                 shutil.rmtree(x)
 
 
@@ -285,7 +290,8 @@ def sesion1():
 def sesion2():
     L, T = "dtc-02", 8
     limpiar(L)
-    lamina(L, 1, T, "00-repaso", "Repaso · tu pregunta", "experiencia", "", 4, ["ide", "pro"],
+    # Minutos (75 en total) con las tres láminas de teoría: 01a (5), 03a (4) y 04a (5).
+    lamina(L, 1, T, "00-repaso", "Repaso · tu pregunta", "experiencia", "", 3, ["ide", "pro"],
            "Hoy, de una pregunta a <em>algo que se toca</em>",
            "Tu pregunta de la sesión 1 es el punto de partida. Si las entrevistas de la semana te enseñaron algo, ajústala en el laboratorio.",
            f'''{camino(["ide", "pro"])}
@@ -296,21 +302,21 @@ def sesion2():
 <p class="nota-profe"><b>Abre tu chat de Claude de la sesión 1.</b> Si no lo tienes, abre la ficha del laboratorio, cópiala para Claude y pégala en un chat nuevo junto con el pedido del coach.</p>''',
            sesion=2, lo_logre=False, fuente="Laboratorio de ideas · Design Thinking con Claude.")
 
-    lamina(L, 2, T, "01-diverger-antes", "Diverger antes de converger", "conceptualizacion", "ver", 8, "ide",
+    lamina(L, 2, T, "01-diverger-antes", "Diverger antes de converger", "conceptualizacion", "ver", 5, "ide",
            "Abre muchas puertas <em>antes</em> de elegir una",
            "En la solución convencional, el jefe da una idea y tú la ejecutas. El Design Thinking agrega dos pasos: generar muchas opciones antes de decidir, y hacerlo con el problema y también con la solución.",
            f'''{revela("r-dos", "Antes del video: ¿cuántas ideas deja, en promedio, una lluvia de ideas en una empresa?",
-        "<p><b>Dos. Solo dos</b>, según Jeremy Utley. El video no cita el estudio. Por eso hoy la meta es cantidad: 15 ideas tuyas antes de juzgar.</p>")}
+        "<p><b>Dos. Solo dos</b>, según Jeremy Utley. El video no cita el estudio; la lámina que sigue sí trae uno, y explica por qué el grupo rinde menos (Diehl y Stroebe, 1987). Por eso hoy la meta es cantidad: 15 ideas tuyas antes de juzgar.</p>")}
 {clip("00:19:04", "00:23:30", "Dos avances sobre la solución convencional", "Diverger antes de converger, y separar «encontrar el problema» de «resolverlo». «Un problema bien planteado está medio resuelto» (John Dewey). El 2×2: ¿trabajas en el problema o en la solución? ¿Abres opciones o decides?")}
 {dxd(["ds"])}
 <p class="calma">Es el mismo doble diamante del Design Council: en la sesión 1 abriste y cerraste el problema; hoy abres la solución y la cierras.</p>''',
            sesion=2, fuente=fuentes(WEBINAR, "Design Council (2005). <i>The Double Diamond</i>."))
 
-    laboratorio(L, "02-lluvia-de-ideas", "Estación 5 · Ideas", "experimentacion", "idear", 14, "ideas")
+    laboratorio(L, "02-lluvia-de-ideas", "Estación 5 · Ideas", "experimentacion", "idear", 12, "ideas")
     laboratorio(L, "03-crazy-8", "Estación 6 · Crazy 8", "experimentacion", "idear", 10, "crazy8")
-    laboratorio(L, "04-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 10, "elegir")
-    laboratorio(L, "05-tu-mvp", "Estación 8 · MVP", "experimentacion", "prototipar", 20, "mvp")
-    laboratorio(L, "06-tu-incognita", "Estación 9 · Incógnita", "conceptualizacion", "aprender", 6, "incognita")
+    laboratorio(L, "04-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 8, "elegir")
+    laboratorio(L, "05-tu-mvp", "Estación 8 · MVP", "experimentacion", "prototipar", 15, "mvp")
+    laboratorio(L, "06-tu-incognita", "Estación 9 · Incógnita", "conceptualizacion", "aprender", 5, "incognita")
     laboratorio(L, "07-cierre", "Cierre · la ficha de tu idea", "reflexion", "", 3, "ficha", anexo=f'''<h2 {H2}>Para el viernes 11 de diciembre</h2>
 {pasos([("Termina tu MVP", "Solo lo necesario para que alguien lo use cinco minutos."),
         ("Consigue dos personas para probarlo", "Del perfil de tu reto. Una puede ser por videollamada.")])}

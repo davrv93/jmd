@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En grupo, las ideas hacen fila (Diehl y Stroebe)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .persona { fill: var(--papel2); stroke: var(--tinta); stroke-width: 2.2; }
+  .cuarto { fill: var(--z-maq); stroke: var(--azul); stroke-width: 2; }
+  .idea { fill: var(--n-act); stroke: rgba(22, 24, 29, .35); stroke-width: .8; }
+  .luz { stroke: rgba(22, 24, 29, .5); stroke-width: 1; }
+  .luz.v { fill: var(--verde); } .luz.r { fill: var(--rojo); }
+  #habla { fill: none; stroke: var(--acento); stroke-width: 3; }
+  .halo { position: absolute; inset: -3px; border: 2px solid var(--n-hot); border-radius: 4px; opacity: 0; pointer-events: none; }
+  .nt .num { font: 700 2.1em/1 var(--serif); }
+
+  #barras { position: absolute; left: 3%; right: 3%; top: 52.5%; display: grid; grid-template-columns: 41% minmax(0, 1fr) 4.2em;
+            gap: .5em .8em; align-items: center; font-size: 1.5cqw; }
+  .b-rot { font: 600 1em/1.15 var(--sans); }
+  .b-rot small { display: block; font: 700 .72em/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
+  .b-pista { height: 1.2em; border-radius: 3px; background: var(--papel2); box-shadow: inset 0 0 0 1px var(--linea); }
+  .b-barra { height: 100%; border-radius: 3px; transform-origin: 0 50%; background: var(--gris); }
+  .b-barra.bloq { background: var(--rojo); } .b-barra.libre { background: var(--verde); }
+  .b-val { font: 700 1.15em/1 var(--mono); text-align: right; }
+  #selloTurno { right: 11%; top: 24%; font-size: 1.25em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Diehl y Stroebe</p>
+    <h1>Cuando se habla por turnos, las ideas <em>hacen fila</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Arriba, a la izquierda, cuatro personas alrededor de una mesa que hablan por turnos; a la derecha, cuatro personas en cuartos separados. Abajo, el experimento 4 de Diehl y Stroebe (1987): el grupo que habla produjo 56 ideas; las personas solas que solo podían hablar cuando nadie más hablaba, entre 38 y 46; las que hablaban sin esperar turno, 103; y las que trabajaron solas, 106.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <text id="rGrupo" class="rot fuerte" x="195" y="22" text-anchor="middle">UN GRUPO QUE HABLA</text>
+        <circle id="mesa" class="trazo" cx="195" cy="140" r="52" style="fill:var(--z-mundo)"/>
+        <g id="pilaGrupo"></g>
+        <circle id="habla" class="solo-anim" cx="195" cy="62" r="26"/>
+        <circle class="persona pg" cx="195" cy="62" r="18"/>
+        <circle class="persona pg" cx="277" cy="140" r="18"/>
+        <circle class="persona pg" cx="195" cy="218" r="18"/>
+        <circle class="persona pg" cx="113" cy="140" r="18"/>
+
+        <g id="ladoSolos">
+          <text id="rSolos" class="rot" x="606" y="22" text-anchor="middle" style="fill:var(--azul)">CUATRO PERSONAS, CADA UNA SOLA</text>
+          <rect class="cuarto" x="440" y="36" width="160" height="96" rx="6"/>
+          <rect class="cuarto" x="612" y="36" width="160" height="96" rx="6"/>
+          <rect class="cuarto" x="440" y="144" width="160" height="96" rx="6"/>
+          <rect class="cuarto" x="612" y="144" width="160" height="96" rx="6"/>
+          <circle class="persona ps" cx="474" cy="84" r="16"/>
+          <circle class="persona ps" cx="646" cy="84" r="16"/>
+          <circle class="persona ps" cx="474" cy="192" r="16"/>
+          <circle class="persona ps" cx="646" cy="192" r="16"/>
+          <g id="pilaSolos"></g>
+          <g id="luces" class="solo-anim"></g>
+        </g>
+      </svg>
+
+      <!-- Paso 1: la promesa de Osborn -->
+      <div class="capa solo-anim" id="cCita">
+        <p class="cita" id="cita" style="left:5%; top:56%; width:84%">«La persona promedio puede pensar el doble de ideas cuando trabaja en grupo que cuando trabaja sola.»<small>Alex Osborn, el creador de la lluvia de ideas (1957)</small></p>
+      </div>
+
+      <!-- Paso 2: el conteo -->
+      <div class="capa solo-anim" id="cConteo">
+        <div class="nt info" id="nGrupo" data-r="-1.2" style="left:7%; top:55%; width:34%"><span class="k">Grupo de 4 · 15 minutos</span><span class="t"><span class="num">56</span> ideas</span></div>
+        <div class="nt cmd" id="nSolos" data-r="1" style="left:57%; top:55%; width:36%"><span class="k">4 personas solas · ideas sumadas</span><span class="t"><span class="num">106</span> ideas</span></div>
+        <p class="pastilla" id="pTaylor" style="left:9%; top:85%; width:82%">Taylor, Berry y Block (1958) lo midieron primero: casi el doble a favor de los solos</p>
+      </div>
+
+      <!-- Paso 3: tres sospechosos -->
+      <div class="capa solo-anim" id="cSosp">
+        <div class="capa" id="w1"><div class="nt ficha p" id="s1" data-r="-1.5" style="left:2%; top:56%; width:29%"><span class="k">Sospechoso 1</span><span class="t">El polizón: «que trabajen los demás»</span><span class="sello" id="poco1">POCO</span></div></div>
+        <div class="capa" id="w2"><div class="nt ficha p" id="s2" data-r="1" style="left:35.5%; top:56%; width:29%"><span class="k">Sospechoso 2</span><span class="t">El miedo: «¿y si suena tonto?»</span><span class="sello" id="poco2">POCO</span></div></div>
+        <div class="nt ficha r" id="s3" data-r="-.8" style="left:69%; top:56%; width:29%"><span class="k">Sospechoso 3</span><span class="t">El turno: esperar para poder hablar</span><span class="halo" id="halo"></span></div>
+      </div>
+
+      <!-- Paso 4: el experimento del semáforo (queda visible sin GSAP) -->
+      <div class="capa" id="cBarras">
+        <div id="barras">
+          <span class="b-rot">El grupo que habla<small>todos en la misma mesa</small></span><span class="b-pista"><span class="b-barra" style="display:block; width:50.6%"></span></span><span class="b-val">56</span>
+          <span class="b-rot">Solos, con semáforo<small>oyendo a los demás</small></span><span class="b-pista"><span class="b-barra bloq" style="display:block; width:34.2%"></span></span><span class="b-val">38</span>
+          <span class="b-rot">Solos, con semáforo<small>sin oír a nadie</small></span><span class="b-pista"><span class="b-barra bloq" style="display:block; width:41.5%"></span></span><span class="b-val">46</span>
+          <span class="b-rot">Solos, sin esperar turno<small>luces a la vista, pero se ignoran</small></span><span class="b-pista"><span class="b-barra libre" style="display:block; width:93.3%"></span></span><span class="b-val">103</span>
+          <span class="b-rot">Solos, sin luces<small>el control</small></span><span class="b-pista"><span class="b-barra libre" style="display:block; width:96.4%"></span></span><span class="b-val">106</span>
+          <span class="sello solo-anim" id="selloTurno">EL TURNO</span>
+        </div>
+        <p class="pastilla solo-anim" id="p96" style="left:9%; top:86%; width:82%">Hablar o no por turno explicó el 96 % de la varianza entre condiciones</p>
+      </div>
+
+      <!-- Paso 5: la salida -->
+      <div class="capa solo-anim" id="cSalida">
+        <div class="nt info" id="f1" data-r="-1.2" style="left:2%; top:56%; width:30%"><span class="k">Brainwriting</span><span class="t">Se pasan notas escritas: nadie espera turno</span></div>
+        <div class="nt act" id="f2" data-r="1" style="left:35%; top:56%; width:30%"><span class="k">Crazy 8 · «solos, juntos»</span><span class="t">8 ideas en 8 minutos, en silencio</span></div>
+        <div class="nt ev" id="f3" data-r="-.8" style="left:68%; top:56%; width:30%"><span class="k">Hoy, en el laboratorio</span><span class="t">5 min solo → Claude → Crazy 8 → muro</span></div>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>La promesa: el doble en grupo</b><p>Alex Osborn, el publicista que bautizó la lluvia de ideas, prometió en 1957 que en grupo una persona produce el doble de ideas que sola. Sonaba lógico: unos inspiran a otros. Pero nadie lo había medido.</p></li>
+        <li><b>Cuatro solos contra cuatro juntos</b><p>En 1958, Taylor, Berry y Block sumaron las ideas de cuatro personas que trabajaron solas, sin contar las repetidas. Superaron casi al doble a cuatro personas reunidas. Diehl y Stroebe lo repitieron en Tubinga: 56 contra 106 ideas en 15 minutos.</p><p class="aparte">Cifras del experimento 4 de Diehl y Stroebe (1987): 60 estudiantes en grupos de 4 y un tema, «¿Cómo reducir el desempleo en Alemania?».</p></li>
+        <li><b>Tres sospechosos</b><p>¿Por qué rinde menos el grupo? Diehl y Stroebe probaron tres explicaciones: el polizón que deja trabajar a otros, el miedo a que lo juzguen y el turno: esperar a que el otro termine para hablar. En sus tres primeros experimentos, las dos primeras explicaron poco.</p></li>
+        <li><b>El semáforo</b><p>Pusieron a cada persona sola en un cuarto, con cuatro luces: solo podía hablar si nadie más hablaba. Sin mesa y sin miradas, solo el turno. Rindieron entre 38 y 46 ideas, menos que el grupo. Con las mismas luces pero sin esperar: 103.</p><p class="aparte">Hablar o no por turno explicó el 96 % de la varianza entre condiciones. Un metaanálisis (Mullen, Johnson y Salas, 1991) da más peso al miedo al juicio: que el grupo rinde menos es firme; el peso de cada causa aún se discute.</p></li>
+        <li><b>Escribe en vez de esperar</b><p>La salida no es idear siempre a solas: es quitar el turno. Grupos que se pasaban notas escritas superaron a los que trabajaban solos (Paulus y Yang, 2000). Por eso hoy: cinco minutos solo, luego Claude y luego Crazy 8 en silencio.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Diehl, M. y Stroebe, W. (1987). Productivity loss in brainstorming groups: Toward the solution of a riddle. <i>Journal of Personality and Social Psychology</i>, 53(3), 497–509 · Osborn, A. F. (1957). <i>Applied Imagination</i>, p. 229 (citado por Diehl y Stroebe) · Taylor, D. W., Berry, P. C. y Block, C. H. (1958). <i>Administrative Science Quarterly</i>, 3(1), 23–47 · Mullen, B., Johnson, C. y Salas, E. (1991). <i>Basic and Applied Social Psychology</i>, 12(1), 3–23 · Paulus, P. B. y Yang, H.-C. (2000). Idea generation in groups. <i>Organizational Behavior and Human Decision Processes</i>, 82(1), 76–87 · Knapp, J., Zeratsky, J. y Kowitz, B. (2016). <i>Sprint</i>. Simon &amp; Schuster.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, $$ = TEO.$$, NS = "http://www.w3.org/2000/svg";
+  var pg = $$(".pg"), ps = $$(".ps"), cuartos = $$(".cuarto");
+  var grupo = [], solos = [[], [], [], []], escritas = [], luces = [], pulso = null;
+  var BASE = [[474, 84], [646, 84], [474, 192], [646, 192]];   // persona de cada cuarto
+  var SILLA = [[195, 62], [277, 140], [195, 218], [113, 140]];  // personas de la mesa
+
+  function cuadro(padre, x, y) {
+    var r = document.createElementNS(NS, "rect");
+    r.setAttribute("class", "idea"); r.setAttribute("x", x - 7); r.setAttribute("y", y - 7);
+    r.setAttribute("width", 14); r.setAttribute("height", 14); r.setAttribute("rx", 2);
+    padre.appendChild(r); return r;
+  }
+  function sello(tl, sel, pos) {
+    return tl.fromTo(sel, { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, pos);
+  }
+
+  TEO.escena([
+    function (tl) { // 1. la promesa
+      TEO.trazar(tl, "#mesa", { duration: 1 });
+      tl.from(pg, { scale: 0, transformOrigin: "50% 50%", duration: .45, stagger: .1, ease: "back.out(2)" }, "-=.4");
+      tl.from("#rGrupo", { autoAlpha: 0, y: 8 }, "-=.3");
+      tl.from(TEO.palabras($("#cita")), { autoAlpha: 0, y: 10, duration: .4, stagger: .06 }, "-=.1");
+      tl.from("#cita small", { autoAlpha: 0, duration: .4 });
+    },
+    function (tl) { // 2. cuatro solos contra cuatro juntos
+      tl.to("#cCita", { autoAlpha: 0, duration: .4 });
+      TEO.trazar(tl, cuartos, { duration: .8, stagger: .12 }, "<");
+      tl.from(ps, { scale: 0, transformOrigin: "50% 50%", duration: .4, stagger: .08, ease: "back.out(2)" }, "-=.3");
+      tl.from("#rSolos", { autoAlpha: 0, y: 8 }, "-=.3");
+      // en la mesa habla uno a la vez: el halo salta de silla en silla y cae una idea por turno
+      var t0 = tl.duration();
+      grupo.forEach(function (q, i) {
+        var s = SILLA[i % 4], at = t0 + i * .4;
+        tl.set("#habla", { attr: { cx: s[0], cy: s[1] } }, at);
+        tl.fromTo("#habla", { autoAlpha: 0 }, { autoAlpha: 1, duration: .15 }, at);
+        tl.fromTo(q, { autoAlpha: 0, x: s[0] - 195 - (q._x - 195), y: s[1] - 140 - (q._y - 140) },
+          { autoAlpha: 1, x: 0, y: 0, duration: .4, ease: "power2.out" }, at + .1);
+      });
+      tl.to("#habla", { autoAlpha: 0, duration: .2 });
+      // en los cuartos, los cuatro producen a la vez
+      [0, 1, 2, 3].forEach(function (c) {
+        tl.fromTo(solos[c], { autoAlpha: 0, scale: .2, transformOrigin: "50% 50%" },
+          { autoAlpha: 1, scale: 1, duration: .25, stagger: .5, ease: "back.out(2)" }, t0 + c * .06);
+      });
+      TEO.pegar(tl, ["#nGrupo", "#nSolos"], "+=.1");
+      tl.from("#pTaylor", { autoAlpha: 0, y: 8, duration: .4 });
+    },
+    function (tl) { // 3. tres sospechosos
+      tl.to("#cConteo", { autoAlpha: 0, duration: .4 });
+      TEO.pegar(tl, ["#s1", "#s2", "#s3"], "-=.1");
+      sello(tl, "#poco1", "+=.5");
+      tl.to("#w1", { opacity: .45, duration: .4 }, "<+.2");
+      sello(tl, "#poco2", "+=.2");
+      tl.to("#w2", { opacity: .45, duration: .4 }, "<+.2");
+    },
+    function (tl) { // 4. el semáforo
+      tl.to("#cSosp", { autoAlpha: 0, duration: .4 });
+      tl.fromTo(luces, { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: .25, stagger: .03, ease: "back.out(2)" }, "<+.1");
+      // con turno, cada cuarto se queda con pocas ideas
+      // con turno, las cuatro personas solas bajan a ≈ 42 ideas: 6 cuadros de 16
+      [2, 1, 2, 1].forEach(function (queda, c) { tl.to(solos[c].slice(queda), { opacity: .12, duration: .5, stagger: .05 }, c ? "<" : "+=.1"); });
+      tl.fromTo("#cBarras", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      tl.from(".b-rot", { autoAlpha: 0, x: -10, duration: .35, stagger: .12 }, "<");
+      tl.from(".b-barra", { scaleX: 0, duration: .9, stagger: .18, ease: "power2.out" }, "<+.2");
+      tl.from(".b-val", { autoAlpha: 0, duration: .3, stagger: .18 }, "<+.5");
+      sello(tl, "#selloTurno", "+=.2");
+      tl.from("#p96", { autoAlpha: 0, y: 8, duration: .4 }, "+=.1");
+    },
+    function (tl) { // 5. escribir en vez de esperar
+      tl.to("#cBarras", { autoAlpha: 0, duration: .4 });
+      tl.to("#ladoSolos", { opacity: .3, duration: .5 }, "<");
+      tl.to(grupo, { autoAlpha: 0, duration: .3 }, "<");
+      // en la mesa, los cuatro escriben a la vez: ya nadie espera
+      [0, 1, 2].forEach(function (k) {
+        tl.fromTo([escritas[k], escritas[3 + k], escritas[6 + k], escritas[9 + k]], { autoAlpha: 0, scale: .2, transformOrigin: "50% 50%" },
+          { autoAlpha: 1, scale: 1, duration: .3, ease: "back.out(2)" }, k ? "+=.12" : "+=.1");
+      });
+      TEO.pegar(tl, ["#f1", "#f2", "#f3"], "-=.4");
+    }
+  ], {
+    preparar: function () {
+      // ideas del grupo: una por turno, en una pila al centro de la mesa
+      // escala: un cuadro ≈ 7 ideas (grupo 56 → 8 cuadros; cuatro solos 106 → 16 cuadros)
+      for (var i = 0; i < 8; i++) {
+        var x = 164 + (i % 4) * 21, y = 129 + Math.floor(i / 4) * 22, q = cuadro($("#pilaGrupo"), x, y);
+        q._x = x; q._y = y; grupo.push(q);
+      }
+      // ideas de cada persona sola: una fila que crece a su derecha
+      BASE.forEach(function (b, c) {
+        for (var k = 0; k < 4; k++) solos[c].push(cuadro($("#pilaSolos"), b[0] + 36 + k * 22, b[1]));
+      });
+      // en la mesa, cada persona escribe tres ideas a su lado
+      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d, i) {
+        var s = SILLA[i];
+        for (var k = 0; k < 3; k++) {
+          var off = (k - 1) * 20, x = s[0] + (d[0] ? d[0] * 34 : off), y = s[1] + (d[1] ? d[1] * 34 : off);
+          if (d[1] === -1) y = s[1] + 34;          // la de arriba escribe hacia la mesa
+          if (d[1] === 1) y = s[1] - 34;           // la de abajo, también
+          if (d[0] === 1) x = s[0] - 34;           // y las de los lados
+          if (d[0] === -1) x = s[0] + 34;
+          escritas.push(cuadro($("#pilaGrupo"), x, y));
+        }
+      });
+      // el semáforo de Diehl y Stroebe: una luz verde (yo) y tres rojas (los demás)
+      BASE.forEach(function (b) {
+        for (var j = 0; j < 4; j++) {
+          var l = document.createElementNS(NS, "circle");
+          l.setAttribute("class", "luz " + (j ? "r" : "v"));
+          l.setAttribute("cx", b[0] - 22 + j * 14 + 92); l.setAttribute("cy", b[1] - 36); l.setAttribute("r", 5);
+          $("#luces").appendChild(l); luces.push(l);
+        }
+      });
+      gsap.set("#habla", { autoAlpha: 0 });
+      gsap.set(escritas, { autoAlpha: 0 });
+      gsap.set(["#poco1", "#poco2", "#selloTurno"], { autoAlpha: 0 });
+      gsap.set("#cBarras", { autoAlpha: 0 });
+      pulso = gsap.fromTo("#halo", { scale: 1, autoAlpha: .9 }, { scale: 1.2, autoAlpha: 0, duration: 1.1, repeat: -1, ease: "power1.out", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 2 && !TEO.quieto) pulso.play(0);
+      else { pulso.pause(); gsap.set("#halo", { autoAlpha: 0 }); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

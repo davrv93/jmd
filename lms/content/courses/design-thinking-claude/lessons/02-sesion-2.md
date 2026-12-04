@@ -5,13 +5,13 @@ starts_at: 2026-12-04T15:00:00-05:00
 published: true
 objectives:
   - id: dtc-02-o1
-    title: Generar muchas ideas antes de juzgar (lluvia de ideas, SCAMPER con Claude y Crazy 8)
+    title: Generar muchas ideas antes de juzgar sin hacer fila para hablar (primero a solas, SCAMPER con Claude y Crazy 8)
   - id: dtc-02-o2
-    title: Elegir con varios criterios a la vez, no con uno solo
+    title: Elegir con un voto por criterio, para que lo original no pierda sin que lo notes
   - id: dtc-02-o3
-    title: Construir un MVP de baja fidelidad en 15 minutos (maqueta, servicio actuado, pantalla o mago de Oz)
+    title: Construir un MVP de baja fidelidad en 15 minutos (maqueta, conserje, pantalla o mago de Oz)
   - id: dtc-02-o4
-    title: Nombrar el supuesto más riesgoso y cómo se va a medir
+    title: Ubicar tus supuestos por importancia y evidencia, y medir el que hunde la idea
 materials:
   - id: dtc-02-v4
     title: "Video · Diverger antes de converger (43 s)"
@@ -26,7 +26,7 @@ cycle:
     title: Ver los clips sobre diverger y converger
     tool: zoom
     phase: experiencia
-    description: El profe proyecta clips del webinar de la d.school (Klebahn y Utley, 2021) sobre el 2×2 problema/solución.
+    description: El profe proyecta clips del webinar de la d.school (Klebahn y Utley, 2021) sobre el 2×2 problema/solución, y tres láminas de teoría animada antes de idear, elegir y prototipar.
     check: Sabes en qué cuadro del 2×2 estás hoy
   - id: idear
     title: Idear primero tú y después con Claude
@@ -50,7 +50,7 @@ cycle:
     title: Nombrar tu gran incógnita
     tool: lms
     phase: conceptualizacion
-    description: El supuesto más riesgoso y cómo sabrás si se cumple, midiendo lo que la persona hace.
+    description: Claude arma contigo un mapa de supuestos (importancia y evidencia); eliges el de arriba a la derecha y cómo sabrás si se cumple, midiendo lo que la persona hace.
     check: Tu supuesto y tu medida están en la bitácora
 ---
 ## Sesión 2 · Idear y prototipar: tu primer MVP
@@ -61,3 +61,9 @@ cycle:
 - Elegir: qué idea pruebas primero y por qué.
 - Prototipar: un MVP de bajo costo. Puede ser una maqueta de papel, un servicio simulado, un guion o una app sencilla.
 - Preparar la prueba: qué quieres aprender con tu MVP.
+
+**Teoría de hoy, en tres láminas animadas:**
+
+1. *Cuando se habla por turnos, las ideas hacen fila.* El experimento del semáforo de Diehl y Stroebe (1987): por qué un grupo que habla produce cerca de la mitad de ideas que las mismas personas a solas, y cómo lo evitan el brainwriting y el Crazy 8.
+2. *Al elegir, lo original pierde sin que lo notes.* Rietzschel, Nijstad y Stroebe (2006, 2010): más ideas no aseguran elegir mejor; elegimos lo factible a costa de lo original. Por eso se vota un criterio a la vez.
+3. *Prueba primero lo que, si falla, hunde tu idea.* El mapa de supuestos (Bland y Osterwalder, 2019) y el «mago de Oz» de IBM (Gould, Conti y Hovanyecz, 1983): una mecanógrafa escondida simuló una máquina de dictado que aún no existía.
