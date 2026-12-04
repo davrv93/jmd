@@ -12,6 +12,9 @@ objectives:
     title: Construir un MVP de baja fidelidad en 15 minutos (maqueta, conserje, pantalla o mago de Oz)
   - id: dtc-02-o4
     title: Ubicar tus supuestos por importancia y evidencia, y medir el que hunde la idea
+recording:
+  url: "https://us06web.zoom.us/rec/share/5ykpD8GtiXfQmbG9i9fHSXM8mD-GNp53q937JNnA8F9zLAcgxQtGqsgiDn2zwnb5.m4thCgTKhsofhn_u?pwd=DIdAoYChsfEnnLRqtgAAIAAAAHfbPWNecZXIytkJGdHGkko5slrJkQofRYqrXnVhvLj8fTdmiVZ5P7NSN70X2cuRszAwMDAwNA"
+  passcode: "HT?06!$P"
 materials:
   - id: dtc-02-v4
     title: "Video · Diverger antes de converger (43 s)"
