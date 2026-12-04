@@ -13,6 +13,7 @@ materials:
   - {id: cli-01-repo, title: "botica-fefo.zip · repositorio de práctica (Node 18+, sin dependencias)", kind: zip, file: materials/cli-01-botica-fefo.zip, objective_ids: [cli-01-o3, cli-01-o4, cli-01-o5]}
   - {id: cli-01-referencia, title: "botica-fefo-referencia.zip · el mismo repositorio con la configuración de la demo", kind: zip, file: materials/cli-01-botica-fefo-referencia.zip, objective_ids: [cli-01-o1, cli-01-o2]}
   - {id: cli-01-docs, title: "Documentación oficial de Claude Code", kind: link, url: "https://code.claude.com/docs"}
+  - {id: cli-01-sim, title: "Simulador de Claude CLI · permisos, hooks, skills, subagentes y MCP (sin instalar nada)", kind: link, url: "https://jmd-learn.online/claude-sim/"}
 cycle:
   - id: contexto
     title: Contexto y equipo listo
