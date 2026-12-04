@@ -13,12 +13,13 @@ import { LiveMuro } from "~/components/live-muro";
 import { OpinionClase } from "~/components/opiniones";
 
 // Pestañas del panel de trabajo (a la derecha o abajo de la escena, como el panel de un editor).
-type Pestana = "terminal" | "visor" | "agente" | "skills";
+type Pestana = "terminal" | "visor" | "agente" | "skills" | "claude";
 const PESTANAS: readonly (readonly [Pestana, string, string, string])[] = [
   ["terminal", "Terminal", "Terminal", "terminal"],
   ["visor", "Visor", "Visor", "eye"],
   ["agente", "DeepSeek Harness", "DeepSeek", "sparkles"],
   ["skills", "Mis skills", "Skills", "wand"],
+  ["claude", "Claude del taller", "Claude", "chat"],
 ];
 const esPestana = (x: unknown): x is Pestana => PESTANAS.some(([id]) => id === x);
 
@@ -31,6 +32,7 @@ const ACTIVIDAD: readonly (readonly [Actividad, string, string, string])[] = [
   ["visor", "Visor", "Visor", "eye"],
   ["agente", "DeepSeek Harness", "DeepSeek", "sparkles"],
   ["skills", "Mis skills", "Skills", "wand"],
+  ["claude", "Claude del taller", "Claude", "chat"],
   ["ayuda", "Ayuda de la escena", "Ayuda", "help"],
 ];
 
@@ -1043,6 +1045,16 @@ export const LiveAlumno = component$(
             </div>
             <div id="lv-tp-terminal" role="tabpanel" aria-labelledby="lv-tab-terminal" class="lv-tp lv-tp-terminal" hidden={panel.value !== "terminal"}>
               {termAbierta.value && <Terminal />}
+            </div>
+            <div id="lv-tp-claude" role="tabpanel" aria-labelledby="lv-tab-claude" class="lv-tp lv-tp-claude" hidden={panel.value !== "claude"}>
+              {panel.value === "claude" && (
+                <iframe
+                  src="/claude-web/?visor=1"
+                  title="Claude del taller"
+                  class="lv-claude"
+                  allow="clipboard-write"
+                />
+              )}
             </div>
             <div id="lv-tp-visor" role="tabpanel" aria-labelledby="lv-tab-visor" class="lv-tp lv-tp-visor" hidden={panel.value !== "visor"}>
               {panel.value === "visor" && session.me && !flot.on && <LiveVisor lesson={props.lesson} escena={efectiva} sub={session.me.id} ruta={rutaVisor} proy={proyVisor} />}
