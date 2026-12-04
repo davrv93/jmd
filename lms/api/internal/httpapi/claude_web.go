@@ -99,6 +99,15 @@ func (s *Server) claudeWebChat(w http.ResponseWriter, r *http.Request, p *Princi
 		return
 	}
 	grupo := s.IA.GrupoCon(p.Cohorts)
+	if grupo == "" && p.Staff() {
+		// El instructor puede probar el chat sin pertenecer al cohorte de la clase.
+		for _, g := range s.IA.gruposOrdenados() {
+			if g != "" {
+				grupo = g
+				break
+			}
+		}
+	}
 	if grupo == "" {
 		writeErr(w, 403, "sin_grupo", "Tu grupo no tiene la clave de la clase. Pídesela al instructor.")
 		return
