@@ -48,6 +48,7 @@ MANUALES = {
     "2026-11-23 22:17": "as-01",   # 29-11-2026: dudosa con oq2-01; la transcripción habla de sentimiento, opiniones y encuestas, nada de Qwen
     "2026-12-01 19:29": "tw2-01",  # confirmada por el usuario: Tienda web G2, no DeepSeek Harness (dh-03)
     "2026-12-01 21:07": "h3u-01",  # H3 UltraLite, sesión 1
+    "2026-12-02 21:07": "h3u-02",  # confirmada por el usuario (04-12-2026): H3 UltraLite, sesión 2
 }
 
 
