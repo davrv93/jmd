@@ -280,21 +280,8 @@
   var POR_ID = {}; EST.forEach(function (e, n) { e.n = n + 1; POR_ID[e.id] = e; });
   
 // Dibujo del carrito de supermercado (caso IDEO, 1999). Línea simple, sin dependencias.
-var DIBUJO_CARRITO = '<svg class="caso-svg" viewBox="0 0 240 165" role="img" aria-label="Carrito de supermercado dibujado a mano">' +
-  '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M14 26h26l6 22"/>' +
-  '<path d="M40 48h150l-22 62H67z" fill="var(--s2, #f4f0e6)"/>' +
-  '<path d="M67 110v10"/><path d="M190 48l10-10"/>' +
-  '<path d="M96 48V30"/><path d="M96 30h16v18"/>' +
-  '<path d="M139 48V26a10 10 0 0 1 20 0v22"/>' +
-  '<circle cx="86" cy="140" r="11"/><circle cx="172" cy="140" r="11"/>' +
-  '<circle cx="86" cy="140" r="3" fill="currentColor"/><circle cx="172" cy="140" r="3" fill="currentColor"/>' +
-  '<path d="M112 88h40"/><path d="M112 100h24"/>' +
-  '</g>' +
-  '<g fill="currentColor" opacity=".9">' +
-  '<circle cx="120" cy="40" r="9"/>' +
-  '<path d="M120 31c1-6 6-9 11-9-1 6-5 9-11 9z"/>' +
-  '</g></svg>';
+var FOTO_CARRITO = '<img class="caso-foto" src="../../comun/carrito-ideo.webp" width="1000" height="563" ' +
+  'alt="Dos carritos de supermercado rojos, aparcados junto a una baranda" loading="lazy">';
 
 var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cybex: "Mi apuesta" };
   EST.forEach(function (e) { e.b.forEach(function (b) { if (b.id && b.t && b.k !== "claude") ROTULO[b.id] = b.t; (b.campos || []).forEach(function (c) { ROTULO[c.id] = c.t; }); }); });
@@ -989,7 +976,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
         e.ia.ev ? h("p", { class: "ev", text: "Evidencia: " + e.ia.ev }) : null]));
       if (e.caso) {
         var cuerpoCaso = [];
-        if (e.caso.carrito) cuerpoCaso.push(h("div", { class: "caso-dibujo", html: DIBUJO_CARRITO }));
+        if (e.caso.carrito) cuerpoCaso.push(h("div", { class: "caso-dibujo", html: FOTO_CARRITO }));
         cuerpoCaso.push(h("p", { class: "caso-x", text: e.caso.x }));
         if (e.caso.f) cuerpoCaso.push(h("p", { class: "caso-f", text: "Fuente: " + e.caso.f }));
         kids.push(h("details", { class: "consejos caso", open: e.caso.carrito ? true : null }, [h("summary", { text: e.caso.t })].concat(cuerpoCaso)));
