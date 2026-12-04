@@ -163,7 +163,7 @@
       ia: { h: "Ir primero tú. Las ideas de la IA se parecen entre sí, y verlas antes de pensar puede fijarte en ellas: menos ideas, menos variadas.",
         m: "Volumen y variedad. En un estudio de Wharton, la IA generativa (GPT-4) dio ideas más rápido y más barato que estudiantes de MBA, con mayor intención de compra promedio, y la mayoría de las mejores fueron suyas.",
         ev: "Girotra, Meincke, Terwiesch y Ulrich (2023), «Ideas are dimes a dozen», Wharton · Doshi y Hauser (2024), Science Advances 10(28) · Wadinambiarachchi et al. (2024), CHI." },
-      caso: { t: "Caso · El carrito de IDEO (1999)", x: "Nightline, de ABC, le dio a IDEO cinco días para rediseñar el carrito de supermercado. Un equipo de ingeniería, psicología, lingüística y biología observó tiendas, hizo lluvias de ideas, construyó prototipos y los probó con compradores y empleados.",
+      caso: { t: "Caso · El carrito de IDEO (1999)", carrito: true, x: "Nightline, de ABC, le dio a IDEO cinco días para rediseñar el carrito de supermercado. Un equipo de ingeniería, psicología, lingüística y biología observó tiendas, hizo lluvias de ideas, construyó prototipos y los probó con compradores y empleados.",
         f: "IDEO (2000), «Reimagining the Shopping Cart»; Kelley, T. (2001), The Art of Innovation." },
       clave: ["ideas"],
       b: [
@@ -278,7 +278,25 @@
       ] }
   ];
   var POR_ID = {}; EST.forEach(function (e, n) { e.n = n + 1; POR_ID[e.id] = e; });
-  var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cybex: "Mi apuesta" };
+  
+// Dibujo del carrito de supermercado (caso IDEO, 1999). Línea simple, sin dependencias.
+var DIBUJO_CARRITO = '<svg class="caso-svg" viewBox="0 0 240 165" role="img" aria-label="Carrito de supermercado dibujado a mano">' +
+  '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M14 26h26l6 22"/>' +
+  '<path d="M40 48h150l-22 62H67z" fill="var(--s2, #f4f0e6)"/>' +
+  '<path d="M67 110v10"/><path d="M190 48l10-10"/>' +
+  '<path d="M96 48V30"/><path d="M96 30h16v18"/>' +
+  '<path d="M139 48V26a10 10 0 0 1 20 0v22"/>' +
+  '<circle cx="86" cy="140" r="11"/><circle cx="172" cy="140" r="11"/>' +
+  '<circle cx="86" cy="140" r="3" fill="currentColor"/><circle cx="172" cy="140" r="3" fill="currentColor"/>' +
+  '<path d="M112 88h40"/><path d="M112 100h24"/>' +
+  '</g>' +
+  '<g fill="currentColor" opacity=".9">' +
+  '<circle cx="120" cy="40" r="9"/>' +
+  '<path d="M120 31c1-6 6-9 11-9-1 6-5 9-11 9z"/>' +
+  '</g></svg>';
+
+var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cybex: "Mi apuesta" };
   EST.forEach(function (e) { e.b.forEach(function (b) { if (b.id && b.t && b.k !== "claude") ROTULO[b.id] = b.t; (b.campos || []).forEach(function (c) { ROTULO[c.id] = c.t; }); }); });
   EST.forEach(function (e) { ROTULO["claude_" + e.id] = "Lo que respondió Claude · " + e.t; });
   ROTULO.ideas = "Mis ideas (en el tablero)"; ROTULO.ideas_claude = "Las ideas de Claude";
@@ -969,7 +987,13 @@
         h("div", { class: "humano" }, [h("p", { class: "ia-t", text: "Sigue siendo tuyo" }), h("p", { text: e.ia.h })]),
         h("div", { class: "mejora" }, [h("p", { class: "ia-t", text: "Claude mejora aquí" }), h("p", { text: e.ia.m })]),
         e.ia.ev ? h("p", { class: "ev", text: "Evidencia: " + e.ia.ev }) : null]));
-      if (e.caso) kids.push(h("details", { class: "consejos caso" }, [h("summary", { text: e.caso.t }), h("p", { class: "caso-x", text: e.caso.x }), h("p", { class: "caso-f", text: "Fuente: " + e.caso.f })]));
+      if (e.caso) {
+        var cuerpoCaso = [];
+        if (e.caso.carrito) cuerpoCaso.push(h("div", { class: "caso-dibujo", html: DIBUJO_CARRITO }));
+        cuerpoCaso.push(h("p", { class: "caso-x", text: e.caso.x }));
+        if (e.caso.f) cuerpoCaso.push(h("p", { class: "caso-f", text: "Fuente: " + e.caso.f }));
+        kids.push(h("details", { class: "consejos caso", open: e.caso.carrito ? true : null }, [h("summary", { text: e.caso.t })].concat(cuerpoCaso)));
+      }
       e.b.forEach(function (b) { var x = bloque(b, e); if (x) kids.push(x); });
       var prev = EST[e.n - 2], next = EST[e.n];
       var alFicha = !next || (next.mov !== e.mov && !alcanzado(next.mov));
