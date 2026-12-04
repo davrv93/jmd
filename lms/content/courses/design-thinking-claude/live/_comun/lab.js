@@ -183,6 +183,7 @@
       clave: ["idea_rara"],
       b: [
         { k: "reloj", s: 480, t: "8 minutos", d: "Cada minuto, al siguiente recuadro. Monitos y flechas bastan." },
+        { k: "crazy8", t: "Tus ocho recuadros", d: "Toca uno para traer una idea de tu tablero o escribirla aquí mismo." },
         { k: "consejos", t: "Cómo se hace", abierto: true, items: [
           ["Dobla la hoja tres veces", "Quedan 8 recuadros."],
           ["Una idea por recuadro", "De tu lista o nueva. Una variante también vale."],
@@ -854,6 +855,103 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
 
   // ================================================================ el laboratorio
   var pedidoN = 0;
+
+  // ================================================================ Crazy 8 en pantalla
+  // Ocho recuadros, no una hoja doblada: cada uno se llena con una idea del tablero o escribiéndola.
+  // Vive en S.crazy8 (ocho textos). El recuadro que toca se marca solo, como el «cada minuto, al siguiente».
+  function crazy8() {
+    if (!Array.isArray(S.crazy8)) S.crazy8 = [];
+    while (S.crazy8.length < 8) S.crazy8.push("");
+    return S.crazy8;
+  }
+
+  function bloqueCrazy8(b, e) {
+    var caja = h("section", { class: "c8", "aria-label": b.t });
+    var cab = h("div", { class: "c8-cab" }, [
+      h("div", null, [h("h2", { class: "h3", text: b.t }), h("p", { class: "quieto", text: b.d })]),
+      h("span", { class: "c8-cuenta", "aria-live": "polite" })]);
+    var rejilla = h("div", { class: "c8-rejilla", role: "list" });
+    var panel = h("div", { class: "c8-panel", hidden: true });
+    caja.append(cab, rejilla, panel);
+
+    function abiertas() { return crazy8().filter(function (x) { return x.trim(); }).length; }
+
+    function pinta() {
+      var tb = crazy8();
+      var siguiente = tb.findIndex(function (x) { return !x.trim(); });
+      rejilla.textContent = "";
+      tb.forEach(function (texto, i) {
+        var vacio = !texto.trim();
+        var celda = h("button", {
+          type: "button", class: "c8-celda" + (vacio ? " vacia" : " llena") + (i === siguiente ? " toca" : ""),
+          role: "listitem", "aria-label": "Recuadro " + (i + 1) + (vacio ? ", vacío" : ": " + texto),
+          onclick: function () { abre(i); },
+        }, [
+          h("span", { class: "c8-n", text: String(i + 1) }),
+          vacio ? h("span", { class: "c8-mas", text: "+" }) : h("span", { class: "c8-t", text: texto }),
+          vacio ? null : h("span", { class: "c8-ok", text: "✓", "aria-hidden": "true" }),
+        ]);
+        rejilla.appendChild(celda);
+      });
+      cab.querySelector(".c8-cuenta").textContent = abiertas() + " de 8";
+      caja.classList.toggle("completo", abiertas() === 8);
+    }
+
+    function abre(i) {
+      panel.hidden = false;
+      panel.textContent = "";
+      var tb = crazy8();
+      var usadas = tb.filter(function (x) { return x.trim(); });
+      var delTablero = tablero().filter(function (n) {
+        return n.t && usadas.indexOf(n.t) < 0;
+      }).slice(0, 8);
+
+      var entrada = h("input", { type: "text", maxlength: 120, placeholder: "Escribe la idea del recuadro " + (i + 1), "aria-label": "Idea nueva para el recuadro " + (i + 1) });
+      entrada.value = tb[i] || "";
+
+      function pone(texto) {
+        var limpio = String(texto || "").trim().slice(0, 120);
+        S.crazy8 = crazy8();
+        S.crazy8[i] = limpio;
+        guardar(); alCambiar(); pinta();
+        panel.hidden = true;
+        avisar(limpio ? "Recuadro " + (i + 1) + " listo." : "Recuadro " + (i + 1) + " vacío.");
+        var sig = crazy8().findIndex(function (x) { return !x.trim(); });
+        if (sig >= 0 && limpio) { var el = rejilla.children[sig]; if (el) el.focus(); }
+      }
+
+      panel.append(h("div", { class: "c8-panel-cab" }, [
+        h("b", { text: "Recuadro " + (i + 1) }),
+        h("button", { type: "button", class: "enlace", text: "Cerrar", onclick: function () { panel.hidden = true; } })]));
+
+      if (delTablero.length) {
+        panel.append(h("p", { class: "c8-panel-t", text: "De tu tablero" }));
+        var lista = h("div", { class: "c8-opciones" });
+        delTablero.forEach(function (n) {
+          lista.appendChild(h("button", { type: "button", class: "c8-opcion", onclick: function () { pone(n.t); } }, [
+            h("span", { class: "c8-op-de", text: n.de === "claude" ? "Claude" : "Tú" }),
+            h("span", { text: n.t })]));
+        });
+        panel.appendChild(lista);
+      } else {
+        panel.append(h("p", { class: "quieto", text: "Tu tablero está vacío (o ya usaste todas). Escribe abajo." }));
+      }
+
+      panel.append(h("p", { class: "c8-panel-t", text: "O escríbela" }));
+      var fila = h("div", { class: "c8-fila" }, [entrada,
+        h("button", { type: "button", class: "boton", text: "Guardar", onclick: function () { pone(entrada.value); } })]);
+      if ((tb[i] || "").trim()) {
+        fila.appendChild(h("button", { type: "button", class: "boton texto", text: "Vaciar", onclick: function () { pone(""); } }));
+      }
+      entrada.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); pone(entrada.value); } });
+      panel.appendChild(fila);
+      setTimeout(function () { entrada.focus(); }, 20);
+    }
+
+    pinta();
+    return caja;
+  }
+
   function bloque(b, e) {
     var ctrl;
     switch (b.k) {
@@ -884,6 +982,8 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
           h("div", null, [h("h2", { class: "h3", text: b.t }), h("p", { class: "quieto", text: b.d })]),
           h("div", { class: "reloj", role: "timer", "aria-live": "off", text: "0:00" }),
           h("div", { class: "fila" }, [h("button", { type: "button", class: "boton", "data-reloj-ir": true, text: "Empezar" }), h("button", { type: "button", class: "boton texto", "data-reloj-cero": true, text: "Reiniciar" })])]);
+      case "crazy8":
+        return bloqueCrazy8(b, e);
       case "mapa":
         return h("div", { class: "cuadrantes" }, b.campos.map(function (c) {
           return h("div", { class: "campo cuadrante" }, [h("label", { for: "c-" + c.id, text: c.t }), c.q ? h("p", { class: "cuadrante-q", id: "q-" + c.id, text: c.q }) : null,
