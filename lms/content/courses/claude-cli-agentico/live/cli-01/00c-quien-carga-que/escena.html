@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 3 · Quién carga qué, y cuándo · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .celda { fill: none; stroke: var(--linea); stroke-width: 1.4; }
+  #zSiempre { fill: var(--z-mundo); }
+  #zNunca { fill: var(--z-maq); }
+  .rot.c { text-anchor: middle; }
+  .sub { font: 600 11px var(--mono); fill: var(--gris); letter-spacing: .04em; }
+  .seg { fill: none; stroke: none; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .nt.mini { font-size: max(7px, 1.47cqw); padding: .4em .55em .45em; }
+  .mini .t.mono { hyphens: none; overflow-wrap: anywhere; }
+  #pAnun { font-size: 1.15cqw; white-space: normal; text-align: left; border-radius: .7em; }
+  #narra { font: 650 1.4cqw/1.25 var(--sans); padding: .5em 1em; }
+  .halo { position: absolute; inset: -3px; border: 2px solid var(--acento); border-radius: 4px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 3 de 3 · Memoria, skills, MCP, subagentes y hooks</p>
+    <h1>Cinco mecanismos, <em>dos preguntas</em>: quién lo dispara y cuándo entra</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una tabla de tres por tres. Las columnas dicen cuándo entra algo a tu ventana de contexto: siempre, al usarse, o nunca, solo su salida. Las filas dicen quién lo dispara: el sistema, de forma determinista; Claude, leyendo la description; o tú, con un comando. CLAUDE.md entra siempre y lo carga el sistema. Las reglas con paths entran al tocar esos archivos. El cuerpo de una skill y el esquema de una herramienta MCP entran al usarse, cuando Claude decide. Los subagentes y los hooks trabajan fuera de tu ventana. Al final, un punto recorre el plan para el ISSUE-42: hook, CLAUDE.md, subagente y skill; MCP no hace falta.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="zSiempre" x="120" y="62" width="223" height="370"/>
+        <rect id="zNunca" x="566" y="62" width="224" height="370"/>
+        <g id="rejilla">
+          <path class="celda" d="M120 62 L790 62 M120 190 L790 190 M120 310 L790 310 M120 432 L790 432 M120 62 L120 432 M343 62 L343 432 M566 62 L566 432 M790 62 L790 432"/>
+        </g>
+        <text id="c1" class="rot fuerte c" x="231" y="48">SIEMPRE</text>
+        <text id="c2" class="rot fuerte c" x="454" y="48">AL USARSE</text>
+        <text id="c3" class="rot fuerte c" x="678" y="48">NUNCA · SOLO SU SALIDA</text>
+        <text id="f1" class="rot fuerte" x="10" y="122">SISTEMA</text>
+        <text id="f1s" class="sub" x="10" y="140">determinista</text>
+        <text id="f2" class="rot fuerte" x="10" y="246">CLAUDE</text>
+        <text id="f2s" class="sub" x="10" y="264">lee description</text>
+        <text id="f3" class="rot fuerte" x="10" y="366">TÚ</text>
+        <text id="f3s" class="sub" x="10" y="384">/nombre o @</text>
+
+        <path id="t1" class="seg" d="M678 118 C560 70 340 70 231 118"/>
+        <path id="t2" class="seg" d="M231 118 C330 200 560 180 678 240"/>
+        <path id="t3" class="seg" d="M678 240 C620 230 520 200 454 222"/>
+        <path id="t4" class="seg" d="M454 222 C470 245 470 260 454 278"/>
+        <circle id="punto" class="solo-anim" cx="678" cy="118" r="9"/>
+      </svg>
+
+      <div class="nt pol mini" id="nMd" data-r="-1.2" style="left:17%; top:16%; width:24%"><span class="k">CLAUDE.md</span><span class="t">comandos, convenciones, prohibiciones</span><span class="halo solo-anim" id="hMd"></span></div>
+      <div class="nt pol mini" id="nRules" data-r=".9" style="left:45%; top:16%; width:24%"><span class="k">.claude/rules/</span><span class="t mono">paths: ["src/**"]</span></div>
+      <p class="pastilla" id="pAnun" style="left:16%; top:41%; width:26%">description de skills y subagentes · nombre de cada herramienta MCP</p>
+      <div class="nt act mini" id="nSkill" data-r="-.8" style="left:45%; top:37.5%; width:24%"><span class="k">Skill</span><span class="t">el cuerpo de SKILL.md</span><span class="halo solo-anim" id="hSkill"></span></div>
+      <div class="nt cmd mini" id="nMcp" data-r="1" style="left:45%; top:49.5%; width:24%"><span class="k">MCP</span><span class="t">el esquema de la herramienta</span><span class="sello solo-anim" id="sello">NO HOY</span></div>
+      <div class="nt sis mini" id="nSub" data-r="-1" style="left:73%; top:40%; width:24%"><span class="k">Subagente</span><span class="t">su ventana; te devuelve un resumen</span><span class="halo solo-anim" id="hSub"></span></div>
+      <div class="nt hot mini" id="nHook" data-r="1.2" style="left:73%; top:16%; width:24%"><span class="k">Hook</span><span class="t">exit 2 o JSON; cero tokens si calla</span><span class="halo solo-anim" id="hHook"></span></div>
+      <div class="nt act mini solo-anim" id="nSkTu" data-r="1.2" style="left:45%; top:63%; width:24%"><span class="k">disable-model-invocation</span><span class="t">solo tú: /plan-de-cambios</span></div>
+
+      <p class="pastilla solo-anim" id="narra" style="left:15%; top:86.5%; width:83%"><span class="capas">
+        <span>Hook: nadie edita legacy/ ni data/</span>
+        <span>CLAUDE.md: npm test y docs/REGLAS.md mandan</span>
+        <span>Subagente: lee las dependencias de lotes.js</span>
+        <span>Skill /plan-de-cambios: escribe PLAN.md</span>
+        <span>MCP: hoy no hace falta. No todo lo necesita</span>
+      </span></p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Dos preguntas ordenan todo</b><p>Antes de elegir entre CLAUDE.md, skill, MCP, subagente o hook, pregunta dos cosas: ¿cuándo entra a mi ventana? y ¿quién lo dispara? La respuesta decide cuánto contexto cuesta y cuánto puedes confiar en que ocurra.</p></li>
+        <li><b>CLAUDE.md: siempre, sin pedirlo</b><p>Entra en cada sesión, así que solo lleva hechos estables: comandos, convenciones, lo prohibido. Lo que vale para una parte del código va a .claude/rules/ con paths: y entra al tocar esos archivos.</p><p class="aparte">Importa archivos con @ruta, hasta cuatro saltos. Comprueba qué cargó con /memory.</p></li>
+        <li><b>Skills: el anuncio siempre, el cuerpo al usarse</b><p>De cada skill entra su description; el cuerpo de SKILL.md, solo cuando Claude o tú la invocan. Los scripts de la carpeta se ejecutan y solo entra su salida. Con disable-model-invocation: true, solo tú la disparas.</p><p class="aparte">SKILL.md, menos de 500 líneas. allowed-tools preaprueba herramientas en ese turno, no restringe las demás. Los comandos de .claude/commands/ ya son skills.</p></li>
+        <li><b>MCP: otro sistema, bajo demanda</b><p>Con tool search, Claude ve el nombre de cada herramienta y carga su esquema al usarla. Alcances: local (por defecto, en ~/.claude.json), project (.mcp.json, compartido y con aprobación) y user. Desconfía de servidores que traen contenido externo: prompt injection.</p><p class="aparte">Claude Code avisa cuando una respuesta MCP pasa de 10 000 tokens; el máximo por defecto es 25 000 (MAX_MCP_OUTPUT_TOKENS).</p></li>
+        <li><b>Subagentes: trabajo fuera de tu ventana</b><p>Un archivo en .claude/agents/ con name, description y, si quieres, tools, model, permissionMode o isolation: worktree. Claude delega leyendo la description; tú, con una mención @. Su ventana es aparte y te devuelve el resumen.</p><p class="aparte">tools sí restringe: un lector con Read, Grep y Glob no puede editar. Vienen de fábrica Explore, Plan y general-purpose.</p></li>
+        <li><b>Hooks: deterministas y fuera de tu ventana</b><p>Un hook es un comando que Claude Code ejecuta en un evento: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop y más. No depende de que el modelo se acuerde. Solo cuesta contexto cuando habla: su stderr o su additionalContext.</p><p class="aparte">Un hook Stop que exige pruebas en verde debe revisar stop_hook_active para no entrar en un bucle.</p></li>
+        <li><b>La regla de bolsillo, en el ISSUE-42</b><p>¿Debe pasar siempre? Hook. ¿Es un hecho estable? CLAUDE.md. ¿Es un procedimiento que repites? Skill. ¿Ensucia tu ventana? Subagente. ¿Vive en otro sistema? MCP. En el laboratorio armas exactamente esta configuración.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Anthropic (2026). Claude Code docs: «How Claude remembers your project», «Extend Claude with skills», «Connect Claude Code to tools via MCP», «Create custom subagents», «Hooks reference». code.claude.com/docs</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, narra = [], punto = $("#punto");
+
+  function decir(tl, k, halo) {
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 });
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+    if (halo) tl.fromTo(halo, { autoAlpha: .9, scale: 1 }, { autoAlpha: 0, scale: 1.25, duration: .5, ease: "power1.out" }, "<");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. los ejes
+      tl.from(["#zSiempre", "#zNunca"], { autoAlpha: 0, duration: .6 });
+      TEO.trazar(tl, "#rejilla path", { duration: 1.4 }, "<");
+      tl.from(["#c1", "#c2", "#c3"], { autoAlpha: 0, y: 8, duration: .35, stagger: .12 }, "-=.6");
+      tl.from(["#f1", "#f1s", "#f2", "#f2s", "#f3", "#f3s"], { autoAlpha: 0, x: -8, duration: .3, stagger: .07 });
+    },
+    function (tl) { // 2. CLAUDE.md y reglas
+      TEO.pegar(tl, "#nMd");
+      TEO.pegar(tl, "#nRules", "+=.15");
+    },
+    function (tl) { // 3. skills
+      tl.from("#pAnun", { autoAlpha: 0, y: 8, duration: .4 });
+      TEO.pegar(tl, "#nSkill", "+=.1");
+      tl.fromTo("#nSkTu", { autoAlpha: 0, top: "37.5%", rotation: -.8 }, { autoAlpha: 1, top: "63%", rotation: 1.2, duration: .9, ease: "power3.inOut" }, "+=.2");
+    },
+    function (tl) { // 4. MCP
+      TEO.pegar(tl, "#nMcp");
+    },
+    function (tl) { // 5. subagentes
+      TEO.pegar(tl, "#nSub");
+    },
+    function (tl) { // 6. hooks
+      TEO.pegar(tl, "#nHook");
+    },
+    function (tl) { // 7. la regla de bolsillo aplicada al ISSUE-42
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 });
+      tl.set(punto, { attr: { cx: 678, cy: 118 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+      decir(tl, 0, "#hHook");
+      TEO.viajar(tl, punto, $("#t1"), .75, "+=.35"); decir(tl, 1, "#hMd");
+      TEO.viajar(tl, punto, $("#t2"), .75, "+=.35"); decir(tl, 2, "#hSub");
+      TEO.viajar(tl, punto, $("#t3"), .6, "+=.35"); decir(tl, 3, "#hSkill");
+      TEO.viajar(tl, punto, $("#t4"), .45, "+=.35"); decir(tl, 4);
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "<");
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 }, "+=.2");
+    }
+  ], {
+    preparar: function () {
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set([punto, "#sello", "#narra", "#nSkTu"], { autoAlpha: 0 });
+    }
+  });
+})();
+</script>
+</body>
+</html>

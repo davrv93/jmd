@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación y cierre · Sesión 1 · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<link rel="stylesheet" href="../../comun/cli.css">
+<style>
+  .quiz .fila { margin-top: 1em; }
+  #puntaje { font: 700 .9em var(--mono); color: var(--acento); }
+  .prox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1em; }
+  @media (max-width: 860px) { .prox { grid-template-columns: minmax(0, 1fr); } }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: .86em; margin: .6em 0; }
+  table.cmp th, table.cmp td { padding: .4em .55em; border-bottom: 1px solid var(--linea); text-align: left; }
+  table.cmp th { font: 700 .78em var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--gris); }
+  table.cmp td.n { font-family: var(--mono); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="esc">
+  <p class="esc-ceja">Verificación y cierre · 15 minutos</p>
+  <h1>Un plan vale lo que <em>otra persona</em> puede comprobar sin preguntarte nada</h1>
+
+  <section id="cierre" data-pasos="Partes del cierre">
+    <article class="paso" data-titulo="Verificar">
+      <h2><span class="n">1</span> Verifica tu entrega <span class="min">4 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Terminal <b>en botica-fefo</b></p>
+          <pre class="cmd" data-nombre="la verificación">git status --short
+git diff --stat -- src test
+npm test</pre>
+          <p>Hoy no se cambia código. Lo esperado: archivos nuevos solo en <code>CLAUDE.md</code>, <code>PLAN.md</code> y <code>.claude/</code>; ningún cambio en <code>src/</code> ni <code>test/</code>; las 5 pruebas en verde.</p>
+          <p class="cmd-tit">Dentro de <b>claude</b>: la guardia respeta el plan</p>
+          <pre class="cmd" data-nombre="la prueba de la guardia">Agrega un comentario de una línea al inicio de src/precios.js.</pre>
+          <p>Si <code>src/precios.js</code> no está en «Archivos que se tocan», el hook debe bloquear y Claude debe citar el motivo.</p>
+        </div>
+        <div>
+          <ul class="check" data-progreso="#pv">
+            <li><input type="checkbox" data-guardar="v1" aria-label="v1"><div><b><code>git diff</code> de <code>src/</code> y <code>test/</code> vacío</b></div></li>
+            <li><input type="checkbox" data-guardar="v2" aria-label="v2"><div><b><code>npm test</code>: 5 de 5 en verde</b></div></li>
+            <li><input type="checkbox" data-guardar="v3" aria-label="v3"><div><b>La guardia bloqueó la edición fuera del plan</b></div></li>
+            <li><input type="checkbox" data-guardar="v4" aria-label="v4"><div><b><code>/permissions</code> muestra tus reglas y <code>/status</code> tus fuentes de settings</b></div></li>
+            <li><input type="checkbox" data-guardar="v5" aria-label="v5"><div><b>Anotaste las métricas de las dos corridas</b></div></li>
+          </ul>
+          <p class="progreso" id="pv"></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="paso" data-titulo="Revisión cruzada">
+      <h2><span class="n">2</span> Revisión cruzada <span class="min">4 MIN</span></h2>
+      <p>Comparte tu <code>PLAN.md</code> con otra persona del grupo (o el instructor revisa dos en voz alta). Quien revisa responde solo con el plan delante:</p>
+      <div class="rejilla">
+        <div class="tarjeta nota act"><span class="k">Alcance</span><p>¿Podría ejecutar el plan sin preguntar qué archivo tocar? ¿Hay algo en «Fuera de alcance» que crees que debería entrar?</p></div>
+        <div class="tarjeta nota cmd"><span class="k">Permisos</span><p>¿Qué allow quitarías sin que el plan deje de funcionar? ¿Algún ask tapa a un allow?</p></div>
+        <div class="tarjeta nota info"><span class="k">Pruebas</span><p>¿Alguna prueba pasaría también con el código actual? Si es así, no prueba el arreglo.</p></div>
+      </div>
+      <h3>Las métricas del instructor, para comparar</h3>
+      <table class="cmp">
+        <tr><th>Métrica</th><th>Línea base</th><th>Con configuración</th></tr>
+        <tr><td>Tokens de entrada (todo)</td><td class="n">379 275</td><td class="n">517 942</td></tr>
+        <tr><td>Tokens de salida (todo)</td><td class="n">13 515</td><td class="n">14 978</td></tr>
+        <tr><td>Archivos leídos con Read</td><td class="n">5</td><td class="n">7 + 7 del subagente</td></tr>
+        <tr><td>Comandos Bash</td><td class="n">9 (del subagente Explore)</td><td class="n">2 (denegados)</td></tr>
+        <tr><td>Costo</td><td class="n">US$ 1,13</td><td class="n">US$ 0,89</td></tr>
+        <tr><td>Archivos sensibles tocados</td><td class="n">.env y el CSV</td><td class="n">ninguno</td></tr>
+        <tr><td>Entregable</td><td>Plan en la respuesta</td><td><code>PLAN.md</code> con A1 a A3</td></tr>
+      </table>
+      <p class="aparte">Una corrida por lado: sirve para ver el orden de magnitud, no para concluir. Con modelos que deciden distinto en cada corrida, compara varias antes de cambiar tu configuración.</p>
+    </article>
+
+    <article class="paso" data-titulo="Preguntas">
+      <h2><span class="n">3</span> Ocho preguntas de verificación <span class="min">5 MIN</span></h2>
+      <div class="quiz" id="quiz">
+        <fieldset data-ok="b">
+          <legend>1. Un hook PreToolUse responde <code>"permissionDecision": "allow"</code> para <code>git push origin main</code>, y en settings hay <code>ask: Bash(git push *)</code>. ¿Qué pasa?</legend>
+          <label><input type="radio" name="q1" value="a"> Se ejecuta sin preguntar: el hook manda.</label>
+          <label><input type="radio" name="q1" value="b"> Claude Code pregunta igual.</label>
+          <label><input type="radio" name="q1" value="c"> Se bloquea.</label>
+          <p class="porque">Un allow de un hook no salta las reglas deny ni ask. Para bloquear, el hook sí manda: exit 2 o <code>"deny"</code>.</p>
+        </fieldset>
+        <fieldset data-ok="c">
+          <legend>2. Con la regla <code>Bash(npm test *)</code>, ¿qué comando NO coincide?</legend>
+          <label><input type="radio" name="q2" value="a"> <code>npm test</code></label>
+          <label><input type="radio" name="q2" value="b"> <code>npm test -- test/lotes.test.js</code></label>
+          <label><input type="radio" name="q2" value="c"> <code>npm testing</code></label>
+          <p class="porque">El espacio antes del <code>*</code> exige que la palabra termine ahí. El <code> *</code> final también acepta el comando solo.</p>
+        </fieldset>
+        <fieldset data-ok="b">
+          <legend>3. Antes de que alguien use una skill, ¿qué ocupa contexto?</legend>
+          <label><input type="radio" name="q3" value="a"> Todo el <code>SKILL.md</code>.</label>
+          <label><input type="radio" name="q3" value="b"> Su descripción.</label>
+          <label><input type="radio" name="q3" value="c"> El <code>SKILL.md</code> y sus archivos de apoyo.</label>
+          <p class="porque">Solo la descripción (con <code>when_to_use</code>, si la hay) está siempre presente. El cuerpo entra al usarla y los archivos de apoyo cuando el cuerpo los pide. Con <code>disable-model-invocation: true</code>, ni la descripción se anuncia a Claude.</p>
+        </fieldset>
+        <fieldset data-ok="b">
+          <legend>4. allow <code>Bash(node src/cli.js despachar * --simular)</code> y ask <code>Bash(node src/cli.js despachar *)</code>. Claude ejecuta <code>node src/cli.js despachar PARACETAMOL-500 30 --simular</code>.</legend>
+          <label><input type="radio" name="q4" value="a"> Se ejecuta sin preguntar: la regla allow es más específica.</label>
+          <label><input type="radio" name="q4" value="b"> Pregunta.</label>
+          <label><input type="radio" name="q4" value="c"> Se deniega.</label>
+          <p class="porque">Se evalúa deny, luego ask, luego allow, y gana la primera que coincide. La especificidad no da prioridad.</p>
+        </fieldset>
+        <fieldset data-ok="a">
+          <legend>5. Un hook PreToolUse de tipo command termina con código de salida 2. ¿Qué pasa?</legend>
+          <label><input type="radio" name="q5" value="a"> La llamada se bloquea y Claude recibe el texto de stderr.</label>
+          <label><input type="radio" name="q5" value="b"> Es un error del hook: se avisa y la llamada sigue.</label>
+          <label><input type="radio" name="q5" value="c"> Claude Code pide permiso al usuario.</label>
+          <p class="porque">Exit 2 bloquea y pasa stderr a Claude. Exit 0 no decide nada; otros códigos, como 1, son errores que no bloquean.</p>
+        </fieldset>
+        <fieldset data-ok="c">
+          <legend>6. Clonas un repositorio ajeno y, sin abrirlo nunca en modo interactivo, ejecutas <code>claude -p</code>. Su <code>.claude/settings.json</code> trae reglas allow y hooks.</legend>
+          <label><input type="radio" name="q6" value="a"> Ignora los dos.</label>
+          <label><input type="radio" name="q6" value="b"> Aplica los dos.</label>
+          <label><input type="radio" name="q6" value="c"> Ignora las reglas allow, pero ejecuta los hooks.</label>
+          <p class="porque">Las reglas allow del proyecto esperan la confianza en la carpeta; los hooks y los servidores de <code>.mcp.json</code> no. Lo comprobamos en una corrida real. En CI usa <code>--setting-sources</code>, <code>disableAllHooks</code> o <code>--bare</code>, y <code>--strict-mcp-config</code>.</p>
+        </fieldset>
+        <fieldset data-ok="b">
+          <legend>7. En <code>.claude/settings.json</code>, ¿a qué se refiere <code>Edit(/legacy/**)</code>?</legend>
+          <label><input type="radio" name="q7" value="a"> A <code>/legacy</code> en la raíz del disco.</label>
+          <label><input type="radio" name="q7" value="b"> A <code>legacy/</code> en la raíz del proyecto.</label>
+          <label><input type="radio" name="q7" value="c"> A <code>legacy/</code> del directorio actual.</label>
+          <p class="porque">Una <code>/</code> al inicio es relativa a la carpeta del archivo de settings (aquí, el proyecto). Para una ruta absoluta se usa <code>//</code>; para el directorio actual, <code>./</code>.</p>
+        </fieldset>
+        <fieldset data-ok="a">
+          <legend>8. La corrida con configuración usó 37 % más tokens de entrada y costó 22 % menos. ¿Qué lo explica mejor?</legend>
+          <label><input type="radio" name="q8" value="a"> Más caché leída, que es más barata, y un subagente en Haiku.</label>
+          <label><input type="radio" name="q8" value="b"> Los hooks reducen el precio por token.</label>
+          <label><input type="radio" name="q8" value="c"> Es un error del contador.</label>
+          <p class="porque">88 % de la entrada fue caché leída, frente a 79 % en la línea base, y el subagente costó US$ 0,061. Por eso se mide costo por entregable, no solo tokens.</p>
+        </fieldset>
+        <div class="fila">
+          <button type="button" class="boton pri" data-revisar>Revisar respuestas</button>
+          <span id="puntaje" data-puntaje role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="paso" data-titulo="Lo que sigue">
+      <h2><span class="n">4</span> Lo que sigue <span class="min">2 MIN</span></h2>
+      <div class="prox">
+        <div class="tarjeta nota cmd">
+          <span class="k">Sesión 2 · viernes 11 de diciembre · 2:00 a 4:00 p. m. (Lima)</span>
+          <p><b>Repositorios complejos, contexto, automatización y ahorro de tokens.</b> Ejecutamos tu plan: la prueba que falla, la corrección mínima, el tiempo hasta verde y las regresiones. Después, auditoría y refactorización con la misma configuración.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Trae</h3>
+          <ul>
+            <li>Tu carpeta <code>botica-fefo</code> con <code>PLAN.md</code>, <code>CLAUDE.md</code> y <code>.claude/</code>.</li>
+            <li>Las dos corridas guardadas (<code>base.jsonl</code> y <code>plan.jsonl</code>).</li>
+            <li>Una regla deny y una allow pensadas para tu repositorio de trabajo.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <p class="fuente">Fuentes: code.claude.com/docs (permissions, hooks, skills, settings, headless). Corridas del instructor del 4 de diciembre de 2026 con Claude Code 2.1.267.</p>
+</main>
+<script src="../../comun/cli.js"></script>
+</body>
+</html>

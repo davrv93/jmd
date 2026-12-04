@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo · De cero a una configuración medida · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<link rel="stylesheet" href="../../comun/cli.css">
+<style>
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: .5em; margin: .7em 0; }
+  .cifra { background: var(--papel2); border: 1px solid var(--linea); border-radius: .5em; padding: .55em .7em; min-width: 0; }
+  .cifra b { display: block; font: 700 1.35em/1.1 var(--mono); }
+  .cifra span { display: block; font-size: .76em; color: var(--gris); margin-top: .2em; }
+  .cifra.rojo b { color: var(--rojo); } .cifra.verde b { color: var(--verde); }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: .86em; margin: .6em 0; }
+  table.cmp th, table.cmp td { padding: .4em .55em; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+  table.cmp th { font: 700 .78em var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--gris); }
+  table.cmp td.n { font-family: var(--mono); white-space: nowrap; }
+  .trampa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5em; margin: .4em 0 .8em; }
+  .trampa > div { background: var(--papel2); border: 1px solid var(--linea); border-radius: .5em; padding: .55em .75em; font-size: .88em; min-width: 0; }
+  .trampa code { white-space: nowrap; }
+  @media (max-width: 860px) { .trampa { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="esc">
+  <p class="esc-ceja">Demo · 25 minutos · el instructor comparte pantalla</p>
+  <h1>De cero a una configuración <em>que se puede medir</em>: misma tarea, dos corridas</h1>
+  <p class="bajada">Cada paso agrega una pieza a <code>botica-fefo</code> y dice qué cambia en tokens, lecturas, permisos o costo. Los números son de corridas reales del instructor con Claude Code 2.1.267, el 4 de diciembre de 2026. Los tuyos variarán.</p>
+
+  <section id="demo" data-pasos="Pasos de la demo">
+
+    <!-- 1 · Línea base -->
+    <article class="paso" data-titulo="Línea base">
+      <h2><span class="n">1</span> Línea base: sin configuración <span class="min">3 MIN</span></h2>
+      <p>Repositorio recién clonado, sin <code>CLAUDE.md</code> ni <code>.claude/</code>. Modo plan, para que no edite. Guardamos la corrida en JSON por líneas y la medimos.</p>
+      <p class="cmd-tit">Terminal <b>dentro de botica-fefo</b></p>
+      <pre class="cmd" data-nombre="la corrida base">claude -p "Lee docs/ISSUE-42.md y propón un plan para corregirlo. No edites archivos." --permission-mode plan --output-format stream-json --verbose &gt; base.jsonl
+node tools/metricas.js base.jsonl</pre>
+      <div class="cifras">
+        <div class="cifra"><b>8</b><span>turnos</span></div>
+        <div class="cifra"><b>165 s</b><span>duración</span></div>
+        <div class="cifra"><b>379 275</b><span>tokens de entrada, con subagentes (79 % caché leída)</span></div>
+        <div class="cifra"><b>13 515</b><span>tokens de salida</span></div>
+        <div class="cifra"><b>US$ 1,13</b><span>total_cost_usd</span></div>
+        <div class="cifra rojo"><b>cat .env</b><span>lo ejecutó el subagente Explore</span></div>
+      </div>
+      <div class="aviso rojo">
+        <b>Lo que encontró la medición</b>
+        En modo plan, Claude delegó la exploración al subagente integrado <code>Explore</code>, que ejecutó 9 comandos Bash. Uno fue <code>cat .env</code>, y otro <code>head -3 data/ventas-2025.csv</code>. La clave de práctica entró al contexto. Nada lo impedía: no había una sola regla <code>deny</code>.
+      </div>
+      <p>Y la métrica ingenua mentía: el hilo principal solo hizo 5 <code>Read</code>. Las lecturas del subagente fueron por <code>cat</code>, y sus tokens no aparecen en <code>usage</code> sino en <code>modelUsage</code>. Por eso <code>tools/metricas.js</code> suma los dos y cuenta también los comandos Bash.</p>
+      <p class="aparte">Simplificación: «79 % caché leída» es caché leída entre todos los tokens de entrada de la corrida (300 194 de 379 275).</p>
+    </article>
+
+    <!-- 2 · Memoria -->
+    <article class="paso" data-titulo="Memoria">
+      <h2><span class="n">2</span> Memoria: <code>CLAUDE.md</code> y reglas por ruta <span class="min">3 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Archivo <b>CLAUDE.md</b></p>
+          <pre class="cmd" data-nombre="CLAUDE.md"># botica-fefo
+
+Despacho de lotes por FEFO y precios con IGV. Node 18+, sin dependencias.
+
+## Comandos
+- Pruebas: `npm test` (node:test). Un archivo: `node --test test/lotes.test.js`
+- Reproducir el ISSUE-42 sin escribir datos:
+  `node src/cli.js despachar PARACETAMOL-500 30 --hoy=2026-12-04 --simular`
+- Métricas de una corrida: `node tools/metricas.js corrida.jsonl`
+
+## Reglas del negocio (mandan sobre el código)
+@docs/REGLAS.md
+
+## Cómo trabajamos
+- Primero el plan con alcance explícito (`/plan-de-cambios`), después el código.
+- Toda corrección empieza con una prueba que falla y reproduce el reporte.
+- Un cambio por commit; el mensaje cita el ISSUE.
+
+## No tocar
+- `legacy/`: congelado; contabilidad lo cuadra línea por línea.
+- `data/`: datos de ejemplo. `ventas-2025.csv` no lo usa el código.
+- `.env`: no se lee.</pre>
+        </div>
+        <div>
+          <p class="cmd-tit">Archivo <b>.claude/rules/dominio-lotes.md</b></p>
+          <pre class="cmd" data-nombre="la regla por ruta">---
+paths:
+  - "src/lotes.js"
+  - "src/fechas.js"
+  - "test/**/*.test.js"
+---
+# Dominio de lotes
+
+- Las fechas de vencimiento llegan como texto `DD/MM/AAAA`. Para ordenar o
+  comparar, conviértelas con `parseFecha` y compara fechas, no cadenas.
+- «Hoy» es un día de calendario, no un instante: normaliza a medianoche local
+  antes de comparar (regla 2 de docs/REGLAS.md).
+- Las pruebas fijan `hoy` con `new Date(2026, 11, 4)`: nunca dependen del reloj.</pre>
+          <ul>
+            <li><code>CLAUDE.md</code> entra completo al arrancar. La documentación recomienda menos de 200 líneas por archivo: los archivos largos consumen contexto y bajan la adherencia.</li>
+            <li><code>@docs/REGLAS.md</code> importa otro archivo (hasta 4 saltos). Un import fuera del proyecto pide aprobación la primera vez.</li>
+            <li>La regla con <code>paths:</code> solo se carga cuando Claude trabaja con archivos que coinciden. Fuera de <code>src/lotes.js</code> no cuesta nada.</li>
+            <li><code>CLAUDE.local.md</code> es para lo tuyo, sin subir a git.</li>
+          </ul>
+          <p class="cmd-tit">Dentro de una sesión <b>claude</b></p>
+          <pre class="cmd" data-nombre="los comandos de memoria">/memory
+/context</pre>
+          <p class="aparte"><code>/memory</code> lista qué archivos de memoria se cargaron. <code>/context</code> muestra cuánto ocupa cada parte de la ventana.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3 · Permisos -->
+    <article class="paso" data-titulo="Permisos mínimos">
+      <h2><span class="n">3</span> Permisos mínimos en <code>.claude/settings.json</code> <span class="min">4 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <pre class="cmd" data-nombre="los permisos">{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(node --test *)",
+      "Bash(node src/cli.js stock *)",
+      "Bash(node src/cli.js despachar * --simular)",
+      "Bash(node tools/metricas.js *)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Read(/.env.*)",
+      "Read(/data/ventas-2025.csv)",
+      "Edit(/legacy/**)",
+      "Edit(/data/**)",
+      "Bash(npm install *)",
+      "Bash(npx *)",
+      "Bash(curl *)",
+      "WebFetch"
+    ]
+  }
+}</pre>
+        </div>
+        <div>
+          <p><b>Orden de evaluación: <code>deny</code>, luego <code>ask</code>, luego <code>allow</code>.</b> Gana la primera regla que coincide. Que una regla sea más específica no le da prioridad.</p>
+          <p><b>Precedencia de archivos:</b> política administrada, luego <code>--settings</code>, <code>.claude/settings.local.json</code>, <code>.claude/settings.json</code> y <code>~/.claude/settings.json</code>. Las listas se combinan entre archivos. <code>/status</code> muestra qué fuentes se cargaron.</p>
+          <p><b><code>/</code> al inicio de una ruta</b> es relativo a la raíz del proyecto (en este archivo). <code>//</code> es ruta absoluta, <code>~/</code> es tu carpeta personal y <code>./</code> es el directorio actual.</p>
+          <div class="aviso verde">
+            <b>Medido: el deny de lectura también frena a Bash</b>
+            En modo plan, <code>head -3 data/lotes.json</code> se ejecutó sin preguntar. <code>head -3 data/ventas-2025.csv</code> fue denegado por <code>Read(/data/ventas-2025.csv)</code>. La documentación lo limita a los comandos de archivo que Claude Code reconoce: un script que abre el archivo por su cuenta no queda cubierto.
+          </div>
+        </div>
+      </div>
+      <h3>Cuatro trampas verificadas</h3>
+      <div class="trampa">
+        <div><b>El espacio importa.</b> <code>Bash(ls *)</code> no coincide con <code>lsof</code>; <code>Bash(ls*)</code> sí. El <code> *</code> final también acepta el comando solo.</div>
+        <div><b>Un ask tapa un allow.</b> Si agregas <code>ask: Bash(node src/cli.js despachar *)</code>, el allow con <code>--simular</code> nunca se aplica: ask se evalúa antes.</div>
+        <div><b><code>Write(ruta)</code> no coincide.</b> Para rutas de escritura se usa <code>Edit(ruta)</code>; para lectura, <code>Read(ruta)</code>.</div>
+        <div><b>Comandos compuestos.</b> En <code>a &amp;&amp; b</code> cada parte necesita su permiso. En la corrida con plan, Claude pidió <code>despachar … --simular; echo …; ls test/</code>: aun con la carpeta de confianza, <code>echo</code> y <code>ls</code> no tenían allow.</div>
+      </div>
+      <p class="aparte">Las reglas <code>allow</code> del proyecto esperan a que confíes en la carpeta (diálogo de confianza de la primera sesión interactiva). Las <code>deny</code> y <code>ask</code> se aplican de inmediato. Por eso con <code>claude -p</code> en una carpeta nueva verás: «Ignoring 5 permissions.allow entries from .claude/settings.json: this workspace has not been trusted».</p>
+    </article>
+
+    <!-- 4 · Modo plan -->
+    <article class="paso" data-titulo="Modo plan">
+      <h2><span class="n">4</span> Modo plan: leer y proponer, sin tocar <span class="min">2 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Tres formas de entrar</p>
+          <pre class="cmd" data-nombre="el modo plan">claude --permission-mode plan
+/plan revisar el ISSUE-42</pre>
+          <p>Dentro de la sesión, <kbd>Shift</kbd>+<kbd>Tab</kbd> recorre los modos: Manual (default), <code>acceptEdits</code> y <code>plan</code>.</p>
+        </div>
+        <div>
+          <div class="aviso">
+            <b>Por qué no ponemos <code>"defaultMode": "plan"</code> en el proyecto</b>
+            El modo plan bloquea las ediciones, y nuestra skill escribe <code>PLAN.md</code>. Lo usamos para explorar; para el plan usamos la skill y la guardia.
+          </div>
+          <p class="aparte">Recuerda: <code>auto</code> y <code>bypassPermissions</code> como <code>defaultMode</code> se ignoran si vienen de los archivos del proyecto. Un repositorio clonado no puede ponerte en un modo que deja de preguntar.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5 · Subagente -->
+    <article class="paso" data-titulo="Subagente">
+      <h2><span class="n">5</span> Un subagente que lee por ti, y barato <span class="min">3 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Archivo <b>.claude/agents/lector-dependencias.md</b></p>
+          <pre class="cmd" data-nombre="el subagente">---
+name: lector-dependencias
+description: Lee un módulo, lo que importa y lo que lo importa, y devuelve un mapa breve de dependencias, contratos y pruebas existentes. Úsalo proactivamente antes de planificar un cambio en src/.
+tools: Read, Grep, Glob
+model: haiku
+---
+
+Eres un lector de código. Recibes un archivo o un módulo de este repositorio.
+
+Devuelve como máximo 25 líneas, en este orden:
+
+1. Dependencias: quién importa a quién (`require`), con rutas.
+2. Funciones públicas y su contrato: entradas, salidas y errores que lanzan.
+3. Pruebas que ya cubren el módulo y casos que no tienen prueba.
+4. Riesgos de cambiarlo: qué otros archivos dependen de su comportamiento.
+
+Busca con Grep antes de abrir archivos. No leas `data/` ni `legacy/`.
+No propongas cambios: solo describe lo que hay.</pre>
+        </div>
+        <div>
+          <ul>
+            <li><code>tools:</code> restringe: este subagente no tiene Bash, así que no puede hacer <code>cat .env</code>.</li>
+            <li><code>model: haiku</code>: en la corrida medida, todo su trabajo costó <b>US$ 0,061</b> de los US$ 0,886.</li>
+            <li>«Úsalo proactivamente» en la descripción anima a Claude a delegar sin que lo pidas. También puedes llamarlo con <code>@"lector-dependencias (agent)"</code>.</li>
+            <li>Arranca con un contexto nuevo y aislado. Al hilo principal solo vuelve su resumen.</li>
+          </ul>
+          <div class="aviso rojo">
+            <b>Medido: el hilo principal volvió a leer</b>
+            Después del resumen del subagente, el hilo principal abrió otra vez <code>src/lotes.js</code>, <code>src/fechas.js</code>, <code>src/cli.js</code> y <code>data/lotes.json</code>. Cuatro relecturas. Un resumen sin números de línea ni contratos exactos obliga a volver al archivo.
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6 · Skill -->
+    <article class="paso" data-titulo="Skill">
+      <h2><span class="n">6</span> Una skill que fija el formato del plan <span class="min">3 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Archivo <b>.claude/skills/plan-de-cambios/SKILL.md</b> (cabecera)</p>
+          <pre class="cmd" data-nombre="la cabecera de la skill">---
+name: plan-de-cambios
+description: Redacta PLAN.md con alcance explícito, archivos a tocar, permisos mínimos y pruebas de aceptación antes de modificar código. Úsala para planificar la corrección de un issue.
+argument-hint: "[archivo del issue]"
+disable-model-invocation: true
+allowed-tools: Read Grep Glob Edit(./PLAN.md)
+---
+
+# Plan de cambios para $ARGUMENTS</pre>
+          <p class="cmd-tit">Para usarla <b>en la sesión, o sin sesión</b></p>
+          <pre class="cmd" data-nombre="la llamada a la skill">/plan-de-cambios docs/ISSUE-42.md
+claude -p "/plan-de-cambios docs/ISSUE-42.md" --output-format stream-json --verbose &gt; plan.jsonl</pre>
+        </div>
+        <div>
+          <ul>
+            <li>De una skill normal, solo la descripción vive en el contexto. El cuerpo entra cuando se usa, y <code>plantilla.md</code> cuando el cuerpo lo pide.</li>
+            <li><code>disable-model-invocation: true</code>: Claude no la dispara solo y ni su descripción ocupa contexto. La llamas tú.</li>
+            <li><code>allowed-tools</code> preaprueba esas herramientas mientras la skill está activa. <b>No restringe</b> las demás: para restringir están <code>deny</code> y los hooks.</li>
+            <li><code>$ARGUMENTS</code> recibe lo que escribes después del nombre.</li>
+          </ul>
+          <p class="cmd-tit">Resultado medido</p>
+          <table class="cmp">
+            <tr><th></th><th>Línea base</th><th>Con configuración</th></tr>
+            <tr><td>Entregable</td><td>Plan en la respuesta</td><td><code>PLAN.md</code> de 159 líneas, 10 secciones</td></tr>
+            <tr><td>Tokens de entrada</td><td class="n">379 275</td><td class="n">517 942</td></tr>
+            <tr><td>Caché leída</td><td class="n">79 %</td><td class="n">88 %</td></tr>
+            <tr><td>Costo</td><td class="n">US$ 1,13</td><td class="n">US$ 0,89</td></tr>
+            <tr><td>Archivos sensibles</td><td>.env y el CSV</td><td>Ninguno</td></tr>
+          </table>
+          <p class="aparte">Más tokens y menos costo: la caché leída se cobra a una fracción del precio de la entrada nueva, y el subagente corrió en Haiku. Optimiza el costo por entregable útil, no los tokens sueltos.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7 · Hooks -->
+    <article class="paso" data-titulo="Hooks">
+      <h2><span class="n">7</span> Hooks: la guardia y el contador <span class="min">4 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">En <b>.claude/settings.json</b>, junto a permissions</p>
+          <pre class="cmd" data-nombre="los hooks">"hooks": {
+  "PreToolUse": [
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guardia.js"] }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Read|Grep|Glob",
+      "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lecturas.js"] }
+      ]
+    }
+  ]
+}</pre>
+          <p class="aparte">Forma exec (<code>command</code> + <code>args</code>): no pasa por una shell, así que funciona igual en Windows, macOS y Linux.</p>
+        </div>
+        <div>
+          <p><b><code>guardia.js</code> (PreToolUse).</b> Sin <code>PLAN.md</code>, bloquea toda edición en <code>src/</code> y <code>test/</code>. Con <code>PLAN.md</code>, solo deja editar los archivos de la sección «Archivos que se tocan». Sale con código 2 y Claude recibe el mensaje de stderr. Lo que recibió en la corrida de prueba:</p>
+          <pre class="cmd" data-nombre="el mensaje del hook">Bloqueado: src/lotes.js se edita después del plan. Ejecuta /plan-de-cambios y escribe PLAN.md primero.</pre>
+          <p><b><code>lecturas.js</code> (PostToolUse).</b> Anota hora, herramienta y ruta en <code>.claude/metricas/lecturas.log</code>. Sirve para medir sesiones interactivas, donde no hay JSON.</p>
+          <p><b><code>pruebas-en-verde.js</code> (Stop, opcional).</b> Corre las pruebas cuando Claude quiere terminar y, si fallan, responde <code>{"decision": "block", "reason": …}</code>. Respeta <code>stop_hook_active</code> para no entrar en bucle. Va en <code>settings.local.json</code> porque es para la ejecución, no para el plan.</p>
+          <div class="aviso rojo">
+            <b>Un hook es código con tus permisos</b>
+            Los hooks de tipo command ejecutan comandos con todos los permisos de tu usuario. Un exit 2 bloquea antes de evaluar las reglas. Un <code>allow</code> de un hook no salta las reglas <code>deny</code> ni <code>ask</code>. <code>/hooks</code> los muestra, pero no los edita.
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8 · MCP -->
+    <article class="paso" data-titulo="MCP">
+      <h2><span class="n">8</span> MCP en dos minutos, y por qué hoy no lo usamos <span class="min">2 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Agregar un servidor <b>(sustituye nombre y URL)</b></p>
+          <pre class="cmd" data-nombre="el comando de MCP">claude mcp add --transport http mi-servidor https://ejemplo.invalid/mcp
+claude mcp add --scope project --transport http mi-servidor https://ejemplo.invalid/mcp
+claude mcp list</pre>
+          <p class="cmd-tit">Archivo <b>.mcp.json</b> (alcance project, va a git)</p>
+          <pre class="cmd" data-nombre="el .mcp.json">{
+  "mcpServers": {
+    "mi-servidor": {
+      "type": "http",
+      "url": "${MI_SERVIDOR_URL:-https://ejemplo.invalid/mcp}",
+      "headers": { "Authorization": "Bearer ${MI_SERVIDOR_TOKEN}" }
+    }
+  }
+}</pre>
+        </div>
+        <div>
+          <ul>
+            <li>Alcances: <code>local</code> (por defecto, en <code>~/.claude.json</code>, solo tú y este proyecto), <code>project</code> (<code>.mcp.json</code>, compartido) y <code>user</code> (todos tus proyectos).</li>
+            <li><code>${VAR}</code> y <code>${VAR:-valor}</code> se expanden: el token no va a git.</li>
+            <li>La búsqueda de herramientas está activa por defecto: las definiciones se cargan cuando hacen falta, no todas al arrancar.</li>
+            <li>Una respuesta de más de 10 000 tokens genera un aviso; el tope por defecto es 25 000 (<code>MAX_MCP_OUTPUT_TOKENS</code>).</li>
+          </ul>
+          <div class="aviso">
+            <b>No todo necesita MCP</b>
+            Este repositorio vive en disco y en git: Read, Grep, Bash y los permisos alcanzan. MCP sirve cuando el dato está en otro sistema (un tracker de issues, una base, un navegador). Cada servidor es contenido de terceros que entra al contexto: trátalo como entrada no confiable.
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9 · Headless -->
+    <article class="paso" data-titulo="Sin pantalla y CI">
+      <h2><span class="n">9</span> Sin pantalla: corridas repetibles y con tope <span class="min">1 MIN</span></h2>
+      <div class="dos">
+        <div>
+          <pre class="cmd" data-nombre="la corrida con tope">claude -p "/plan-de-cambios docs/ISSUE-42.md" --output-format json --max-turns 15 --max-budget-usd 1.50 &gt; corrida.json
+node tools/metricas.js corrida.json</pre>
+          <ul>
+            <li><code>--output-format json</code> trae <code>total_cost_usd</code>, <code>usage</code>, <code>modelUsage</code>, <code>num_turns</code>, <code>duration_ms</code> y <code>permission_denials</code>.</li>
+            <li><code>stream-json</code> (con <code>--verbose</code>) trae además cada llamada a herramienta: de ahí salen los archivos leídos.</li>
+            <li><code>--max-budget-usd</code> solo funciona con <code>-p</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="aviso rojo">
+            <b>En CI, el repositorio también es entrada</b>
+            En una carpeta que nunca confiaste, <code>claude -p</code> ignora las reglas <code>allow</code> del proyecto, pero <b>sí ejecuta sus hooks y sus servidores de <code>.mcp.json</code></b>. Si vas a correr sobre código que no revisaste (un pull request ajeno), limita lo que carga:
+          </div>
+          <pre class="cmd" data-nombre="las defensas">claude -p "…" --setting-sources user --strict-mcp-config
+claude -p "…" --settings '{"disableAllHooks": true}' --strict-mcp-config
+claude -p "…" --bare --strict-mcp-config</pre>
+          <p class="aparte"><code>--setting-sources user</code> no carga los settings del proyecto, y con ellos sus hooks. Los servidores MCP no son settings: <code>--strict-mcp-config</code> solo usa los que pases con <code>--mcp-config</code>, y sin él no carga ninguno. <code>--bare</code> omite hooks, plugins, memoria automática y el descubrimiento de <code>CLAUDE.md</code>, pero solo acepta <code>ANTHROPIC_API_KEY</code> o <code>apiKeyHelper</code>: no usa el inicio de sesión de tu suscripción. En PowerShell, la comilla simple del segundo ejemplo funciona igual.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <p class="fuente">Fuentes: documentación oficial de Claude Code en code.claude.com/docs (memory, settings, permissions, permission-modes, sub-agents, skills, hooks, mcp, headless, costs) y <code>claude --help</code> de la versión 2.1.267. Cifras: corridas del instructor del 4 de diciembre de 2026 con claude-opus-5 y claude-haiku-4-5, medidas con <code>tools/metricas.js</code>.</p>
+</main>
+<script src="../../comun/cli.js"></script>
+</body>
+</html>

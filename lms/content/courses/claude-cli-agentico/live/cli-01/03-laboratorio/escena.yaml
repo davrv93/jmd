@@ -1,0 +1,21 @@
+id: 03-laboratorio
+titulo: "Laboratorio · Plan de cambios y configuración"
+fase: experimentacion
+paso: laboratorio
+duracion_min: 35
+lo_logre: true
+evidencia: ninguna
+compuerta: lo_logre
+comandos:
+  - {titulo: "Pruebas del repositorio", cmd: "npm test"}
+  - {titulo: "Reproducir el ISSUE-42", cmd: "node src/cli.js despachar PARACETAMOL-500 30 --hoy=2026-12-04 --simular"}
+  - {titulo: "Corrida base", cmd: "claude -p \"Lee docs/ISSUE-42.md y propón un plan para corregirlo. No edites archivos.\" --permission-mode plan --output-format stream-json --verbose > base.jsonl"}
+  - {titulo: "Sesión en modo plan", cmd: "claude --permission-mode plan"}
+  - {titulo: "Plan con la skill", cmd: "claude -p \"/plan-de-cambios docs/ISSUE-42.md\" --output-format stream-json --verbose > plan.jsonl"}
+  - {titulo: "Medir una corrida", cmd: "node tools/metricas.js plan.jsonl"}
+tareas:
+  - {id: t1, titulo: "Preparar el repositorio y medir la línea base"}
+  - {id: t2, titulo: "Explorar sin leer de más"}
+  - {id: t3, titulo: "Configurar CLAUDE.md, permisos, subagente, skill y hook"}
+  - {id: t4, titulo: "Escribir PLAN.md y cumplir los nueve criterios"}
+  - {id: t5, titulo: "Medir la corrida con configuración"}

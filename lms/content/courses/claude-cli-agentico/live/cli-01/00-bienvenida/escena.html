@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenida · Sesión 1 · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<link rel="stylesheet" href="../../comun/cli.css">
+<style>
+  .met { counter-reset: m; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (max-width: 1000px) { .met { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .met { grid-template-columns: minmax(0, 1fr); } }
+  .met .tarjeta h3::before { counter-increment: m; content: counter(m) " · "; color: var(--acento); font-family: var(--mono); }
+  .met .tarjeta .de { display: block; margin-top: .5em; font: 600 .78em/1.35 var(--mono); color: var(--tinta); opacity: .85; }
+  .entrega { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2em; align-items: start; }
+  @media (max-width: 860px) { .entrega { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="esc">
+  <p class="esc-ceja">Sesión 1 · Viernes 4 de diciembre · 2:00 a 4:00 p. m. (Lima)</p>
+  <h1>Hoy Claude no escribe el arreglo: escribe <em>un plan que se puede revisar</em>, con una configuración que lo limita y lo mide</h1>
+  <p class="bajada">Exploración y planificación reproducible. Trabajamos sobre un repositorio pequeño con un error real. Al final tendrás un <code>PLAN.md</code> y una carpeta <code>.claude/</code> que otra persona puede leer, ejecutar y auditar.</p>
+
+  <ol class="agenda" aria-label="Agenda de 120 minutos">
+    <li class="hoy"><span class="min">10'</span><b>Contexto</b><span>Entregable, métricas y equipo listo</span></li>
+    <li><span class="min">30'</span><b>Fundamentos</b><span>Contexto, permisos y quién carga qué</span></li>
+    <li><span class="min">25'</span><b>Demo</b><span>De cero a una configuración medida</span></li>
+    <li><span class="min">5'</span><b>Pausa</b><span>Cinco minutos lejos de la pantalla</span></li>
+    <li><span class="min">35'</span><b>Laboratorio</b><span>Tu plan de cambios y tu configuración</span></li>
+    <li><span class="min">15'</span><b>Verificación y cierre</b><span>Revisión cruzada y preguntas</span></li>
+  </ol>
+  <div class="barra" aria-hidden="true">
+    <i style="width:8.33%;background:var(--n-act)"></i><i style="width:25%;background:var(--n-cmd)"></i><i style="width:20.83%;background:var(--n-ev)"></i><i style="width:4.17%;background:var(--papel3)"></i><i style="width:29.17%;background:var(--n-info)"></i><i style="width:12.5%;background:var(--n-pol)"></i>
+  </div>
+
+  <h2>El entregable: «Plan de cambios y configuración»</h2>
+  <div class="entrega">
+    <div>
+      <p>El laboratorio parte de <code>docs/ISSUE-42.md</code> del repositorio <b>botica-fefo</b>: un despacho de paracetamol sale de un lote que vence hoy. Tú no corriges el código. Entregas dos cosas:</p>
+      <ul>
+        <li><b><code>PLAN.md</code></b>: qué archivos se tocan, qué queda fuera, qué dependencias leíste, qué pruebas demuestran que quedó bien y en qué orden van los commits.</li>
+        <li><b><code>.claude/</code> y <code>CLAUDE.md</code></b>: memoria del proyecto, reglas de permisos, un subagente, una skill y dos hooks. Es la configuración con la que el plan se ejecutará en la sesión 2.</li>
+      </ul>
+    </div>
+    <div class="tarjeta nota act">
+      <span class="k">Criterios de aceptación</span>
+      <p><b>Alcance delimitado.</b> Lista de archivos que se tocan y lista de lo que no se toca, con el porqué.</p>
+      <p><b>Permisos mínimos.</b> Solo se permite lo que el plan necesita; lo peligroso se niega o se pregunta.</p>
+      <p><b>Pruebas de aceptación definidas.</b> Casos Dado, Cuando, Entonces que hoy fallan y mañana deben pasar.</p>
+    </div>
+  </div>
+
+  <h2>Cinco métricas que vamos a anotar</h2>
+  <div class="rejilla met">
+    <div class="tarjeta"><h3>Tokens por tarea</h3><p>Entrada (incluida la caché) y salida de una corrida completa.</p><span class="de">usage y modelUsage en --output-format json</span></div>
+    <div class="tarjeta"><h3>Archivos leídos</h3><p>Cuántos y cuáles. Leer de más es la fuga de tokens más común.</p><span class="de">tool_use Read en stream-json, o un hook</span></div>
+    <div class="tarjeta"><h3>Tiempo hasta verde</h3><p>Desde el pedido hasta <code>npm test</code> en verde. Hoy lo defines; se mide al ejecutar el plan.</p><span class="de">duration_ms y el reloj</span></div>
+    <div class="tarjeta"><h3>Regresiones</h3><p>Pruebas que pasaban antes del cambio y fallan después.</p><span class="de">npm test antes y después</span></div>
+    <div class="tarjeta"><h3>Costo</h3><p>Lo que Claude Code reporta para la corrida. Compara corridas, no adivines.</p><span class="de">total_cost_usd</span></div>
+  </div>
+  <p class="aparte">Hoy medimos tokens, archivos y costo de la exploración y del plan. Tiempo hasta verde y regresiones quedan definidos en el plan y se miden cuando se ejecute.</p>
+
+  <h2>Antes de seguir: tu equipo</h2>
+  <div class="dos">
+    <div>
+      <p class="cmd-tit">Comprueba versiones <b>macOS, Linux o Windows</b></p>
+      <pre class="cmd" data-nombre="las versiones">claude --version
+node --version
+git --version</pre>
+      <p class="aparte">Node 18 o superior. El repositorio de práctica solo usa la biblioteca estándar de Node: no hay <code>npm install</code>.</p>
+    </div>
+    <div>
+      <div class="aviso rojo">
+        <b>Regla del día: nada de <code>--dangerously-skip-permissions</code></b>
+        Ese indicador equivale al modo <code>bypassPermissions</code>: Claude ya no pide permiso. En ese modo las reglas <code>deny</code> siguen bloqueando, pero las <code>allow</code> dejan de tener efecto. Hoy queremos ver cada permiso que pide, porque de ahí sale la lista de permisos mínimos.
+      </div>
+      <div class="aviso azul">
+        <b>Costo de referencia</b>
+        En las corridas de prueba del instructor, una exploración con plan costó entre US$ 0,89 y US$ 1,13 según <code>total_cost_usd</code>. Tu cifra variará por modelo y caché.
+      </div>
+    </div>
+  </div>
+
+  <p class="fuente">Indicadores, modos y campos verificados en la documentación oficial de Claude Code (code.claude.com/docs): permission-modes, permissions, headless y costs. Cifras de costo: dos corridas del instructor con Claude Code 2.1.267 el 4 de diciembre de 2026.</p>
+</main>
+<script src="../../comun/cli.js"></script>
+</body>
+</html>

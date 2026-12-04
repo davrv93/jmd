@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · El contexto es el presupuesto · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .capa-rot { font: 700 12px var(--mono); letter-spacing: .08em; fill: var(--tinta); }
+  .capa-rot.claro { fill: #16181D; }
+  #lSis { fill: var(--z-maq); }
+  #lMem { fill: var(--n-pol); opacity: .55; }
+  #lCat { fill: var(--n-act); opacity: .6; }
+  #lConv { fill: var(--n-ev); opacity: .5; }
+  #lRes { fill: var(--n-info); }
+  #sConv { fill: var(--n-ev); opacity: .5; }
+  #lineaComp { stroke: var(--rojo); stroke-width: 2; stroke-dasharray: 6 6; }
+  #rComp { fill: var(--rojo); }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .nt.mini { font-size: max(7px, 1.36cqw); padding: .4em .55em .45em; }
+  .mini .t { font: 600 .92em/1.2 var(--mono); }
+  .salida { margin: 0; font: 600 .82em/1.45 var(--mono); white-space: pre; }
+  .salida b { color: #9A4F08; }
+  .met .t { font-size: 1.02em; }
+  .met small { font: 600 .74em/1.2 var(--mono); opacity: .8; }
+  #narra { font: 650 1.45cqw/1.25 var(--sans); padding: .5em 1em; }
+  #cita4 { font-size: 1.95cqw; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Ventana de contexto</p>
+    <h1>En un agente, el contexto <em>es el presupuesto</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una columna representa la ventana de contexto de la sesión principal. Se llena por capas desde abajo: prompt del sistema y herramientas, memoria CLAUDE.md, el catálogo de descripciones de skills, subagentes y herramientas MCP, y encima la conversación, que crece con cada lectura hasta cruzar la línea de compactación. Un subagente tiene su propia columna: lee muchos archivos allí y devuelve a la ventana principal solo un resumen. Al final aparecen cinco métricas: tokens por tarea, archivos leídos, tiempo hasta pruebas en verde, regresiones y costo.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="bVent" class="trazo" x="40" y="60" width="250" height="420" rx="10"/>
+        <text id="rVent" class="rot fuerte" x="40" y="44">TU VENTANA</text>
+        <rect id="lSis" x="42" y="420" width="246" height="58"/>
+        <text id="tSis" class="capa-rot" x="56" y="455">SISTEMA + HERRAMIENTAS</text>
+        <rect id="lMem" x="42" y="370" width="246" height="50"/>
+        <text id="tMem" class="capa-rot claro" x="56" y="400">MEMORIA · CLAUDE.md</text>
+        <rect id="lCat" x="42" y="342" width="246" height="28"/>
+        <text id="tCat" class="capa-rot claro" x="56" y="361">CATÁLOGO</text>
+        <rect id="lConv" x="42" y="342" width="246" height="0"/>
+        <rect id="lRes" class="solo-anim" x="42" y="322" width="246" height="20"/>
+        <line id="lineaComp" class="solo-anim" x1="30" y1="112" x2="300" y2="112"/>
+        <text id="rComp" class="rot solo-anim" x="44" y="104">AUTO-COMPACT</text>
+
+        <g id="sub" class="solo-anim">
+          <rect id="bSub" class="trazo" x="560" y="200" width="200" height="280" rx="10"/>
+          <text id="rSub" class="rot fuerte" x="560" y="186">SUBAGENTE</text>
+          <rect id="sConv" x="562" y="478" width="196" height="0"/>
+        </g>
+        <path id="a1" class="trazo flecha solo-anim" d="M296 300 C380 250 470 240 552 262"/>
+        <path id="a2" class="trazo flecha solo-anim" d="M552 430 C470 440 380 400 296 334"/>
+        <path id="aMem" class="trazo fino flecha solo-anim" d="M340 300 C318 330 312 380 296 393"/>
+        <path id="aCat" class="trazo fino flecha solo-anim" d="M340 330 C322 340 312 350 296 356"/>
+        <circle id="punto" class="solo-anim" cx="296" cy="300" r="9"/>
+      </svg>
+
+      <!-- Paso 1: lo que costó decir «ok» -->
+      <div class="capa" id="c1">
+        <div class="nt ficha s" id="fOk" data-r="-.8" style="left:42%; top:9%; width:52%">
+          <span class="k">Medido · claude -p … --output-format json</span>
+          <span class="t mono">claude -p "Responde solo: ok"</span>
+<pre class="salida">"result": "ok",
+"output_tokens": <b>4</b>,
+"cache_read_input_tokens": <b>20464</b>,
+"cache_creation_input_tokens": <b>21688</b></pre>
+        </div>
+        <p class="pastilla" id="pOk" style="left:46%; top:60%; width:44%">4 tokens de salida · ~42 000 de entrada</p>
+      </div>
+
+      <!-- Paso 2: la memoria -->
+      <div class="capa solo-anim" id="c2">
+        <div class="nt pol mini" id="m1" data-r="-1" style="left:43%; top:9%; width:33%"><span class="k">1 · Organización</span><span class="t">CLAUDE.md de política (managed)</span></div>
+        <div class="nt pol mini" id="m2" data-r=".8" style="left:43%; top:23%; width:33%"><span class="k">2 · Usuario</span><span class="t">~/.claude/CLAUDE.md</span></div>
+        <div class="nt pol mini" id="m3" data-r="-.6" style="left:43%; top:37%; width:33%"><span class="k">3 · Proyecto</span><span class="t">./CLAUDE.md · .claude/CLAUDE.md</span></div>
+        <div class="nt pol mini" id="m4" data-r="1" style="left:43%; top:51%; width:33%"><span class="k">4 · Local</span><span class="t">./CLAUDE.local.md</span></div>
+        <div class="nt info mini" id="m5" data-r="1.4" style="left:79%; top:14%; width:19%"><span class="k">Importar</span><span class="t">@docs/REGLAS.md · hasta 4 saltos</span></div>
+        <div class="nt info mini" id="m6" data-r="-1.2" style="left:79%; top:40%; width:19%"><span class="k">Reglas</span><span class="t">.claude/rules/ con paths:</span></div>
+      </div>
+
+      <!-- Paso 3: el catálogo -->
+      <div class="capa solo-anim" id="c3">
+        <p class="pastilla" id="h3a" style="left:43%; top:6%; width:25%">EN LA VENTANA</p>
+        <p class="pastilla" id="h3b" style="left:71%; top:6%; width:27%">EN DISCO HASTA USARSE</p>
+        <div class="nt act mini" id="k1" data-r="-.8" style="left:43%; top:17%; width:25%"><span class="k">Skill</span><span class="t">su description</span></div>
+        <div class="nt act mini" id="k2" data-r=".9" style="left:43%; top:31%; width:25%"><span class="k">MCP</span><span class="t">el nombre de cada herramienta</span></div>
+        <div class="nt act mini" id="k3" data-r="-.5" style="left:43%; top:47%; width:25%"><span class="k">Subagente</span><span class="t">su description</span></div>
+        <div class="nt fantasma mini" id="g1" data-r="1" style="left:72%; top:17%; width:25%"><span class="k">Skill</span><span class="t">el cuerpo de SKILL.md</span></div>
+        <div class="nt fantasma mini" id="g2" data-r="-1" style="left:72%; top:31%; width:25%"><span class="k">MCP</span><span class="t">el esquema (tool search)</span></div>
+        <div class="nt fantasma mini" id="g3" data-r=".6" style="left:72%; top:47%; width:25%"><span class="k">scripts/</span><span class="t">se ejecutan, no se cargan</span></div>
+      </div>
+
+      <!-- Paso 4: la conversación crece -->
+      <div class="capa solo-anim" id="c4in">
+        <div class="nt ev mini" id="e1" data-r="-1" style="left:8%; top:52%; width:27%"><span class="t">Read data/ventas-2025.csv</span></div>
+        <div class="nt ev mini" id="e2" data-r="1" style="left:10%; top:38%; width:25%"><span class="t">grep -r "vence" .</span></div>
+        <div class="nt ev mini" id="e3" data-r="-.6" style="left:8%; top:25%; width:27%"><span class="t">npm test · log completo</span></div>
+      </div>
+      <div class="capa solo-anim" id="c4">
+        <div class="nt cmd mini" id="x1" data-r="-1" style="left:43%; top:9%; width:24%"><span class="k">/context</span><span class="t">cuadrícula de uso</span></div>
+        <div class="nt cmd mini" id="x2" data-r=".8" style="left:70%; top:9%; width:27%"><span class="k">/compact &lt;foco&gt;</span><span class="t">resume y libera</span></div>
+        <div class="nt cmd mini" id="x3" data-r="-.6" style="left:56%; top:27%; width:27%"><span class="k">/clear</span><span class="t">otra tarea, ventana nueva</span></div>
+        <p class="cita" id="cita4" style="left:43%; top:50%; width:54%">«A medida que crece el número de tokens en la ventana, disminuye la capacidad del modelo de recordar con precisión esa información.»<small>Anthropic (2025) · traducción</small></p>
+      </div>
+
+      <!-- Paso 5: el subagente -->
+      <div class="capa solo-anim" id="c5">
+        <div class="nt sis mini" id="nEnc" data-r="-1.2" style="left:44%; top:33%; width:20%"><span class="k">Encargo</span><span class="t">«lee las dependencias de lotes.js»</span></div>
+        <div class="nt info mini" id="nRes" data-r="1" style="left:47%; top:63%; width:19%"><span class="k">Vuelve</span><span class="t">un resumen</span></div>
+        <div class="nt ev mini" id="nTreinta" data-r="1.5" style="left:72%; top:62%; width:22%"><span class="k">Dentro</span><span class="t">30 lecturas</span></div>
+        <p class="pastilla" id="narra" style="left:33%; top:0%; width:66%"><span class="capas">
+          <span>Claude delega con un encargo escrito</span>
+          <span>El subagente lee en SU ventana</span>
+          <span>Vuelve solo el resumen</span>
+          <span>Tu ventana sigue limpia para decidir</span>
+        </span></p>
+      </div>
+
+      <!-- Paso 6: las cinco métricas -->
+      <div class="capa solo-anim" id="c6">
+        <div class="nt ficha r met" id="q1" data-r="-.8" style="left:43%; top:8%; width:26%"><span class="k">Métrica 1</span><span class="t">tokens por tarea</span><small>usage en el JSON</small></div>
+        <div class="nt ficha k met" id="q2" data-r=".7" style="left:72%; top:8%; width:26%"><span class="k">Métrica 2</span><span class="t">archivos leídos</span><small>hook PostToolUse</small></div>
+        <div class="nt ficha s met" id="q3" data-r="-.5" style="left:43%; top:35%; width:26%"><span class="k">Métrica 3</span><span class="t">tiempo hasta verde</span><small>reloj + npm test</small></div>
+        <div class="nt ficha p met" id="q4" data-r=".9" style="left:72%; top:35%; width:26%"><span class="k">Métrica 4</span><span class="t">regresiones</span><small>pruebas que ya pasaban</small></div>
+        <div class="nt ficha r met" id="q5" data-r="-1" style="left:57%; top:62%; width:26%"><span class="k">Métrica 5</span><span class="t">costo</span><small>total_cost_usd</small></div>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Lo que costó decir «ok»</b><p>Le pedimos a Claude Code una sola palabra. El JSON del resultado dice 4 tokens de salida y unos 42 000 de entrada: el prompt del sistema, las herramientas y la memoria viajan en cada turno. La caché abarata repetirlos, pero ocupan ventana igual.</p><p class="aparte">Medición del profesor, 04-12-2026: Claude Code 2.1.267, Opus 5 y su configuración personal. Tu cifra será otra; la mides en el laboratorio.</p></li>
+        <li><b>La memoria entra al arrancar</b><p>Claude Code lee los CLAUDE.md desde la raíz del disco hasta tu carpeta y los concatena: organización, usuario, proyecto y local. No se pisan, se suman. La guía oficial pide menos de 200 líneas por archivo: más texto ocupa contexto y baja la adherencia.</p><p class="aparte">Los CLAUDE.md de subcarpetas y las reglas de .claude/rules/ con paths: entran cuando Claude toca esos archivos. Las rutas de la política cambian por sistema operativo.</p></li>
+        <li><b>Se anuncia el menú, no la cocina</b><p>Al arrancar entran las descripciones de skills y subagentes y los nombres de las herramientas MCP. El cuerpo de la skill y el esquema de cada herramienta entran solo al usarse. Por eso la description decide más que el cuerpo.</p><p class="aparte">Tool search viene activo por defecto en los modelos actuales (variable ENABLE_TOOL_SEARCH). La description de una skill se trunca a 1 536 caracteres en el listado.</p></li>
+        <li><b>La conversación es lo que crece</b><p>Cada lectura, cada grep y cada log de pruebas se queda en la ventana. Al llenarse, Claude Code compacta: resume y pierde detalle. Y antes de llenarse ya rinde menos. Revisa /context, compacta con foco y usa /clear al cambiar de tarea.</p><p class="aparte">Liu et al. (2024) midieron que el rendimiento cae cuando el dato relevante queda en medio de un contexto largo.</p></li>
+        <li><b>Un subagente gasta su ventana, no la tuya</b><p>Un subagente arranca con una ventana nueva y aislada: lee los treinta archivos allí y devuelve solo el resumen. Tu conversación queda limpia para decidir. Úsalo cuando la tarea produce salida que no vas a volver a consultar.</p><p class="aparte">Sus tokens sí se cobran: proteges la ventana, no la factura. No ve tu historial, así que el encargo debe traer todo lo que necesita.</p></li>
+        <li><b>Mide antes de optimizar</b><p>Cinco números para comparar una sesión con otra: tokens por tarea, archivos leídos, tiempo hasta tener las pruebas en verde, regresiones y costo. En el laboratorio tomas tu línea base; en la sesión 2 la bajas.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Anthropic (2026). Claude Code docs: «How Claude remembers your project», «Manage costs effectively», «Create custom subagents», «Connect Claude Code to tools via MCP». code.claude.com/docs · Anthropic (2025). Effective context engineering for AI agents · Liu, N. F. et al. (2024). Lost in the Middle: How Language Models Use Long Contexts. TACL 12, 157–173.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, narra = [], punto = $("#punto");
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .6 }, pos);
+    tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1");
+  }
+  function decir(tl, k) {
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 });
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+  }
+  function mostrar(tl, sel, pos) { return tl.fromTo(sel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, pos); }
+  function ocultar(tl, sel, pos) { return tl.to(sel, { autoAlpha: 0, duration: .35 }, pos); }
+
+  TEO.escena([
+    function (tl) { // 1. lo que costó decir «ok»
+      TEO.trazar(tl, "#bVent", { duration: 1.1 });
+      tl.from("#rVent", { autoAlpha: 0, y: 8 }, "-=.6");
+      tl.from(["#lSis", "#tSis"], { autoAlpha: 0, duration: .5 }, "-=.2");
+      TEO.pegar(tl, "#fOk", "+=.1");
+      tl.from("#pOk", { autoAlpha: 0, y: 10, duration: .4 }, "+=.2");
+    },
+    function (tl) { // 2. la memoria
+      ocultar(tl, "#c1");
+      mostrar(tl, "#c2", "<");
+      TEO.pegar(tl, ["#m1", "#m2", "#m3", "#m4"]);
+      flecha(tl, "aMem");
+      tl.from(["#lMem", "#tMem"], { autoAlpha: 0, duration: .5 }, "-=.1");
+      TEO.pegar(tl, ["#m5", "#m6"], "+=.1");
+    },
+    function (tl) { // 3. el catálogo
+      ocultar(tl, ["#c2", "#aMem", puntas.aMem]);
+      mostrar(tl, "#c3", "<");
+      tl.from(["#h3a", "#h3b"], { autoAlpha: 0, y: -6, duration: .35, stagger: .1 });
+      TEO.pegar(tl, ["#k1", "#k2", "#k3"]);
+      flecha(tl, "aCat");
+      tl.from(["#lCat", "#tCat"], { autoAlpha: 0, duration: .45 }, "-=.1");
+      TEO.pegar(tl, ["#g1", "#g2", "#g3"], "+=.1", { y: 14, scale: 1, rotation: 0, autoAlpha: 0 });
+    },
+    function (tl) { // 4. la conversación crece hasta compactar
+      ocultar(tl, ["#c3", "#aCat", puntas.aCat]);
+      mostrar(tl, ["#c4in", "#c4"], "<");
+      tl.to("#lConv", { attr: { y: 262, height: 80 }, duration: .6, ease: "power1.inOut" });
+      TEO.pegar(tl, "#e1", "<");
+      tl.to("#lConv", { attr: { y: 190, height: 152 }, duration: .6, ease: "power1.inOut" });
+      TEO.pegar(tl, "#e2", "<");
+      tl.to("#lConv", { attr: { y: 98, height: 244 }, duration: .7, ease: "power1.inOut" });
+      TEO.pegar(tl, "#e3", "<");
+      mostrar(tl, ["#lineaComp", "#rComp"], "-=.2");
+      tl.fromTo("#rComp", { scale: 1 }, { scale: 1.12, duration: .18, yoyo: true, repeat: 3, transformOrigin: "0% 50%" });
+      TEO.pegar(tl, ["#x1", "#x2", "#x3"], "+=.1");
+      tl.from(TEO.palabras($("#cita4")), { autoAlpha: 0, y: 10, duration: .35, stagger: .045 });
+      tl.from("#cita4 small", { autoAlpha: 0, duration: .3 });
+    },
+    function (tl) { // 5. el subagente
+      ocultar(tl, ["#c4in", "#c4", "#lineaComp", "#rComp"]);
+      tl.to("#lConv", { attr: { y: 300, height: 22 }, duration: .7, ease: "power2.inOut" }, "<");
+      mostrar(tl, "#c5", "<");
+      mostrar(tl, "#sub");
+      TEO.trazar(tl, "#bSub", { duration: .8 }, "<");
+      tl.fromTo("#narra", { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: .35 });
+      decir(tl, 0);
+      TEO.pegar(tl, "#nEnc", "<");
+      flecha(tl, "a1");
+      tl.set(punto, { attr: { cx: 296, cy: 300 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#a1"), .8);
+      decir(tl, 1);
+      tl.to("#sConv", { attr: { y: 216, height: 262 }, duration: 1.2, ease: "power1.inOut" });
+      TEO.pegar(tl, "#nTreinta", "<+.3");
+      flecha(tl, "a2", "+=.1");
+      decir(tl, 2);
+      tl.set(punto, { attr: { cx: 552, cy: 430 } });
+      TEO.viajar(tl, punto, $("#a2"), .9);
+      TEO.pegar(tl, "#nRes", "<+.3");
+      tl.fromTo("#lRes", { autoAlpha: 0 }, { autoAlpha: 1, duration: .35 });
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 });
+      decir(tl, 3);
+    },
+    function (tl) { // 6. las cinco métricas
+      ocultar(tl, ["#c5", "#sub", "#a1", "#a2", puntas.a1, puntas.a2]);
+      mostrar(tl, "#c6", "<");
+      TEO.pegar(tl, ["#q1", "#q2", "#q3", "#q4", "#q5"], "+=.1");
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "aMem", "aCat"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      puntas.aMem.classList.add("solo-anim"); puntas.aCat.classList.add("solo-anim");
+      puntas.a1.classList.add("solo-anim"); puntas.a2.classList.add("solo-anim");
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set([punto, "#c2", "#c3", "#c4in", "#c4", "#c5", "#c6", "#sub", "#lRes", "#lineaComp", "#rComp", "#narra"], { autoAlpha: 0 });
+      gsap.set(["#a1", "#a2", "#aMem", "#aCat"], { autoAlpha: 1 });
+      gsap.set([puntas.a1, puntas.a2, puntas.aMem, puntas.aCat], { autoAlpha: 0 });
+    }
+  });
+})();
+</script>
+</body>
+</html>

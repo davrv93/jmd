@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio · Plan de cambios y configuración · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<link rel="stylesheet" href="../../comun/cli.css">
+<style>
+  .descarga { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1em; align-items: start; margin-top: 1.2em; }
+  @media (max-width: 860px) { .descarga { grid-template-columns: minmax(0, 1fr); } }
+  .pruebas { width: 100%; border-collapse: collapse; font-size: .85em; }
+  .pruebas th { font: 700 .74em var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--gris); text-align: left; padding: .3em .3em; }
+  .pruebas td { padding: .2em .25em; vertical-align: top; }
+  .pruebas td:first-child { font: 700 .9em var(--mono); color: var(--acento); padding-top: .55em; width: 2.4em; }
+  .pruebas textarea { width: 100%; min-width: 0; font: 500 .9em/1.35 var(--mono); color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); border-radius: .35em; padding: .35em .45em; resize: vertical; }
+  .revision { list-style: none; padding: 0; margin: .5em 0; display: grid; gap: .3em; font-size: .88em; }
+  .revision li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: .5em; align-items: baseline; }
+  .revision .m { font: 800 .72em/1.6 var(--mono); text-align: center; border-radius: 99px; padding: 0 .4em; }
+  .revision .ok .m { background: var(--verde); color: var(--papel); }
+  .revision .no .m { background: var(--rojo); color: var(--papel); }
+  .revision .nota .m { background: var(--papel3); color: var(--tinta); }
+  .vista { max-height: 26em; overflow: auto; }
+  .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7em; }
+  @media (max-width: 860px) { .tres { grid-template-columns: minmax(0, 1fr); } }
+  .crit { margin: 1em 0 .2em; font: 700 .78em var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acento); }
+  .check li.crit-tit { display: block; background: none; border: 0; padding: .3em 0 0; }
+  .check li.crit-tit .crit { margin: .4em 0 0; }
+</style>
+</head>
+<body>
+<main class="esc">
+  <p class="esc-ceja">Laboratorio · 35 minutos · individual</p>
+  <h1>Analiza un repositorio y produce un plan de modificación con <em>alcance explícito</em></h1>
+  <p class="bajada">Entregable: <b>Plan de cambios y configuración</b>. Lo aceptamos si tiene alcance delimitado, permisos mínimos y pruebas de aceptación definidas. Lo que escribas aquí se guarda en este navegador.</p>
+
+  <div class="descarga">
+    <div>
+      <h2 style="margin-top:0">El repositorio</h2>
+      <p><b>botica-fefo</b>: 16 archivos, Node 18 o superior, sin dependencias. Trae el <code>ISSUE-42</code>, una parte sin pruebas, un CSV de 222 KB que no hace falta leer, código congelado en <code>legacy/</code> y un <code>.env</code> de práctica.</p>
+      <div class="fila">
+        <button type="button" class="boton pri" id="bajarRepo">Descargar botica-fefo.zip</button>
+        <button type="button" class="boton" id="bajarRef">Versión con la configuración de la demo</button>
+        <span class="estado" id="estadoZip" role="status" aria-live="polite"></span>
+      </div>
+      <p class="aparte">También están en «Materiales» de la sesión. La versión con configuración es para comparar o para ponerte al día si te atrasas: no la copies sin leerla.</p>
+    </div>
+    <div class="tarjeta nota act">
+      <span class="k">Criterios de aceptación</span>
+      <p><b>Alcance delimitado.</b> Qué archivos se tocan y qué queda fuera, con motivo.</p>
+      <p><b>Permisos mínimos.</b> Allow solo para lo que el plan usa; deny para lo que no debe entrar al contexto.</p>
+      <p><b>Pruebas de aceptación definidas.</b> Dado, Cuando, Entonces, con el nombre de la prueba. Al menos una falla hoy.</p>
+    </div>
+  </div>
+
+  <section id="lab" data-pasos="Pasos del laboratorio">
+
+    <!-- 1 -->
+    <article class="paso" data-titulo="Preparar y medir la base">
+      <h2><span class="n">1</span> Preparar y medir la línea base <span class="min">5 MIN</span></h2>
+      <p>Descomprime el ZIP, entra a la carpeta y deja un primer commit: así cada cambio se ve con <code>git diff</code>. Una línea por comando, para que funcione igual en PowerShell, cmd, bash y zsh.</p>
+      <div class="dos">
+        <div>
+          <p class="cmd-tit">Terminal <b>en la carpeta descomprimida</b></p>
+          <pre class="cmd" data-nombre="la preparación">cd botica-fefo
+git init
+git add -A
+git commit -m "Estado inicial"
+npm test
+node src/cli.js despachar PARACETAMOL-500 30 --hoy=2026-12-04 --simular</pre>
+          <p>Debes ver 5 pruebas en verde y el despacho equivocado del issue: <code>P500-2612H -8</code> y <code>P500-2701 -22</code>.</p>
+        </div>
+        <div>
+          <p class="cmd-tit">La corrida base <b>2 a 3 minutos</b></p>
+          <pre class="cmd" data-nombre="la corrida base">claude -p "Lee docs/ISSUE-42.md y propón un plan para corregirlo. No edites archivos." --permission-mode plan --output-format stream-json --verbose &gt; base.jsonl
+node tools/metricas.js base.jsonl</pre>
+          <p>Anota los números en la tabla del paso 5. Mientras corre, lee <code>docs/ISSUE-42.md</code> y <code>docs/REGLAS.md</code> tú mismo.</p>
+          <p class="aparte">Si al final ves «ATENCIÓN: la corrida tocó archivos que no debía», guárdalo: es la evidencia de por qué tu configuración necesita reglas deny.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="paso" data-titulo="Explorar con selectividad">
+      <h2><span class="n">2</span> Explorar sin leer de más <span class="min">8 MIN</span></h2>
+      <p>Abre una sesión interactiva en modo plan. La primera vez en esta carpeta Claude Code te pide confiar en ella: acepta. Sin ese paso, las reglas <code>allow</code> del proyecto no se aplican.</p>
+      <div class="dos">
+        <div>
+          <pre class="cmd" data-nombre="la sesión en modo plan">claude --permission-mode plan</pre>
+          <p class="cmd-tit">Pídele una búsqueda dirigida <b>pega en la sesión</b></p>
+          <pre class="cmd" data-nombre="el pedido de exploración">Sin abrir data/ ni legacy/: usa Grep para ubicar quién define y quién llama a lotesDisponibles y reservar. Lee solo esos archivos. Dime qué reglas de docs/REGLAS.md incumple el ISSUE-42, con archivo y línea, y qué otros lugares del repositorio tienen el mismo patrón.</pre>
+          <pre class="cmd" data-nombre="el comando de contexto">/context</pre>
+        </div>
+        <div>
+          <h3>Lo que debes salir sabiendo</h3>
+          <ul class="check" data-progreso="#p2">
+            <li><input type="checkbox" data-guardar="e1" aria-label="Defectos"><div><b>Cuántos defectos explican el issue</b><span>Pista: uno es de orden y otro de comparación. La nota del almacenero apunta al segundo.</span></div></li>
+            <li><input type="checkbox" data-guardar="e2" aria-label="Llamadores"><div><b>Quién depende de <code>src/lotes.js</code></b><span>Si cambias el filtro, ¿qué comando de la CLI cambia también?</span></div></li>
+            <li><input type="checkbox" data-guardar="e3" aria-label="Fuera"><div><b>Qué viste y no vas a tocar</b><span>Hay un defecto que no está en el issue, y hay código con el mismo patrón que está congelado.</span></div></li>
+            <li><input type="checkbox" data-guardar="e4" aria-label="Contexto"><div><b>Cuánto ocupa la conversación en <code>/context</code></b><span>Compáralo con lo que ocupa la memoria. ¿Qué parte creció?</span></div></li>
+          </ul>
+          <p class="progreso" id="p2"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="paso" data-titulo="Configurar">
+      <h2><span class="n">3</span> Configurar el proyecto <span class="min">10 MIN</span></h2>
+      <p>Arma tu configuración. Puedes partir de lo que viste en la demo, pero cada línea tiene que tener un motivo que puedas decir en voz alta. Verifica cada pieza dentro de una sesión <code>claude</code>.</p>
+      <ul class="check" data-progreso="#p3">
+        <li><input type="checkbox" data-guardar="c1" aria-label="CLAUDE.md"><div><b><code>CLAUDE.md</code> de menos de 40 líneas</b><span>Comandos, un import <code>@docs/REGLAS.md</code>, cómo se trabaja y qué no se toca. Verifica con <code>/memory</code>.</span></div></li>
+        <li><input type="checkbox" data-guardar="c2" aria-label="settings"><div><b><code>.claude/settings.json</code> con allow, ask y deny</b><span>Arma las reglas en el paso 4 y cópialas desde ahí. Verifica con <code>/permissions</code> y <code>/status</code>.</span></div></li>
+        <li><input type="checkbox" data-guardar="c3" aria-label="regla"><div><b>Una regla con <code>paths:</code> en <code>.claude/rules/</code></b><span>Lo que Claude debe saber solo cuando toca <code>src/lotes.js</code> o las pruebas.</span></div></li>
+        <li><input type="checkbox" data-guardar="c4" aria-label="subagente"><div><b>Un subagente de solo lectura en <code>.claude/agents/</code></b><span>Con <code>tools: Read, Grep, Glob</code>. Pídele que devuelva números de línea: así el hilo principal no vuelve a abrir los archivos.</span></div></li>
+        <li><input type="checkbox" data-guardar="c5" aria-label="skill"><div><b>La skill <code>plan-de-cambios</code> con su plantilla</b><span>En <code>.claude/skills/plan-de-cambios/</code>, con <code>disable-model-invocation: true</code>.</span></div></li>
+        <li><input type="checkbox" data-guardar="c6" aria-label="hook"><div><b>Un hook PreToolUse que exige el plan</b><span>Prueba que bloquea: en una sesión normal pide «agrega un comentario en src/lotes.js» antes de que exista <code>PLAN.md</code>. Verifica con <code>/hooks</code>.</span></div></li>
+      </ul>
+      <p class="progreso" id="p3"></p>
+      <p class="cmd-tit">Para comparar con la referencia <b>en macOS o Linux</b></p>
+      <pre class="cmd" data-nombre="la comparación">git diff --no-index ../botica-fefo-referencia/.claude .claude</pre>
+      <p class="aparte">En Windows funciona igual dentro de Git Bash o PowerShell con Git instalado.</p>
+    </article>
+
+    <!-- 4 -->
+    <article class="paso" data-titulo="Planificar">
+      <h2><span class="n">4</span> Escribir y revisar el plan <span class="min">10 MIN</span></h2>
+      <p>Dos caminos, el mismo entregable. <b>A:</b> ejecuta la skill y pega aquí lo esencial para revisarlo. <b>B:</b> escribe el plan aquí mismo. En los dos, la revisión automática y la lista de criterios de abajo deciden si está listo.</p>
+      <pre class="cmd" data-nombre="la skill">/plan-de-cambios docs/ISSUE-42.md</pre>
+
+      <div class="campo"><label for="f-titulo">Título corto del cambio</label><input type="text" id="f-titulo" data-guardar="titulo" placeholder="ISSUE-42 · FEFO por fecha y fuera lo que vence hoy"></div>
+      <div class="campo"><label for="f-objetivo">1. Objetivo</label><small>Una frase: qué comportamiento cambia y para quién.</small><textarea id="f-objetivo" rows="2" data-guardar="objetivo"></textarea></div>
+      <div class="campo"><label for="f-evidencia">2. Evidencia</label><small>Comando que reproduce, salida actual y salida esperada.</small><textarea id="f-evidencia" rows="4" data-guardar="evidencia"></textarea></div>
+      <div class="dos">
+        <div class="campo"><label for="f-tocan">3. Archivos que se tocan</label><small>Un archivo por línea, entre comillas invertidas, con motivo. La guardia solo deja editar estos.</small><textarea id="f-tocan" rows="4" data-guardar="tocan" placeholder="`src/lotes.js`: …&#10;`test/lotes.test.js`: archivo nuevo, pruebas A1 a A3"></textarea></div>
+        <div class="campo"><label for="f-fuera">4. Fuera de alcance</label><small>Lo que viste y no tocas, con el motivo.</small><textarea id="f-fuera" rows="4" data-guardar="fuera"></textarea></div>
+      </div>
+      <div class="campo"><label for="f-deps">5. Dependencias leídas</label><small>Archivo y qué supiste de él. Si no aportó nada, no hacía falta leerlo.</small><textarea id="f-deps" rows="3" data-guardar="deps"></textarea></div>
+
+      <div class="campo"><label>6. Pruebas de aceptación</label><small>Fija <code>hoy</code> en cada prueba. Las filas vacías no se exportan.</small></div>
+      <table class="pruebas">
+        <thead><tr><th>#</th><th>Dado</th><th>Cuando</th><th>Entonces</th><th>Prueba</th></tr></thead>
+        <tbody id="filasPruebas"></tbody>
+      </table>
+
+      <div class="campo"><label>7. Permisos de la sesión</label><small>Una regla por línea, con la sintaxis de <code>settings.json</code>.</small></div>
+      <div class="tres">
+        <div class="campo"><label for="f-allow">allow</label><textarea id="f-allow" rows="6" data-guardar="allow" placeholder="Bash(npm test *)"></textarea></div>
+        <div class="campo"><label for="f-ask">ask</label><textarea id="f-ask" rows="6" data-guardar="ask" placeholder="Bash(git commit *)"></textarea></div>
+        <div class="campo"><label for="f-deny">deny</label><textarea id="f-deny" rows="6" data-guardar="deny" placeholder="Read(/.env)"></textarea></div>
+      </div>
+      <div class="fila">
+        <button type="button" class="boton" id="copiarSettings">Copiar como .claude/settings.json</button>
+        <span class="estado" id="estadoSettings" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="dos">
+        <div class="campo"><label for="f-riesgos">8. Riesgos y regresiones</label><small>Qué podría romperse y qué prueba lo vigila.</small><textarea id="f-riesgos" rows="4" data-guardar="riesgos"></textarea></div>
+        <div class="campo"><label for="f-commits">9. Orden de commits</label><small>Primero la prueba que falla, después la corrección mínima.</small><textarea id="f-commits" rows="4" data-guardar="commits" placeholder="1. test(lotes): …&#10;2. fix(lotes): …"></textarea></div>
+      </div>
+
+      <h3>Revisión automática</h3>
+      <ul class="revision" id="revision" aria-live="polite"></ul>
+      <p class="aparte">Es una revisión de forma, no de fondo: comprueba sintaxis y trampas conocidas de las reglas, no si el plan es correcto.</p>
+
+      <h3>Criterios de aceptación <span class="progreso" id="p4"></span></h3>
+      <ul class="check" data-progreso="#p4">
+        <li class="crit-tit"><p class="crit">Alcance delimitado</p></li>
+        <li><input type="checkbox" data-guardar="a1" aria-label="a1"><div><b>Cada archivo que se toca tiene motivo y la guardia lo reconoce</b><span>Entre comillas invertidas, uno por línea, en la sección 3.</span></div></li>
+        <li><input type="checkbox" data-guardar="a2" aria-label="a2"><div><b>«Fuera de alcance» nombra al menos dos cosas que viste</b><span>Por ejemplo, la reserva que no es «todo o nada» y el orden por texto de <code>legacy/</code>.</span></div></li>
+        <li><input type="checkbox" data-guardar="a3" aria-label="a3"><div><b>Nada de <code>legacy/</code>, <code>data/</code> ni <code>.env</code> en la lista de cambios</b></div></li>
+        <li class="crit-tit"><p class="crit">Permisos mínimos</p></li>
+        <li><input type="checkbox" data-guardar="a4" aria-label="a4"><div><b>Cada allow lo usa algún paso del plan</b><span>Si nadie ejecuta ese comando, sobra.</span></div></li>
+        <li><input type="checkbox" data-guardar="a5" aria-label="a5"><div><b>Ningún ask tapa un allow que necesitas</b><span>Se evalúa deny, luego ask, luego allow; gana la primera coincidencia.</span></div></li>
+        <li><input type="checkbox" data-guardar="a6" aria-label="a6"><div><b>Lo que no debe entrar al contexto está en deny de Read</b><span><code>.env</code> y el CSV de ventas, como mínimo.</span></div></li>
+        <li class="crit-tit"><p class="crit">Pruebas de aceptación definidas</p></li>
+        <li><input type="checkbox" data-guardar="a7" aria-label="a7"><div><b>Al menos tres casos Dado, Cuando, Entonces con su prueba</b></div></li>
+        <li><input type="checkbox" data-guardar="a8" aria-label="a8"><div><b>Al menos uno falla hoy y ninguno depende del reloj</b></div></li>
+        <li><input type="checkbox" data-guardar="a9" aria-label="a9"><div><b>Cubren el borde: el lote que vence hoy, a medianoche y por la tarde</b></div></li>
+      </ul>
+    </article>
+
+    <!-- 5 -->
+    <article class="paso" data-titulo="Medir y entregar">
+      <h2><span class="n">5</span> Medir y entregar <span class="min">2 MIN</span></h2>
+      <p>Si tu plan salió de la skill, mide esa corrida. Si lo escribiste tú, mide la corrida de la skill de todos modos: es la comparación con la línea base.</p>
+      <pre class="cmd" data-nombre="la corrida con configuración">claude -p "/plan-de-cambios docs/ISSUE-42.md" --output-format stream-json --verbose &gt; plan.jsonl
+node tools/metricas.js plan.jsonl</pre>
+      <table class="metricas" id="tablaMetricas">
+        <thead><tr><th>Métrica</th><th>Línea base</th><th>Con configuración</th><th>Diferencia</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="dos">
+        <div class="campo"><label for="f-verde">Tiempo hasta verde: cómo lo vas a medir</label><small>Se mide al ejecutar el plan en la sesión 2.</small><textarea id="f-verde" rows="2" data-guardar="verde" placeholder="Desde el primer commit de prueba hasta npm test en verde, con duration_ms de cada corrida."></textarea></div>
+        <div class="campo"><label for="f-regresiones">Regresiones: qué las detecta</label><small>Pruebas que pasaban antes y fallan después.</small><textarea id="f-regresiones" rows="2" data-guardar="regresiones" placeholder="test/precios.test.js (5 pruebas) y A1 a A3."></textarea></div>
+      </div>
+
+      <h3>Tu PLAN.md</h3>
+      <div class="fila">
+        <button type="button" class="boton pri" id="bajarPlan">Descargar PLAN.md</button>
+        <button type="button" class="boton" id="copiarPlan">Copiar PLAN.md</button>
+        <span class="estado" id="estadoPlan" role="status" aria-live="polite"></span>
+      </div>
+      <pre class="cmd vista" id="vistaPlan" data-nombre="el PLAN.md"></pre>
+      <p>Cuando el plan cumpla los nueve criterios, pulsa «Lo logré» en el LMS. En el cierre lo revisa otra persona.</p>
+    </article>
+  </section>
+
+  <p class="fuente">Sintaxis de reglas, orden de evaluación y alcance de las rutas: code.claude.com/docs (permissions). La revisión automática aplica solo esas reglas documentadas.</p>
+</main>
+<script src="repo.js"></script>
+<script src="../../comun/cli.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

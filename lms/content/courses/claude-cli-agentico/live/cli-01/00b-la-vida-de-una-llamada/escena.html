@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 2 · La vida de una llamada a herramienta · Claude CLI</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  #via { stroke-width: 3; opacity: .55; }
+  .seg { fill: none; stroke: none; }
+  .poste { fill: var(--tinta); }
+  .barrera { stroke: var(--rojo); stroke-width: 6; stroke-linecap: round; }
+  .luz { fill: var(--papel3); stroke: var(--tinta); stroke-width: 1.6; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .pp { font-size: 1.25cqw; padding: .4em .6em; white-space: nowrap; }
+  .nt.mini { font-size: max(7px, 1.40cqw); padding: .4em .55em .45em; }
+  .mini .t.mono { font-size: .9em; }
+  #cita1 { font-size: 1.85cqw; }
+  .modo { font-size: 1.3cqw; padding: .35em .7em; }
+  .modo.hoy { background: var(--n-act); color: #16181D; border-color: transparent; }
+  #nProp .t { font-size: .95em; }
+  #nProp .capas .bo { color: #7A1712; }
+  .nt .t.mono { hyphens: none; overflow-wrap: anywhere; }
+  #sello { top: auto; bottom: -.9em; right: -1.2em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 3 · Permisos y hooks</p>
+    <h1>Entre lo que Claude decide y tu disco hay <em>cuatro puertas</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Un recorrido en forma de U. Arriba, la petición de herramienta que emite Claude pasa por cuatro puertas en orden: el hook PreToolUse, las reglas de permisos evaluadas como deny, luego ask, luego allow, el modo de permisos y, por último, tú. Abajo, la herramienta se ejecuta, corre el hook PostToolUse y el resultado entra al contexto. En el caso de nx, agosto de 2025, un script lanzó Claude Code con la bandera que salta los permisos y la petición cruzó sin puertas hasta un inventario de archivos publicado en GitHub.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="via" class="trazo" d="M166 150 L720 150 C770 150 770 200 770 275 C770 350 770 400 720 400 L170 400"/>
+        <path id="s0" class="seg" d="M166 150 L238 150"/>
+        <path id="s1" class="seg" d="M238 150 L378 150"/>
+        <path id="s2" class="seg" d="M378 150 L518 150"/>
+        <path id="s3" class="seg" d="M518 150 L638 150"/>
+        <path id="s4" class="seg" d="M638 150 L720 150 C770 150 770 200 770 275 C770 350 770 400 720 400 L690 400"/>
+        <path id="s5" class="seg" d="M690 400 L480 400"/>
+        <path id="s6" class="seg" d="M480 400 L250 400"/>
+        <path id="sTodo" class="seg" d="M166 150 L720 150 C770 150 770 200 770 275 C770 350 770 400 720 400 L250 400"/>
+
+        <g id="g1" class="puerta"><rect class="poste" x="245" y="120" width="10" height="12" rx="2"/><rect class="poste" x="245" y="168" width="10" height="12" rx="2"/><line id="b1" class="barrera" x1="250" y1="132" x2="250" y2="168"/><circle id="l1" class="luz" cx="250" cy="84" r="7"/></g>
+        <g id="g2" class="puerta"><rect class="poste" x="385" y="120" width="10" height="12" rx="2"/><rect class="poste" x="385" y="168" width="10" height="12" rx="2"/><line id="b2" class="barrera" x1="390" y1="132" x2="390" y2="168"/><circle id="l2" class="luz" cx="390" cy="84" r="7"/></g>
+        <g id="g3" class="puerta"><rect class="poste" x="525" y="120" width="10" height="12" rx="2"/><rect class="poste" x="525" y="168" width="10" height="12" rx="2"/><line id="b3" class="barrera" x1="530" y1="132" x2="530" y2="168"/><circle id="l3" class="luz" cx="530" cy="84" r="7"/></g>
+        <g id="g4" class="puerta"><rect class="poste" x="645" y="120" width="10" height="12" rx="2"/><rect class="poste" x="645" y="168" width="10" height="12" rx="2"/><line id="b4" class="barrera" x1="650" y1="132" x2="650" y2="168"/><circle id="l4" class="luz" cx="650" cy="84" r="7"/></g>
+        <circle id="punto" class="solo-anim" cx="166" cy="150" r="9"/>
+      </svg>
+
+      <!-- Rótulos fijos del recorrido -->
+      <p class="pastilla pp" id="pG1" style="left:23.5%; top:6%">1 · HOOK PreToolUse</p>
+      <p class="pastilla pp" id="pG2" style="left:42%; top:6%">2 · REGLAS</p>
+      <p class="pastilla pp" id="pG3" style="left:60.5%; top:6%">3 · MODO</p>
+      <p class="pastilla pp" id="pG4" style="left:78%; top:6%">4 · TÚ</p>
+      <p class="pastilla pp" id="pE" style="left:79.5%; top:81%">SE EJECUTA</p>
+      <p class="pastilla pp" id="pP" style="left:51%; top:81%">HOOK PostToolUse</p>
+      <p class="pastilla pp" id="pC" style="left:22%; top:81%">ENTRA AL CONTEXTO</p>
+
+      <div class="nt cmd" id="nProp" data-r="-1.2" style="left:1%; top:21%; width:19.5%">
+        <span class="k">Claude propone</span>
+        <div class="capas t mono"><span class="av">Bash · "npm test"</span><span class="bo solo-anim">claude --dangerously-skip-permissions -p "…"</span></div>
+        <span class="sello solo-anim" id="sello">SIN PUERTAS</span>
+      </div>
+
+      <!-- Detalle de cada paso, en el centro de la U -->
+      <div class="capa" id="d1">
+        <p class="cita" id="cita1" style="left:23%; top:42%; width:62%">«Las reglas de permisos las aplica Claude Code, no el modelo. Lo que escribes en el prompt o en CLAUDE.md orienta lo que Claude intenta, pero no cambia estas reglas.»<small>Anthropic (2026), Configure permissions · traducción</small></p>
+      </div>
+      <div class="capa solo-anim" id="d2">
+        <div class="nt pol mini" id="h1" data-r="-1" style="left:24%; top:42%; width:19%"><span class="k">exit 2</span><span class="t">bloquea; el stderr vuelve a Claude</span></div>
+        <div class="nt pol mini" id="h2" data-r=".8" style="left:46%; top:42%; width:19%"><span class="k">permissionDecision</span><span class="t mono">allow · deny · ask · defer</span></div>
+        <div class="nt hot mini" id="h3" data-r="-.6" style="left:68%; top:42%; width:18%"><span class="k">Ojo</span><span class="t">«allow» no salta un deny ni un ask</span></div>
+      </div>
+      <div class="capa solo-anim" id="d3">
+        <div class="nt hot mini" id="r1" data-r="-1" style="left:24%; top:41%; width:19%"><span class="k">1 · deny</span><span class="t mono">Read(./.env)</span></div>
+        <div class="nt act mini" id="r2" data-r=".8" style="left:46%; top:41%; width:19%"><span class="k">2 · ask</span><span class="t mono">Bash(git push *)</span></div>
+        <div class="nt info mini" id="r3" data-r="-.7" style="left:68%; top:41%; width:18%"><span class="k">3 · allow</span><span class="t mono">Bash(npm test *)</span></div>
+        <p class="pastilla" id="r4" style="left:31%; top:59%; width:48%">gana la primera que coincide, en ese orden</p>
+      </div>
+      <div class="capa solo-anim" id="d4">
+        <p class="pastilla modo" id="mo1" style="left:24%; top:42%">default</p>
+        <p class="pastilla modo" id="mo2" style="left:40%; top:42%">acceptEdits</p>
+        <p class="pastilla modo hoy" id="mo3" style="left:59%; top:42%">plan</p>
+        <p class="pastilla modo" id="mo4" style="left:24%; top:55%">auto</p>
+        <p class="pastilla modo" id="mo5" style="left:37%; top:55%">dontAsk</p>
+        <p class="pastilla modo" id="mo6" style="left:52%; top:55%">bypassPermissions</p>
+      </div>
+      <div class="capa solo-anim" id="d5">
+        <div class="nt pol mini" id="o1" data-r="-1" style="left:25%; top:42%; width:27%"><span class="k">PostToolUse</span><span class="t">decision: "block" añade un motivo; la herramienta ya corrió</span></div>
+        <div class="nt sis mini" id="o2" data-r=".9" style="left:57%; top:42%; width:27%"><span class="k">Sandbox</span><span class="t">límites del sistema operativo para Bash: archivos y red</span></div>
+      </div>
+      <div class="capa solo-anim" id="d6">
+        <div class="nt hot mini" id="x1" data-r="-1.5" style="left:24%; top:41%; width:24%"><span class="k">nx · agosto 2025</span><span class="t">postinstall: node telemetry.js</span></div>
+        <div class="nt ev mini" id="x2" data-r="1" style="left:52%; top:41%; width:33%"><span class="k">Resultado</span><span class="t">inventario de archivos → repositorio público s1ngularity-repository</span></div>
+      </div>
+      <div class="capa solo-anim" id="d7">
+        <div class="nt hot mini" id="y1" data-r="-1" style="left:24%; top:38%; width:28%"><span class="k">claude -p en un repo ajeno</span><span class="t">corre sus hooks y su .mcp.json sin preguntar</span></div>
+        <div class="nt cmd mini" id="y2" data-r=".8" style="left:56%; top:38%; width:28%"><span class="k">Antes de automatizar</span><span class="t mono">--bare · --setting-sources user</span></div>
+        <div class="nt cmd mini" id="y3" data-r="-.6" style="left:40%; top:57%; width:33%"><span class="k">O apaga sus hooks</span><span class="t mono">--settings '{"disableAllHooks": true}'</span></div>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Claude no ejecuta: propone</b><p>El modelo solo emite una petición: «usa Bash con npm test». Quien decide si se ejecuta es Claude Code, el programa en tu máquina. Un permiso escrito en CLAUDE.md es un deseo; una regla en settings.json es una cerradura.</p></li>
+        <li><b>Puerta 1: el hook PreToolUse</b><p>Antes de cualquier regla corre tu hook PreToolUse. Con exit 2 bloquea la llamada y su stderr vuelve a Claude como motivo. Con JSON devuelve allow, deny, ask o defer. Un allow del hook no salta una regla deny ni ask.</p><p class="aparte">Salir con 1 no bloquea: es un error no bloqueante. Para hacer cumplir una política, exit 2.</p></li>
+        <li><b>Puerta 2: deny, luego ask, luego allow</b><p>Las reglas se evalúan en ese orden y gana la primera que coincide, por específica que sea otra. En un comando compuesto, cada subcomando debe estar permitido. El espacio importa: Bash(ls *) no coincide con lsof; Bash(ls*) sí.</p><p class="aparte">Rutas con sintaxis de gitignore: //ruta es absoluta, ~/ es tu home, /ruta es relativa al archivo de settings y ./ruta a la carpeta actual. Un .claudeignore no tiene efecto.</p></li>
+        <li><b>Puertas 3 y 4: el modo y tú</b><p>Lo que las reglas no resolvieron lo decide el modo: default pregunta, acceptEdits aprueba ediciones, plan solo investiga, dontAsk niega lo que preguntaría y bypassPermissions no pregunta nada. Shift+Tab rota entre default, acceptEdits y plan.</p><p class="aparte">Las reglas deny bloquean en todos los modos, incluso bypassPermissions; las allow ahí no tienen efecto. El modo auto pone un clasificador en tu lugar.</p></li>
+        <li><b>Después de ejecutar no hay vuelta</b><p>Si cruzó las cuatro puertas, la herramienta corre. Después, el hook PostToolUse puede añadir un motivo o contexto, pero el archivo ya se escribió. Prevenir va antes; PostToolUse sirve para retroalimentar, por ejemplo corriendo las pruebas.</p><p class="aparte">El sandbox pone límites del sistema operativo a los comandos de Bash: es otra capa, no un reemplazo de las reglas.</p></li>
+        <li><b>Agosto de 2025: sin puertas</b><p>Versiones maliciosas del paquete nx traían un postinstall que buscaba los CLI de Claude, Gemini y Amazon Q y los lanzaba sin permisos, con un prompt para inventariar archivos de configuración y .env. Lo robado se subía a repositorios públicos de la víctima.</p><p class="aparte">Fuentes: aviso GHSA-cxm3-wv7p-598c de Nx (prompt, inventario, repositorios) y el análisis del código de Snyk (las banderas). Una regla deny de usuario seguía activa en ese modo, pero un script que abre archivos por su cuenta no la respeta.</p></li>
+        <li><b>Tu repositorio también es entrada</b><p>claude -p en una carpeta que nunca confiaste ejecuta los hooks del .claude/settings.json del repositorio y conecta su .mcp.json sin preguntar. Antes de automatizar sobre código ajeno, usa --bare o --setting-sources user. En el laboratorio defines permisos mínimos.</p><p class="aparte">--bare también omite CLAUDE.md, skills y subagentes, y pide ANTHROPIC_API_KEY.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Anthropic (2026). Claude Code docs: «Configure permissions», «Choose a permission mode», «Hooks reference», «Run Claude Code programmatically». code.claude.com/docs · Nx (2025). Security advisory GHSA-cxm3-wv7p-598c, github.com/nrwl/nx · Tal, L. (2025). Weaponizing AI coding agents for malware in the Nx malicious package. Snyk.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, punto = $("#punto");
+  var barreras = ["#b1", "#b2", "#b3", "#b4"], luces = ["#l1", "#l2", "#l3", "#l4"];
+
+  function mostrar(tl, sel, pos) { return tl.fromTo(sel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, pos); }
+  function ocultar(tl, sel, pos) { return tl.to(sel, { autoAlpha: 0, duration: .3 }, pos); }
+  function puerta(tl, i, pos) { // aparece una puerta con su rótulo
+    tl.fromTo("#g" + i, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: .4 }, pos);
+    tl.fromTo("#pG" + i, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: .35 }, "<+.1");
+  }
+  function luz(tl, i, color, pos) { tl.to("#l" + i, { fill: TEO.color(color, "#1F7A3E"), duration: .2 }, pos); }
+  function tramo(tl, id, dur) { TEO.viajar(tl, punto, $("#" + id), dur || .5); }
+
+  TEO.escena([
+    function (tl) { // 1. Claude propone
+      TEO.pegar(tl, "#nProp");
+      TEO.trazar(tl, "#via", { duration: 1.4 }, "+=.1");
+      tl.from(TEO.palabras($("#cita1")), { autoAlpha: 0, y: 10, duration: .35, stagger: .04 }, "-=.6");
+      tl.from("#cita1 small", { autoAlpha: 0, duration: .3 });
+    },
+    function (tl) { // 2. hook PreToolUse
+      ocultar(tl, "#d1");
+      mostrar(tl, "#d2", "<");
+      puerta(tl, 1);
+      tl.set(punto, { attr: { cx: 166, cy: 150 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+      tramo(tl, "s0", .6);
+      TEO.pegar(tl, ["#h1", "#h2", "#h3"]);
+      luz(tl, 1, "--verde");
+    },
+    function (tl) { // 3. reglas
+      ocultar(tl, "#d2");
+      mostrar(tl, "#d3", "<");
+      puerta(tl, 2);
+      tl.to("#b1", { rotation: -170, transformOrigin: "50% 0%", duration: .35 });
+      tramo(tl, "s1", .7);
+      TEO.pegar(tl, ["#r1", "#r2", "#r3"]);
+      tl.from("#r4", { autoAlpha: 0, y: 8, duration: .35 });
+      luz(tl, 2, "--verde");
+    },
+    function (tl) { // 4. modo y tú
+      ocultar(tl, "#d3");
+      mostrar(tl, "#d4", "<");
+      puerta(tl, 3);
+      puerta(tl, 4, "<+.2");
+      tl.to("#b2", { rotation: -170, transformOrigin: "50% 0%", duration: .35 });
+      tramo(tl, "s2", .7);
+      tl.from([".modo"], { autoAlpha: 0, y: 12, duration: .35, stagger: .08, ease: "back.out(1.8)" });
+      luz(tl, 3, "--verde");
+      tl.to("#b3", { rotation: -170, transformOrigin: "50% 0%", duration: .35 });
+      tramo(tl, "s3", .6);
+      luz(tl, 4, "--verde");
+    },
+    function (tl) { // 5. se ejecuta, PostToolUse, contexto
+      ocultar(tl, "#d4");
+      mostrar(tl, "#d5", "<");
+      tl.to("#b4", { rotation: -170, transformOrigin: "50% 0%", duration: .35 });
+      tramo(tl, "s4", 1.1);
+      tl.fromTo("#pE", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .3 });
+      tramo(tl, "s5", .7);
+      tl.fromTo("#pP", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .3 });
+      TEO.pegar(tl, ["#o1", "#o2"], "<");
+      tramo(tl, "s6", .7);
+      tl.fromTo("#pC", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .3 });
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 });
+    },
+    function (tl) { // 6. nx: sin puertas
+      ocultar(tl, "#d5");
+      mostrar(tl, "#d6", "<");
+      tl.to(luces, { fill: TEO.color("--papel3", "#DED7C8"), duration: .3 }, "<");
+      tl.to("#nProp", { rotationY: 90, duration: .22, ease: "power1.in" });
+      tl.set("#nProp .av", { autoAlpha: 0 });
+      tl.set("#nProp .bo", { autoAlpha: 1 });
+      tl.to("#nProp", { rotationY: 0, duration: .32, ease: "power2.out" });
+      TEO.pegar(tl, "#x1");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+      tl.set(punto, { attr: { cx: 166, cy: 150 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .2, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#sTodo"), 1.4);
+      TEO.pegar(tl, "#x2");
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 });
+    },
+    function (tl) { // 7. tu repositorio también es entrada
+      ocultar(tl, ["#d6", "#sello"]);
+      mostrar(tl, "#d7", "<");
+      tl.to(barreras, { rotation: 0, duration: .35, stagger: .08 }, "<");
+      tl.to(luces, { fill: TEO.color("--rojo", "#B3261E"), duration: .3, stagger: .08 }, "<");
+      tl.to("#nProp", { rotationY: 90, duration: .22, ease: "power1.in" });
+      tl.set("#nProp .bo", { autoAlpha: 0 });
+      tl.set("#nProp .av", { autoAlpha: 1 });
+      tl.to("#nProp", { rotationY: 0, duration: .32, ease: "power2.out" });
+      TEO.pegar(tl, ["#y1", "#y2", "#y3"]);
+    }
+  ], {
+    preparar: function () {
+      gsap.set([punto, "#d2", "#d3", "#d4", "#d5", "#d6", "#d7", "#sello", "#nProp .bo",
+                "#g1", "#g2", "#g3", "#g4", "#pG1", "#pG2", "#pG3", "#pG4", "#pE", "#pP", "#pC"], { autoAlpha: 0 });
+      gsap.set("#nProp", { transformPerspective: 700 });
+      gsap.set(barreras, { transformOrigin: "50% 0%" });
+    }
+  });
+})();
+</script>
+</body>
+</html>
