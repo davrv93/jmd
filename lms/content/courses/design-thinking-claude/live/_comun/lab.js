@@ -870,11 +870,41 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     var cab = h("div", { class: "c8-cab" }, [
       h("div", null, [h("h2", { class: "h3", text: b.t }), h("p", { class: "quieto", text: b.d })]),
       h("span", { class: "c8-cuenta", "aria-live": "polite" })]);
+    var hoja = h("div", { class: "c8-hoja", "data-estado": "abierta" });
     var rejilla = h("div", { class: "c8-rejilla", role: "list" });
+    var boton = h("button", { type: "button", class: "boton texto c8-doblar", text: "Doblar la hoja" });
     var panel = h("div", { class: "c8-panel", hidden: true });
-    caja.append(cab, rejilla, panel);
+
+    // Los dos pliegues que se ven al doblar (mitades derecha e inferior).
+    var flapDer = h("div", { class: "c8-flap flap-der", "aria-hidden": "true" });
+    var flapAba = h("div", { class: "c8-flap flap-aba", "aria-hidden": "true" });
+    hoja.append(rejilla, flapDer, flapAba);
+
+    caja.append(cab, hoja, h("div", { class: "c8-acciones" }, [boton]), panel);
 
     function abiertas() { return crazy8().filter(function (x) { return x.trim(); }).length; }
+
+    /** Doblar la hoja: tres pliegues (dos visibles y uno de «compactar») y se abre en ocho recuadros. */
+    function doblar(primeraVez) {
+      if (hoja.classList.contains("plegando")) return;
+      hoja.classList.add("plegando");
+      boton.disabled = true;
+      var pasos = [
+        function () { hoja.classList.add("pliegue-1"); },
+        function () { hoja.classList.add("pliegue-2"); },
+        function () { hoja.classList.add("pliegue-3"); },
+        function () {
+          hoja.classList.remove("pliegue-1", "pliegue-2", "pliegue-3");
+          hoja.classList.add("doblada");
+          hoja.classList.remove("plegando");
+          boton.disabled = false;
+          boton.textContent = "Doblar otra vez";
+          pinta();
+          avisar(primeraVez ? "Hoja doblada en ocho. Toca un recuadro para llenarlo." : "Doblada otra vez.");
+        },
+      ];
+      pasos.forEach(function (f, i) { setTimeout(f, 120 + i * 520); });
+    }
 
     function pinta() {
       var tb = crazy8();
@@ -883,8 +913,10 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
       tb.forEach(function (texto, i) {
         var vacio = !texto.trim();
         var celda = h("button", {
-          type: "button", class: "c8-celda" + (vacio ? " vacia" : " llena") + (i === siguiente ? " toca" : ""),
+          type: "button",
+          class: "c8-celda" + (vacio ? " vacia" : " llena") + (i === siguiente ? " toca" : ""),
           role: "listitem", "aria-label": "Recuadro " + (i + 1) + (vacio ? ", vacío" : ": " + texto),
+          style: "animation-delay:" + (i * 45) + "ms",
           onclick: function () { abre(i); },
         }, [
           h("span", { class: "c8-n", text: String(i + 1) }),
@@ -898,13 +930,12 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     }
 
     function abre(i) {
+      if (!hoja.classList.contains("doblada")) { doblar(true); return; }
       panel.hidden = false;
       panel.textContent = "";
       var tb = crazy8();
       var usadas = tb.filter(function (x) { return x.trim(); });
-      var delTablero = tablero().filter(function (n) {
-        return n.t && usadas.indexOf(n.t) < 0;
-      }).slice(0, 8);
+      var delTablero = tablero().filter(function (n) { return n.t && usadas.indexOf(n.t) < 0; }).slice(0, 8);
 
       var entrada = h("input", { type: "text", maxlength: 120, placeholder: "Escribe la idea del recuadro " + (i + 1), "aria-label": "Idea nueva para el recuadro " + (i + 1) });
       entrada.value = tb[i] || "";
@@ -948,7 +979,15 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
       setTimeout(function () { entrada.focus(); }, 20);
     }
 
+    boton.addEventListener("click", function () {
+      hoja.classList.remove("doblada");
+      pinta();
+      doblar(false);
+    });
+
     pinta();
+    // La primera vez se dobla sola, para que se vea de qué va.
+    setTimeout(function () { doblar(true); }, 350);
     return caja;
   }
 
