@@ -19,6 +19,7 @@ import (
 	"github.com/davrv93/jmd/lms/api/internal/content"
 	"github.com/davrv93/jmd/lms/api/internal/runner"
 	"github.com/davrv93/jmd/lms/api/internal/store"
+	"github.com/davrv93/jmd/lms/api/internal/tutor"
 	"github.com/davrv93/jmd/lms/api/internal/webdist"
 )
 
@@ -52,6 +53,9 @@ type Server struct {
 	JmrvURL      string         // base del Image Studio (http://jmrv:8790); vacío = sin JMRV (503)
 	// IA: relé de la «clave de la clase» para DeepSeek Harness (ver ia_rele.go); nil = sin clave de la clase.
 	IA *IAConfig
+	// Tutor IA por curso (ver tutor.go); nil = sin tutor. TutorRedactar permite la redacción con DeepSeek.
+	Tutor         *tutor.Servicio
+	TutorRedactar bool
 
 	login         *limiter
 	llm           *llmCache
@@ -62,6 +66,7 @@ type Server struct {
 	golLimite     *limiter // POST /api/v1/sorteo-gol/girar por IP
 	opinionLimite *limiter // PUT /api/v1/lessons/{id}/opinion por alumno
 	likeLimite    *limiter // «me gusta» del muro del LIVE y de las opiniones, por persona
+	tutorLimite   *limiter // preguntas al tutor IA, por persona
 	golMu         sync.Mutex
 	termSlots     *slots
 	Aula          AulaMotor // nil = sin aula configurada (503)
@@ -131,6 +136,9 @@ func (s *Server) Handler() http.Handler {
 	if s.likeLimite == nil {
 		s.likeLimite = newLimiter(60, time.Minute)
 	}
+	if s.tutorLimite == nil {
+		s.tutorLimite = newLimiter(12, time.Minute)
+	}
 	if s.termSlots == nil {
 		s.termSlots = newSlots()
 	}
@@ -187,6 +195,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/v1/submissions/{id}", s.authed(s.submission))
 	mux.Handle("GET /api/v1/grades", s.authed(s.grades))
 	mux.Handle("POST /api/v1/lessons/{id}/questions", s.authed(s.createQuestion))
+	mux.Handle("GET /api/v1/tutor/{curso}", s.authed(s.tutorInfo))
+	mux.Handle("POST /api/v1/tutor/{curso}/preguntar", s.authed(s.tutorPreguntar))
 
 	// Añadidos (ver docs/CONTRATO_CAMBIOS.md): progreso del ciclo, hilos, enlaces, calificación, ejemplos.
 	mux.Handle("GET /api/v1/lessons/{id}/progress", s.authed(s.progress))
