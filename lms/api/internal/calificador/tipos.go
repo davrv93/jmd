@@ -13,6 +13,9 @@ type Criterio struct {
 	Max      float64  `json:"max"`
 	OK       bool     `json:"ok"`
 	Feedback []string `json:"feedback"`
+	// Faltan: lo que le faltó a una abierta (reglas no cumplidas y secciones sin escribir), aparte de Feedback
+	// para que la pantalla lo presente como «te faltó» y no como un logro.
+	Faltan []string `json:"faltan,omitempty"`
 	// Pendiente: falta la revisión del instructor (captura sin OCR o abierta sin motores).
 	Pendiente bool `json:"pendiente,omitempty"`
 	// Motores: lo que sacó cada motor de una pregunta abierta, de 0 a 1 (rules, template, embedding).

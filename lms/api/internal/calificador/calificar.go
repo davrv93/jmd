@@ -4,11 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
 	"github.com/davrv93/jmd/lms/api/internal/content"
 )
+
+// semOCR limita las lecturas de tesseract simultáneas en todo el servidor; EsperaOCR es lo que se espera un cupo.
+var semOCR = make(chan struct{}, 2)
+
+const EsperaOCR = 25 * time.Second
 
 // Motor reúne lo que necesita para calificar. Embedder y OCR pueden ser nil: sin Embedder las preguntas
 // abiertas usan similitud léxica; sin OCR la captura queda «pendiente_revision».
@@ -59,13 +65,13 @@ func (m *Motor) CalificarAbierta(ctx context.Context, q *content.Question, raw j
 		notas["rules"] = res.Fraccion()
 		pesos["rules"] = peso("rules", 1)
 	}
-	c.Feedback = append(c.Feedback, res.Feedback...)
+	c.Faltan = append(c.Faltan, res.Feedback...)
 
 	if len(g.Template) > 0 {
 		pl := Plantilla(g.Template, resp)
 		notas["template"] = pl.Fraccion()
 		pesos["template"] = peso("template", 1)
-		c.Feedback = append(c.Feedback, feedbackPlantilla(pl)...)
+		c.Faltan = append(c.Faltan, feedbackPlantilla(pl)...)
 	}
 
 	if len(g.Reference) > 0 {
@@ -155,11 +161,26 @@ func (m *Motor) CalificarFoto(ctx context.Context, ev *content.Evidence, foto []
 			c.cerrar()
 			return c, ""
 		}
+		// Cupo global de lecturas: tesseract gasta CPU y el LMS comparte máquina con el LIVE.
+		esperar, cancelEspera := context.WithTimeout(ctx, EsperaOCR)
+		select {
+		case semOCR <- struct{}{}:
+			cancelEspera()
+			defer func() { <-semOCR }()
+		case <-esperar.Done():
+			cancelEspera()
+			slog.Warn("OCR: demasiadas lecturas a la vez; la captura queda pendiente de revisión")
+			c.Pendiente = true
+			c.Feedback = append(c.Feedback, "Hay muchas capturas en lectura: el instructor revisará la tuya.")
+			c.cerrar()
+			return c, ""
+		}
 		lctx, cancel := context.WithTimeout(ctx, TiempoOCR+2*time.Second)
 		defer cancel()
 		var err error
 		leido, err = m.OCR.Leer(lctx, foto)
 		if err != nil {
+			slog.Warn("OCR: no se pudo leer la captura; queda pendiente de revisión", "error", err)
 			c.Pendiente = true
 			c.Feedback = append(c.Feedback, "No se pudo leer la captura automáticamente: el instructor la revisará.")
 			c.cerrar()
@@ -186,9 +207,28 @@ func (m *Motor) CalificarFoto(ctx context.Context, ev *content.Evidence, foto []
 func (m *Motor) Calificar(ctx context.Context, ex *content.Exercise, respuestas map[string]json.RawMessage, foto []byte) *Resultado {
 	escala := FactorEscala(ex)
 	res := &Resultado{Max: ex.MaxPoints(), Status: EstadoCalificado}
+	// Valor de cada parte (las preguntas y, al final, la captura) ya escalado. El residuo del redondeo va a la
+	// última, para que las partes sumen exactamente el total y el alumno pueda sacar el máximo.
+	valores := make([]float64, 0, len(ex.Questions)+1)
+	var suma float64
+	for _, q := range ex.Questions {
+		v := redondear(q.Points * escala)
+		valores = append(valores, v)
+		suma += v
+	}
+	if ex.PideFoto() {
+		v := redondear(ex.Evidence.Points * escala)
+		valores = append(valores, v)
+		suma += v
+	}
+	if n := len(valores); n > 0 && ex.SumaPartes() > 0 {
+		if resto := redondear(res.Max - suma); resto != 0 && valores[n-1]+resto > 0 {
+			valores[n-1] = redondear(valores[n-1] + resto)
+		}
+	}
 	for i := range ex.Questions {
 		q := ex.Questions[i]
-		q.Points = redondear(q.Points * escala)
+		q.Points = valores[i]
 		var c Criterio
 		switch q.Type {
 		case content.QSingle:
@@ -203,7 +243,7 @@ func (m *Motor) Calificar(ctx context.Context, ex *content.Exercise, respuestas 
 		res.Detail = append(res.Detail, c)
 	}
 	if ex.PideFoto() {
-		c, leido := m.CalificarFoto(ctx, ex.Evidence, foto, redondear(ex.Evidence.Points*escala))
+		c, leido := m.CalificarFoto(ctx, ex.Evidence, foto, valores[len(valores)-1])
 		res.OCRText = leido
 		res.Detail = append(res.Detail, c)
 	}
@@ -218,9 +258,8 @@ func (m *Motor) Calificar(ctx context.Context, ex *content.Exercise, respuestas 
 	if res.Score > res.Max {
 		res.Score = res.Max
 	}
-	if res.Status == EstadoPendiente {
-		res.Feedback = fmt.Sprintf("Puntaje provisional: %s de %s. Falta la revisión del instructor.", num(res.Score), num(res.Max))
-	}
+	// Un intento pendiente no guarda texto en Feedback: el «puntaje provisional» se deduce del estado. Ese
+	// campo es solo el comentario del instructor.
 	return res
 }
 

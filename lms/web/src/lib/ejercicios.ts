@@ -4,8 +4,8 @@ import type { EjercicioResumen } from "~/lib/api";
 export const FOTO_MAX_BYTES = 5 * 1024 * 1024;
 export const FOTO_TIPOS = ["image/jpeg", "image/png", "image/webp"];
 
-const nf = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
-/** 17.5 → «17,5»; 20 → «20». */
+const nf = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 1 });
+/** Un decimal como mucho y con punto, igual que las cifras de las demos: 17.5 → «17.5»; 2.97 → «3»; 20 → «20». */
 export const fmtPts = (n: number | null | undefined): string => (n == null ? "—" : nf.format(n));
 
 /** null si la imagen sirve; si no, la frase que se le muestra al alumno. */

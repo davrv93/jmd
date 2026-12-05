@@ -10,6 +10,7 @@ import (
 	"image/jpeg"
 	_ "image/png" // registra el decodificador PNG
 	"net/http"
+	"time"
 
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // registra el decodificador WebP
@@ -20,8 +21,17 @@ import (
 
 const (
 	maxFotoBytes   = 5 << 20
-	maxFotoPixeles = 40_000_000 // contra imágenes diminutas en bytes pero enormes al abrirlas
+	maxFotoPixeles = 16_000_000 // contra imágenes diminutas en bytes pero enormes al abrirlas (un 4K son 8,3 MP)
+	maxFotoLado    = 8000       // lado máximo que se acepta abrir
 	ladoMaxFoto    = 2000       // se reduce lo que pase de aquí: la captura es para leerla, no para imprimirla
+	// fotosSimultaneas: cuántas fotos se decodifican a la vez en todo el servidor. Una de 16 MP ocupa
+	// unos 64 MB (hasta 128 MB un PNG de 16 bits) y el LMS comparte máquina con el LIVE.
+	fotosSimultaneas = 2
+)
+
+var (
+	semFotos   = make(chan struct{}, fotosSimultaneas)
+	esperaFoto = 10 * time.Second // lo que espera un cupo antes de pedir que reintente
 )
 
 type fotoError struct {
@@ -50,15 +60,19 @@ func procesarFoto(datos []byte) ([]byte, *fotoError) {
 	if err != nil {
 		return nil, &fotoError{400, "foto_invalida", "no se pudo leer la imagen"}
 	}
-	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width*cfg.Height > maxFotoPixeles {
-		return nil, &fotoError{400, "foto_invalida", "la imagen es demasiado grande (máximo 40 megapíxeles)"}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxFotoLado || cfg.Height > maxFotoLado || cfg.Width*cfg.Height > maxFotoPixeles {
+		return nil, &fotoError{400, "foto_invalida", "la imagen es demasiado grande (máximo 16 megapíxeles y 8000 px por lado)"}
+	}
+	// Cupo global: si hay otras fotos en proceso, espera un poco y, si no se libera, pide reintentar.
+	select {
+	case semFotos <- struct{}{}:
+		defer func() { <-semFotos }()
+	case <-time.After(esperaFoto):
+		return nil, &fotoError{503, "ocupado", "el servidor está procesando otras capturas; vuelve a intentarlo en unos segundos"}
 	}
 	img, _, err := image.Decode(bytes.NewReader(datos))
 	if err != nil {
 		return nil, &fotoError{400, "foto_invalida", "no se pudo leer la imagen"}
-	}
-	if tipo == "image/jpeg" {
-		img = orientar(img, orientacionEXIF(datos))
 	}
 	b := img.Bounds()
 	if b.Dx() > ladoMaxFoto || b.Dy() > ladoMaxFoto {
@@ -75,6 +89,10 @@ func procesarFoto(datos []byte) ([]byte, *fotoError) {
 		red := image.NewRGBA(image.Rect(0, 0, nw, nh))
 		xdraw.ApproxBiLinear.Scale(red, red.Bounds(), img, b, xdraw.Src, nil)
 		img = red
+	}
+	// La orientación se aplica con la imagen ya reducida: girar 16 MP píxel a píxel costaba segundos de CPU.
+	if tipo == "image/jpeg" {
+		img = orientar(img, orientacionEXIF(datos))
 	}
 	// Sobre blanco: un PNG con transparencia quedaría negro en JPEG.
 	plano := image.NewRGBA(image.Rect(0, 0, img.Bounds().Dx(), img.Bounds().Dy()))

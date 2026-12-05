@@ -74,6 +74,17 @@ func migrate(db *sql.DB) error {
 	if _, err := db.Exec(tablaIntentosEjercicio); err != nil {
 		return fmt.Errorf("tabla exercise_attempts: %w", err)
 	}
+	// photo_sha llegó después de la tabla: en una base que ya la tenía se añade aquí, y luego su índice.
+	if has, err := hasColumn(db, "exercise_attempts", "photo_sha"); err != nil {
+		return err
+	} else if !has {
+		if _, err := db.Exec("ALTER TABLE exercise_attempts ADD COLUMN photo_sha TEXT NOT NULL DEFAULT ''"); err != nil {
+			return fmt.Errorf("exercise_attempts.photo_sha: %w", err)
+		}
+	}
+	if _, err := db.Exec(indiceFotoSHA); err != nil {
+		return fmt.Errorf("índice photo_sha: %w", err)
+	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS visitas_publicas (
 		ruta TEXT NOT NULL, huella TEXT NOT NULL, veces INTEGER NOT NULL DEFAULT 1, ultima TEXT NOT NULL,
 		PRIMARY KEY (ruta, huella));`); err != nil {

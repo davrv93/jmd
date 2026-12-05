@@ -8,10 +8,12 @@ import { sinMovimiento } from "~/lib/movimiento";
 import { Icon } from "~/components/icon";
 import { Crumbs, Empty, ErrorState, Loading, Tabs } from "~/components/ui";
 import { Prose } from "~/components/prose";
-import { IntentoDesglose } from "~/components/ejercicios";
+import { ComoSeCalifica, IntentoDesglose } from "~/components/ejercicios";
 import CSS from "./ejercicio.css?inline";
 
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+/** El comentario del instructor: solo existe si alguien revisó el intento a mano (nada automático cuenta). */
+const comentarioDe = (i: Intento) => (i.reviewed_by || i.reviewed_at ? i.feedback_md ?? "" : "");
 const quien = (i: Intento) => i.user_name || i.user_email || i.user_id || "Alumno";
 
 interface Estado {
@@ -179,7 +181,7 @@ export default component$(() => {
   });
 
   const guardarRevision = $(async (it: Intento) => {
-    const r = rev[it.id] ?? { score: String(it.score), feedback: it.feedback_md ?? "", guardando: false };
+    const r = rev[it.id] ?? { score: String(it.score), feedback: comentarioDe(it), guardando: false };
     const nota = parseFloat(r.score.replace(",", "."));
     if (!isFinite(nota) || nota < 0 || nota > it.max_score) {
       toast(session, `El puntaje debe estar entre 0 y ${fmtPts(it.max_score)}.`, "bad");
@@ -211,6 +213,7 @@ export default component$(() => {
   const pideFoto = ex.evidence.photo !== "none";
   const res = st.resultado;
   const resQuedan = res && typeof res.attempts_left === "number" ? res.attempts_left : quedan;
+  const provisionales = res ? res.detail.filter((c) => c.pendiente).reduce((t, c) => t + c.points, 0) : 0;
   const pct = res && res.max_score > 0 ? Math.min(100, Math.round((res.score / res.max_score) * 100)) : 0;
 
   // Pasos visibles: simulador (si hay), preguntas, captura (si se pide).
@@ -227,7 +230,7 @@ export default component$(() => {
 
   return (
     <>
-      <Crumbs items={[{ href: "/courses/", label: "Mis cursos" }, ...(ex.course_id ? [{ href: `/courses/${ex.course_id}/`, label: "Curso" }] : []), { label: ex.title }]} />
+      <Crumbs items={[{ href: "/courses/", label: "Mis cursos" }, ...(ex.course_id ? [{ href: `/courses/${ex.course_slug || ex.course_id}/`, label: ex.course_title || "Curso" }] : []), { label: ex.title }]} />
       <div class="head">
         <span class="lead-ico gold" style="width:46px;height:46px"><Icon name={ex.kind === "quiz" ? "target" : "terminal"} size={22} /></span>
         <div class="grow">
@@ -238,12 +241,12 @@ export default component$(() => {
             {ex.due_at && (
               <span title={fmtDate(ex.due_at)}><Icon name="calendar" size={13} /> {vencido ? "Venció" : "Entrega"} {rel(ex.due_at)} · {fmtDate(ex.due_at)}</span>
             )}
-            {ex.lesson_id && <Link href={`/lessons/${ex.lesson_id}/`}><Icon name="book" size={13} /> Sesión {ex.lesson_id}</Link>}
+            {ex.lesson_id && <Link href={`/lessons/${ex.lesson_id}/`}><Icon name="book" size={13} /> {ex.lesson_title || ex.lesson_id}</Link>}
           </div>
         </div>
         {mejor !== null && (
           <div class="fact" style="text-align:center;min-width:6rem">
-            <div class="k">Tu mejor nota</div>
+            <div class="k">Tu mejor nota{hayPendiente ? " (provisional)" : ""}</div>
             <div class="v" style="font-size:1.3rem">{fmtPts(mejor)}<span class="sm muted">/{fmtPts(ex.points)}</span></div>
           </div>
         )}
@@ -294,7 +297,7 @@ export default component$(() => {
                       </tr>
                     </thead>
                       {filas.map((i) => {
-                        const r = rev[i.id] ?? { score: String(i.score), feedback: i.feedback_md ?? "", guardando: false };
+                        const r = rev[i.id] ?? { score: String(i.score), feedback: comentarioDe(i), guardando: false };
                         const abre = !!abierto[i.id];
                         return (
                           <tbody key={i.id}>
@@ -325,7 +328,7 @@ export default component$(() => {
                                 <td colSpan={6}>
                                   <div class={`ej-det-grid ${i.has_photo ? "con-foto" : ""}`}>
                                     <div>
-                                      <IntentoDesglose intento={i} preguntas={ex.questions} />
+                                      <IntentoDesglose intento={i} preguntas={ex.questions} staff />
                                       {i.ocr_text !== undefined && (
                                         <details class="ej-ocr">
                                           <summary>Texto leído de la captura (OCR)</summary>
@@ -371,6 +374,7 @@ export default component$(() => {
         <div class="split">
           <div style="min-width:0">
             {ex.description_html && <Prose html={ex.description_html} />}
+            <ComoSeCalifica foto={pideFoto} intentos={ex.attempts} />
 
             {/* El resultado va en una región viva: el lector de pantalla lo anuncia al llegar. */}
             <div aria-live="polite" aria-atomic="false">
@@ -397,7 +401,7 @@ export default component$(() => {
                   {res.status === "pendiente_revision" && (
                     <div class="ej-pend" role="note">
                       <b>Una parte espera la revisión del instructor</b>
-                      Tu puntaje de ahora es provisional: suma solo lo que ya se calificó y puede subir. Vuelve a esta página más tarde; verás la nota final en tu historial y en Logros.
+                      Tu nota ahora es {fmtPts(res.score)} de {fmtPts(res.max_score)}. {provisionales > 0 ? `${fmtPts(provisionales)} de esos puntos ${provisionales === 1 ? "es provisional" : "son provisionales"}` : "Una parte es provisional"}: el instructor revisa la captura y la nota puede subir. Vuelve más tarde; verás la nota final en tu historial y en Logros.
                     </div>
                   )}
 
@@ -579,7 +583,7 @@ export default component$(() => {
                     </summary>
                     <div class="cuerpo">
                       <IntentoDesglose intento={i} preguntas={ex.questions} />
-                      {i.feedback_md && <div class="sm" style="white-space:pre-wrap;margin-top:.5rem;padding:.5rem .65rem;background:var(--s2);border-radius:6px"><b>Instructor:</b> {i.feedback_md}</div>}
+                      {comentarioDe(i) && <div class="sm" style="white-space:pre-wrap;margin-top:.5rem;padding:.5rem .65rem;background:var(--s2);border-radius:6px"><b>Instructor:</b> {comentarioDe(i)}</div>}
                       {i.has_photo && <div style="margin-top:.5rem"><a class="sm" href={api.fotoUrl(i.id)} target="_blank" rel="noopener"><Icon name="external" size={13} /> Ver mi captura</a></div>}
                     </div>
                   </details>

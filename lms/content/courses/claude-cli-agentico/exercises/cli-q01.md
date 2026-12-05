@@ -83,8 +83,6 @@ questions:
         - {forbid: ["ni idea"], points: 0, msg: "Respuesta sin contenido."}
       weights: {rules: 0.5, template: 0, embedding: 0.5}
 ---
-## Quiz de la sesión 1 · Claude CLI agéntico
-
 Seis preguntas sobre lo que trabajamos en la sesión del viernes 4 de diciembre: el orden de las reglas de permisos, qué entra al contexto, los hooks y los subagentes.
 
 - Si quieres repasarlo, abre el [simulador de Claude CLI](https://jmd-learn.online/claude-sim/): el panel «Configuración activa» muestra las reglas deny, ask y allow en el orden en que se evalúan.

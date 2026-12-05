@@ -514,6 +514,9 @@ export interface EjercicioDetalle extends EjercicioResumen {
   description_html: string;
   questions: EjercicioPregunta[];
   evidence: { photo: "required" | "optional" | "none"; prompt: string; points: number };
+  course_slug?: string;
+  course_title?: string;
+  lesson_title?: string;
 }
 export interface IntentoCriterio {
   /** «q1», «q2»… o «photo». */
@@ -524,6 +527,12 @@ export interface IntentoCriterio {
   /** Este criterio espera la revisión del instructor (la captura no se pudo leer). */
   pendiente?: boolean;
   feedback: string[];
+  /** Lo que le faltó a una respuesta abierta (reglas no cumplidas y secciones sin escribir). */
+  faltan: string[];
+  /** Lo que sacó cada motor de una abierta, de 0 a 1: rules (ideas clave), template (estructura), embedding (sentido). */
+  motores?: Record<string, number>;
+  /** El servidor no muestra todavía la corrección de esta pregunta (le quedan intentos al alumno). */
+  oculto?: boolean;
   explain?: string;
 }
 export interface Intento {
@@ -539,6 +548,11 @@ export interface Intento {
   detail: IntentoCriterio[];
   attempts_left?: number | null;
   has_photo: boolean;
+  /** Lo que el alumno contestó: texto, o los índices de las opciones marcadas. */
+  answers?: Record<string, unknown>;
+  /** Qué parte de la corrección se muestra: oculta (le quedan intentos), sin_motores o completa. */
+  correccion?: "oculta" | "sin_motores" | "completa";
+  reviewed_at?: string | null;
   /** Solo la ve el staff. */
   ocr_text?: string;
   feedback_md?: string;
@@ -586,6 +600,9 @@ function detalle(r: any): EjercicioDetalle {
       prompt: r.evidence?.prompt ?? "",
       points: num(r.evidence?.points),
     },
+    course_slug: r.course_slug,
+    course_title: r.course_title,
+    lesson_title: r.lesson_title,
   };
 }
 function intento(r: any): Intento {
@@ -606,10 +623,16 @@ function intento(r: any): Intento {
       ok: d.ok,
       pendiente: !!d.pendiente,
       feedback: lista(d.feedback),
+      faltan: lista(d.faltan),
+      motores: d.motores && typeof d.motores === "object" ? d.motores : undefined,
+      oculto: !!d.oculto,
       explain: d.explain || undefined,
     })),
     attempts_left: r.attempts_left ?? null,
     has_photo: !!(r.has_photo ?? r.photo ?? (r.detail ?? []).some((d: any) => d.id === "photo")),
+    answers: r.answers && typeof r.answers === "object" ? r.answers : {},
+    correccion: r.correccion,
+    reviewed_at: r.reviewed_at ?? null,
     ocr_text: r.ocr_text,
     feedback_md: r.feedback_md,
     reviewed_by: r.reviewed_by,

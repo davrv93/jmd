@@ -60,12 +60,10 @@ evidence:
   prompt: "Captura de la escena en la llamada 16 de 16: se deben leer «Lo leído», «Entrada facturada» y el costo de ejemplo."
   points: 10
   ocr:
-    must: ["entrada facturada"]
-    any: ["lo leido", "contexto ahora", "llamada", "siguiente llamada"]
+    must: ["Entrada facturada"]
+    any: ["Lo leído", "contexto ahora", "llamada", "Siguiente llamada"]
     forbid: []
 ---
-## Práctica · La corrida A en el simulador de DeepSeek Harness
-
 Esta escena simula una corrida real del agente: «describe qué puede hacer cada rol de este sistema» sobre una mueblería de práctica, recorriendo el código **archivo por archivo**. Cada llamada al modelo abre un archivo nuevo y reenvía todo lo anterior. Aquí no hace falta tu clave ni tu aula: todo corre en la página y no se guarda nada.
 
 [Abrir el simulador](https://jmd-learn.online/api/v1/live/ipt-02/escenas/03-corrida-a-sin-foto/html) (necesitas tener la sesión iniciada en el LMS en ese mismo navegador).
@@ -88,8 +86,4 @@ Si ya tienes tu aula de DeepSeek Harness en [jmd-learn.online/deepseek](https://
 - Dos respuestas abiertas con las líneas pedidas (preguntas 3 y 4).
 - **La captura** del paso 5. Adjúntala abajo: puedes arrastrarla, pegarla con Ctrl+V o elegir el archivo. Se acepta JPG, PNG o WebP de hasta 5 MB.
 
-### Cómo se califica
-
-- Las respuestas abiertas se califican con tres criterios: las ideas clave que debe contener tu respuesta, que uses las líneas pedidas y que el sentido se parezca a una respuesta modelo. Verás el desglose.
-- La captura vale la mitad por ser una imagen válida y la otra mitad por lo que se lee en ella. Si la lectura automática no está disponible, tu instructor la revisa a mano.
-- Las cifras del simulador son una estimación con relaciones de ejemplo (tokens ≈ caracteres ÷ 4), no una promesa de ahorro.
+Las cifras del simulador son una estimación con relaciones de ejemplo (tokens ≈ caracteres ÷ 4), no una promesa de ahorro.

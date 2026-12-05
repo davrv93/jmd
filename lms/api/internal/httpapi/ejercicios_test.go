@@ -254,8 +254,19 @@ func TestEjerciciosDetalleNoFiltraRespuestas(t *testing.T) {
 			t.Errorf("el intento calificado filtra %q: %s", s, r.raw)
 		}
 	}
-	if !strings.Contains(string(r.raw), "EXPLICACION-SECRETA-q1") {
-		t.Error("tras calificar sí debe verse el explain")
+	// Con intentos por delante el intento no enseña qué acertó ni la explicación: eso lo copiaría en el siguiente.
+	if strings.Contains(string(r.raw), "EXPLICACION-SECRETA-q1") || strings.Contains(string(r.raw), "Menciona a SUNAT") {
+		t.Errorf("con intentos pendientes no debe verse el explain ni los msg: %s", r.raw)
+	}
+	// Al usar el último intento, sí se revela la corrección completa.
+	r = e.intento(alumno, "ej-quiz", map[string]any{"q1": 0, "q2": "nada", "q3": "algo"}, nil)
+	if r.code != 201 || !strings.Contains(string(r.raw), "EXPLICACION-SECRETA-q1") {
+		t.Errorf("sin intentos por delante debe verse el explain: %d %s", r.code, r.raw)
+	}
+	for _, s := range []string{"REFERENCIA-SECRETA", `"answer"`, `"reference"`} {
+		if strings.Contains(string(r.raw), s) {
+			t.Errorf("el intento revelado filtra %q: %s", s, r.raw)
+		}
 	}
 }
 

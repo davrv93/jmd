@@ -163,7 +163,8 @@ func reglasOCR(r *content.OCRRule, leido string) (frac float64, fb []string) {
 		return 1, nil
 	}
 	t := plegarOCR(leido)
-	hay := func(term string) bool { return strings.Contains(t, plegarOCR(term)) }
+	// El «#» de «#KI-…» el OCR casi nunca lo lee: el término se escribe como se ve en pantalla y se compara sin él.
+	hay := func(term string) bool { return strings.Contains(t, plegarOCR(strings.ReplaceAll(term, "#", ""))) }
 	var total, ok float64
 	for _, m := range r.Must {
 		total++

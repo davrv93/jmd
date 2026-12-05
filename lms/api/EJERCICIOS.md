@@ -165,6 +165,21 @@ Al personal (en `GET …/attempts`) cada intento le añade `user {id,name,email}
 ejercicio, `kind: "ejercicio"`, `exercise_id`, `status` `"graded"` o `"pendiente_revision"`, `score`, `max_score`,
 `graded_at`, `feedback_md`, `submission_id` = id del intento, `rubrica: []`.
 
+## Qué ve el alumno de la corrección
+
+La retroalimentación de un intento sirve para el siguiente (vale el mejor), así que el alumno ve la corrección
+por niveles (campo `correccion` del intento):
+
+- `oculta`: le quedan intentos (`attempts > 0`). Solo ve el total; cada criterio llega sin puntos, sin
+  `feedback`, sin `faltan` y con `oculto: true`. La captura sí se muestra completa.
+- `sin_motores`: ejercicio sin tope de intentos (`attempts: 0`). Ve el desglose, sin `motores` ni `fuente`.
+- `completa`: se acabaron los intentos, venció `due_at`, o es personal.
+
+Una abierta trae `faltan` (reglas no cumplidas y secciones sin escribir) aparte de `feedback`. El OCR compara
+sin «#» y sin tildes: los términos de `ocr` se escriben como se ven en pantalla. Una captura idéntica (sha256) a la
+de otro alumno en el mismo ejercicio deja el intento en `pendiente_revision`. Las fotos se aceptan hasta 16 MP y 8000 px
+por lado, y solo 2 se procesan a la vez en todo el servidor; el OCR, también 2.
+
 ## Fotos y datos personales
 
 La captura se valida por sus bytes, se decodifica y se **vuelve a codificar como JPEG** (se pierden el EXIF, la

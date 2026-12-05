@@ -58,11 +58,9 @@ evidence:
   points: 10
   ocr:
     must: ["botica-fefo"]
-    any: ["reto cumplido", "cumple los nueve criterios", "modo plan activo", "240 tokens", "retos de la sesion"]
+    any: ["reto cumplido", "cumple los nueve criterios", "modo plan activo", "240 tokens", "Retos de la sesión"]
     forbid: []
 ---
-## Práctica · Cuatro acciones en el simulador de Claude CLI
-
 El [simulador](https://jmd-learn.online/claude-sim/) es una terminal falsa sobre el repositorio de práctica `botica-fefo`: no toca tu computadora ni envía nada. Su configuración trae reglas deny, ask y allow, un hook de guardia, la skill `/plan-de-cambios` y un subagente `explorador` de solo lectura.
 
 El estado vive en la memoria de la página: **si la recargas, empiezas de cero**. Haz todo seguido y toma la captura antes de cerrar la pestaña.
@@ -81,8 +79,3 @@ El estado vive en la memoria de la página: **si la recargas, empiezas de cero**
 - Una respuesta corta con los tokens del subagente (pregunta 1).
 - Dos respuestas abiertas con las líneas pedidas (preguntas 2 y 3).
 - **La captura** del paso 6. Adjúntala abajo: puedes arrastrarla, pegarla con Ctrl+V o elegir el archivo. Se acepta JPG, PNG o WebP de hasta 5 MB.
-
-### Cómo se califica
-
-- Las respuestas abiertas se califican con tres criterios: las ideas clave que debe contener tu respuesta, que uses las líneas pedidas y que el sentido se parezca a una respuesta modelo. Verás el desglose.
-- La captura vale la mitad por ser una imagen válida y la otra mitad por lo que se lee en ella. Si la lectura automática no está disponible, tu instructor la revisa a mano.

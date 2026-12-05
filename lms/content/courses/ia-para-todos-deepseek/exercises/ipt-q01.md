@@ -83,8 +83,6 @@ questions:
         - {forbid: ["ni idea"], points: 0, msg: "Respuesta sin contenido."}
       weights: {rules: 0.5, template: 0, embedding: 0.5}
 ---
-## Quiz de la sesión 2 · Mide y reduce el consumo
-
 Seis preguntas sobre lo que trabajamos en la sesión 2: de dónde sale cada número de una corrida, por qué el contexto se encarece tan rápido y por qué un ahorro no vale si baja la calidad.
 
 - Para repasar, abre la escena de la [corrida A en el simulador](https://jmd-learn.online/api/v1/live/ipt-02/escenas/03-corrida-a-sin-foto/html) y pulsa «Siguiente llamada» hasta la 16.

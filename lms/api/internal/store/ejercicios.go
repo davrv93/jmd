@@ -18,6 +18,7 @@ const tablaIntentosEjercicio = `CREATE TABLE IF NOT EXISTS exercise_attempts (
 	user_id TEXT NOT NULL,
 	answers_json TEXT NOT NULL DEFAULT '{}',
 	photo_path TEXT NOT NULL DEFAULT '',
+	photo_sha TEXT NOT NULL DEFAULT '',
 	ocr_text TEXT NOT NULL DEFAULT '',
 	score REAL NOT NULL DEFAULT 0,
 	max_score REAL NOT NULL DEFAULT 0,
@@ -31,6 +32,9 @@ const tablaIntentosEjercicio = `CREATE TABLE IF NOT EXISTS exercise_attempts (
 CREATE INDEX IF NOT EXISTS idx_exattempts_user_ex ON exercise_attempts (user_id, exercise_id);
 CREATE INDEX IF NOT EXISTS idx_exattempts_created ON exercise_attempts (created_at);`
 
+// indiceFotoSHA va aparte: en una base vieja la columna photo_sha la crea migrate() antes de este índice.
+const indiceFotoSHA = `CREATE INDEX IF NOT EXISTS idx_exattempts_sha ON exercise_attempts (exercise_id, photo_sha)`
+
 // IntentoEjercicio es un intento de un alumno en un ejercicio.
 type IntentoEjercicio struct {
 	ID          string
@@ -39,6 +43,7 @@ type IntentoEjercicio struct {
 	UserID      string
 	AnswersJSON string
 	PhotoPath   string
+	PhotoSHA    string // sha256 de la captura ya re-codificada (vacío si no hay)
 	OCRText     string
 	Score       float64
 	MaxScore    float64
@@ -103,9 +108,9 @@ func (d *DB) CrearIntentoEjercicio(ctx context.Context, a *IntentoEjercicio) err
 		a.DetailJSON = "[]"
 	}
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO exercise_attempts (id, exercise_id, course_id, user_id, answers_json, photo_path,
-		ocr_text, score, max_score, status, detail_json, feedback_md, reviewed_by, created_at, reviewed_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, '')`,
-		a.ID, a.ExerciseID, a.CourseID, a.UserID, a.AnswersJSON, a.PhotoPath, a.OCRText, a.Score, a.MaxScore,
+		photo_sha, ocr_text, score, max_score, status, detail_json, feedback_md, reviewed_by, created_at, reviewed_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, '')`,
+		a.ID, a.ExerciseID, a.CourseID, a.UserID, a.AnswersJSON, a.PhotoPath, a.PhotoSHA, a.OCRText, a.Score, a.MaxScore,
 		a.Status, a.DetailJSON, a.FeedbackMD, a.CreatedAt.UTC().Format(time.RFC3339))
 	return err
 }
@@ -201,4 +206,16 @@ func (d *DB) RevisarIntentoEjercicio(ctx context.Context, id string, score float
 		return ErrNotFound
 	}
 	return nil
+}
+
+// FotoDeOtroAlumno dice si otro alumno ya envió, en este ejercicio, una captura idéntica (mismo sha256).
+// Reusar la propia captura entre intentos es legítimo; copiar la de un compañero, no.
+func (d *DB) FotoDeOtroAlumno(ctx context.Context, exerciseID, sha, userID string) (bool, error) {
+	if sha == "" {
+		return false, nil
+	}
+	var n int
+	err := d.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM exercise_attempts WHERE exercise_id = ? AND photo_sha = ? AND user_id <> ?`,
+		exerciseID, sha, userID).Scan(&n)
+	return n > 0, err
 }

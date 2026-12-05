@@ -58,12 +58,10 @@ evidence:
   prompt: "Captura de la vista previa de tu boleta en el facturador: debe verse el pedido «#KI-…» que te dio el vendedor, la serie DEMO-B01 y la marca «DEMO · SIN VALOR TRIBUTARIO»."
   points: 10
   ocr:
-    must: ["ki-"]
-    any: ["demo-b01", "boleta de venta", "sin valor tributario"]
+    must: ["#KI-"]
+    any: ["DEMO-B01", "BOLETA DE VENTA", "SIN VALOR TRIBUTARIO"]
     forbid: []
 ---
-## Práctica · De la tienda al vendedor y de ahí a la boleta
-
 Vas a recorrer las tres demos de **Kallpa Importaciones** (marca ficticia: nada llega a un negocio real y nada sale de tu navegador) y a dejar evidencia de que el pedido llegó hasta el facturador.
 
 ### Paso a paso
@@ -80,9 +78,3 @@ Vas a recorrer las tres demos de **Kallpa Importaciones** (marca ficticia: nada 
 - Respuesta corta con el total (pregunta 1).
 - Dos respuestas con las líneas pedidas (preguntas 2 y 3).
 - **La captura** del paso 6. Adjúntala abajo: puedes arrastrarla, pegarla con Ctrl+V o elegir el archivo. Se acepta JPG, PNG o WebP de hasta 5 MB.
-
-### Cómo se califica
-
-- Las preguntas abiertas se califican con tres criterios: las ideas clave que debe contener tu respuesta, que uses las líneas pedidas y que el sentido se parezca a una respuesta modelo. Verás el desglose.
-- La captura vale la mitad por ser una imagen válida y la otra mitad por lo que se lee en ella. Si la lectura automática no está disponible, tu instructor la revisa a mano.
-- Tapa cualquier dato personal real antes de subirla. Usa datos inventados en el pedido.

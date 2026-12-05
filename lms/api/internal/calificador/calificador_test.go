@@ -10,6 +10,7 @@ import (
 	"image/jpeg"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/davrv93/jmd/lms/api/internal/content"
@@ -424,7 +425,7 @@ func TestFotoOCR(t *testing.T) {
 	// Sin OCR: pendiente de revisión, con la mitad por la imagen válida.
 	r = (&Motor{}).Calificar(context.Background(), ex, buenas, img)
 	ph = porID(r, "photo")
-	if r.Status != EstadoPendiente || !ph.Pendiente || ph.Points != 5 || r.Feedback == "" {
+	if r.Status != EstadoPendiente || !ph.Pendiente || ph.Points != 5 || r.Feedback != "" {
 		t.Errorf("sin OCR: %+v status=%s", ph, r.Status)
 	}
 	// OCR que falla (tiempo agotado): igual.
@@ -516,4 +517,38 @@ func (c contador) Embed(_ context.Context, ts []string) ([][]float64, error) {
 		out[i] = []float64{1, float64(i)}
 	}
 	return out, nil
+}
+
+func TestEscalaConResiduoDeRedondeo(t *testing.T) {
+	// points: 10 con tres partes de 1 punto: 3,33 × 3 = 9,99. El residuo va a la última y el máximo es alcanzable.
+	ex := cargar(t, `---
+id: e7
+title: T
+points: 10
+questions:
+  - {id: a, type: short, prompt: p, answer: [x], points: 1}
+  - {id: b, type: short, prompt: p, answer: [y], points: 1}
+  - {id: c, type: short, prompt: p, answer: [z], points: 1}
+---
+x
+`)
+	r := (&Motor{}).Calificar(context.Background(), ex, resp(t, map[string]any{"a": "x", "b": "y", "c": "z"}), nil)
+	var suma float64
+	for _, d := range r.Detail {
+		suma += d.Max
+	}
+	if r.Score != 10 || redondear(suma) != 10 {
+		t.Errorf("score %v, suma de máximos %v: %+v", r.Score, suma, r.Detail)
+	}
+}
+
+func TestReglasOCRIgnoraAlmohadilla(t *testing.T) {
+	frac, fb := reglasOCR(&content.OCRRule{Must: []string{"#KI-"}, Any: []string{"BOLETA DE VENTA"}}, "Pedido KI-2612 ... boleta de venta (demostración)")
+	if frac != 1 || len(fb) != 0 {
+		t.Errorf("%v %v", frac, fb)
+	}
+	_, fb = reglasOCR(&content.OCRRule{Must: []string{"#KI-"}}, "nada que ver")
+	if len(fb) != 1 || !strings.Contains(fb[0], "#KI-") {
+		t.Errorf("el aviso debe mostrar el término como se ve en pantalla: %v", fb)
+	}
 }

@@ -5,7 +5,7 @@ lesson: tvi-01
 kind: quiz
 points: 25
 attempts: 3
-published: true
+published: false # no abrir hasta que la sesión publicada traiga el video y las láminas con estas cifras (S/ 600, S/ 19.90)
 due_at: 2026-12-13T23:59:00-05:00
 questions:
   - id: q1
@@ -35,13 +35,13 @@ questions:
     type: single
     prompt: "¿Cuánto suma al mes armar la solución por piezas, según la clase, y cuánto cuesta una solución propia en un servidor compartido?"
     options:
-      - "Unos S/ 600 al mes por piezas frente a unos S/ 19,90 al mes la solución propia"
-      - "Unos S/ 19,90 al mes por piezas frente a unos S/ 600 al mes la solución propia"
+      - "Unos S/ 600 al mes por piezas frente a unos S/ 19.90 al mes la solución propia"
+      - "Unos S/ 19.90 al mes por piezas frente a unos S/ 600 al mes la solución propia"
       - "Unos S/ 60 al mes por piezas frente a unos S/ 199 al mes la solución propia"
       - "Cuestan lo mismo; solo cambia el diseño"
     answer: [0]
     points: 2
-    explain: "Por piezas, las suscripciones suman unos S/ 600 al mes. Una solución propia corre en un servidor compartido de unos S/ 19,90 al mes."
+    explain: "Por piezas, las suscripciones suman unos S/ 600 al mes. Una solución propia corre en un servidor compartido de unos S/ 19.90 al mes."
   - id: q4
     type: short
     prompt: "¿Qué cupón de la demo descuenta S/ 15 en compras desde S/ 120? Escribe solo el código."
@@ -53,7 +53,7 @@ questions:
     prompt: "Un producto cuesta S/ 59.00 con el IGV incluido. Con el IGV de 18 %, ¿cuántos soles son de IGV? Escribe solo el número."
     answer: ["9", "9.00", "9,00", "s/ 9", "s/ 9.00", "s/ 9,00", "s/9", "s/9.00", "s/9,00"]
     points: 2
-    explain: "El precio ya incluye el IGV: 59 ÷ 1,18 = 50,00 de valor y 59 − 50 = 9,00 de IGV."
+    explain: "El precio ya incluye el IGV: 59 ÷ 1.18 = 50.00 de valor y 59 − 50 = 9.00 de IGV."
   - id: q6
     type: single
     prompt: "En el facturador de muestra, ¿qué serie lleva una factura de demostración?"
@@ -100,10 +100,8 @@ questions:
         - {forbid: ["ni idea"], points: 0, msg: "Respuesta sin contenido."}
       weights: {rules: 0.5, template: 0, embedding: 0.5}
 ---
-## Quiz de la sesión 1 · Ten tu propia tienda virtual
-
 Ocho preguntas sobre la clase del viernes 4 de diciembre y sobre la demo de **Kallpa Importaciones** (una marca ficticia): las piezas de una tienda virtual de verdad, Shopify y sus límites, los costos, los cupones, el IGV y los comprobantes de muestra.
 
-- Si quieres repasar antes, abre la [demo en línea](https://davrv93.github.io/curso-tienda-virtual/) o mira la grabación de la clase en los materiales de la lección.
+- Si quieres repasar antes, abre la [demo en línea](https://davrv93.github.io/curso-tienda-virtual/) o mira la grabación de la clase en la pestaña «Materiales» de la sesión.
 - Puedes intentarlo hasta 3 veces y vale tu mejor puntaje.
 - Las dos últimas preguntas son abiertas: respóndelas con tus palabras, en una o dos frases completas. Se califican por lo que dices, no por cómo lo escribes.

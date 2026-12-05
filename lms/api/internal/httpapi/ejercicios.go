@@ -34,19 +34,23 @@ const (
 	maxCuerpoEjercicio  = maxFotoBytes + 512<<10
 )
 
-// ejercicioVisible devuelve el ejercicio si p puede verlo: el personal ve todo; el alumno, solo los publicados
-// de un curso donde está inscrito (y de una sesión publicada).
+// ejercicioVisible devuelve el ejercicio si p puede verlo. Como en las tareas, todos (también el personal)
+// necesitan ver el curso (canSeeCourse: un instructor de otra cohorte no entra; el admin ve todo); el
+// personal además ve los borradores y las sesiones sin publicar.
 func (s *Server) ejercicioVisible(p *Principal, id string) *content.Exercise {
 	cat := s.Content.Get()
 	e := cat.Exercise(id)
 	if e == nil {
 		return nil
 	}
+	c := cat.Course(e.CourseID)
+	if c == nil || !s.canSeeCourse(p, c) {
+		return nil
+	}
 	if p.Staff() {
 		return e
 	}
-	c := cat.Course(e.CourseID)
-	if c == nil || !s.canSeeCourse(p, c) || !e.Published {
+	if !e.Published {
 		return nil
 	}
 	if l := cat.Lesson(e.LessonID); l != nil && !l.Published {
@@ -102,7 +106,7 @@ func ejercicioResumen(e *content.Exercise, mejor *store.MejorEjercicio, p *Princ
 func (s *Server) courseExercises(w http.ResponseWriter, r *http.Request, p *Principal) {
 	cat := s.Content.Get()
 	c := cat.Course(r.PathValue("slug"))
-	if c == nil || !(p.Staff() || s.canSeeCourse(p, c)) {
+	if c == nil || !s.canSeeCourse(p, c) {
 		notFound(w, "el curso")
 		return
 	}
@@ -136,6 +140,63 @@ func preguntaVista(q *content.Question, factor float64) map[string]any {
 
 func redondear2(v float64) float64 { return float64(int64(v*100+0.5)) / 100 }
 
+// Niveles de corrección que ve el alumno. La retroalimentación del intento 1 sirve para los intentos 2 y 3
+// (cuenta el mejor), así que mientras le queden intentos solo ve su total: ni qué preguntas acertó, ni la
+// explicación (que repite la respuesta), ni los mensajes de las reglas (traen literales de la respuesta
+// modelo). Sin tope de intentos, ve el desglose pero sin los motores de similitud, con los que se podría
+// escalar contra la respuesta modelo.
+type nivelCorreccion int
+
+const (
+	correccionOculta nivelCorreccion = iota
+	correccionSinMotores
+	correccionCompleta
+)
+
+func nivelDe(e *content.Exercise, p *Principal, usados int) nivelCorreccion {
+	switch {
+	case p.Staff() || ejercicioCerrado(e) || (e.Attempts > 0 && usados >= e.Attempts):
+		return correccionCompleta
+	case e.Attempts == 0:
+		return correccionSinMotores
+	}
+	return correccionOculta
+}
+
+// detalleParaAlumno aplica el nivel al JSON del desglose. La captura se muestra siempre: lo que se le pide
+// que se lea en ella ya está en el enunciado.
+func detalleParaAlumno(detalleJSON string, n nivelCorreccion) any {
+	if n == correccionCompleta || detalleJSON == "" {
+		return nil
+	}
+	var crit []calificador.Criterio
+	if json.Unmarshal([]byte(detalleJSON), &crit) != nil {
+		return []any{}
+	}
+	out := make([]map[string]any, 0, len(crit))
+	for _, c := range crit {
+		switch {
+		case c.ID == "photo":
+			out = append(out, map[string]any{"id": c.ID, "points": c.Points, "max": c.Max, "ok": c.OK, "pendiente": c.Pendiente, "feedback": c.Feedback, "faltan": c.Faltan})
+		case n == correccionSinMotores:
+			out = append(out, map[string]any{"id": c.ID, "points": c.Points, "max": c.Max, "ok": c.OK, "pendiente": c.Pendiente, "feedback": c.Feedback, "faltan": c.Faltan})
+		default:
+			out = append(out, map[string]any{"id": c.ID, "max": c.Max, "points": 0, "ok": false, "pendiente": c.Pendiente, "feedback": []string{}, "faltan": []string{}, "oculto": true})
+		}
+	}
+	return out
+}
+
+// intentoVistaAlumno es intentoVista para quien lo hizo, con el desglose al nivel que le toca.
+func intentoVistaAlumno(a *store.IntentoEjercicio, n nivelCorreccion) map[string]any {
+	v := intentoVista(a, false)
+	if d := detalleParaAlumno(a.DetailJSON, n); d != nil {
+		v["detail"] = d
+	}
+	v["correccion"] = [...]string{"oculta", "sin_motores", "completa"}[n]
+	return v
+}
+
 // exercise: GET /api/v1/exercises/{id}.
 func (s *Server) exercise(w http.ResponseWriter, r *http.Request, p *Principal) {
 	e := s.ejercicioVisible(p, r.PathValue("id"))
@@ -155,8 +216,9 @@ func (s *Server) exercise(w http.ResponseWriter, r *http.Request, p *Principal) 
 		return
 	}
 	mis := make([]map[string]any, 0, len(propios))
+	nivel := nivelDe(e, p, len(propios))
 	for _, a := range propios {
-		mis = append(mis, intentoVista(a, false))
+		mis = append(mis, intentoVistaAlumno(a, nivel))
 	}
 	factor := calificador.FactorEscala(e)
 	qs := make([]map[string]any, 0, len(e.Questions))
@@ -221,8 +283,13 @@ func (s *Server) exerciseAttempts(w http.ResponseWriter, r *http.Request, p *Pri
 		return
 	}
 	out := make([]map[string]any, 0, len(lista))
+	nivel := nivelDe(e, p, len(lista))
 	for _, a := range lista {
-		out = append(out, intentoVista(a, p.Staff()))
+		if p.Staff() && user != p.ID {
+			out = append(out, intentoVista(a, true))
+		} else {
+			out = append(out, intentoVistaAlumno(a, nivel))
+		}
 	}
 	writeJSON(w, 200, out)
 }
@@ -402,6 +469,11 @@ func (s *Server) createAttempt(w http.ResponseWriter, r *http.Request, p *Princi
 		return
 	}
 
+	// Se rechaza antes de leer el cuerpo: un envío enorme no debe costar memoria ni gastar el tope de la hora.
+	if r.ContentLength > maxCuerpoEjercicio {
+		writeErr(w, 413, "too_large", "la petición supera el límite (la foto pesa como máximo 5 MB)")
+		return
+	}
 	in, ok := leerEntrada(w, r)
 	if !ok {
 		return
@@ -442,9 +514,22 @@ func (s *Server) createAttempt(w http.ResponseWriter, r *http.Request, p *Princi
 	gctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 	res := s.motorEjercicios().Calificar(gctx, e, in.Respuestas, jpg)
+	var sha string
+	if jpg != nil {
+		h := sha256.Sum256(jpg)
+		sha = hex.EncodeToString(h[:])
+		// La misma captura que ya mandó otro alumno no se acepta a ciegas: el OCR solo comprueba textos
+		// genéricos, así que queda para que el instructor la mire.
+		if otro, err := s.DB.FotoDeOtroAlumno(ctx, e.ID, sha, p.ID); err == nil && otro {
+			marcarFotoRepetida(res)
+		}
+	}
+	if res.Status == calificador.EstadoPendiente && jpg != nil {
+		slog.Warn("intento de ejercicio queda pendiente de revisión", "exercise", e.ID, "user", p.ID)
+	}
 
 	intento := &store.IntentoEjercicio{ID: store.NewID(), ExerciseID: e.ID, CourseID: e.CourseID, UserID: p.ID,
-		OCRText: res.OCRText, Score: res.Score, MaxScore: res.Max, Status: res.Status, FeedbackMD: res.Feedback}
+		PhotoSHA: sha, OCRText: res.OCRText, Score: res.Score, MaxScore: res.Max, Status: res.Status, FeedbackMD: res.Feedback}
 	if b, err := json.Marshal(res.Detail); err == nil {
 		intento.DetailJSON = string(b)
 	}
@@ -492,17 +577,43 @@ func (s *Server) createAttempt(w http.ResponseWriter, r *http.Request, p *Princi
 		return
 	}
 	slog.Info("intento de ejercicio", "exercise", e.ID, "user", p.ID, "score", res.Score, "max", res.Max, "status", res.Status, "foto", jpg != nil)
-	v := intentoVista(intento, false)
+	v := intentoVistaAlumno(intento, nivelDe(e, p, usados+1))
 	v["attempts_left"] = intentosRestantes(e, usados+1, p)
 	writeJSON(w, 201, v)
 }
 
 var errSinIntentos = errors.New("sin intentos")
 
+// marcarFotoRepetida deja el intento pendiente de revisión y avisa en el criterio de la captura.
+func marcarFotoRepetida(res *calificador.Resultado) {
+	for i := range res.Detail {
+		if res.Detail[i].ID == "photo" {
+			res.Detail[i].Pendiente = true
+			res.Detail[i].Feedback = append(res.Detail[i].Feedback, "Esta captura es idéntica a la de otro intento: el instructor la revisará.")
+		}
+	}
+	res.Status = calificador.EstadoPendiente
+}
+
+// intentoAlcance dice si p puede ver el intento a: su autor sí (aunque el ejercicio ya no exista); el personal,
+// solo el de un ejercicio que ve (canSeeCourse). Si el ejercicio salió del contenido, solo el admin.
+func (s *Server) intentoAlcance(p *Principal, a *store.IntentoEjercicio) bool {
+	if a.UserID == p.ID {
+		return true
+	}
+	if !p.Staff() {
+		return false
+	}
+	if s.Content.Get().Exercise(a.ExerciseID) == nil {
+		return p.Is("admin")
+	}
+	return s.ejercicioVisible(p, a.ExerciseID) != nil
+}
+
 // attemptPhoto: GET /api/v1/attempts/{id}/photo. Solo su autor y el personal; a cualquier otro, 404.
 func (s *Server) attemptPhoto(w http.ResponseWriter, r *http.Request, p *Principal) {
 	a, err := s.DB.IntentoEjercicio(r.Context(), r.PathValue("id"))
-	if errors.Is(err, store.ErrNotFound) || (err == nil && (a.PhotoPath == "" || (a.UserID != p.ID && !p.Staff()))) {
+	if errors.Is(err, store.ErrNotFound) || (err == nil && (a.PhotoPath == "" || !s.intentoAlcance(p, a))) {
 		notFound(w, "la captura")
 		return
 	}
@@ -554,6 +665,10 @@ func (s *Server) reviewAttempt(w http.ResponseWriter, r *http.Request, p *Princi
 	}
 	if err != nil {
 		internal(w, err)
+		return
+	}
+	if !s.intentoAlcance(p, a) {
+		notFound(w, "el intento")
 		return
 	}
 	if in.Score == nil || *in.Score < 0 || *in.Score > a.MaxScore {
@@ -610,6 +725,7 @@ func (s *Server) motorEjercicios() *calificador.Motor {
 		if s.DataDir != "" {
 			tmp = filepath.Join(s.DataDir, "exercises", ".ocr") // el contenedor corre sin root y /tmp puede no ser escribible
 		}
+		barrerTemporalesOCR(tmp)
 		if t := calificador.NuevoTesseract(tmp); t != nil {
 			m.OCR = t
 		} else {
@@ -654,4 +770,21 @@ func (embeddingsWorkers) Embed(ctx context.Context, textos []string) ([][]float6
 		out = append(out, parte.Data...)
 	}
 	return out, nil
+}
+
+// barrerTemporalesOCR borra los PNG que el OCR dejó en su carpeta si el proceso murió a media lectura (son
+// capturas de alumnos): al arrancar se quita todo lo de más de 5 minutos.
+func barrerTemporalesOCR(dir string) {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, e := range ents {
+		if e.IsDir() || !strings.HasPrefix(e.Name(), "ocr-") {
+			continue
+		}
+		if info, err := e.Info(); err == nil && time.Since(info.ModTime()) > 5*time.Minute {
+			_ = os.Remove(filepath.Join(dir, e.Name()))
+		}
+	}
 }
