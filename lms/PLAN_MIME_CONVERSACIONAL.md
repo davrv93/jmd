@@ -42,7 +42,15 @@ Resultados de la parte multimodal, medidos con el índice real (3.936 fragmentos
 
 ## Estado de la implementación (05-12-2026)
 
-Todo está en la rama `feat/mime-multimodal`, sin desplegar. Pruebas de Go: 330 en verde en 13 paquetes. Front: `tsc`, `eslint` y `vite build` limpios (el único error de `tsc` es el de `mascota-anim.ts`, que ya estaba). Prueba de punta a punta en Chrome sin ventana contra un LMS local con DeepSeek y `stt` simulados: todo en verde, también a 390 px de ancho.
+**Desplegado el 05-12-2026** (`65687ee8`; front `a2681f22`, que lo incluye). Producción usa `LMS_TUTOR=*`, `LMS_TUTOR_REDACTAR=1` y `LMS_STT_URL=http://stt:8000`. El `stt` publica el puerto 18696, porque `pogo-ia` ocupa 18610. Banco de código en producción: 17/17 pass@1, p50 3,5 s.
+
+Ajustes que salieron en el despliegue:
+- `deepseek-flash` razona antes de responder y el razonamiento cuenta en `max_tokens`. Con 1.800, React llegó vacío. Los topes son ahora: código 4.000, general 2.000, redacción 1.500 y pistas 1.200. Un contenido vacío es un error.
+- Go se revisa con `go/parser`, en proceso. En el runner, con 0,5 CPU y la caché vacía, compilar tardaba 21–51 s, por encima del tope de 15 s.
+
+Para seguir mejorándolo: [GUIA_ENTRENAR_MIME.md](GUIA_ENTRENAR_MIME.md).
+
+Lo que sigue se escribió antes del despliegue. Pruebas de Go: 330 en verde en 13 paquetes. Front: `tsc`, `eslint` y `vite build` limpios (el único error de `tsc` es el de `mascota-anim.ts`, que ya estaba). Prueba de punta a punta en Chrome sin ventana contra un LMS local con DeepSeek y `stt` simulados: todo en verde, también a 390 px de ancho.
 
 | Fase | Hecho | Falta |
 |---|---|---|

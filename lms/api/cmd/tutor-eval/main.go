@@ -47,12 +47,14 @@ func main() {
 	soloMime := flag.Bool("solo-mime", false, "omite el barrido de configuraciones del buscador")
 	flag.Parse()
 
-	raw, err := os.ReadFile(*preguntas)
-	salir(err)
 	var juego struct {
 		Preguntas []pregunta `yaml:"preguntas"`
 	}
-	salir(yaml.Unmarshal(raw, &juego))
+	if !*soloMime {
+		raw, err := os.ReadFile(*preguntas)
+		salir(err)
+		salir(yaml.Unmarshal(raw, &juego))
+	}
 
 	var m0 runtime.MemStats
 	runtime.GC()
