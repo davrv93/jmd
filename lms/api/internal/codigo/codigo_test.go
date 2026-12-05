@@ -158,7 +158,7 @@ func TestVerificarEjecuta(t *testing.T) {
 	if f.langs[0] != "node" {
 		t.Errorf("js → %v", f.langs)
 	}
-	for lang, quiero := range map[string]string{"php": "php", "c": "c", "go": "go", "sh": "bash"} {
+	for lang, quiero := range map[string]string{"php": "php", "c": "c", "sh": "bash"} {
 		f = &falso{disponible: true}
 		Verificar(context.Background(), f, lang, "x")
 		if f.langs[0] != quiero {
@@ -171,7 +171,6 @@ func TestVerificarSoloComprueba(t *testing.T) {
 	casos := []struct{ lang, code, runner, como string }{
 		{"javascript", "app.listen(3000)", "node-check", "sintaxis"},
 		{"python", "x = input()", "python-check", "sintaxis"},
-		{"go", "package main\nfunc main(){ http.ListenAndServe(\":1\", nil) }", "go-check", "compilado"},
 		{"c", "int main(){ int n; scanf(\"%d\", &n); }", "c-check", "compilado"},
 		{"php", "<?php $s = stream_socket_server('tcp://0.0.0.0:80');", "php-check", "sintaxis"},
 		{"bash", "read x", "bash-check", "sintaxis"},
@@ -203,7 +202,7 @@ func TestVerificarFallos(t *testing.T) {
 
 	// Sin stderr: se informa el código de salida.
 	f = &falso{disponible: true, res: runner.Result{ExitCode: 3}}
-	if v = Verificar(context.Background(), f, "go", "x"); v.Estado != "fallo" || !strings.Contains(v.Detalle, "3") {
+	if v = Verificar(context.Background(), f, "c", "x"); v.Estado != "fallo" || !strings.Contains(v.Detalle, "3") {
 		t.Errorf("exit 3: %#v", v)
 	}
 
@@ -342,5 +341,19 @@ func TestVerificarConDockerReal(t *testing.T) {
 	v = Verificar(ctx, r, "c", "int main(void){ return x; }")
 	if v.Estado != "fallo" || v.Detalle == "" {
 		t.Errorf("c roto: %#v", v)
+	}
+}
+
+func TestVerificarGo(t *testing.T) {
+	f := &falso{disponible: true}
+	v := Verificar(context.Background(), f, "go", "package main\nimport \"net/http\"\nfunc main() { http.ListenAndServe(\":8080\", nil) }")
+	if v.Estado != "ok" || v.Como != "sintaxis" || len(f.langs) != 0 {
+		t.Errorf("servidor válido: %#v (runner %v)", v, f.langs)
+	}
+	if v = Verificar(context.Background(), f, "go", "func f() int { return 1 }"); v.Estado != "ok" {
+		t.Errorf("sin package: %#v", v)
+	}
+	if v = Verificar(context.Background(), f, "go", "package main\nfunc main() { fmt.Println(\"x\" }"); v.Estado != "fallo" || !strings.Contains(v.Detalle, "main.go:2") {
+		t.Errorf("sintaxis rota: %#v", v)
 	}
 }
