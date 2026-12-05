@@ -92,6 +92,8 @@ export default component$(() => {
 
   // Camino: cada curso del alumno con la fecha en que termina (o terminó).
   const pasos = pasosCamino(st.horario, (slug) => marca(slug).nombre);
+  // Sin clase próxima, sin entregas y sin cursos activos: una sola línea, no tres cajas vacías.
+  const nadaActivo = !prox && porEntregar.length === 0 && vencidas === 0 && activos.length === 0;
 
   // Siguiente paso: lo que recomienda el servidor; si no hay, lo próximo con inscripción.
   const cat = st.catalogo?.cursos ?? [];
@@ -154,13 +156,14 @@ export default component$(() => {
             <section class="ini-sin-clase">
               <span class="lead-ico"><Icon name="calendar" /></span>
               <div class="grow">
-                <b>No tienes clases programadas</b>
+                <b>{nadaActivo ? "No tienes clases ni entregas pendientes" : "No tienes clases programadas"}</b>
                 <p class="sm muted">Mira lo que empieza en las próximas semanas y elige tu siguiente curso.</p>
               </div>
               <Link class="btn" href="/catalogo/">Ver el catálogo</Link>
             </section>
           )}
 
+          {!nadaActivo && (
           <div class="ini-cols">
             <section class="ini-pend" aria-labelledby="pend-t">
               <h2 id="pend-t" class="ini-h2">
@@ -232,6 +235,15 @@ export default component$(() => {
               )}
             </section>
           </div>
+          )}
+
+          <section class="ini-camino" aria-labelledby="cam-t">
+            <div class="ini-h2-fila">
+              <h2 id="cam-t" class="ini-h2">Tu camino</h2>
+              <Link class="ini-mas" href="/grades/">Ver mis logros <Icon name="chevronRight" size={14} /></Link>
+            </div>
+            <CaminoBloque pasos={pasos} ahora={now} certs={st.certs} />
+          </section>
 
           {siguiente.length > 0 && (
             <section class="ini-sig" aria-labelledby="sig-t">
@@ -246,14 +258,6 @@ export default component$(() => {
               </div>
             </section>
           )}
-
-          <section class="ini-camino" aria-labelledby="cam-t">
-            <div class="ini-h2-fila">
-              <h2 id="cam-t" class="ini-h2">Tu camino</h2>
-              <Link class="ini-mas" href="/grades/">Ver mis logros <Icon name="chevronRight" size={14} /></Link>
-            </div>
-            <CaminoBloque pasos={pasos} ahora={now} certs={st.certs} />
-          </section>
         </>
       )}
     </div>

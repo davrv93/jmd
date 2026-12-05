@@ -24,9 +24,9 @@ const CIELO = cielo({
 
 type Tema = "auto" | "light" | "dark";
 const TEMAS: { id: Tema; label: string; icon: string }[] = [
+  { id: "dark", label: "Noche", icon: "moon" },
   { id: "light", label: "Claro", icon: "sun" },
-  { id: "dark", label: "Oscuro", icon: "moon" },
-  { id: "auto", label: "Auto", icon: "monitor" },
+  { id: "auto", label: "Sistema", icon: "monitor" },
 ];
 const MARCA = `<svg class="mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5 14.1 9.9 22.5 12 14.1 14.1 12 22.5 9.9 14.1 1.5 12 9.9 9.9z"/></svg>`;
 
@@ -46,16 +46,16 @@ export default component$(() => {
   const loc = useLocation();
   const nav = useNavigate();
   const menu = useSignal(false);
-  const tema = useSignal<Tema>("auto");
+  const tema = useSignal<Tema>("dark");
 
   // Tema guardado por el usuario (root.tsx ya lo aplicó antes de pintar; aquí solo se lee).
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(() => {
     try {
       const t = localStorage.getItem("lms.tema");
-      if (t === "dark" || t === "light") tema.value = t;
+      tema.value = t === "light" || t === "auto" ? t : "dark";
     } catch {
-      /* sin almacenamiento: queda en auto */
+      /* sin almacenamiento: queda en noche */
     }
   });
 
@@ -64,8 +64,7 @@ export default component$(() => {
     if (t === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
     try {
-      if (t === "auto") localStorage.removeItem("lms.tema");
-      else localStorage.setItem("lms.tema", t);
+      localStorage.setItem("lms.tema", t);
     } catch {
       /* sin almacenamiento: el tema dura la sesión */
     }
@@ -144,10 +143,10 @@ export default component$(() => {
       <div class={`cielo${isLogin ? "" : " tenue"}`} dangerouslySetInnerHTML={CIELO} />
       <header class="top" style={isLive ? "display:none" : undefined} aria-hidden={isLive ? "true" : undefined}>
         <div class="in">
-          <Link class="brand" href={me ? (isStaff(me) ? "/courses/" : "/inicio/") : "/"}>
+          <Link class="brand" href={me ? (isStaff(me) ? "/instructor/agenda/" : "/inicio/") : "/"}>
             <span style="display:inline-flex" dangerouslySetInnerHTML={MARCA} />
             <span>
-              JMD <small>Programación agéntica</small>
+              JMD <small>Learning</small>
             </span>
           </Link>
           {me && (

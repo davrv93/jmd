@@ -1,0 +1,127 @@
+/* Tokens del LMS en tres capas. Lo demás (global.css y los .css de página) solo usa la capa
+   semántica: --bg, --s1, --fg, --accent, --gold, --ph-*, --k-*… y las escalas.
+
+   1. Primitivos: rampas con nombre de material (noche, papel, tinta, violeta, oro…). No se usan
+      directamente en componentes.
+   2. Semánticos: qué papel cumple cada color. «Noche» es el tema por defecto (root.tsx pone
+      data-theme="dark" si el usuario no eligió otro); «Claro» se fuerza con data-theme="light" y
+      «Sistema» quita el atributo y deja decidir a prefers-color-scheme.
+   3. Escalas: texto (piso de 12 px), espacio, radio, capas (z-index) y movimiento.
+
+   Contraste AA (4.5:1 en texto) en los dos temas. */
+:root {
+  /* ---- 1. Primitivos ---- */
+  --noche-950: #0c0b1f; --noche-900: #11102a; --noche-850: #161431; --noche-800: #1a1730;
+  --noche-750: #1d1b38; --noche-700: #252347; --noche-650: #2e2b55;
+  --noche-400: #9f9cb5; --noche-300: #b7b4cc; --noche-100: #ecebf7;
+  --papel-0: #ffffff; --papel-50: #fbf6ee; --papel-100: #f6f0fb; --papel-150: #eef0ff; --papel-200: #f4f3fb; --papel-250: #ebeaf6;
+  --tinta-900: #16151d; --tinta-600: #5c5966; --tinta-550: #625f6c;
+  --violeta-800: #3b2fa8; --violeta-700: #4f3fd1; --violeta-600: #5a49d6; --violeta-500: #7b6cf0; --violeta-300: #a99cff; --violeta-200: #c3b9ff;
+  --purpura-700: #6d2fd1; --purpura-600: #7c3aed; --orquidea-600: #8e3fc9; --orquidea-500: #9d4edd;
+  --oro-700: #7d5700; --oro-300: #e9bd52; --oro-100: #1c1606;
+  --teal-700: #0b5f58; --teal-300: #4fd1c5;
+  --magenta-700: #a4185c; --magenta-300: #f27cb8;
+  --azul-700: #1d4ed8; --azul-300: #85b4ff;
+  --morado-700: #6d28d9; --morado-300: #c4a1ff;
+  --rojo-700: #b11f1f; --rojo-650: #b42318; --rojo-300: #ff7b7b; --rojo-250: #ff8a80;
+  --ambar-700: #984407; --ambar-300: #f4ac5c;
+  --verde-700: #136a33; --verde-300: #4fd37a;
+
+  /* ---- 3. Escalas (iguales en los dos temas) ---- */
+  /* Texto: con html a 15 px, --t-xs = 12 px es el piso; nada más chico. */
+  --t-xs: .8rem; --t-sm: .87rem; --t-base: 1rem; --t-md: 1.12rem; --t-lg: 1.35rem; --t-xl: 1.7rem; --t-2xl: clamp(2rem, 6vw, 2.9rem);
+  --esp-1: .25rem; --esp-2: .5rem; --esp-3: .75rem; --esp-4: 1rem; --esp-5: 1.5rem; --esp-6: 2rem; --esp-7: 2.5rem; --esp-8: 3rem;
+  --radio-s: 6px; --radio-m: 10px; --radio-l: 14px; --radio-xl: 20px; --radio-pill: 999px;
+  --r: var(--radio-m); --r2: var(--radio-l); --r3: var(--radio-xl); --r-s: var(--radio-s); --r-m: var(--radio-m);
+  /* Capas: el cielo al fondo, la página, barras fijas, cabecera, menús, avisos y globos. */
+  --z-cielo: 0; --z-page: 1; --z-barra: 10; --z-top: 20; --z-menu: 40; --z-toast: 50; --z-tip: 60; --z-modal: 70;
+  /* Movimiento: salida exponencial; GSAP lee los mismos valores (lib/movimiento.ts). */
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 480ms; --dur-astro: 2400ms;
+  --ease-sale: cubic-bezier(.16, 1, .3, 1); --ease-suave: cubic-bezier(.45, 0, .55, 1);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+
+  /* ---- 2. Semánticos: tema claro (base) ---- */
+  --bg: var(--papel-150); --bg2: var(--papel-100); --bg3: var(--papel-50); --s1: var(--papel-0); --s2: var(--papel-200); --s3: var(--papel-250);
+  --fg: var(--tinta-900); --muted: var(--tinta-600); --faint: var(--tinta-550); --line: rgba(60,52,140,.13); --line2: rgba(60,52,140,.24);
+  --accent: var(--violeta-600); --accent-2: var(--violeta-500); --accent-bg: rgba(90,73,214,.11); --on-accent: #ffffff;
+  --gold: var(--oro-700); --gold-bg: rgba(125,87,0,.13); --on-gold: #ffffff;
+  --ok: var(--verde-700); --ok-bg: rgba(19,106,51,.12); --warn: var(--ambar-700); --warn-bg: rgba(152,68,7,.12);
+  --bad: var(--rojo-700); --bad-bg: rgba(177,31,31,.10); --info: var(--azul-700); --info-bg: rgba(29,78,216,.10);
+  /* Fases del ciclo de Kolb y tipos de recurso: color + fondo tenue. */
+  --ph-ec: var(--violeta-600); --ph-ec-bg: rgba(90,73,214,.11);
+  --ph-or: var(--teal-700); --ph-or-bg: rgba(11,95,88,.12);
+  --ph-ca: var(--oro-700); --ph-ca-bg: rgba(125,87,0,.13);
+  --ph-ea: var(--magenta-700); --ph-ea-bg: rgba(164,24,92,.11);
+  --k-link: var(--azul-700); --k-link-bg: rgba(29,78,216,.11);
+  --k-doc: var(--teal-700); --k-doc-bg: rgba(11,95,88,.12);
+  --k-repo: var(--morado-700); --k-repo-bg: rgba(109,40,217,.11);
+  --k-pdf: var(--rojo-650); --k-pdf-bg: rgba(180,35,24,.10);
+  --k-zip: var(--ambar-700); --k-zip-bg: rgba(152,68,7,.12);
+  --k-slides: var(--oro-700); --k-slides-bg: rgba(125,87,0,.13);
+  --k-video: var(--magenta-700); --k-video-bg: rgba(164,24,92,.11);
+  --hero-a: var(--violeta-700); --hero-b: var(--purpura-600); --hero-c: var(--orquidea-500);
+  --top-bg: rgba(255,255,255,.78); --tip-bg: var(--tinta-900); --tip-fg: #ffffff;
+  --card-shadow: 0 1px 2px rgba(60,52,140,.06), 0 6px 18px -8px rgba(90,73,214,.18);
+  --shadow-xs: 0 1px 2px rgba(60,52,140,.06);
+  --shadow: 0 14px 38px rgba(60,52,140,.14), 0 2px 8px rgba(60,52,140,.06);
+  --cielo-op: .55;
+  color-scheme: light;
+}
+/* ---- 2. Semánticos: tema noche ----
+   Dos selectores con el mismo bloque: forzado (data-theme="dark", el defecto) y «Sistema» con el
+   teléfono en oscuro. Si cambias uno, cambia el otro. */
+:root[data-theme="dark"] {
+  --bg: var(--noche-950); --bg2: var(--noche-900); --bg3: var(--noche-850); --s1: var(--noche-750); --s2: var(--noche-700); --s3: var(--noche-650);
+  --fg: var(--noche-100); --muted: var(--noche-300); --faint: var(--noche-400); --line: rgba(190,185,255,.13); --line2: rgba(190,185,255,.26);
+  --accent: var(--violeta-300); --accent-2: var(--violeta-200); --accent-bg: rgba(169,156,255,.16); --on-accent: #14122b;
+  --gold: var(--oro-300); --gold-bg: rgba(233,189,82,.16); --on-gold: var(--oro-100);
+  --ok: var(--verde-300); --ok-bg: rgba(79,211,122,.15); --warn: var(--ambar-300); --warn-bg: rgba(244,172,92,.15);
+  --bad: var(--rojo-300); --bad-bg: rgba(255,123,123,.14); --info: var(--azul-300); --info-bg: rgba(133,180,255,.15);
+  --ph-ec: var(--violeta-300); --ph-ec-bg: rgba(169,156,255,.15);
+  --ph-or: var(--teal-300); --ph-or-bg: rgba(79,209,197,.15);
+  --ph-ca: var(--oro-300); --ph-ca-bg: rgba(233,189,82,.15);
+  --ph-ea: var(--magenta-300); --ph-ea-bg: rgba(242,124,184,.15);
+  --k-link: var(--azul-300); --k-link-bg: rgba(133,180,255,.15);
+  --k-doc: var(--teal-300); --k-doc-bg: rgba(79,209,197,.15);
+  --k-repo: var(--morado-300); --k-repo-bg: rgba(196,161,255,.15);
+  --k-pdf: var(--rojo-250); --k-pdf-bg: rgba(255,138,128,.14);
+  --k-zip: var(--ambar-300); --k-zip-bg: rgba(244,172,92,.15);
+  --k-slides: var(--oro-300); --k-slides-bg: rgba(233,189,82,.15);
+  --k-video: var(--magenta-300); --k-video-bg: rgba(242,124,184,.15);
+  --hero-a: var(--violeta-800); --hero-b: var(--purpura-700); --hero-c: var(--orquidea-600);
+  --top-bg: rgba(12,11,31,.78); --tip-bg: var(--noche-100); --tip-fg: var(--tinta-900);
+  --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 22px -10px rgba(0,0,0,.6);
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.3);
+  --shadow: 0 14px 38px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+  --cielo-op: 1;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: var(--noche-950); --bg2: var(--noche-900); --bg3: var(--noche-850); --s1: var(--noche-750); --s2: var(--noche-700); --s3: var(--noche-650);
+    --fg: var(--noche-100); --muted: var(--noche-300); --faint: var(--noche-400); --line: rgba(190,185,255,.13); --line2: rgba(190,185,255,.26);
+    --accent: var(--violeta-300); --accent-2: var(--violeta-200); --accent-bg: rgba(169,156,255,.16); --on-accent: #14122b;
+    --gold: var(--oro-300); --gold-bg: rgba(233,189,82,.16); --on-gold: var(--oro-100);
+    --ok: var(--verde-300); --ok-bg: rgba(79,211,122,.15); --warn: var(--ambar-300); --warn-bg: rgba(244,172,92,.15);
+    --bad: var(--rojo-300); --bad-bg: rgba(255,123,123,.14); --info: var(--azul-300); --info-bg: rgba(133,180,255,.15);
+    --ph-ec: var(--violeta-300); --ph-ec-bg: rgba(169,156,255,.15);
+    --ph-or: var(--teal-300); --ph-or-bg: rgba(79,209,197,.15);
+    --ph-ca: var(--oro-300); --ph-ca-bg: rgba(233,189,82,.15);
+    --ph-ea: var(--magenta-300); --ph-ea-bg: rgba(242,124,184,.15);
+    --k-link: var(--azul-300); --k-link-bg: rgba(133,180,255,.15);
+    --k-doc: var(--teal-300); --k-doc-bg: rgba(79,209,197,.15);
+    --k-repo: var(--morado-300); --k-repo-bg: rgba(196,161,255,.15);
+    --k-pdf: var(--rojo-250); --k-pdf-bg: rgba(255,138,128,.14);
+    --k-zip: var(--ambar-300); --k-zip-bg: rgba(244,172,92,.15);
+    --k-slides: var(--oro-300); --k-slides-bg: rgba(233,189,82,.15);
+    --k-video: var(--magenta-300); --k-video-bg: rgba(242,124,184,.15);
+    --hero-a: var(--violeta-800); --hero-b: var(--purpura-700); --hero-c: var(--orquidea-600);
+    --top-bg: rgba(12,11,31,.78); --tip-bg: var(--noche-100); --tip-fg: var(--tinta-900);
+    --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 22px -10px rgba(0,0,0,.6);
+    --shadow-xs: 0 1px 2px rgba(0,0,0,.3);
+    --shadow: 0 14px 38px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+    --cielo-op: 1;
+    color-scheme: dark;
+  }
+}

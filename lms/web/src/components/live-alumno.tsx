@@ -1,4 +1,5 @@
 import { $, component$, type QRL, useContext, useSignal, useStore, useVisibleTask$ } from "@builder.io/qwik";
+import { SalaEspera } from "~/components/sala-espera";
 import { api, type EscenaLive, type LiveEstado, type ParejaLive } from "~/lib/api";
 import { SessionContext, toast } from "~/lib/session";
 import { Icon } from "~/components/icon";
@@ -945,16 +946,18 @@ export const LiveAlumno = component$(
                   src={urlEscena(props.lesson, efectiva, tema.value)}
                 />
               ) : (
+                <SalaEspera>
                 <div class="live-vacio" data-testid="live-vacio">
                   <b>La clase en vivo aún no empieza</b>
                   <span>Cuando el instructor la inicie, la primera escena aparecerá aquí sola; no hace falta recargar.</span>
                   <span>
-                    Mientras tanto: abre la <b>Terminal</b> ({tecla.terminal}) y comprueba que tu entorno responde, o revisa los pasos de la clase.
+                    Mientras tanto: abre la <b>Terminal</b><span class="pista-tecla"> ({tecla.terminal})</span> y comprueba que tu entorno responde, o revisa los pasos de la clase.
                   </span>
                   <a class="btn ghost sm" href={`/lessons/${props.lesson}/`}>
                     Ver los pasos de la clase
                   </a>
                 </div>
+                </SalaEspera>
               )}
               {!visible.value && <div class="live-cortina">El instructor está preparando la siguiente escena</div>}
               {puntaje.golpe > 0 && (
