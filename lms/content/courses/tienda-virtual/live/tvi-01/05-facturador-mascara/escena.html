@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Facturador">
+<title>Boleta, factura e IGV: el facturador de muestra</title>
+<!-- Lámina VT2 (skill vt2). Navegador con maqueta y cursor. Estado final en el HTML: factura elegida, totales
+     a la vista y la marca de agua puesta. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; }
+  .f-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 1.8cqw; padding: 1.6cqw 2cqw; }
+  .f-form { display: grid; gap: 1.1cqw; align-content: start; }
+  .f-form label { display: grid; gap: .4cqw; font-size: .88em; font-weight: 650; color: var(--app-muted); }
+  .f-seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--app-line); border-radius: .9cqw; overflow: hidden; background: var(--app-s1); }
+  .f-seg span { position: relative; text-align: center; padding: .7cqw 0; font-weight: 700; }
+  .f-seg .on { position: absolute; inset: 0; display: grid; place-items: center; background: var(--app-fg); color: var(--app-bg); }
+  .f-doc { position: relative; overflow: hidden; background: #fff; color: #1d1b19; border: 1px solid var(--app-line); border-radius: 1.2cqw; padding: 1.6cqw 1.8cqw; display: grid; gap: .8cqw; align-content: start; }
+  .f-doc .enc { display: flex; justify-content: space-between; gap: 1.5cqw; align-items: start; }
+  .f-doc .emisor b { display: block; font-size: 1.05em; }
+  .f-doc .emisor span, .f-doc .cli { color: #615c55; font-size: .88em; }
+  .f-doc .caja { border: 1.5px solid #1d1b19; border-radius: .8cqw; padding: .6cqw 1.1cqw; text-align: center; font-weight: 750; font-size: .92em; line-height: 1.25; }
+  .f-doc .caja span { display: block; font-family: var(--mono); font-weight: 600; }
+  .f-doc .caja small { display: block; font-size: .8em; font-weight: 600; }
+  .f-doc .caja .vt-capas > * { align-self: center; }
+  .f-items { border-top: 1px solid #e3dfd8; border-bottom: 1px solid #e3dfd8; padding: .6cqw 0; }
+  .f-tot { display: grid; gap: .35cqw; justify-self: end; width: 62%; padding: .4cqw .8cqw; border-radius: .8cqw; }
+  .f-tot .app-fila b { font-size: 1.08em; }
+  .f-agua { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%) rotate(-21deg); white-space: nowrap; padding: .6cqw 2cqw; border: .35cqw solid rgba(179, 38, 30, .55);
+    border-radius: 1cqw; color: rgba(179, 38, 30, .62); font-weight: 850; font-size: 2.3cqw; letter-spacing: .06em; pointer-events: none; }
+  .vt-ancla { position: relative; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+  .f-tot > .vt-marca { left: -2cqw; top: 50%; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 5 de 8">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Mapa</span></li>
+      <li class="ya"><span>Tienda</span></li>
+      <li class="ya"><span>Promos y stock</span></li>
+      <li class="ya"><span>WhatsApp</span></li>
+      <li class="ahora" aria-current="step"><span>Facturador</span></li>
+      <li><span>Tu compu</span></li>
+      <li><span>Tu catálogo</span></li>
+      <li><span>Lanzamiento</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>5</b> / 8</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Boleta o factura: el IGV ya está dentro del precio</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> distinguir boleta de factura, leer el IGV de 18 % y explicar por qué la demo no tiene valor tributario.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta del facturador: a la izquierda se elige factura y se pide el RUC del cliente. A la derecha, la vista previa de la factura de demostración DEMO-F01-00000001 por un hervidor de S/ 89.00: operación gravada S/ 75.42, IGV 18 % S/ 13.58, total S/ 89.00, con una marca de agua que dice DEMO, sin valor tributario.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">davrv93.github.io/curso-tienda-virtual<b>/facturador/</b></span></div>
+        <div class="vt-pantalla">
+          <div class="app-cab"><span class="app-logo">Kallpa<small>Facturador de muestra</small></span></div>
+          <div class="f-cuerpo">
+            <div class="f-form">
+              <label>Tipo de comprobante
+                <span class="f-seg"><span id="sBoleta">Boleta<span class="on solo-anim" id="sBoletaOn">Boleta</span></span><span class="vt-ancla" id="sFactura">Factura<span class="on" id="sFacturaOn">Factura</span><span class="vt-marca" id="m1">1</span></span></span>
+              </label>
+              <label>Documento del cliente
+                <span class="app-campo"><span class="vt-capas"><span id="dDni" class="solo-anim">DNI · 8 dígitos</span><span id="dRuc">RUC · 20000000001</span></span></span>
+              </label>
+              <label>Producto
+                <span class="app-campo" style="font-family: var(--sans)">Hervidor eléctrico 1,7 L · S/ 89.00</span>
+              </label>
+              <span class="app-btn">Emitir (demo)</span>
+            </div>
+            <div class="f-doc" id="doc">
+              <div class="enc">
+                <div class="emisor"><b>Kallpa Importaciones S.A.C.</b><span>Empresa ficticia · RUC 20000000001</span></div>
+                <div class="caja"><span class="vt-capas"><span id="tBol" class="solo-anim">BOLETA DE VENTA<small>(DEMOSTRACIÓN)</small><span>DEMO-B01-00000001</span></span><span id="tFac">FACTURA<small>(DEMOSTRACIÓN)</small><span>DEMO-F01-00000001</span></span></span></div>
+              </div>
+              <div class="cli"><span class="vt-capas"><span id="cBol" class="solo-anim">Cliente: consumidor final · DNI</span><span id="cFac">Razón social: Bodega Ejemplo S.A.C. (inventada) · RUC 20000000001</span></span></div>
+              <div class="f-items app-fila"><span>1 × Hervidor eléctrico 1,7 L</span><span>S/ 89.00</span></div>
+              <div class="f-tot vt-ancla" id="tot">
+                <div class="app-fila" id="r1"><span>Op. gravada</span><span>S/ 75.42</span></div>
+                <div class="app-fila" id="r2"><span>IGV 18 %</span><span>S/ 13.58</span></div>
+                <div class="app-fila" id="r3"><b>Total</b><b>S/ 89.00</b></div>
+                <span class="vt-marca" id="m2">2</span>
+              </div>
+              <span class="f-agua" id="agua">DEMO · SIN VALOR TRIBUTARIO</span>
+            </div>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta con los datos de la demo. 20000000001 es el RUC de pruebas de SUNAT; nada de esto se envía a SUNAT.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Elige boleta o factura</b><p>Boleta: para el consumidor final (con DNI cuando el monto lo exige). Factura: para quien tiene RUC y usa el IGV como crédito fiscal.</p></li>
+          <li><b>Lee el IGV dentro del total</b><p>Los precios al público ya incluyen el IGV. De S/ 89.00, S/ 75.42 es el valor (89 ÷ 1,18) y S/ 13.58 el impuesto.</p><p class="aparte">El 18 % es 16 % de IGV más 2 % del Impuesto de Promoción Municipal; el comprobante los muestra juntos.</p></li>
+          <li><b>Aquí es solo una máscara</b><p>Un comprobante válido se firma con certificado digital, se arma en XML y se envía a SUNAT (o a un OSE), que lo acepta o rechaza. La demo no hace nada de eso: por eso la marca de agua y el QR que no se puede escanear.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Carga tu pedido #KI-… con «Cargar un pedido del simulador», emite una boleta y luego una factura. Compara qué datos te pide cada una.</p>
+        <div class="vt-copiable"><code>https://davrv93.github.io/curso-tienda-virtual/facturador/</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">IGV 16 % + IPM 2 % (TUO de la Ley del IGV). En la demo, series DEMO-B01 y DEMO-F01; en la vida real empiezan con B y F.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>4 min. No es una clase de tributación: solo que entiendan qué documento pide su cliente y que el IGV ya va en el precio.</li>
+      <li>Si preguntan por facturación electrónica real: es un módulo aparte, con certificado digital y envío a SUNAT. Costos por WhatsApp 986 149 476.</li>
+      <li>Ejercicio rápido: «¿Cuánto es el IGV de un producto de S/ 59.00?» → 59 ÷ 1,18 = 50.00 de valor y 9.00 de IGV.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { // 1. de boleta a factura: cambia el título, el documento y el cliente
+      VT2.clic(tl, "#sFactura");
+      tl.to("#sBoletaOn", { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#sFacturaOn", { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "<");
+      VT2.cambiar(tl, "#dDni", "#dRuc", "<");
+      VT2.cambiar(tl, "#tBol", "#tFac", "<");
+      VT2.cambiar(tl, "#cBol", "#cFac", "<");
+      VT2.aparecer(tl, "#m1", "<");
+    },
+    function (tl) { // 2. el IGV dentro del total: el cursor señala y las filas entran una a una
+      VT2.clic(tl, "#r2", { clic: false });
+      VT2.aparecer(tl, ["#r1", "#r2", "#r3"], "<.2", { stagger: .25 });
+      VT2.foco(tl, "#tot", "<.3");
+      VT2.aparecer(tl, "#m2", "<.3");
+    },
+    function (tl) { // 3. la marca de agua: solo una máscara
+      VT2.soltarCursor(tl);
+      tl.to(".vt-foco", { autoAlpha: 0, duration: .25 }, "<");
+      tl.fromTo("#agua", { autoAlpha: 0, scale: 1.6 }, { autoAlpha: 1, scale: 1, duration: .4, ease: "back.out(2.2)" });
+      tl.to("#doc", { x: -4, duration: .05, repeat: 3, yoyo: true, ease: "none" });
+    }
+  ], {
+    preparar: function () {
+      gsap.set("#agua", { xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: -21 });
+      gsap.set("#sBoletaOn", { autoAlpha: 1 });
+      gsap.set(".vt-cursor", { autoAlpha: 0, left: "12%", top: "90%" });
+    },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

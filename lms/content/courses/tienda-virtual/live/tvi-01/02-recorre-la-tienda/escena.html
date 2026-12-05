@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Tienda">
+<title>Recorre la tienda: catálogo, ficha y carrito</title>
+<!-- Lámina VT2 (skill vt2). Panel de navegador con maqueta y cursor. El HTML trae el estado FINAL
+     (filtro Hogar, ficha abierta, 1 en el carrito); preparar() lo devuelve al inicio solo si hay GSAP. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; }
+  .t-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34%; }
+  .t-cat { min-width: 0; }
+  .app-grilla { grid-template-columns: repeat(3, 1fr); padding-top: .8cqw; }
+  .app-card .foto { aspect-ratio: 16 / 10; }
+  .app-chip { position: relative; }
+  .app-chip .on { position: absolute; inset: -1px; border-radius: 99px; background: var(--app-fg); color: var(--app-bg); display: grid; place-items: center; }
+  .t-ficha { position: relative; border-left: 1px solid var(--app-line); background: var(--app-s1); padding: 1.4cqw 1.6cqw; display: grid; align-content: start; gap: .75cqw; }
+  .t-ficha .foto { aspect-ratio: 16 / 10; border-radius: 1cqw; background: var(--app-s2); display: grid; place-items: center; color: var(--app-muted); }
+  .t-ficha .foto svg { width: 34%; }
+  .t-ficha h3 { margin: 0; font-size: 1.15em; line-height: 1.2; }
+  .t-ficha .pre { font-size: 1.35em; font-weight: 800; }
+  .t-ficha p { margin: 0; color: var(--app-muted); font-size: .92em; }
+  .t-vacia { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2cqw; color: var(--app-muted); }
+  .t-aviso { padding: .7cqw 1cqw; border-radius: .8cqw; background: #e3f4e8; color: var(--app-ok); font-weight: 650; font-size: .92em; }
+  .vt-ancla { position: relative; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 2 de 8">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Mapa</span></li>
+      <li class="ahora" aria-current="step"><span>Tienda</span></li>
+      <li><span>Promos y stock</span></li>
+      <li><span>WhatsApp</span></li>
+      <li><span>Facturador</span></li>
+      <li><span>Tu compu</span></li>
+      <li><span>Tu catálogo</span></li>
+      <li><span>Lanzamiento</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>2</b> / 8</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Recorre la tienda como lo haría tu cliente</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> encontrar un producto con los filtros o el buscador, abrir su ficha y dejarlo en el carrito.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta de la tienda de Kallpa Importaciones: el filtro Hogar está activo, la ficha del hervidor eléctrico de 1,7 litros (S/ 89.00, antes S/ 99.00, 7 en stock) está abierta a la derecha y el carrito ya tiene un producto.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">davrv93.github.io/curso-tienda-virtual<b>/tienda/</b></span></div>
+        <div class="vt-pantalla">
+          <div class="app-cab">
+            <span class="app-logo">Kallpa<small>Importaciones</small></span>
+            <span class="app-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar productos…</span>
+            <span class="app-carro vt-ancla" id="carro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+              <span class="n"><span class="vt-capas"><span id="n0" class="solo-anim">0</span><span id="n1">1</span></span></span></span>
+          </div>
+          <div class="t-cuerpo">
+            <div class="t-cat">
+              <div class="app-chips">
+                <span class="app-chip" id="cTodo">Todo 16<span class="on solo-anim" id="cTodoOn">Todo 16</span></span>
+                <span class="app-chip">Electrónica 6</span>
+                <span class="app-chip vt-ancla" id="cHogar">Hogar 6<span class="on" id="cHogarOn">Hogar 6</span><span class="vt-marca" id="m1">1</span></span>
+                <span class="app-chip">Accesorios 4</span>
+              </div>
+              <div class="app-grilla">
+                <div class="app-card vt-ancla" id="pHervidor"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5h13"/><path d="M7 20.5l1-9.5h7l1 9.5"/><path d="M8.6 11c.3-3.2 1.5-5 2.9-5s2.6 1.8 2.9 5"/><path d="M11.5 6V4.5"/><path d="M8.2 13.6L4.6 10.8"/><path d="M15.5 13h1.8a1.9 1.9 0 0 1 0 3.8h-1.4"/></svg></span><span class="nom">Hervidor eléctrico 1,7 L</span><span class="pre">S/ 89.00 <span class="app-antes">S/ 99.00</span></span><span class="vt-marca" id="m2">2</span></div>
+                <div class="app-card apagada otro"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span class="nom">Audífonos inalámbricos Pulso</span><span class="pre">S/ 89.90</span></div>
+                <div class="app-card"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="nom">Lámpara LED de escritorio Lumen</span><span class="pre">S/ 79.90</span></div>
+                <div class="app-card apagada otro"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 5V3h6v2M9 14h6"/></svg></span><span class="nom">Mochila antirrobo urbana</span><span class="pre">S/ 129.00</span></div>
+                <div class="app-card"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 4.5v1.5M11 4v2"/></svg></span><span class="nom">Taza térmica 450 ml</span><span class="pre">S/ 34.90</span></div>
+                <div class="app-card apagada otro"><span class="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M12 7.5h.01"/></svg></span><span class="nom">Parlante bluetooth Roca mini</span><span class="pre">S/ 119.00</span></div>
+                </div>
+            </div>
+            <div class="t-ficha">
+              <div class="t-vacia solo-anim" id="vacia">Toca un producto para ver su ficha</div>
+              <span class="foto" id="fFoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5h13"/><path d="M7 20.5l1-9.5h7l1 9.5"/><path d="M8.6 11c.3-3.2 1.5-5 2.9-5s2.6 1.8 2.9 5"/><path d="M11.5 6V4.5"/><path d="M8.2 13.6L4.6 10.8"/><path d="M15.5 13h1.8a1.9 1.9 0 0 1 0 3.8h-1.4"/></svg></span>
+              <h3 id="fNom">Hervidor eléctrico 1,7 L</h3>
+              <div class="app-fila" id="fPre"><span class="pre">S/ 89.00 <span class="app-antes">S/ 99.00</span></span><span class="app-etq hay">En stock: 7</span></div>
+              <p id="fDes">Hierve el agua en 4 minutos y se apaga solo.</p>
+              <span class="app-btn vt-ancla" id="agregar">Agregar al carrito<span class="vt-marca" id="m3">3</span></span>
+              <span class="t-aviso" id="aviso">Agregaste Hervidor eléctrico 1,7 L.</span>
+            </div>
+          </div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta con los productos de la demo; en la tienda real el diseño es otro y los demás productos se ocultan al filtrar.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Filtra o busca</b><p>Toca una categoría o escribe en el buscador. El catálogo deja a la vista solo lo que coincide.</p></li>
+          <li><b>Abre la ficha</b><p>Toca un producto: foto, descripción, precio (y el de antes, si está en oferta) y cuántos quedan. Es lo que tu cliente quiere saber sin escribirte.</p></li>
+          <li><b>Agrégalo al carrito</b><p>El contador sube y el total se calcula solo. El carrito se guarda en tu navegador: no hace falta crear cuenta.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Abre la tienda, filtra «Hogar» y agrega un hervidor y una lámpara. Prueba también el buscador con «mochila».</p>
+        <div class="vt-copiable"><code>https://davrv93.github.io/curso-tienda-virtual/tienda/</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Demo: davrv93.github.io/curso-tienda-virtual/tienda/ · Kallpa Importaciones es una marca ficticia.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>4 min. Comparte pantalla con la tienda real y repite los tres pasos; la maqueta es solo el guion.</li>
+      <li>Pide que lo hagan también en el celular: la mayoría de sus clientes comprará desde ahí.</li>
+      <li>Pregunta al chat: «¿Cuántas veces al día te preguntan el precio por WhatsApp?». Esa es la razón de la ficha.</li>
+      <li>Criterio: cada alumno tiene al menos un producto en su carrito. Que marquen «Lo logré».</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { // 1. filtra: Todo → Hogar, lo demás se apaga
+      VT2.clic(tl, "#cHogar");
+      tl.to("#cTodoOn", { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#cHogarOn", { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "<");
+      tl.to(".app-card.otro", { opacity: .38, duration: .35 }, "<");
+      VT2.aparecer(tl, "#m1", "<.1");
+    },
+    function (tl) { // 2. abre la ficha del hervidor
+      VT2.clic(tl, "#pHervidor");
+      tl.to("#vacia", { autoAlpha: 0, duration: .2 });
+      VT2.aparecer(tl, ["#fFoto", "#fNom", "#fPre", "#fDes", "#agregar"], "<");
+      VT2.aparecer(tl, "#m2", "<.1");
+    },
+    function (tl) { // 3. al carrito: el contador sube y aparece el aviso
+      VT2.clic(tl, "#agregar");
+      VT2.cambiar(tl, "#n0", "#n1");
+      VT2.aparecer(tl, ["#aviso", "#m3"], "<");
+      VT2.clic(tl, "#carro", { clic: false, dur: .6, pos: "+=.2" });
+    }
+  ], {
+    preparar: function () {
+      gsap.set("#cTodoOn", { autoAlpha: 1 });
+      gsap.set(".app-card.otro", { opacity: 1 });
+      gsap.set(".vt-cursor", { autoAlpha: 0, left: "62%", top: "78%" });
+    },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>
