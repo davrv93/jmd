@@ -665,6 +665,8 @@ export interface TutorRespuesta {
 /** Respuesta a una captura de pantalla: lo de siempre más el texto que Mime leyó en la imagen. */
 export interface TutorRespuestaCaptura extends TutorRespuesta {
   leido: string;
+  /** Lo leído viene del modelo de visión (foto o imagen sin texto legible), no del OCR. */
+  vista?: boolean;
   id: string;
 }
 

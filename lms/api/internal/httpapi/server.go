@@ -62,6 +62,8 @@ type Server struct {
 	// Voz del tutor: servicio stt (faster-whisper, perfil «stt» del compose). STTURL vacío = Mime no escucha.
 	STTURL   string
 	STTToken string
+	// Visión del tutor: llama-server con un modelo de visión (perfil «vision» del compose). Vacío = sin visión.
+	VisionURL string
 
 	login         *limiter
 	llm           *llmCache

@@ -124,6 +124,7 @@ interface TurnoUI {
   imagenUrl?: string;
   res?: MimeRespuesta;
   leido?: string;
+  vista?: boolean;
   opinion?: boolean;
 }
 
@@ -179,10 +180,11 @@ export const MimeFlotante = component$(() => {
     grabando: boolean;
     segundos: number;
     escuchando: boolean;
+    mirando: boolean;
     grabador: NoSerialize<{ rec: MediaRecorder; stream: MediaStream; reloj: number; tope: number }> | undefined;
   }>({
     ctx: null, curso: "", oculto: false, abierto: false, cargando: false, texto: "", turnos: [], error: "", cargado: "",
-    imagen: undefined, imagenUrl: "", grabando: false, segundos: 0, escuchando: false, grabador: undefined,
+    imagen: undefined, imagenUrl: "", grabando: false, segundos: 0, escuchando: false, mirando: false, grabador: undefined,
   });
   const campo = useSignal<HTMLTextAreaElement>();
   const hilo = useSignal<HTMLElement>();
@@ -285,12 +287,13 @@ export const MimeFlotante = component$(() => {
     st.turnos = [...st.turnos, yo];
     try {
       if (img) {
+        st.mirando = true;
         quitarImagen();
         const r: TutorRespuestaCaptura = await api.tutorCaptura(st.curso, img, msg, !!st.ctx?.redaccion);
         const texto = r.responde ? r.redaccion || "Esto encontré en el material del curso:" : r.mensaje || "";
         st.turnos = [
           ...st.turnos,
-          { rol: "mime", texto, leido: r.leido, res: { id: r.id, intencion: "curso", texto, fuentes: r.fuentes, video: r.video, ms: r.ms } },
+          { rol: "mime", texto, leido: r.leido, vista: r.vista, res: { id: r.id, intencion: "curso", texto, fuentes: r.fuentes, video: r.video, ms: r.ms } },
         ];
       } else {
         const r = await api.mimeChat(st.curso, msg, st.ctx?.ejercicio);
@@ -300,6 +303,7 @@ export const MimeFlotante = component$(() => {
       st.error = e instanceof ApiError && e.status === 429 ? "Muchas preguntas seguidas. Espera un minuto." : errMsg(e);
     } finally {
       st.cargando = false;
+      st.mirando = false;
     }
   });
 
@@ -577,7 +581,7 @@ export const MimeFlotante = component$(() => {
                     {t.texto && <p class="mime-txt">{t.texto}</p>}
                     {t.leido && (
                       <details class="mime-leido">
-                        <summary>Lo que leí en tu captura</summary>
+                        <summary>{t.vista ? "Lo que vi en tu imagen" : "Lo que leí en tu captura"}</summary>
                         <pre>{t.leido}</pre>
                       </details>
                     )}
@@ -612,7 +616,7 @@ export const MimeFlotante = component$(() => {
                 ),
               )}
               {(st.cargando || st.escuchando) && (
-                <p class="mime-pensando" role="status">{st.escuchando ? "Pasando tu voz a texto…" : "Mime está pensando…"}</p>
+                <p class="mime-pensando" role="status">{st.escuchando ? "Pasando tu voz a texto…" : st.mirando ? "Mirando tu imagen… si es una foto puede tardar hasta un minuto." : "Mime está pensando…"}</p>
               )}
               {st.error && <p class="mime-error" role="alert">{st.error}</p>}
             </div>

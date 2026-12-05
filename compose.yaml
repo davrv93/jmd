@@ -117,6 +117,7 @@ services:
       LMS_TUTOR_REDACTAR: ${LMS_TUTOR_REDACTAR:-}
       # Voz de Mime: con el perfil «stt» encendido, LMS_STT_URL=http://stt:8000 en ~/jmd/.env.
       LMS_STT_URL: ${LMS_STT_URL:-}
+      LMS_VISION_URL: ${LMS_VISION_URL:-}
     volumes:
       - lms_data:/data
       - ${LMS_WEB_HOST:-../jmd-web}:/web:ro
@@ -231,6 +232,26 @@ services:
     networks: [default, aula_net]
     restart: unless-stopped
 
+  # Visión de Mime: Qwen2.5-VL-3B (Q4_K_M + mmproj, ~2,8 GB en disco) servido por llama.cpp en CPU. El LMS
+  # solo lo llama cuando el OCR de una captura lee menos de 20 caracteres (foto de la pantalla, diagrama,
+  # interfaz sin letras), de a una imagen y con tope por alumno. Los pesos van por mmap: bajo presión de
+  # memoria el kernel los suelta en vez de mandarlos al swap. Se enciende con
+  #   docker compose --profile vision up -d vision
+  # y LMS_VISION_URL=http://vision:8080 en .env. La primera vez descarga el modelo a vision_modelos.
+  vision:
+    profiles: ["vision"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: vision
+    mem_limit: ${VISION_MEMORIA:-3500m}
+    cpus: ${VISION_CPUS:-1.5}
+    environment:
+      LLAMA_CACHE: /modelos
+    command: ["-hf", "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Q4_K_M", "-t", "2", "-tb", "2", "-c", "2048", "-np", "1",
+              "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - vision_modelos:/modelos
+    restart: unless-stopped
+
   # Clase 3 (chatbot de WhatsApp con Bun + Elysia + PostgreSQL). Se enciende con
   #   docker compose --profile clase up -d --build aula-pg evogo-clase npm-proxy
   # Los tres viven en aula_net (interna) para que las aulas los alcancen por nombre; evogo-clase y npm-proxy
@@ -310,5 +331,6 @@ volumes:
   imagen_modelos:
   render_trabajos:
   stt_modelos:
+  vision_modelos:
   aula_pg_data:
   evogo_clase_data:

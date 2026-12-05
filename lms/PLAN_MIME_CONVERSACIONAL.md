@@ -48,6 +48,16 @@ Ajustes que salieron en el despliegue:
 - `deepseek-flash` razona antes de responder y el razonamiento cuenta en `max_tokens`. Con 1.800, React llegó vacío. Los topes son ahora: código 4.000, general 2.000, redacción 1.500 y pistas 1.200. Un contenido vacío es un error.
 - Go se revisa con `go/parser`, en proceso. En el runner, con 0,5 CPU y la caché vacía, compilar tardaba 21–51 s, por encima del tope de 15 s.
 
+**Visión propia (rama, sin desplegar).** Cuando el OCR no deja nada que buscar (foto de la pantalla, diagrama, imagen sin letras), la captura va a Qwen2.5-VL-3B (Q4_K_M, llama.cpp, contenedor `vision`, perfil `vision`, `LMS_VISION_URL`). El modelo devuelve JSON con esquema obligatorio: `texto` (líneas leídas) y `que_es`. En el curso solo se busca con `texto`; buscar con la descripción en prosa hacía que un perro o una receta «estuvieran en el curso». Tope: 15 imágenes por alumno y día, de a una.
+
+Medido en una Mac con 2 hilos, sobre 10 imágenes que el OCR no lee bien:
+- Fotos del curso: 2 de 3 con la fuente correcta (terminal con error y lámina).
+- Imágenes ajenas: 5 de 5 rechazadas (banco, receta, WhatsApp, factura, flyer).
+- Imágenes sin texto: 2 de 2 responden «Veo esto: …» y piden la pregunta.
+- Tiempo: 3–10 s por imagen a 640 px.
+
+Se descartó SmolVLM-500M: responde una palabra y no lee fotos. Falta medir la velocidad y la RAM en el servidor (2 vCPU, ~3 GB por mmap) antes de encenderlo.
+
 Para seguir mejorándolo: [GUIA_ENTRENAR_MIME.md](GUIA_ENTRENAR_MIME.md).
 
 Lo que sigue se escribió antes del despliegue. Pruebas de Go: 330 en verde en 13 paquetes. Front: `tsc`, `eslint` y `vite build` limpios (el único error de `tsc` es el de `mascota-anim.ts`, que ya estaba). Prueba de punta a punta en Chrome sin ventana contra un LMS local con DeepSeek y `stt` simulados: todo en verde, también a 390 px de ancho.

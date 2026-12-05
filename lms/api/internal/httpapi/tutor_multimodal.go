@@ -114,9 +114,9 @@ func (s *Server) tutorCaptura(w http.ResponseWriter, r *http.Request, p *Princip
 		return
 	}
 
+	// El cupo del OCR se suelta apenas termina de leer: la visión, si hace falta, tiene el suyo.
 	select {
 	case semOCRTutor <- struct{}{}:
-		defer func() { <-semOCRTutor }()
 	case <-time.After(tutorEsperaOCR):
 		writeErr(w, 503, "ocupado", "Estoy leyendo otra captura. Vuelve a intentarlo en unos segundos.")
 		return
@@ -124,8 +124,9 @@ func (s *Server) tutorCaptura(w http.ResponseWriter, r *http.Request, p *Princip
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), calificador.TiempoOCR+2*time.Second)
-	defer cancel()
 	leido, err := ocr.Leer(ctx, jpg)
+	cancel()
+	<-semOCRTutor
 	if err != nil {
 		slog.Warn("tutor: OCR de captura falló", "curso", curso, "err", err)
 		writeErr(w, 422, "ocr", "No pude leer el texto de la captura. Prueba con una más nítida o escribe la pregunta.")
@@ -141,12 +142,28 @@ func (s *Server) tutorCaptura(w http.ResponseWriter, r *http.Request, p *Princip
 	// De lo leído solo cuenta lo que existe en el curso y lo respalda el material escrito; si no alcanza,
 	// queda la pregunta escrita sola. Sin nada que buscar no se llama al modelo.
 	q := ix.MejorConsultaCaptura(pregunta, leido)
+	// Si el OCR no dejó nada que buscar —casi nada legible, o basura de una foto de la pantalla
+	// («stro regis Pare ae…» pasa cualquier umbral de largo)—, la mira el modelo de visión.
+	// En el curso solo se busca con el texto que el modelo lee, nunca con su descripción.
+	var vio *Vision
+	if s.VisionURL != "" && (utf8.RuneCountInString(visible) < visionMinOCR || ix.MejorConsultaCaptura("", leido) == "") {
+		if vio = s.tutorMirar(r.Context(), p, jpg); vio != nil {
+			leido, visible = strings.Join(vio.Texto, "\n"), vio.Mostrar()
+			if q = ix.MejorConsultaCaptura(pregunta, leido); q == "" {
+				q = pregunta
+			}
+		}
+	}
+	vista := vio != nil
 	if q == "" {
 		q = pregunta
 	}
 	res := tutor.Respuesta{Mensaje: tutor.MensajeNoEsta, Fuentes: []tutor.Fuente{}}
 	if visible == "" && pregunta == "" {
 		res.Mensaje = "No encontré texto legible en la captura. Recorta la parte del error o escribe la pregunta."
+	}
+	if vista && len(vio.Texto) == 0 && pregunta == "" && vio.QueEs != "" {
+		res.Mensaje = "Veo esto: " + vio.QueEs + ". No tiene texto que pueda buscar en tu curso: cuéntame qué necesitas y te ayudo."
 	}
 	if q != "" {
 		var red tutor.Redactor
@@ -169,12 +186,13 @@ func (s *Server) tutorCaptura(w http.ResponseWriter, r *http.Request, p *Princip
 		tutor.Turno{ID: id, Rol: "alumno", Texto: recortarRunas(strings.TrimSpace("[captura] "+pregunta+"\n"+visible), mimeTextoMemoria), Intencion: tutor.IntCurso, Consulta: q},
 		tutor.Turno{ID: id, Rol: "mime", Texto: resumen, Intencion: tutor.IntCurso})
 	slog.Info("tutor: captura", "curso", curso, "responde", res.Responde, "fuentes", len(res.Fuentes),
-		"con_pregunta", pregunta != "", "caracteres_leidos", utf8.RuneCountInString(visible), "ms", res.Ms)
+		"con_pregunta", pregunta != "", "caracteres_leidos", utf8.RuneCountInString(visible), "vision", vista, "ms", res.Ms)
 	writeJSON(w, 200, struct {
 		tutor.Respuesta
 		Leido string `json:"leido"`
+		Vista bool   `json:"vista"` // lo leído viene del modelo de visión, no del OCR
 		ID    string `json:"id"`
-	}{res, visible, id})
+	}{res, visible, vista, id})
 }
 
 func (s *Server) tutorVoz(w http.ResponseWriter, r *http.Request, p *Principal) {
