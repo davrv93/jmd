@@ -119,7 +119,7 @@ func (s *Server) tutorClave(p *Principal) string {
 // tutorRedactor llama a DeepSeek (chat/completions) con la clave del grupo, que nunca sale del
 // servidor, y cuenta contra el mismo tope diario por alumno que el «Claude Web».
 func (s *Server) tutorRedactor(p *Principal) tutor.Redactor {
-	return s.tutorLLM(p, 350, 15*time.Second, 0.2)
+	return s.tutorLLM(p, 1500, 25*time.Second, 0.2)
 }
 
 // tutorLLM es la llamada al modelo del tutor con su tope de tokens de salida y de tiempo. La usan la
@@ -170,6 +170,12 @@ func (s *Server) tutorLLM(p *Principal, maxTokens int, plazo time.Duration, temp
 		}
 		if err := json.Unmarshal(datos, &out); err != nil || len(out.Choices) == 0 {
 			return "", errors.New("respuesta ilegible")
+		}
+		// deepseek-flash razona antes de responder y el razonamiento cuenta en max_tokens: si lo agota,
+		// el contenido llega vacío. Es un error, para que quien llama caiga a su respuesta sin IA.
+		if strings.TrimSpace(out.Choices[0].Message.Content) == "" {
+			slog.Warn("tutor: DeepSeek devolvió contenido vacío", "max_tokens", maxTokens)
+			return "", errors.New("respuesta vacía")
 		}
 		return out.Choices[0].Message.Content, nil
 	}

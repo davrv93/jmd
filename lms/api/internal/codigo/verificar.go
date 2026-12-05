@@ -3,6 +3,8 @@ package codigo
 import (
 	"context"
 	"fmt"
+	"go/parser"
+	"go/token"
 	"regexp"
 	"strings"
 	"time"
@@ -71,7 +73,9 @@ func Verificar(ctx context.Context, ej Ejecutor, lang, codigo string) (v Verific
 	}
 
 	switch l {
-	case "python", "javascript", "node", "go", "bash", "php", "c":
+	case "go":
+		return verificarGo(codigo)
+	case "python", "javascript", "node", "bash", "php", "c":
 		return verificarConRunner(ctx, ej, l, codigo)
 	case "typescript":
 		return esbuildTransform(codigo, api.LoaderTS, "main.ts", ComoCompilado, 0)
@@ -83,6 +87,22 @@ func Verificar(ctx context.Context, ej Ejecutor, lang, codigo string) (v Verific
 		return verificarVue(codigo)
 	}
 	return sinVerificar(msgNoSeComprueba)
+}
+
+// verificarGo revisa la sintaxis de Go en el propio proceso (go/parser). No se usa el runner: en el
+// servidor de producción, con 0,5 CPU y la caché de compilación vacía en cada contenedor, compilar
+// un programa que importa net/http tarda 50 s y uno que solo imprime, 21 s, por encima del tope de
+// 15 s; todo Go salía «falló» sin estar mal. Compilarlo de verdad necesita una imagen con la caché de
+// la biblioteca estándar ya hecha.
+func verificarGo(codigo string) Verificacion {
+	fuente := codigo
+	if !regexp.MustCompile(`(?m)^\s*package\s+\w+`).MatchString(fuente) {
+		fuente = "package main\n" + fuente
+	}
+	if _, err := parser.ParseFile(token.NewFileSet(), "main.go", fuente, parser.AllErrors); err != nil {
+		return Verificacion{Estado: EstadoFallo, Como: ComoSintaxis, Detalle: recortar(err.Error(), maxExtracto)}
+	}
+	return Verificacion{Estado: EstadoOK, Como: ComoSintaxis}
 }
 
 func sinVerificar(detalle string) Verificacion {

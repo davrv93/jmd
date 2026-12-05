@@ -439,7 +439,7 @@ func (s *Server) mimeCurso(ctx context.Context, p *Principal, curso, msg string,
 		return q
 	}
 	if llm && tutor.EsTecnico(msg) {
-		texto, err := s.tutorLLM(p, 700, 25*time.Second, 0.3)(ctx, sistemaGeneral+mimeVoz(s), mimeHistoria(previos)+"Pregunta: "+msg)
+		texto, err := s.tutorLLM(p, 2000, 40*time.Second, 0.3)(ctx, sistemaGeneral+mimeVoz(s), mimeHistoria(previos)+"Pregunta: "+msg)
 		texto = strings.TrimSpace(texto)
 		if err == nil && texto != "" && !strings.Contains(texto, "NO_ES_TEMA") {
 			res.General = true
@@ -516,7 +516,8 @@ func (s *Server) mimeCodigo(ctx context.Context, p *Principal, curso, msg string
 		pedido += "\n(Lenguaje: " + lang + ")"
 	}
 	usuario := mimeHistoria(previos) + contexto.String() + "Pedido del alumno:\n" + pedido
-	gen := s.tutorLLM(p, 1800, 45*time.Second, 0.2)
+	// Topes holgados: deepseek-flash gasta ~1.000 tokens razonando antes de escribir.
+	gen := s.tutorLLM(p, 4000, 75*time.Second, 0.2)
 	texto, err := gen(ctx, sistemaCodigo+mimeVoz(s), usuario)
 	if err != nil {
 		if err == errTutorTope {
@@ -606,7 +607,7 @@ func (s *Server) mimePista(ctx context.Context, p *Principal, curso string, e *c
 	for _, f := range res.Fuentes {
 		fmt.Fprintf(&mat, "- (%s) %s\n", f.Cita, f.Extracto)
 	}
-	texto, err := s.tutorLLM(p, 250, 15*time.Second, 0.3)(ctx, sistemaPista, enunciado.String()+"\nMaterial:\n"+mat.String()+"\nEl alumno dice: "+msg)
+	texto, err := s.tutorLLM(p, 1200, 25*time.Second, 0.3)(ctx, sistemaPista, enunciado.String()+"\nMaterial:\n"+mat.String()+"\nEl alumno dice: "+msg)
 	texto = strings.TrimSpace(texto)
 	if err != nil || texto == "" || pistaRevelaRespuesta(e, texto) {
 		res.Texto = fijo
