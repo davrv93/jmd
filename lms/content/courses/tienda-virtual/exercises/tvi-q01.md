@@ -5,7 +5,7 @@ lesson: tvi-01
 kind: quiz
 points: 25
 attempts: 3
-published: false # no abrir hasta que la sesión publicada traiga el video y las láminas con estas cifras (S/ 600, S/ 19.90)
+published: true
 due_at: 2026-12-13T23:59:00-05:00
 questions:
   - id: q1
