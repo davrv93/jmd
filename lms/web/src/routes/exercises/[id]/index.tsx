@@ -9,6 +9,7 @@ import { Icon } from "~/components/icon";
 import { Crumbs, Empty, ErrorState, Loading, Tabs } from "~/components/ui";
 import { Prose } from "~/components/prose";
 import { ComoSeCalifica, IntentoDesglose } from "~/components/ejercicios";
+import { MascotaArpa, type EstadoMascota } from "~/components/mascota-arpa";
 import CSS from "./ejercicio.css?inline";
 
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -215,6 +216,8 @@ export default component$(() => {
   const resQuedan = res && typeof res.attempts_left === "number" ? res.attempts_left : quedan;
   const provisionales = res ? res.detail.filter((c) => c.pendiente).reduce((t, c) => t + c.points, 0) : 0;
   const pct = res && res.max_score > 0 ? Math.min(100, Math.round((res.score / res.max_score) * 100)) : 0;
+  // Mime reacciona a la nota: lee la captura pendiente, celebra 80 % o más, se enorgullece desde 50 % y anima por debajo.
+  const mime: EstadoMascota = !res ? "reposo" : res.status === "pendiente_revision" ? "leyendo" : pct >= 80 ? "celebrando" : pct >= 50 ? "orgullosa" : "animando";
 
   // Pasos visibles: simulador (si hay), preguntas, captura (si se pide).
   let n = 0;
@@ -382,6 +385,7 @@ export default component$(() => {
                 <section id="ej-resultado" class="ej-res" tabIndex={-1} aria-labelledby="ej-res-t" data-testid="ej-resultado" style="margin-top:1.2rem">
                   <h2 id="ej-res-t" class="ej-sr">Resultado de tu intento</h2>
                   <div class="ej-res__top">
+                    <MascotaArpa estado={mime} tamano={72} etiqueta="" class="ej-mime" />
                     <div class="ej-nota" data-testid="ej-puntaje">
                       {fmtPts(res.score)}<small> / {fmtPts(res.max_score)}</small>
                     </div>
