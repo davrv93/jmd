@@ -258,7 +258,7 @@ func llamarLLM(url, modelo, clave, sistema, usuario string) (string, error) {
 		"model":       modelo,
 		"messages":    []map[string]string{{"role": "system", "content": sistema}, {"role": "user", "content": usuario}},
 		"temperature": 0.2,
-		"max_tokens":  1800,
+		"max_tokens":  4000,
 		"stream":      false,
 	})
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(cuerpo))
