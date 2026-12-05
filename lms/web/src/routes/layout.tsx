@@ -5,25 +5,25 @@ import { api, ApiError } from "~/lib/api";
 import { SessionContext, initials, isStaff, type Session } from "~/lib/session";
 import { HELP, SHORTCUTS } from "~/lib/help";
 import { PHASES } from "~/lib/kolb";
-import { cielo } from "~/lib/constelacion";
+import { atlas, DEFS_ATLAS, polvo } from "~/lib/atlas";
 import { Icon } from "~/components/icon";
 
 // El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
-// Tres figuras: las letras JMD abajo a la derecha, el arpa a la izquierda y la estrella del logo
-// arriba a la derecha, más un libro, constelaciones sueltas y polvo. Las figuras se «escriben» una
-// vez al cargar, con CSS (sin GSAP). En el login el cielo titila; dentro de la app queda tenue y
-// quieto, para que el scroll no pague repintados.
-const CIELO = cielo({
-  semilla: 41,
-  estrellas: 150,
-  constelaciones: 6,
-  libros: [{ x: 300, y: 830, escala: 1.2, rot: -8 }],
-  arpas: [{ x: 150, y: 300, escala: 1.35, rot: -6, dibujar: true }],
-  // La segunda estrella solo se ve en el login del celular: el cielo se recorta al centro y las
-  // demás figuras quedan fuera de la pantalla.
-  logos: [{ x: 1360, y: 210, r: 95, dibujar: true }, { x: 800, y: 880, r: 62, dibujar: true, clase: "solo-movil" }],
-  letras: [{ x: 800, y: 680, escala: 1.2, clase: "jmd-fondo", dibujar: true }],
-});
+// Estilo de atlas estelar (lib/atlas.ts): las tres figuras de la marca —la estrella del logo arriba
+// a la derecha, el arpa a la izquierda y las letras JMD abajo a la derecha— y cuatro asterismos
+// reales tenues. Las figuras se «escriben» una vez al cargar, con CSS. Dentro de la app el cielo
+// queda tenue y quieto, para que el scroll no pague repintados.
+const CIELO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS_ATLAS}${polvo(41, 170, 1600, 1000)}${[
+  atlas.osa(330, 96, 1, 8),
+  atlas.casiopea(560, 905, 1.05, -6),
+  atlas.orion(1150, 430, 1.05, 4),
+  atlas.cruz(1480, 540, 1, 10),
+  atlas.arpa(170, 300, 1.3, -4, { dibujar: true }),
+  atlas.logo(1360, 200, 0.95, { dibujar: true }),
+  // Solo en el login del celular: el cielo se recorta al centro y las demás figuras quedan fuera.
+  atlas.logo(800, 880, 0.6, { dibujar: true, clase: "solo-movil" }),
+  atlas.jmd(800, 680, 1.2, { clase: "jmd-fondo", dibujar: true }),
+].join("")}</svg>`;
 
 // «admin», «instructor», «student» son nombres internos; en el menú se leen en castellano y juntos.
 const ROL: Record<string, string> = { admin: "Administrador", instructor: "Instructor", student: "Alumno" };

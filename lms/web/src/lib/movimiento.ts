@@ -43,8 +43,14 @@ export async function conGsap(fn: (gsap: Gsap) => void | (() => void)): Promise<
 // aparecer sus estrellas. Los trazos ya se ven sin GSAP; aquí solo se «escriben» de nuevo.
 export function dibujarConstelacion(gsap: Gsap, raiz: Element, retraso = 0): () => void {
   const trazos = Array.from(raiz.querySelectorAll<SVGGeometryElement>(".traza"));
-  const estrellas = raiz.querySelectorAll(".estrella, .astro");
+  const lineas = Array.from(raiz.querySelectorAll<SVGLineElement>(".atlas .linea"));
+  const estrellas = raiz.querySelectorAll(".estrella, .astro, .atlas .nucleo");
   const tl = gsap.timeline({ delay: retraso });
+  // Líneas del atlas: llevan pathLength="1", así que se «escriben» de 1 a 0 sin medir nada.
+  if (lineas.length) {
+    gsap.set(lineas, { strokeDasharray: 1, strokeDashoffset: 1 });
+    tl.to(lineas, { strokeDashoffset: 0, duration: 0.9, ease: "power2.out", stagger: 0.07 }, 0);
+  }
   for (const t of trazos) {
     const largo = typeof t.getTotalLength === "function" ? t.getTotalLength() : 300;
     gsap.set(t, { strokeDasharray: largo, strokeDashoffset: largo });

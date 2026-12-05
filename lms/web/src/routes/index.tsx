@@ -2,10 +2,10 @@ import { component$, useContext, useSignal, useStore, useVisibleTask$, $ } from 
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, type AuthConfig } from "~/lib/api";
 import { SessionContext, isStaff } from "~/lib/session";
-import { jmd } from "~/lib/constelacion";
+import { atlas, DEFS_ATLAS } from "~/lib/atlas";
 import { Icon } from "~/components/icon";
 
-const LETRAS = `<svg class="jmd-svg" viewBox="0 0 560 270" role="img" aria-label="JMD en constelación">${jmd({ x: 12, y: 8, dibujar: true })}</svg>`;
+const LETRAS = `<svg class="jmd-svg" viewBox="0 0 560 270" role="img" aria-label="JMD en constelación">${DEFS_ATLAS}${atlas.jmd(0, 10, 1, { dibujar: true })}</svg>`;
 
 // Sin ?next=, el alumno entra a Inicio (su próxima clase, lo pendiente y lo que viene) y el staff a su agenda:
 // la clase de hoy queda a un toque. El recordatorio por WhatsApp puede traer ?next=/live/<id>/.
