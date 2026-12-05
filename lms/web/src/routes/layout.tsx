@@ -9,18 +9,29 @@ import { cielo } from "~/lib/constelacion";
 import { Icon } from "~/components/icon";
 
 // El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
-// Polvo de estrellas en la paleta, constelaciones sueltas, dos libros abiertos y las letras JMD
-// grandes pero tenues en la esquina inferior derecha. Menos de 400 nodos en total.
+// Tres figuras: las letras JMD abajo a la derecha, el arpa a la izquierda y la estrella del logo
+// arriba a la derecha, más un libro, constelaciones sueltas y polvo. Las figuras se «escriben» una
+// vez al cargar, con CSS (sin GSAP). En el login el cielo titila; dentro de la app queda tenue y
+// quieto, para que el scroll no pague repintados.
 const CIELO = cielo({
   semilla: 41,
-  estrellas: 190,
-  constelaciones: 7,
-  libros: [
-    { x: 250, y: 800, escala: 1.35, rot: -8 },
-    { x: 1250, y: 120, escala: 0.95, rot: 5 },
-  ],
-  letras: [{ x: 800, y: 680, escala: 1.2, clase: "jmd-fondo" }],
+  estrellas: 150,
+  constelaciones: 6,
+  libros: [{ x: 300, y: 830, escala: 1.2, rot: -8 }],
+  arpas: [{ x: 150, y: 300, escala: 1.35, rot: -6, dibujar: true }],
+  // La segunda estrella solo se ve en el login del celular: el cielo se recorta al centro y las
+  // demás figuras quedan fuera de la pantalla.
+  logos: [{ x: 1360, y: 210, r: 95, dibujar: true }, { x: 800, y: 880, r: 62, dibujar: true, clase: "solo-movil" }],
+  letras: [{ x: 800, y: 680, escala: 1.2, clase: "jmd-fondo", dibujar: true }],
 });
+
+// «admin», «instructor», «student» son nombres internos; en el menú se leen en castellano y juntos.
+const ROL: Record<string, string> = { admin: "Administrador", instructor: "Instructor", student: "Alumno" };
+function rolLegible(roles: string[]): string {
+  const r = ["admin", "instructor", "student"].filter((x) => roles.includes(x)).map((x) => ROL[x]);
+  if (r.length === 0) return "Alumno";
+  return r.length === 1 ? r[0] : `${r.slice(0, -1).join(", ")} e ${r[r.length - 1].toLowerCase()}`;
+}
 
 type Tema = "auto" | "light" | "dark";
 const TEMAS: { id: Tema; label: string; icon: string }[] = [
@@ -181,14 +192,7 @@ export default component$(() => {
                   <div class="who">
                     <b>{me.name}</b>
                     <div class="xs muted">{me.email}</div>
-                    <div class="row" style="margin-top:.35rem">
-                      {me.roles.map((r) => (
-                        <span key={r} class="badge accent">{r === "student" ? "alumno" : r}</span>
-                      ))}
-                      {me.cohorts.map((c) => (
-                        <span key={c} class="badge">{c}</span>
-                      ))}
-                    </div>
+                    <div class="who-rol">{rolLegible(me.roles)}{me.cohorts.length > 0 && ` · ${me.cohorts.length} ${me.cohorts.length === 1 ? "grupo" : "grupos"}`}</div>
                   </div>
                   <Link href="/perfil/" onClick$={() => (menu.value = false)}><Icon name="user" /> Mi perfil</Link>
                   <Link href="/grades/" onClick$={() => (menu.value = false)}><Icon name="award" /> Mis logros</Link>

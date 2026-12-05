@@ -49,7 +49,8 @@ kbd { border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4
 /* Cielo de fondo: SVG fijo detrás de todo (menos de 400 nodos, sin canvas). Las estrellas llevan
    los tonos de la paleta (índigo, oro, teal); en oscuro brillan más. El contenido va en .page y .top,
    por encima (z-index 1 y 20). */
-.cielo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--cielo-op); }
+.cielo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--cielo-op); contain: strict; will-change: transform; }
+.traza.arpa { opacity: .5; stroke-width: 1.4; } .traza.logo { opacity: .55; stroke-width: 1.5; }
 .cielo svg { width: 100%; height: 100%; display: block; }
 .cielo.tenue { opacity: calc(var(--cielo-op) * .8); }
 .polvo { fill: var(--accent); opacity: .4; }
@@ -97,6 +98,7 @@ kbd { border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4
 .avatar { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: linear-gradient(135deg, var(--gold), var(--accent)); color: #fff; font-weight: 750; font-size: var(--t-xs); border: 0; cursor: pointer; }
 .menu-pop { position: absolute; right: 0; top: 40px; min-width: 15rem; background: var(--s1); border: 1px solid var(--line2); border-radius: var(--r2); box-shadow: var(--shadow); padding: .4rem; z-index: 30; }
 .menu-pop .who { padding: .5rem .6rem .6rem; border-bottom: 1px solid var(--line); margin-bottom: .3rem; }
+.menu-pop .who-rol { margin-top: .3rem; font-size: var(--t-sm); color: var(--muted); }
 .menu-pop a, .menu-pop button { display: flex; width: 100%; align-items: center; gap: .5rem; padding: .45rem .6rem; border-radius: 6px; color: var(--fg); background: none; border: 0; font: inherit; font-size: .9rem; cursor: pointer; text-align: left; }
 .menu-pop a:hover, .menu-pop button:hover { background: var(--s3); text-decoration: none; }
 .menu-pop a .ico, .menu-pop > button .ico { color: var(--accent); }
@@ -782,7 +784,14 @@ table.t td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertic
 :root[data-theme="dark"] { --liso: #121128; --ahora-bg: #26224a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --liso: #121128; --ahora-bg: #26224a; } }
 body { background: var(--liso); }
-.cielo.tenue { opacity: 0; } /* no display:none: Qwik ata las tareas visibles del layout a este primer elemento */
+/* Dentro de la app el cielo sigue ahí, tenue y quieto: nada titila, así el scroll no repinta. */
+.cielo.tenue { opacity: calc(var(--cielo-op) * .42); }
+.cielo.tenue .brilla { animation: none; }
+/* El login ya trae su propio JMD grande arriba: el del fondo solo acompaña dentro de la app. */
+.cielo:not(.tenue) .jmd-fondo { display: none; }
+.cielo .solo-movil { display: none; }
+@media (max-width: 40rem) { .cielo:not(.tenue) .solo-movil { display: inline; } }
+.cielo.tenue .polvo.mayor, .cielo.tenue .astro { filter: none; }
 .card { box-shadow: var(--shadow-xs); }
 .btn, button.btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.gold, button.btn.gold { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }

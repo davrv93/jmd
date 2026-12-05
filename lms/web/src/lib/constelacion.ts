@@ -140,10 +140,48 @@ export function libro(x: number, y: number, escala = 1, rot = 0): string {
   return `<g class="libro-g" transform="translate(${x} ${y}) rotate(${rot}) scale(${escala})">${trazos.join("")}${renglones.join("")}${puntos.join("")}</g>`;
 }
 
+// Arpa como constelación: columna, cuello curvo y caja de resonancia unidos por trazos, con las
+// cuerdas punteadas entre el cuello y la caja. Caja base de 150 × 230 con la columna en x = 0.
+export function arpa(x: number, y: number, escala = 1, rot = 0, dibujar = false): string {
+  const cuello: P[] = [[0, 0], [30, -16], [64, -12], [98, 6], [132, 34]];
+  const base: P = [0, 210];
+  const enCuello = (cx: number) => {
+    for (let i = 1; i < cuello.length; i++) {
+      const [x0, y0] = cuello[i - 1], [x1, y1] = cuello[i];
+      if (cx <= x1) return y0 + ((y1 - y0) * (cx - x0)) / (x1 - x0);
+    }
+    return cuello[cuello.length - 1][1];
+  };
+  const enCaja = (cx: number) => base[1] + ((cuello[4][1] - base[1]) * cx) / cuello[4][0];
+  const cls = `traza arpa${dibujar ? " dibuja" : ""}`;
+  const trazos = [
+    `<path class="${cls}" style="--i:0" d="M${base[0]} ${base[1]} L0 0"/>`,
+    `<path class="${cls}" style="--i:1" d="${cuello.map(([a, b], i) => `${i ? "L" : "M"}${a} ${b}`).join(" ")}"/>`,
+    `<path class="${cls}" style="--i:2" d="M${base[0]} ${base[1]} L${cuello[4][0]} ${cuello[4][1]}"/>`,
+  ];
+  const cuerdas = [18, 36, 54, 72, 90, 108].map((cx) => `<path class="traza renglon" d="M${cx} ${enCuello(cx).toFixed(1)} L${cx} ${enCaja(cx).toFixed(1)}"/>`);
+  const puntos = [
+    astro(0, 0, 9, 0.4),
+    astro(cuello[4][0], cuello[4][1], 8, 1.6),
+    ...[cuello[1], cuello[2], cuello[3], base].map(([a, b], i) => `<circle class="estrella ${TONOS[i % 3]}" cx="${a}" cy="${b}" r="3.2"/>`),
+  ];
+  return `<g class="figura arpa-g" transform="translate(${x} ${y}) rotate(${rot}) scale(${escala})">${trazos.join("")}${cuerdas.join("")}${puntos.join("")}</g>`;
+}
+
+// El logo de JMD Learning (la estrella de cuatro puntas de la marca) como constelación: el contorno
+// en trazos, oro en las cuatro puntas y estrellas en los cuatro vértices de dentro. Radio `r`.
+export function logo(x: number, y: number, r = 80, dibujar = false, clase = ""): string {
+  const k = r * 0.2;
+  const v: P[] = [[0, -r], [k, -k], [r, 0], [k, k], [0, r], [-k, k], [-r, 0], [-k, -k]];
+  const d = v.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join(" ") + "Z";
+  const puntos = v.map(([a, b], i) => (i % 2 === 0 ? astro(a, b, 8, i * 0.5) : `<circle class="estrella" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.6"/>`));
+  return `<g class="figura logo-g${clase ? ` ${clase}` : ""}" transform="translate(${x} ${y})"><path class="traza logo${dibujar ? " dibuja" : ""}" style="--i:0" d="${d}"/>${puntos.join("")}</g>`;
+}
+
 // Cielo completo: estrellas sueltas, unas constelaciones y una o varias JMD. Flores, pétalos y
 // trono de loto son opcionales (los usa la PPT); el LMS va sobrio, solo con estrellas y trazos.
-export function cielo(opts: { ancho?: number; alto?: number; semilla?: number; estrellas?: number; constelaciones?: number; flores?: number; petalos?: number; trono?: { x: number; y: number; r: number }; libros?: { x: number; y: number; escala?: number; rot?: number }[]; letras?: { x: number; y: number; escala: number; dibujar?: boolean; flores?: boolean; clase?: string }[] } = {}): string {
-  const { ancho = 1600, alto = 1000, semilla = 40, estrellas = 140, constelaciones = 6, flores = 0, petalos = 0, trono, libros = [], letras = [] } = opts;
+export function cielo(opts: { ancho?: number; alto?: number; semilla?: number; estrellas?: number; constelaciones?: number; flores?: number; petalos?: number; trono?: { x: number; y: number; r: number }; libros?: { x: number; y: number; escala?: number; rot?: number }[]; letras?: { x: number; y: number; escala: number; dibujar?: boolean; flores?: boolean; clase?: string }[]; arpas?: { x: number; y: number; escala?: number; rot?: number; dibujar?: boolean }[]; logos?: { x: number; y: number; r?: number; dibujar?: boolean; clase?: string }[] } = {}): string {
+  const { ancho = 1600, alto = 1000, semilla = 40, estrellas = 140, constelaciones = 6, flores = 0, petalos = 0, trono, libros = [], letras = [], arpas = [], logos = [] } = opts;
   const r = rng(semilla);
   const out: string[] = [];
   for (let i = 0; i < constelaciones; i++) out.push(constelacion(r, ancho, alto));
@@ -163,6 +201,8 @@ export function cielo(opts: { ancho?: number; alto?: number; semilla?: number; e
   for (let i = 0; i < flores; i++) {
     out.push(flor(+(r() * ancho).toFixed(0), +(r() * alto).toFixed(0), 6 + r() * 10, r() * 6.28, "flor deriva"));
   }
+  for (const a of arpas) out.push(arpa(a.x, a.y, a.escala ?? 1, a.rot ?? 0, a.dibujar));
+  for (const g of logos) out.push(logo(g.x, g.y, g.r, g.dibujar, g.clase));
   for (const l of letras) out.push(jmd(l));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ancho} ${alto}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${out.join("")}</svg>`;
 }
