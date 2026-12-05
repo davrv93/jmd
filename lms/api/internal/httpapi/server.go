@@ -147,6 +147,7 @@ func (s *Server) Handler() http.Handler {
 		s.repaso = nuevoRepaso()
 	}
 	mux := http.NewServeMux()
+	s.cosmosRoutes(mux)
 
 	mux.HandleFunc("GET /api/v1/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "content": s.Content.Get().Fingerprint()[:12], "web": webdist.Origen(s.Web)})
