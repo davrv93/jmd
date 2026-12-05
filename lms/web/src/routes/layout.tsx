@@ -8,6 +8,7 @@ import { PHASES } from "~/lib/kolb";
 import { atlas, DEFS_ATLAS, polvo, viaLactea } from "~/lib/atlas";
 import { conGsap } from "~/lib/movimiento";
 import { Icon } from "~/components/icon";
+import { MimeFlotante } from "~/components/tutor";
 
 // El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
 // Estilo de atlas estelar (lib/atlas.ts): las tres figuras de la marca —la estrella del logo arriba
@@ -245,6 +246,7 @@ export default component$(() => {
       <main class={isLive ? "page live-page" : "page"}>
         <Slot />
       </main>
+      {me && !isLogin && !isLive && <MimeFlotante />}
 
       {session.helpOpen && (
         <>

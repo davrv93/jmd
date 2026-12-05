@@ -21,7 +21,7 @@
 //	                    Las tres son solo el valor inicial: lo que el instructor guarda en el panel
 //	                    (Instructor > Inteligencia artificial) queda en la base y manda sobre ellas.
 //	OIDC_ISSUER / OIDC_CLIENT_ID / OIDC_CLIENT_SECRET / OIDC_AUDIENCE   Keycloak (opcional)
-//	LMS_TUTOR           familias de cursos con tutor IA (p. ej. programacion-agentica; varias con comas; vacío = sin tutor).
+//	LMS_TUTOR           familias de cursos con tutor IA (p. ej. programacion-agentica; varias con comas; «*» = todas; vacío = sin tutor).
 //	                    Lee <LMS_DATA_DIR>/tutor/transcripciones/*.vtt (limpias, ver lms/scripts/tutor_transcripciones.py)
 //	                    y, si existe, el modelo vectorial <LMS_DATA_DIR>/tutor/modelo.pjge (ver lms/scripts/tutor_modelo.sh).
 //	LMS_STT_URL         base del servicio stt (http://stt:8000) para que Mime entienda preguntas habladas; vacío = sin voz.
@@ -172,6 +172,9 @@ func run() error {
 		// El índice se arma en segundo plano (~1 s por familia) para que la primera pregunta no espere.
 		go func() {
 			for f := range t.Familias {
+				if f == "*" { // todas: cada índice se arma la primera vez que alguien pregunta en ese curso
+					continue
+				}
 				if _, err := t.Indice(f); err != nil {
 					slog.Warn("tutor: no pude armar el índice", "familia", f, "err", err)
 				}

@@ -18,7 +18,7 @@ type Servicio struct {
 	CursosDir  string          // lms/content/courses
 	TransDir   string          // <datos>/tutor/transcripciones (limpias, fuera de git); vacío = sin grabaciones
 	ModeloRuta string          // <datos>/tutor/modelo.pjge; vacío o ausente = solo BM25
-	Familias   map[string]bool // familias con tutor (piloto: programacion-agentica)
+	Familias   map[string]bool // familias con tutor (piloto: programacion-agentica; «*» = todas)
 	Huella     func() string   // huella del contenido; nil = no se rehace nunca
 	VozRuta    string          // <datos>/tutor/voz.md; vacío o ausente = voz embebida (voz.md)
 
@@ -33,9 +33,9 @@ type entrada struct {
 	huella string
 }
 
-// Habilitado dice si el curso tiene tutor.
+// Habilitado dice si el curso tiene tutor. La familia «*» enciende el tutor en todos los cursos.
 func (s *Servicio) Habilitado(cursoID string) bool {
-	return s != nil && s.Familias[Familia(cursoID)]
+	return s != nil && (s.Familias["*"] || s.Familias[Familia(cursoID)])
 }
 
 // ConModelo dice si hay modelo vectorial cargado (o cargable).

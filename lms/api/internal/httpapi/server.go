@@ -207,6 +207,12 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/v1/tutor/{curso}/preguntar", s.authed(s.tutorPreguntar))
 	mux.Handle("POST /api/v1/tutor/{curso}/captura", s.authedForm(s.tutorCaptura))
 	mux.Handle("POST /api/v1/tutor/{curso}/voz", s.authedAudio(s.tutorVoz))
+	mux.Handle("GET /api/v1/tutor/{curso}/chat", s.authed(s.tutorHistorial))
+	mux.Handle("POST /api/v1/tutor/{curso}/chat", s.authed(s.tutorChat))
+	mux.Handle("DELETE /api/v1/tutor/{curso}/chat", s.authed(s.tutorOlvidar))
+	mux.Handle("POST /api/v1/tutor/{curso}/opinion", s.authed(s.tutorOpinion))
+	mux.Handle("GET /api/v1/tutor-contexto", s.authed(s.tutorContexto))
+	mux.Handle("GET /api/v1/tutor-opiniones", s.authed(s.tutorOpiniones))
 
 	// Añadidos (ver docs/CONTRATO_CAMBIOS.md): progreso del ciclo, hilos, enlaces, calificación, ejemplos.
 	mux.Handle("GET /api/v1/lessons/{id}/progress", s.authed(s.progress))

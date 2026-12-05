@@ -1,6 +1,11 @@
 // tutor-eval mide el tutor IA contra un juego de preguntas con su fuente esperada: acierto top-1 y
 // top-3, respuestas «no está en el curso» bien y mal dadas, latencia p50/p95 y memoria. No toca la
-// base ni la red.
+// base ni la red (salvo el banco de código, que llama a DeepSeek).
+//
+// Mime (conversación, capturas y código):
+//
+//	go run ./cmd/tutor-eval -solo-mime -mime internal/tutor/testdata/mime-programacion-agentica.yaml
+//	DEEPSEEK_API_KEY=… go run ./cmd/tutor-eval -solo-mime -codigo internal/tutor/testdata/mime-codigo.yaml -runner docker
 //
 //	go run ./cmd/tutor-eval -cursos ../content/courses -familia programacion-agentica \
 //	  -trans ~/Documents/jmd-tutor-datos/transcripciones -modelo ~/Documents/jmd-tutor-datos/modelo/potion-tutor-int8.pjge
@@ -34,6 +39,12 @@ func main() {
 	modelo := flag.String("modelo", "", "modelo .pjge (vacío = solo BM25)")
 	preguntas := flag.String("preguntas", "internal/tutor/testdata/preguntas-programacion-agentica.yaml", "juego de preguntas")
 	detalle := flag.Bool("detalle", false, "imprime el top-3 de cada pregunta con la configuración por defecto")
+	mime := flag.String("mime", "", "juego de Mime: intenciones, seguimiento y capturas (YAML)")
+	bancoCodigo := flag.String("codigo", "", "banco de código por lenguaje (YAML); necesita DEEPSEEK_API_KEY")
+	llmURL := flag.String("llm-url", "https://api.deepseek.com/chat/completions", "endpoint chat/completions para el banco de código")
+	llmModelo := flag.String("llm-modelo", "deepseek-flash", "modelo para el banco de código (el mismo del chat)")
+	runtime_ := flag.String("runner", "", "docker | podman para ejecutar el código del banco (vacío = solo sintaxis donde se pueda)")
+	soloMime := flag.Bool("solo-mime", false, "omite el barrido de configuraciones del buscador")
 	flag.Parse()
 
 	raw, err := os.ReadFile(*preguntas)
@@ -97,6 +108,18 @@ func main() {
 				}})
 			}
 		}
+	}
+	if *soloMime {
+		ix.Opc = tutor.OpcionesPorDefecto()
+		if *mime != "" {
+			evalIntenciones(*mime)
+			evalSeguimiento(ix, *mime)
+			evalCapturas(ix, *mime)
+		}
+		if *bancoCodigo != "" {
+			evalCodigo(*bancoCodigo, *llmURL, *llmModelo, *runtime_)
+		}
+		return
 	}
 	fmt.Printf("\n%-22s %6s %6s %8s %8s %9s %9s\n", "configuración", "top1", "top3", "fuera✓", "nosé✗", "p50", "p95")
 	for _, cfg := range configs {

@@ -665,6 +665,53 @@ export interface TutorRespuesta {
 /** Respuesta a una captura de pantalla: lo de siempre más el texto que Mime leyó en la imagen. */
 export interface TutorRespuestaCaptura extends TutorRespuesta {
   leido: string;
+  id: string;
+}
+
+// Mime conversacional (botón flotante).
+export interface MimeContexto {
+  disponible: boolean;
+  curso?: string;
+  curso_titulo?: string;
+  leccion?: string;
+  ejercicio?: string;
+  cursos?: { id: string; titulo: string }[];
+  redaccion?: boolean;
+  codigo?: boolean;
+  captura?: boolean;
+  voz?: boolean;
+}
+export interface MimeVerificacion {
+  estado: "ok" | "fallo" | "sin_verificar";
+  como: "ejecutado" | "compilado" | "sintaxis" | "";
+  detalle?: string;
+  salida?: string;
+  ms: number;
+}
+export interface MimeBloque {
+  lenguaje: string;
+  codigo: string;
+  verificacion: MimeVerificacion;
+  corregido?: boolean;
+}
+export interface MimeRespuesta {
+  id: string;
+  intencion: "saludo" | "guia" | "curso" | "codigo" | "pista" | "general";
+  texto: string;
+  general?: boolean;
+  fuentes: TutorFuente[];
+  video?: TutorFuente;
+  codigo?: MimeBloque[];
+  acciones?: { etiqueta: string; url: string }[];
+  consulta?: string;
+  ms: number;
+}
+export interface MimeTurno {
+  id?: string;
+  rol: "alumno" | "mime";
+  texto: string;
+  intencion?: string;
+  en: string;
 }
 
 export const api = {
@@ -677,6 +724,13 @@ export const api = {
     if (redactar) f.append("redactar", "1");
     return reqForm<TutorRespuestaCaptura>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/captura`, f);
   },
+  mimeContexto: (ruta: string) => req<MimeContexto>("GET", `/api/v1/tutor-contexto?ruta=${encodeURIComponent(ruta)}`),
+  mimeChat: (curso: string, mensaje: string, ejercicio?: string) =>
+    req<MimeRespuesta>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`, { mensaje, ejercicio: ejercicio || "" }),
+  mimeHistorial: (curso: string) => req<{ turnos: MimeTurno[] }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`),
+  mimeOlvidar: (curso: string) => req<{ ok: boolean }>("DELETE", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`, {}), // con cookie, las escrituras exigen JSON
+  mimeOpinion: (curso: string, id: string, util: boolean) =>
+    req<{ ok: boolean }>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/opinion`, { id, util }),
   /** Audio crudo de MediaRecorder (webm/opus o mp4 en Safari) → lo que entendió el servidor. */
   tutorVoz: async (curso: string, audio: Blob) => {
     const tipo = (audio.type || "audio/webm").split(";")[0];

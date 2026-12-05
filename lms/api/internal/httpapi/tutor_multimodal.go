@@ -159,12 +159,22 @@ func (s *Server) tutorCaptura(w http.ResponseWriter, r *http.Request, p *Princip
 			return
 		}
 	}
+	// La captura entra en la conversación: «¿y cómo lo arreglo?» sigue el hilo del error leído.
+	id := nuevoIDTurno()
+	resumen := "Esto encontré en el material del curso."
+	if !res.Responde {
+		resumen = res.Mensaje
+	}
+	mimeMemoria.Agregar(mimeClave(p, curso),
+		tutor.Turno{ID: id, Rol: "alumno", Texto: recortarRunas(strings.TrimSpace("[captura] "+pregunta+"\n"+visible), mimeTextoMemoria), Intencion: tutor.IntCurso, Consulta: q},
+		tutor.Turno{ID: id, Rol: "mime", Texto: resumen, Intencion: tutor.IntCurso})
 	slog.Info("tutor: captura", "curso", curso, "responde", res.Responde, "fuentes", len(res.Fuentes),
 		"con_pregunta", pregunta != "", "caracteres_leidos", utf8.RuneCountInString(visible), "ms", res.Ms)
 	writeJSON(w, 200, struct {
 		tutor.Respuesta
 		Leido string `json:"leido"`
-	}{res, visible})
+		ID    string `json:"id"`
+	}{res, visible, id})
 }
 
 func (s *Server) tutorVoz(w http.ResponseWriter, r *http.Request, p *Principal) {

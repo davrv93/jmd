@@ -119,12 +119,18 @@ func (s *Server) tutorClave(p *Principal) string {
 // tutorRedactor llama a DeepSeek (chat/completions) con la clave del grupo, que nunca sale del
 // servidor, y cuenta contra el mismo tope diario por alumno que el «Claude Web».
 func (s *Server) tutorRedactor(p *Principal) tutor.Redactor {
+	return s.tutorLLM(p, 350, 15*time.Second, 0.2)
+}
+
+// tutorLLM es la llamada al modelo del tutor con su tope de tokens de salida y de tiempo. La usan la
+// redacción con citas (corta), la conversación general, las pistas y el código (largo).
+func (s *Server) tutorLLM(p *Principal, maxTokens int, plazo time.Duration, temperatura float64) tutor.Redactor {
 	return func(ctx context.Context, sistema, usuario string) (string, error) {
 		clave := s.tutorClave(p)
 		if clave == "" {
 			return "", errors.New("sin clave")
 		}
-		if !cwPermitido(p.ID, len(usuario)) {
+		if !cwPermitido(p.ID, len(usuario)/3+maxTokens) {
 			return "", errTutorTope
 		}
 		cuerpo, _ := json.Marshal(map[string]any{
@@ -133,8 +139,8 @@ func (s *Server) tutorRedactor(p *Principal) tutor.Redactor {
 				{"role": "system", "content": sistema},
 				{"role": "user", "content": usuario},
 			},
-			"temperature": 0.2,
-			"max_tokens":  350,
+			"temperature": temperatura,
+			"max_tokens":  maxTokens,
 			"stream":      false,
 		})
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, cwUpstream(), bytes.NewReader(cuerpo))
@@ -144,7 +150,7 @@ func (s *Server) tutorRedactor(p *Principal) tutor.Redactor {
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer "+clave)
 		s.IA.iniciar()
-		cli := &http.Client{Transport: s.IA.transport, Timeout: 15 * time.Second}
+		cli := &http.Client{Transport: s.IA.transport, Timeout: plazo}
 		resp, err := cli.Do(req)
 		if err != nil {
 			return "", err
@@ -152,7 +158,7 @@ func (s *Server) tutorRedactor(p *Principal) tutor.Redactor {
 		defer resp.Body.Close()
 		datos, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		if resp.StatusCode != http.StatusOK {
-			slog.Warn("tutor: DeepSeek rechazó la redacción", "estado", resp.StatusCode)
+			slog.Warn("tutor: DeepSeek rechazó la llamada", "estado", resp.StatusCode)
 			return "", errors.New("upstream")
 		}
 		var out struct {

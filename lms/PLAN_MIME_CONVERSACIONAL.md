@@ -40,6 +40,34 @@ Resultados de la parte multimodal, medidos con el índice real (3.936 fragmentos
 - Capturas fuera del tema: 9 de 10 dicen «no está en el curso». El caso dudoso es Windows Update, que cae en la escena «Instalaciones».
 - Pruebas de Go: 8 paquetes en verde, incluidas las de captura y voz con cookie y con Bearer.
 
+## Estado de la implementación (05-12-2026)
+
+Todo está en la rama `feat/mime-multimodal`, sin desplegar. Pruebas de Go: 330 en verde en 13 paquetes. Front: `tsc`, `eslint` y `vite build` limpios (el único error de `tsc` es el de `mascota-anim.ts`, que ya estaba). Prueba de punta a punta en Chrome sin ventana contra un LMS local con DeepSeek y `stt` simulados: todo en verde, también a 390 px de ancho.
+
+| Fase | Hecho | Falta |
+|---|---|---|
+| 1 · Botón flotante y guía | `MimeFlotante` en `layout.tsx`: en todas las pantallas con sesión, salvo el login y el LIVE. Se esconde y lo recuerda; el botón «Pregúntale a Mime» del curso lo vuelve a abrir. `GET /api/v1/tutor-contexto?ruta=` dice curso, lección y ejercicio. La guía sale del progreso, sin LLM: siguiente paso, ejercicios y tareas pendientes, próxima clase. `LMS_TUTOR=*` habilita todos los cursos; cada índice se arma la primera vez que se usa. | Soltar índices sin uso. Medir la RAM con todos cargados (en el servidor). Limpiar las transcripciones de los demás cursos. El staff solo ve el botón dentro de un curso, porque no tiene cursos «propios». |
+| 2 · Conversación | Memoria de 12 turnos (6 preguntas con sus respuestas) por alumno y curso, solo en RAM y con caducidad a las 24 h. Reformulación del seguimiento por reglas. Enrutador por reglas (`ClasificarCon`): saludo, guía, curso, código, pista; un seguimiento corto de un pedido de código sigue siendo código. 👍 y 👎 a `<DataDir>/tutor/opiniones.jsonl`, anonimizado. El historial se rearma con su código al recargar. | Respuesta en streaming (SSE). Reformular con DeepSeek cuando las reglas no alcancen. Clasificador entrenado (fase 5). |
+| 3 · Código | Runner con PHP (`php:8.3-cli-alpine`) y C (`gcc:13`). TS, React (JSX/TSX) y Vue se revisan con esbuild. Una sola corrección con el error real. Insignia «Probado: corre / compila / Sintaxis correcta / Falló / Sin probar». Prompt único en `internal/codigo/prompt.go`. Tope propio de 40 códigos por alumno y día, además del tope común de 600 peticiones y 4 M de tokens. En ejercicios calificados solo hay pistas; una guarda tapa la que revele la respuesta (texto de la respuesta, opción correcta, «opción X» o similitud léxica ≥ 0,55). | SQL se muestra «sin probar». Vista previa de React y Vue en un iframe. La guarda de pistas es léxica, no por embeddings. |
+| 4 · Medición | `cmd/tutor-eval -solo-mime` con `-mime` (intenciones, seguimiento, capturas) y `-codigo` (banco por lenguaje, pass@1 y pass tras corregir). Juegos en `internal/tutor/testdata/mime-*.yaml`. | Correr el banco de código en el servidor (clave y docker). Comprobar las reglas de plantilla en cada respuesta. |
+| 5 · Aprender | Opiniones guardadas y `GET /api/v1/tutor-opiniones` para el staff. | Revisión por el instructor, reentrenar el enrutador y ajustar los umbrales. |
+
+Mediciones locales con el índice real (3.936 fragmentos):
+- Intenciones: 29 de 29.
+- Seguimiento, top-3: 4 de 8 si se busca el mensaje tal cual y 8 de 8 reformulando.
+- Capturas del curso: 8 de 8 responden con la fuente esperada.
+- Capturas fuera del curso: 9 de 10 dicen «no está en el curso». Falla el aviso de Windows Update.
+
+### Para desplegar
+
+1. Fusionar la rama a `main` y subirla.
+2. En el servidor, encender el `stt`: `docker compose --profile stt up -d --build stt`.
+3. En `~/jmd/.env`: `LMS_STT_URL=http://stt:8000`, `LMS_TUTOR=*` (o las familias elegidas) y `LMS_TUTOR_REDACTAR=1`.
+4. Bajar la imagen `php:8.3-cli-alpine` (`gcc:13` ya está).
+5. `bash ~/desplegar-lms.sh`. Reinicia el LMS y corta el SSE de los LIVE: nunca durante una clase ni entre la puesta del sol del viernes y la del sábado.
+6. Medir la RAM con los índices cargados y correr el banco de código:
+   `DEEPSEEK_API_KEY=… go run ./cmd/tutor-eval -solo-mime -codigo internal/tutor/testdata/mime-codigo.yaml -runner docker`
+
 ## Fases
 
 Cada fase termina con su prueba. No se pasa a la siguiente si el banco de pruebas empeora.
