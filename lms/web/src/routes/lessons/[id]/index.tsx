@@ -2,7 +2,7 @@ import { AhoraClase } from "~/components/ahora";
 import { LiveEntrada } from "~/components/live-entrada";
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
-import { api, errMsg, fmtDate, KINDS, rel, requireLogin, TOOLS, type Certificate, type Course, type Lesson, type Material, type Question } from "~/lib/api";
+import { api, errMsg, fmtDate, KINDS, rel, requireLogin, TOOLS, type Certificate, type Course, type EjercicioResumen, type Lesson, type Material, type Question } from "~/lib/api";
 import { SessionContext, isStaff, toast } from "~/lib/session";
 import { getParam, pathId, saveLast, setParams, setTitle } from "~/lib/url";
 import { modToken } from "~/lib/kolb";
@@ -11,6 +11,7 @@ import { Chip, Copy, Crumbs, Empty, ErrorState, lessonState, Loading, Tabs } fro
 import { Hex } from "~/components/habilidad";
 import { Slides } from "~/components/slides";
 import { Prose } from "~/components/prose";
+import { EjerciciosLista } from "~/components/ejercicios";
 
 const ADJUNTO = new Set(["zip", "file", "pptx"]);
 // La clase: la habilidad que da (con su insignia) arriba de los pasos, y los pasos en una sola lista
@@ -50,7 +51,7 @@ export default component$(() => {
   const loc = useLocation();
   const session = useContext(SessionContext);
   useStyles$(CSS);
-  const st = useStore<{ l: Lesson | null; c: Course | null; qs: Question[]; certs: Certificate[]; error: string; busy: string }>({ l: null, c: null, qs: [], certs: [], error: "", busy: "" });
+  const st = useStore<{ l: Lesson | null; c: Course | null; qs: Question[]; certs: Certificate[]; ej: EjercicioResumen[]; error: string; busy: string }>({ l: null, c: null, qs: [], certs: [], ej: [], error: "", busy: "" });
   const tab = useSignal("ruta");
   const outlineOpen = useSignal(false);
   const ask = useStore({ open: false, body: "", objective: "", minute: "", sending: false });
@@ -66,7 +67,12 @@ export default component$(() => {
       st.qs = qs;
       setTitle(l.title);
       if (session.me) saveLast(session.me.id, { lesson: l.id, title: l.title, course: l.course.slug, courseTitle: l.course.title, at: Date.now() });
-      [st.c, st.certs] = await Promise.all([api.course(l.course.slug).catch(() => null), api.misCertificados().catch(() => [] as Certificate[])]);
+      [st.c, st.certs, st.ej] = await Promise.all([
+        api.course(l.course.slug).catch(() => null),
+        api.misCertificados().catch(() => [] as Certificate[]),
+        // Sin ejercicios (o servidor sin la función): la pestaña simplemente no aparece.
+        api.ejercicios(l.course.slug).then((x) => x.filter((e) => e.lesson_id === l.id)).catch(() => [] as EjercicioResumen[]),
+      ]);
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }
@@ -177,6 +183,7 @@ export default component$(() => {
     { id: "contenido", label: "Contenido", icon: "book" },
     { id: "materiales", label: "Materiales", icon: "clip", count: l.materials.length },
     { id: "preguntas", label: "Preguntas", icon: "chat", count: open },
+    ...(st.ej.length ? [{ id: "ejercicios", label: "Ejercicios", icon: "target", count: st.ej.length }] : []),
     ...(l.assignments.length ? [{ id: "tareas", label: "Tareas", icon: "task", count: l.assignments.length }] : []),
   ];
 
@@ -466,6 +473,13 @@ export default component$(() => {
                 ))}
               </div>
             )}
+          </>
+        )}
+
+        {tab.value === "ejercicios" && st.ej.length > 0 && (
+          <>
+            <p class="sm muted" style="margin:0 0 .7rem">Resuélvelos aquí mismo: la nota te llega al instante, con el detalle de cada respuesta.</p>
+            <EjerciciosLista items={st.ej} />
           </>
         )}
 
