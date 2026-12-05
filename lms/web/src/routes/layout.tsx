@@ -5,7 +5,7 @@ import { api, ApiError } from "~/lib/api";
 import { SessionContext, initials, isStaff, type Session } from "~/lib/session";
 import { HELP, SHORTCUTS } from "~/lib/help";
 import { PHASES } from "~/lib/kolb";
-import { atlas, DEFS_ATLAS, polvo } from "~/lib/atlas";
+import { atlas, DEFS_ATLAS, polvo, viaLactea } from "~/lib/atlas";
 import { Icon } from "~/components/icon";
 
 // El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
@@ -13,7 +13,7 @@ import { Icon } from "~/components/icon";
 // a la derecha, el arpa a la izquierda y las letras JMD abajo a la derecha— y cuatro asterismos
 // reales tenues. Las figuras se «escriben» una vez al cargar, con CSS. Dentro de la app el cielo
 // queda tenue y quieto, para que el scroll no pague repintados.
-const CIELO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS_ATLAS}${polvo(41, 170, 1600, 1000)}${[
+const CIELO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS_ATLAS}${viaLactea(9, 520, 1600, 1000)}${polvo(41, 260, 1600, 1000)}${[
   atlas.osa(330, 96, 1, 8),
   atlas.casiopea(560, 905, 1.05, -6),
   atlas.orion(1150, 430, 1.05, 4),

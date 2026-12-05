@@ -12,9 +12,44 @@ type Figura = { estrellas: Estrella[]; lineas: [number, number][]; cuerdas?: [nu
 const RADIO = [3.6, 2.8, 2.1, 1.5, 1.05];
 const r1 = (n: number) => +n.toFixed(1);
 
-function figura(f: Figura, o: { x: number; y: number; escala?: number; rot?: number; clase?: string; dibujar?: boolean; etiqueta?: string }): string {
+/** Generador determinista (LCG) para que cada carga dibuje las mismas estrellas. */
+function rng(semilla: number) {
+  let s = semilla >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+
+// Densifica una figura: cada línea larga se parte con estrellas intermedias (tenues, apenas fuera
+// de la recta) para que el trazo vaya de luz en luz, y alrededor se siembra un campo de estrellas
+// débiles que le da cuerpo, como una zona rica del cielo.
+function densa(f: Figura, semilla: number, paso: number, campo: number): Figura & { campo: Estrella[] } {
+  const r = rng(semilla);
+  const estrellas = [...f.estrellas];
+  const lineas: [number, number][] = [];
+  for (const [a, b] of f.lineas) {
+    const [x1, y1] = estrellas[a], [x2, y2] = estrellas[b];
+    const L = Math.hypot(x2 - x1, y2 - y1);
+    const n = Math.floor(L / paso);
+    let prev = a;
+    for (let k = 1; k <= n; k++) {
+      const t = k / (n + 1) + (r() - 0.5) * 0.12 / (n + 1);
+      const nx = -(y2 - y1) / L, ny = (x2 - x1) / L, d = (r() - 0.5) * 5;
+      estrellas.push([+(x1 + (x2 - x1) * t + nx * d).toFixed(1), +(y1 + (y2 - y1) * t + ny * d).toFixed(1), r() < 0.3 ? 3 : 4]);
+      lineas.push([prev, estrellas.length - 1]);
+      prev = estrellas.length - 1;
+    }
+    lineas.push([prev, b]);
+  }
+  const xs = f.estrellas.map((p) => p[0]), ys = f.estrellas.map((p) => p[1]);
+  const [x0, x1] = [Math.min(...xs) - 30, Math.max(...xs) + 30], [y0, y1] = [Math.min(...ys) - 30, Math.max(...ys) + 30];
+  const extra: Estrella[] = Array.from({ length: campo }, () => [+(x0 + r() * (x1 - x0)).toFixed(1), +(y0 + r() * (y1 - y0)).toFixed(1), 4]);
+  return { estrellas, lineas, cuerdas: f.cuerdas, campo: extra };
+}
+
+function figura(f0: Figura, o: { x: number; y: number; escala?: number; rot?: number; clase?: string; dibujar?: boolean; etiqueta?: string; paso?: number; campo?: number; semilla?: number }): string {
   const e = o.escala ?? 1;
+  const f = densa(f0, o.semilla ?? Math.round(o.x * 7 + o.y * 13), (o.paso ?? 34) / e, o.campo ?? 0);
   const out: string[] = [];
+  for (const [x, y] of f.campo) out.push(`<circle class="mota" cx="${x}" cy="${y}" r="${r1(0.55 / e)}" style="opacity:.45"/>`);
   // Líneas: se recortan en cada punta según el tamaño de la estrella, como en una carta celeste.
   f.lineas.forEach(([a, b], i) => {
     const [x1, y1, m1] = f.estrellas[a];
@@ -102,17 +137,34 @@ const OSA_MAYOR: Figura = {
 const CASIOPEA: Figura = { estrellas: [[0, 0, 2], [34, -26, 2], [64, 4, 1, "teal"], [100, -12, 2], [128, 16, 3]], lineas: [[0, 1], [1, 2], [2, 3], [3, 4]] };
 
 export const atlas = {
-  jmd: (x: number, y: number, escala = 1, o: { clase?: string; dibujar?: boolean } = {}) => figura(JMD, { x, y, escala, ...o }),
-  arpa: (x: number, y: number, escala = 1, rot = 0, o: { clase?: string; dibujar?: boolean } = {}) => figura(ARPA, { x, y, escala, rot, ...o }),
-  logo: (x: number, y: number, escala = 1, o: { clase?: string; dibujar?: boolean } = {}) => figura(LOGO, { x, y, escala, ...o }),
-  cruz: (x: number, y: number, escala = 1, rot = 0) => figura(CRUZ_DEL_SUR, { x, y, escala, rot, clase: "asterismo" }),
-  orion: (x: number, y: number, escala = 1, rot = 0) => figura(ORION, { x, y, escala, rot, clase: "asterismo" }),
-  osa: (x: number, y: number, escala = 1, rot = 0) => figura(OSA_MAYOR, { x, y, escala, rot, clase: "asterismo" }),
-  casiopea: (x: number, y: number, escala = 1, rot = 0) => figura(CASIOPEA, { x, y, escala, rot, clase: "asterismo" }),
+  jmd: (x: number, y: number, escala = 1, o: { clase?: string; dibujar?: boolean } = {}) => figura(JMD, { x, y, escala, campo: 70, ...o }),
+  arpa: (x: number, y: number, escala = 1, rot = 0, o: { clase?: string; dibujar?: boolean } = {}) => figura(ARPA, { x, y, escala, rot, campo: 45, ...o }),
+  logo: (x: number, y: number, escala = 1, o: { clase?: string; dibujar?: boolean } = {}) => figura(LOGO, { x, y, escala, campo: 30, paso: 28, ...o }),
+  cruz: (x: number, y: number, escala = 1, rot = 0) => figura(CRUZ_DEL_SUR, { x, y, escala, rot, clase: "asterismo", campo: 14, paso: 30 }),
+  orion: (x: number, y: number, escala = 1, rot = 0) => figura(ORION, { x, y, escala, rot, clase: "asterismo", campo: 22, paso: 30 }),
+  osa: (x: number, y: number, escala = 1, rot = 0) => figura(OSA_MAYOR, { x, y, escala, rot, clase: "asterismo", campo: 18, paso: 30 }),
+  casiopea: (x: number, y: number, escala = 1, rot = 0) => figura(CASIOPEA, { x, y, escala, rot, clase: "asterismo", campo: 14, paso: 30 }),
 };
 
 /** Halo de las estrellas brillantes: un único degradado por SVG. */
-export const DEFS_ATLAS = `<defs><radialGradient id="halo-atlas"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset=".35" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>`;
+export const DEFS_ATLAS = `<defs><radialGradient id="halo-atlas"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset=".35" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient><linearGradient id="velo-atlas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".5" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`;
+
+/** Vía láctea: una banda diagonal de estrellas finísimas, más densa al centro (gaussiana), sobre un
+ *  velo de luz muy tenue. Da textura al cielo sin competir con las figuras. */
+export function viaLactea(semilla: number, n: number, ancho: number, alto: number): string {
+  const r = rng(semilla);
+  const gauss = () => (r() + r() + r() + r() - 2) / 2; // aprox. normal, desvío ~0,58
+  const [ax, ay, bx, by] = [0, alto * 0.95, ancho, alto * 0.05];
+  const L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L;
+  const ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+  const out: string[] = [`<rect class="velo" x="${-L}" y="-260" width="${2 * L}" height="520" transform="translate(${ancho / 2} ${alto / 2}) rotate(${ang.toFixed(1)})"/>`];
+  for (let i = 0; i < n; i++) {
+    const t = r(), d = gauss() * 170;
+    const x = ax + (bx - ax) * t + nx * d, y = ay + (by - ay) * t + ny * d;
+    out.push(`<circle class="mota" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(0.35 + r() * 0.45).toFixed(2)}" style="opacity:${(0.2 + r() * 0.5).toFixed(2)}"/>`);
+  }
+  return out.join("");
+}
 
 /** Polvo de estrellas con distribución de magnitudes: casi todo tenue, unas pocas más vivas. */
 export function polvo(semilla: number, n: number, ancho: number, alto: number): string {
