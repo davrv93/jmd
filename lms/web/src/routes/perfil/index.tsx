@@ -6,6 +6,7 @@ import { Icon } from "~/components/icon";
 import { Loading } from "~/components/ui";
 import { api, type Certificate, type Horario } from "~/lib/api";
 import { CaminoBloque, pasosCamino } from "~/components/camino-bloque";
+import { ControlSinVoz } from "~/components/videos-clase";
 
 // Perfil (/perfil/): tu camino (los cursos que terminaste y los que vienen) y la puerta a lo tuyo: tus
 // logros y certificados, tu horario, tus proyectos, los recursos y el estudio, para que nada quede a más
@@ -61,6 +62,11 @@ export default component$(() => {
       </div>
       <h2 class="pf-h2">Tu camino</h2>
       {st.horario ? <CaminoBloque pasos={pasosCamino(st.horario)} ahora={Date.now()} certs={st.certs} /> : <Loading lines={2} />}
+      <h2 class="pf-h2" id="pref-videos">Videos de las clases</h2>
+      <div class="card" aria-labelledby="pref-videos">
+        <ControlSinVoz />
+        <p class="sm muted" style="margin:0">Se guarda en este navegador. También puedes cambiarlo desde los videos de cada clase.</p>
+      </div>
       <h2 class="pf-h2">Lo tuyo</h2>
       <ul class="pf-lista">
         {enlaces.map((e) => (

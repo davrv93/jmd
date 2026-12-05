@@ -11,6 +11,7 @@ import { Chip, Copy, Crumbs, Empty, ErrorState, lessonState, Loading, Tabs } fro
 import { Hex } from "~/components/habilidad";
 import { Slides } from "~/components/slides";
 import { Prose } from "~/components/prose";
+import { VideosClase } from "~/components/videos-clase";
 
 const ADJUNTO = new Set(["zip", "file", "pptx"]);
 // La clase: la habilidad que da (con su insignia) arriba de los pasos, y los pasos en una sola lista
@@ -278,18 +279,7 @@ export default component$(() => {
               {videos.length > 0 && (
                 <section class="card" data-testid="videos-clase">
                   <div class="section-t" style="margin-top:0"><Icon name="video" /> {videos.length === 1 ? "Video de la clase" : "Videos de la clase"}</div>
-                  <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))">
-                    {videos.map((m) =>
-                      /\.(mp4|webm)(\?|$)/i.test(m.url) ? (
-                        <figure key={m.id} style="margin:0">
-                          <video controls preload="metadata" playsInline src={m.url} style="display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#000" />
-                          <figcaption class="sm" style="margin-top:.35rem">{m.title}</figcaption>
-                        </figure>
-                      ) : (
-                        <a key={m.id} class="btn ghost" href={m.url} target="_blank" rel="noopener"><Icon name="video" size={15} /> {m.title}</a>
-                      ),
-                    )}
-                  </div>
+                  <VideosClase videos={videos} />
                 </section>
               )}
               {l.objectives.length > 0 && (

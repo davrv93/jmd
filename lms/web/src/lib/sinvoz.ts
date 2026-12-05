@@ -1,0 +1,100 @@
+// Modo «sin voz» de los videos de las clases.
+//
+// Convención de archivos (la misma en el repo de cada curso y en sus GitHub Releases):
+//   <base>-resumen-1min.mp4   resumen de 1 minuto, con voz
+//   <base>-resumen-5min.mp4   resumen de 5 minutos, con voz
+//   <base>-resumen-Nmin-sinvoz.mp4   la misma pieza sin narración, con los subtítulos quemados
+//   <base>-resumen-Nmin.vtt   subtítulos en español (solo si el navegador puede pedirlos, ver trackPermitido)
+// Cualquier otro video no tiene versión sin voz: en modo sin voz solo se silencia.
+
+export const CLAVE_SINVOZ = "jmd-sinvoz";
+export const EVENTO_SINVOZ = "jmd-sinvoz";
+
+export type DuracionResumen = "1min" | "5min";
+
+export interface VideoInfo {
+  /** Resumen de 1 o 5 minutos, o null si es otro video. */
+  resumen: DuracionResumen | null;
+  /** Dirección sin la terminación -resumen-Nmin.mp4 (solo si es resumen). */
+  base: string;
+  /** Video con voz tal como está en el curso. */
+  conVoz: string;
+  /** Video sin voz (solo resúmenes). */
+  sinVoz: string | null;
+  /** Subtítulos .vtt (solo resúmenes). */
+  vtt: string | null;
+  etiqueta: string | null;
+}
+
+const RE_RESUMEN = /^(.*)-resumen-(1|5)min\.mp4((?:\?.*)?)$/i;
+
+export function infoVideo(url: string): VideoInfo {
+  const m = RE_RESUMEN.exec(url);
+  if (!m) return { resumen: null, base: url, conVoz: url, sinVoz: null, vtt: null, etiqueta: null };
+  const d: DuracionResumen = m[2] === "1" ? "1min" : "5min";
+  const base = `${m[1]}-resumen-${d}`;
+  const q = m[3] ?? "";
+  return {
+    resumen: d,
+    base,
+    conVoz: url,
+    sinVoz: `${base}-sinvoz.mp4${q}`,
+    vtt: `${base}.vtt`,
+    etiqueta: d === "1min" ? "Resumen de 1 minuto" : "Resumen de 5 minutos",
+  };
+}
+
+/** Orden en la lista: resumen de 1 minuto, de 5 minutos y después los demás (conservan su orden). */
+export function ordenVideo(url: string): number {
+  const r = infoVideo(url).resumen;
+  return r === "1min" ? 0 : r === "5min" ? 1 : 2;
+}
+
+// Un <track> de otro origen solo carga si ese servidor manda Access-Control-Allow-Origin.
+// Comprobado el 05-12-2026: GitHub Releases (github.com → release-assets.githubusercontent.com)
+// NO lo manda, así que los .vtt de un release no se pueden usar desde el LMS. Por eso el modo sin
+// voz de los videos alojados allí confía en los subtítulos quemados del -sinvoz.mp4. Si algún día
+// los .vtt viven en este mismo origen (ruta relativa) o en un host con CORS, el track se activa solo.
+export const HOSTS_CON_CORS: string[] = [];
+
+export function trackPermitido(url: string, origen: string): boolean {
+  try {
+    const u = new URL(url, origen);
+    return u.origin === origen || HOSTS_CON_CORS.includes(u.host);
+  } catch {
+    return false;
+  }
+}
+
+export function leerSinVoz(): boolean {
+  try {
+    return localStorage.getItem(CLAVE_SINVOZ) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Guarda la preferencia y avisa a los demás controles y videos abiertos en la página. */
+export function guardarSinVoz(v: boolean): void {
+  try {
+    localStorage.setItem(CLAVE_SINVOZ, v ? "1" : "0");
+  } catch {
+    /* sin almacenamiento: la preferencia dura mientras la página esté abierta */
+  }
+  window.dispatchEvent(new CustomEvent<boolean>(EVENTO_SINVOZ, { detail: v }));
+}
+
+/** Llama a cb con la preferencia actual y cada vez que cambie (este control, otro, u otra pestaña). */
+export function suscribirSinVoz(cb: (v: boolean) => void): () => void {
+  cb(leerSinVoz());
+  const enEvento = (e: Event) => cb((e as CustomEvent<boolean>).detail === true);
+  const enAlmacen = (e: StorageEvent) => {
+    if (e.key === CLAVE_SINVOZ) cb(e.newValue === "1");
+  };
+  window.addEventListener(EVENTO_SINVOZ, enEvento);
+  window.addEventListener("storage", enAlmacen);
+  return () => {
+    window.removeEventListener(EVENTO_SINVOZ, enEvento);
+    window.removeEventListener("storage", enAlmacen);
+  };
+}
