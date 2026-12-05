@@ -95,7 +95,7 @@ export function animarMascota(gsap: Gsap, raiz: Element, estado: Estado): () => 
     notas++;
     const dur = o.dur ?? 2.2, escala = o.escala ?? 0.8, amp = o.amp ?? 3, giro = o.giro ?? 12;
     gsap.set(g, { x: o.x, y: o.y, scale: 0.2, opacity: 0, transformOrigin: "50% 50%" });
-    const tl = gsap.timeline({ onComplete: () => (g.remove(), notas--) });
+    const tl = gsap.timeline({ onComplete: () => { g.remove(); notas--; } });
     tl.to(g, { scale: escala, opacity: 1, duration: 0.4, ease: "back.out(2.2)" }, 0)
       .to(g, { y: o.y - (o.subida ?? 60), x: o.x + (o.deriva ?? 0), duration: dur, ease: "sine.out" }, 0)
       .to(g, { opacity: 0, duration: dur * 0.4, ease: "power1.in" }, dur * 0.6)
