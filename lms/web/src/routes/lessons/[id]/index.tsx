@@ -1,5 +1,6 @@
 import { AhoraClase } from "~/components/ahora";
 import { LiveEntrada } from "~/components/live-entrada";
+import { TutorBoton } from "~/components/tutor";
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
 import { api, errMsg, fmtDate, KINDS, rel, requireLogin, TOOLS, type Certificate, type Course, type EjercicioResumen, type Lesson, type Material, type Question } from "~/lib/api";
@@ -271,6 +272,7 @@ export default component$(() => {
               {!l.published && <span class="badge warn"><Icon name="lock" size={12} /> Borrador: solo lo ve el instructor</span>}
             </div>
           </div>
+          <TutorBoton curso={l.course.id} />
         </div>
 
         <AhoraClase l={l} ocupado={st.busy} onLogre$={(id: string) => toggle(id, true)} />

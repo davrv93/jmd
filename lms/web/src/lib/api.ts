@@ -639,7 +639,33 @@ function intento(r: any): Intento {
   };
 }
 
+// Tutor IA del curso (POST /api/v1/tutor/{curso}/preguntar).
+export interface TutorFuente {
+  n: number;
+  cita: string;
+  tipo: "leccion" | "escena" | "ejemplo" | "tarea" | "video";
+  titulo: string;
+  extracto: string;
+  url?: string;
+  leccion?: string;
+  clase?: number;
+  minuto?: number;
+}
+
+export interface TutorRespuesta {
+  responde: boolean;
+  mensaje?: string;
+  redaccion?: string;
+  guarda?: string;
+  fuentes: TutorFuente[];
+  video?: TutorFuente;
+  ms: number;
+}
+
 export const api = {
+  tutorInfo: (curso: string) => req<{ disponible: boolean; redaccion: boolean }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}`),
+  tutorPreguntar: (curso: string, pregunta: string, redactar: boolean) =>
+    req<TutorRespuesta>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/preguntar`, { pregunta, redactar }),
   config: () => req<AuthConfig>("GET", "/api/v1/auth/config"),
   catalogo: () => req<Catalogo>("GET", "/api/v1/catalogo"),
   pase: () => req<{ cursos: PaseCurso[]; ahora: string }>("GET", "/api/v1/pase"),

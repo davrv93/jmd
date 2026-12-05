@@ -13,6 +13,7 @@ import { identidadDe, nombreArea, nombreDe } from "~/lib/marca";
 import { Portada } from "~/components/portada";
 import { CierreCurso } from "~/components/cierre-curso";
 import { EjerciciosLista } from "~/components/ejercicios";
+import { TutorBoton } from "~/components/tutor";
 import CSS from "./curso.css?inline";
 
 export default component$(() => {
@@ -126,7 +127,8 @@ export default component$(() => {
               <span>{lessons.filter((l) => l.published).length} {lessons.filter((l) => l.published).length === 1 ? "sesión publicada" : "sesiones publicadas"}</span>
             </span>
           )}
-          {(staff || next) && <span class="row cp-botones">
+          <span class="row cp-botones">
+            <TutorBoton curso={c.id} />
             {staff && (
               <Link class="btn ghost sm" href={`/instructor/${c.slug}/`}>
                 <Icon name="users" size={14} /> Avance de alumnos
@@ -137,7 +139,7 @@ export default component$(() => {
                 <Icon name="play" size={15} /> {st.paso ? (d > 0 ? "Continuar" : "Empezar") : d > 0 ? "Repasar" : "Empezar"}
               </Link>
             )}
-          </span>}
+          </span>
         </div>}
       </div>
 
