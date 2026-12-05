@@ -16,6 +16,14 @@ recording:
   url: "https://us06web.zoom.us/rec/share/U0RFnikG5qhlgZr2qtlOcGzFSXdY87Zzu1kNLu1bX56gpcYAXULOtBXpqOrpSfj0.HiZCFWno70Gil6dK?pwd=DB-xzE_R-I2bXQuFWQAAIAAAALv_WXgArjnOjwFTb1KRf3hULP-TQ23hfXSdcrgsjYX4ZJaeqpwlTfd__7BPcOcpJjAwMDAwNA"
   passcode: "YB1*Lf8d"
 materials:
+  - id: tw2-01-resumen-1min
+    title: "Resumen en 1 minuto"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/tw2-01-resumen-1min.mp4
+  - id: tw2-01-resumen-5min
+    title: "Resumen en 5 minutos"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/tw2-01-resumen-5min.mp4
   - id: tw2-01-video
     title: "Video de la sesión 1: de la vitrina al pedido"
     kind: file

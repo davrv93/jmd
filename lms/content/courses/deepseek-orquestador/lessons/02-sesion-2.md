@@ -11,6 +11,11 @@ objectives:
 recording:
   url: "https://us06web.zoom.us/rec/share/yR23NgLsXpRJXHhg-wP9YwDayTLbPMrrR9WST3AnNlyisYm-Cl_nuXmBlhJC7qTd.RZ5bt_uYAVzskd4I?pwd=DLNY-2mJKgSJMKBFVwAAIAAAAD-MH1cmxo-YSNnp1I9jj-EGI0y2khatgA_K4mLf6NjgwHVfKXkG1LXhcvZAGP7WyzAwMDAwNA"
   passcode: "4*+ACV%Q"
+materials:
+  - id: dso-02-resumen-1min
+    title: "Resumen en 1 minuto"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/dso-02-resumen-1min.mp4
 ---
 ## Sesión 2 · Mide, encadena y entrega software de calidad
 

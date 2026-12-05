@@ -4,6 +4,14 @@ title: "Sesión 1 · De catálogo a pedido digital"
 starts_at: 2026-12-04T16:15:00-05:00
 published: true
 materials:
+  - id: tvi-01-resumen-1min
+    title: "Resumen en 1 minuto"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/tvi-01-resumen-1min.mp4
+  - id: tvi-01-resumen-5min
+    title: "Resumen en 5 minutos"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/tvi-01-resumen-5min.mp4
   - id: tvi-01-video
     title: "Grabación de la clase (31:54): las piezas de una tienda virtual de verdad"
     kind: video

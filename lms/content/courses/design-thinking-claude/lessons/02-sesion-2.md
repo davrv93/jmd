@@ -16,6 +16,18 @@ recording:
   url: "https://us06web.zoom.us/rec/share/5ykpD8GtiXfQmbG9i9fHSXM8mD-GNp53q937JNnA8F9zLAcgxQtGqsgiDn2zwnb5.m4thCgTKhsofhn_u?pwd=DIdAoYChsfEnnLRqtgAAIAAAAHfbPWNecZXIytkJGdHGkko5slrJkQofRYqrXnVhvLj8fTdmiVZ5P7NSN70X2cuRszAwMDAwNA"
   passcode: "HT?06!$P"
 materials:
+  - id: dtc-02-resumen-1min
+    title: "Resumen en 1 minuto"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/dtc-02-resumen-1min.mp4
+  - id: dtc-02-resumen-5min
+    title: "Resumen en 5 minutos"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/dtc-02-resumen-5min.mp4
+  - id: dtc-02-pasoapaso
+    title: "Paso a paso de la clase"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/dtc-02-pasoapaso.mp4
   - id: dtc-02-v4
     title: "Video · Diverger antes de converger (43 s)"
     kind: video

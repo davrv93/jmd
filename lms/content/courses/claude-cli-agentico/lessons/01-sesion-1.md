@@ -10,6 +10,9 @@ objectives:
   - {id: cli-01-o4, title: "Producir un plan de cambios con alcance explícito y pruebas de aceptación"}
   - {id: cli-01-o5, title: "Medir una corrida: tokens, archivos leídos, costo y permisos denegados"}
 materials:
+  - {id: cli-01-resumen-1min, title: "Resumen en 1 minuto", kind: video, url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/cli-01-resumen-1min.mp4}
+  - {id: cli-01-resumen-5min, title: "Resumen en 5 minutos", kind: video, url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/cli-01-resumen-5min.mp4}
+  - {id: cli-01-pasoapaso, title: "Paso a paso de la clase", kind: video, url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/cli-01-pasoapaso.mp4}
   - {id: cli-01-repo, title: "botica-fefo.zip · repositorio de práctica (Node 18+, sin dependencias)", kind: zip, file: materials/cli-01-botica-fefo.zip, objective_ids: [cli-01-o3, cli-01-o4, cli-01-o5]}
   - {id: cli-01-referencia, title: "botica-fefo-referencia.zip · el mismo repositorio con la configuración de la demo", kind: zip, file: materials/cli-01-botica-fefo-referencia.zip, objective_ids: [cli-01-o1, cli-01-o2]}
   - {id: cli-01-docs, title: "Documentación oficial de Claude Code", kind: link, url: "https://code.claude.com/docs"}

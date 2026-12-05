@@ -15,6 +15,14 @@ recording:
   url: "https://us06web.zoom.us/rec/share/A4OxPJHF9O8UxEjOJSs-rIpQhjXLchjTTzvHveXh6BVheeg2FOt5TtD1KMZX0roo.gZbRR_6Lv3tD7dH0?pwd=DAmyHu91Mqnk6CtBSwAAIAAAACL50wKz4tUWcHnIOC5DZkXUXk3KGc-EDru5b1w6bY9h1oupvaXZ0K2Fp42LJsmoxjAwMDAwNA"
   passcode: "e6h9^UG6"
 materials:
+  - id: h3u-01-resumen-1min
+    title: "Resumen en 1 minuto"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/h3u-01-resumen-1min.mp4
+  - id: h3u-01-resumen-5min
+    title: "Resumen en 5 minutos"
+    kind: video
+    url: https://github.com/davrv93/jmd-resumenes/releases/download/semana-2026-11-30/h3u-01-resumen-5min.mp4
   - id: h3u-01-v1
     title: "Video · Ositos panda en el bambú, generado con H3 UltraLite (2 s)"
     kind: video
