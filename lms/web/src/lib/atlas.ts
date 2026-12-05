@@ -50,6 +50,10 @@ function figura(f0: Figura, o: { x: number; y: number; escala?: number; rot?: nu
   const f = densa(f0, o.semilla ?? Math.round(o.x * 7 + o.y * 13), (o.paso ?? 34) / e, o.campo ?? 0);
   const out: string[] = [];
   for (const [x, y] of f.campo) out.push(`<circle class="mota" cx="${x}" cy="${y}" r="${r1(0.55 / e)}" style="opacity:.45"/>`);
+  // Orden de aparición a lo largo del trazo (data-o): GSAP enciende estrellas y líneas en ese orden.
+  const orden = new Map<number, number>();
+  for (const [a, b] of f.lineas) for (const v of [a, b]) if (!orden.has(v)) orden.set(v, orden.size);
+  const oDe = (v: number) => orden.get(v) ?? orden.size + v;
   // Líneas: se recortan en cada punta según el tamaño de la estrella, como en una carta celeste.
   f.lineas.forEach(([a, b], i) => {
     const [x1, y1, m1] = f.estrellas[a];
@@ -58,19 +62,20 @@ function figura(f0: Figura, o: { x: number; y: number; escala?: number; rot?: nu
     const g1 = (RADIO[m1] + 3.2) / e, g2 = (RADIO[m2] + 3.2) / e;
     if (L <= g1 + g2) return;
     const ux = dx / L, uy = dy / L;
-    out.push(`<line class="linea${o.dibujar ? " dibuja" : ""}" style="--i:${i}" pathLength="1" x1="${r1(x1 + ux * g1)}" y1="${r1(y1 + uy * g1)}" x2="${r1(x2 - ux * g2)}" y2="${r1(y2 - uy * g2)}"/>`);
+    out.push(`<line class="linea${o.dibujar ? " dibuja" : ""}" style="--i:${i}" data-o="${Math.max(oDe(a), oDe(b))}" pathLength="1" x1="${r1(x1 + ux * g1)}" y1="${r1(y1 + uy * g1)}" x2="${r1(x2 - ux * g2)}" y2="${r1(y2 - uy * g2)}"/>`);
   });
   for (const [x1, y1, x2, y2] of f.cuerdas ?? []) out.push(`<line class="cuerda" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"/>`);
-  for (const [x, y, m, tono] of f.estrellas) {
+  f.estrellas.forEach(([x, y, m, tono], i) => {
     const r = RADIO[m] / e;
     const c = tono ? ` ${tono}` : "";
-    if (m <= 1) out.push(`<circle class="halo${c}" cx="${x}" cy="${y}" r="${r1(r * 4.2)}"/>`);
+    const d = ` data-o="${oDe(i)}"`;
+    if (m <= 1) out.push(`<circle class="halo${c}"${d} cx="${x}" cy="${y}" r="${r1(r * 4.2)}"/>`);
     if (m === 0) {
       const l = r * 4.5;
-      out.push(`<path class="destello${c}" d="M${r1(x - l)} ${y}H${r1(x + l)}M${x} ${r1(y - l)}V${r1(y + l)}"/>`);
+      out.push(`<path class="destello${c}"${d} d="M${r1(x - l)} ${y}H${r1(x + l)}M${x} ${r1(y - l)}V${r1(y + l)}"/>`);
     }
-    out.push(`<circle class="nucleo${c}" cx="${x}" cy="${y}" r="${r1(r)}"/>`);
-  }
+    out.push(`<circle class="nucleo${c}"${d} cx="${x}" cy="${y}" r="${r1(r)}"/>`);
+  });
   if (o.etiqueta) out.push(`<text class="rotulo" x="0" y="${r1(-14 / e)}" font-size="${r1(9 / e)}">${o.etiqueta}</text>`);
   const t = `translate(${o.x} ${o.y})${o.rot ? ` rotate(${o.rot})` : ""}${e !== 1 ? ` scale(${e})` : ""}`;
   return `<g class="atlas${o.clase ? ` ${o.clase}` : ""}" transform="${t}">${out.join("")}</g>`;

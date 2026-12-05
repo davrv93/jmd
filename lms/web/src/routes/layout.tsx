@@ -6,6 +6,7 @@ import { SessionContext, initials, isStaff, type Session } from "~/lib/session";
 import { HELP, SHORTCUTS } from "~/lib/help";
 import { PHASES } from "~/lib/kolb";
 import { atlas, DEFS_ATLAS, polvo, viaLactea } from "~/lib/atlas";
+import { conGsap } from "~/lib/movimiento";
 import { Icon } from "~/components/icon";
 
 // El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
@@ -58,6 +59,29 @@ export default component$(() => {
   const nav = useNavigate();
   const menu = useSignal(false);
   const tema = useSignal<Tema>("dark");
+  const cieloRef = useSignal<HTMLElement>();
+
+  // Cielo animado con GSAP (lib/cielo-anim.ts): entrada en el login y ambiente tenue en la app. Se
+  // rehace al cambiar de página para pasar de una intensidad a otra.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    const ruta = track(() => loc.url.pathname);
+    let parar: (() => void) | void;
+    let vivo = true;
+    void conGsap((gsap) => {
+      if (!vivo || !cieloRef.value) return;
+      const login = ruta === "/";
+      void import("~/lib/cielo-anim").then((m) => {
+        if (!vivo || !cieloRef.value) return;
+        const extras = login ? Array.from(document.querySelectorAll(".jmd-svg")) : [];
+        parar = m.animarCielo(gsap, cieloRef.value, extras, login);
+      });
+    });
+    cleanup(() => {
+      vivo = false;
+      parar?.();
+    });
+  });
 
   // Tema guardado por el usuario (root.tsx ya lo aplicó antes de pintar; aquí solo se lee).
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -151,7 +175,7 @@ export default component$(() => {
 
   return (
     <>
-      <div class={`cielo${isLogin ? "" : " tenue"}`} dangerouslySetInnerHTML={CIELO} />
+      <div ref={cieloRef} class={`cielo${isLogin ? "" : " tenue"}`} dangerouslySetInnerHTML={CIELO} />
       <header class="top" style={isLive ? "display:none" : undefined} aria-hidden={isLive ? "true" : undefined}>
         <div class="in">
           <Link class="brand" href={me ? (isStaff(me) ? "/instructor/agenda/" : "/inicio/") : "/"}>
