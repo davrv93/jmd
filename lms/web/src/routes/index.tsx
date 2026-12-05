@@ -7,8 +7,12 @@ import { Icon } from "~/components/icon";
 
 const LETRAS = `<svg class="jmd-svg" viewBox="0 0 560 270" role="img" aria-label="JMD en constelación">${jmd({ x: 12, y: 8, dibujar: true })}</svg>`;
 
-// Sin ?next=, el alumno entra a Inicio (su próxima clase, lo pendiente y lo que viene) y el staff a los cursos.
-const destino = (next: string, me: Parameters<typeof isStaff>[0]) => next || (isStaff(me) ? "/courses/" : "/inicio/");
+// Sin ?next=, el alumno entra a Inicio (su próxima clase, lo pendiente y lo que viene) y el staff a su agenda:
+// la clase de hoy queda a un toque. El recordatorio por WhatsApp puede traer ?next=/live/<id>/.
+const destino = (next: string, me: Parameters<typeof isStaff>[0]) => next || (isStaff(me) ? "/instructor/agenda/" : "/inicio/");
+
+// Recuperar la clave pasa por el WhatsApp de JMD Learning (no hay correo saliente).
+const RECUPERAR = `https://wa.me/51986149476?text=${encodeURIComponent("Hola, olvidé mi contraseña del aula de JMD Learning. Mi correo es: ")}`;
 
 export default component$(() => {
   const session = useContext(SessionContext);
@@ -19,6 +23,7 @@ export default component$(() => {
   const error = useSignal("");
   const busy = useSignal(false);
   const next = useSignal("");
+  const verClave = useSignal(false);
 
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(async ({ track }) => {
@@ -59,8 +64,8 @@ export default component$(() => {
     <>
       <section class="hero">
         <div dangerouslySetInnerHTML={LETRAS} />
-        <h1>Programación <b>agéntica</b></h1>
-        <p class="muted">Clases, diapositivas, ejemplos, ciclo de aprendizaje y tareas del curso.</p>
+        <h1>JMD Learning</h1>
+        <p class="muted">Tus clases en vivo, sesiones y tareas en un solo lugar.</p>
       </section>
       <div class="login">
         <div class="card" style="padding:1.1rem 1.2rem">
@@ -87,10 +92,18 @@ export default component$(() => {
                   <input id="name" required minLength={2} autoComplete="name" value={form.name} onInput$={(_, el) => (form.name = el.value)} />
                 </>
               )}
-              <label for="email" style={cfg.v?.oidc ? "" : "margin-top:0"}>Correo</label>
-              <input id="email" type="text" inputMode="email" required autoComplete="username" placeholder="correo o usuario" value={form.email} onInput$={(_, el) => (form.email = el.value)} />
+              <label for="email" style={cfg.v?.oidc ? "" : "margin-top:0"}>Correo o usuario</label>
+              <input id="email" type="text" inputMode="email" required autoFocus autoComplete="username" autoCapitalize="none" spellcheck={false} value={form.email} onInput$={(_, el) => (form.email = el.value)} />
               <label for="password">Contraseña</label>
-              <input id="password" type="password" required minLength={8} autoComplete={mode.value === "login" ? "current-password" : "new-password"} value={form.password} onInput$={(_, el) => (form.password = el.value)} />
+              <div class="clave">
+                <input id="password" type={verClave.value ? "text" : "password"} required minLength={8} autoComplete={mode.value === "login" ? "current-password" : "new-password"} value={form.password} onInput$={(_, el) => (form.password = el.value)} />
+                <button type="button" class="clave-ver" aria-label={verClave.value ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={verClave.value} onClick$={() => (verClave.value = !verClave.value)}>
+                  <Icon name={verClave.value ? "eyeOff" : "eye"} size={16} />
+                </button>
+              </div>
+              {mode.value === "login" && (
+                <a class="clave-olvido xs" href={RECUPERAR} target="_blank" rel="noopener">¿Olvidaste tu contraseña?</a>
+              )}
               {mode.value === "register" && (
                 <>
                   <label for="invite">Código de invitación</label>
@@ -117,9 +130,6 @@ export default component$(() => {
             </p>
           )}
         </div>
-        <p class="xs faint" style="text-align:center;margin-top:.8rem">
-          <Icon name="terminal" size={12} /> Desde la terminal: <code>jmd login --sso --lms https://jmd-learn.online</code>
-        </p>
       </div>
     </>
   );

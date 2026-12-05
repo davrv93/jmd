@@ -298,12 +298,17 @@ export const LiveControl = component$((props: { lesson: string; estado: LiveEsta
           {!visible.value && <span class="mesa-oculta"><Icon name="eye" size={13} /> Oculta para los alumnos</span>}
         </section>
       </div>
-      <footer class="live-barra mesa-barra">
+      <footer class={`live-barra mesa-barra${enVivo.value ? "" : " sin-iniciar"}`}>
+        {!enVivo.value && (
+          <button type="button" class="btn mesa-iniciar" onClick$={iniciar}>
+            <Icon name="play" size={16} /> Iniciar LIVE
+          </button>
+        )}
         <div class="mesa-grupo" role="group" aria-label="Navegación">
           <button type="button" class="btn ghost sm" aria-label="Escena anterior" title="Anterior (←)" onClick$={() => conmover(-1)}>
             <Icon name="chevronLeft" size={14} />
           </button>
-          <button type="button" class="btn sm" aria-label="Escena siguiente" title="Siguiente (→ o espacio)" onClick$={() => conmover(1)}>
+          <button type="button" class={`btn sm${enVivo.value ? "" : " ghost"}`} aria-label="Escena siguiente" title="Siguiente (→ o espacio)" onClick$={() => conmover(1)}>
             Siguiente <Icon name="chevronRight" size={14} />
           </button>
           <span class="mesa-pos" title={actual?.titulo}>
@@ -419,13 +424,9 @@ export const LiveControl = component$((props: { lesson: string; estado: LiveEsta
               <Icon name="monitor" size={14} /> Ver como alumno
             </button>
           )}
-          {enVivo.value ? (
+          {enVivo.value && (
             <button type="button" class={`btn sm ${pendienteCerrar.value ? "bad" : "ghost"}`} aria-live="polite" onClick$={cerrar} onBlur$={() => (pendienteCerrar.value = false)}>
               {pendienteCerrar.value ? "¿Cerrar de verdad?" : "Cerrar LIVE"}
-            </button>
-          ) : (
-            <button type="button" class="btn sm ok" onClick$={iniciar}>
-              <Icon name="play" size={14} /> Iniciar LIVE
             </button>
           )}
         </div>
