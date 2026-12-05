@@ -107,7 +107,7 @@ func run() error {
 		WhatsAppPago:  strings.TrimSpace(os.Getenv("LMS_INSCRIPCION_WHATSAPP")),
 		InternoClave:  strings.TrimSpace(os.Getenv("LMS_INTERNO_CLAVE")),
 		PublicURL:     strings.TrimRight(env("LMS_PUBLIC_URL", "http://localhost:8080"), "/"),
-		Web:           webdist.FS(),
+		Web:           webdist.Dinamico(strings.TrimSpace(os.Getenv("LMS_WEB_DIR")), webdist.FS()),
 		DataDir:       dataDir,
 		Runner: &runner.Runner{
 			Runtime: os.Getenv("LMS_RUNNER"), // "docker" o "podman"; vacío = deshabilitado

@@ -19,6 +19,7 @@ import (
 	"github.com/davrv93/jmd/lms/api/internal/content"
 	"github.com/davrv93/jmd/lms/api/internal/runner"
 	"github.com/davrv93/jmd/lms/api/internal/store"
+	"github.com/davrv93/jmd/lms/api/internal/webdist"
 )
 
 // Server junta el contenido, la base de datos, la autenticación y el front.
@@ -148,7 +149,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/v1/health", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, map[string]any{"ok": true, "content": s.Content.Get().Fingerprint()[:12]})
+		writeJSON(w, 200, map[string]any{"ok": true, "content": s.Content.Get().Fingerprint()[:12], "web": webdist.Origen(s.Web)})
 	})
 	mux.HandleFunc("GET /api/v1/auth/config", s.authConfig)
 	mux.HandleFunc("POST /api/v1/auth/login", s.loginLocal)
@@ -612,6 +613,9 @@ func (s *Server) static() http.Handler {
 		p := path.Clean("/" + r.URL.Path)
 		if strings.HasPrefix(p, "/build/") || strings.HasPrefix(p, "/assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			if servirComprimido(w, r, s.Web, p) {
+				return
+			}
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
@@ -653,4 +657,40 @@ func (s *Server) static() http.Handler {
 		}
 		fileServer.ServeHTTP(w, r)
 	})
+}
+
+// servirComprimido entrega la copia .br o .gz que el build deja junto a cada .js y .css, si el
+// navegador la acepta. nginx solo comprime text/html, así que sin esto el CSS viajaba crudo.
+func servirComprimido(w http.ResponseWriter, r *http.Request, web fs.FS, p string) bool {
+	var tipo string
+	switch path.Ext(p) {
+	case ".js", ".mjs":
+		tipo = "text/javascript; charset=utf-8"
+	case ".css":
+		tipo = "text/css; charset=utf-8"
+	case ".json":
+		tipo = "application/json"
+	case ".svg":
+		tipo = "image/svg+xml"
+	default:
+		return false
+	}
+	acepta := r.Header.Get("Accept-Encoding")
+	for _, c := range []struct{ ext, enc string }{{".br", "br"}, {".gz", "gzip"}} {
+		if !strings.Contains(acepta, c.enc) {
+			continue
+		}
+		f, err := fs.ReadFile(web, strings.TrimPrefix(p, "/")+c.ext)
+		if err != nil {
+			continue
+		}
+		h := w.Header()
+		h.Set("Content-Type", tipo)
+		h.Set("Content-Encoding", c.enc)
+		h.Add("Vary", "Accept-Encoding")
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(f))
+		return true
+	}
+	w.Header().Add("Vary", "Accept-Encoding")
+	return false
 }

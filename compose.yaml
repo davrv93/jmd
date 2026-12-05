@@ -108,8 +108,12 @@ services:
       LMS_IA_TOPE_TOKENS: ${LMS_IA_TOPE_TOKENS:-}
       LMS_IA_SIMULTANEAS: ${LMS_IA_SIMULTANEAS:-}
       LMS_IA_URL_AULA: ${LMS_IA_URL_AULA:-}
+      # Front publicado en caliente con lms/scripts/desplegar-web.sh (enlace /web/actual → releases/<id>).
+      # Sin build ahí, el LMS sirve el front incrustado en la imagen.
+      LMS_WEB_DIR: /web/actual
     volumes:
       - lms_data:/data
+      - ${LMS_WEB_HOST:-../jmd-web}:/web:ro
       # El temario se lee de aquí: edita lms/content, haz commit, y se recarga solo.
       - ./lms/content:/app/content:ro
       # AVISO DE SEGURIDAD: montar el socket de Docker da control del host a quien lo tenga.
