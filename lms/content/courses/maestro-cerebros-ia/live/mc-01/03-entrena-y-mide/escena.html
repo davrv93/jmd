@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Entrena">
+<title>Paso 3 · Entrena tu modelo de intenciones y mídelo</title>
+<!-- Lámina VT2 (skill vt2) · mc-01 «Entrena tu propio Mime en local». Las salidas de la terminal y la captura
+     son reales: se corrieron con el kit en macOS el 05-12-2026. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-terminal .vt-pantalla { display: flex; flex-direction: column; }
+  .vt-term { flex: 1; font-size: 1.42cqw; }
+  .vt-term .ln.sal { white-space: pre-wrap; }
+  .vt-copiable + .vt-copiable { margin-top: -.1em; }
+  .vt-prueba .so { margin: .5em 0 .2em; font-size: .86em; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 3 de 6">
+    <ol class="vt-ruta">
+      <li class="ya"><span>uv</span></li>
+      <li class="ya"><span>Mini-Mime</span></li>
+      <li class="ahora" aria-current="step"><span>Entrena</span></li>
+      <li><span>Mejora</span></li>
+      <li><span>Captura y voz</span></li>
+      <li><span>Tu página</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>3</b> / 6</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Entrena tu primer modelo y mide cuánto acierta</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> un modelo propio de 61 KB que decide si te saludan, preguntan del curso, piden código o hablan de otra cosa, y su nota real.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Terminal: uv run mini_mime.py entrenar. 58 ejemplos, 43 para entrenar y 15 para medir. Acierto 12 de 15, 80 %. Tres fallos y el modelo guardado de 61 KB.">
+      <div class="vt-panel vt-terminal">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">Terminal · entrena el clasificador de intenciones</span></div>
+        <div class="vt-pantalla">
+          <div class="vt-term">
+            <div class="ln"><span class="ps">$</span><span class="cmd" id="t1">uv run mini_mime.py entrenar</span></div>
+            <div class="ln sal" id="t2">Ejemplos: 58 (43 para entrenar, 15 para medir)</div>
+            <div class="ln sal ok" id="t3">Acierto en ejemplos que el modelo NUNCA vio: 12/15 = 80%</div>
+            <div class="ln sal" id="t4">codigo 1.00 · curso 0.67 · fuera 0.57 · saludo 1.00   (f1 por intención)</div>
+            <div class="ln sal" id="t5">  falló: «donde compro zapatillas» era fuera, dijo curso
+  falló: «explicame rag» era curso, dijo fuera
+  falló: «cuanto pesa la luna» era fuera, dijo curso</div>
+            <div class="ln sal ok" id="t6">Modelo guardado en modelo_intenciones.pkl (61 KB).</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Salida real con los 58 ejemplos del kit. El modelo es TF-IDF de 2 a 4 letras + regresión logística: entrena en menos de un segundo en cualquier laptop.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Entrena</b><p><code>uv run mini_mime.py entrenar</code>. Separa 1 de cada 4 ejemplos y no lo deja ver al modelo.</p></li>
+          <li><b>Lee la nota honesta</b><p>El acierto se mide <b>solo</b> con frases que el modelo nunca vio. 80 % con 58 ejemplos.</p></li>
+          <li><b>Mira los fallos</b><p>Cada «falló» te dice qué le falta aprender. Ese es el siguiente paso.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Entrena el tuyo y anota tu porcentaje:</p>
+        <div class="vt-copiable"><code>uv run mini_mime.py entrenar</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Kit: lms/content/courses/maestro-cerebros-ia/materials/mini-mime/mini_mime.py (repo davrv93/jmd) · Windows, macOS y Linux</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>6 min. Explicar por qué no se mide con los mismos ejemplos con que se entrena: sería como dar el examen con las respuestas.</li>
+      <li>Las n-gramas de letras aguantan faltas: «q es un embeding» igual se parece a «que es un embedding».</li>
+      <li>Pedir que escriban su porcentaje en el chat de Zoom: todos deberían ver 80 % con el kit sin tocar.</li>
+      <li>Este es el «enrutador de intenciones» de Mime en el LMS; allí todavía son reglas.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.aparecer(tl, VT2.$("#t1").parentNode, "+=.05", { y: 0, duration: .15 }); VT2.escribir(tl, "#t1", { cps: 34 }); VT2.aparecer(tl, "#t2", "+=.12"); },
+    function (tl) { VT2.aparecer(tl, "#t3", "+=.12"); VT2.aparecer(tl, "#t4", "+=.12"); },
+    function (tl) { VT2.aparecer(tl, "#t5", "+=.12"); VT2.aparecer(tl, "#t6", "+=.12"); }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>
