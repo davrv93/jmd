@@ -12,13 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
-    method,
-    credentials: "same-origin",
-    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+async function leer<T>(res: Response): Promise<T> {
   const text = await res.text();
   let data: any = null;
   try {
@@ -31,6 +25,22 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     throw new ApiError(res.status, e.code ?? "error", e.message ?? `HTTP ${res.status}`, data);
   }
   return data as T;
+}
+
+async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    credentials: "same-origin",
+    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  return leer<T>(res);
+}
+
+/** Envío multipart (la foto de un ejercicio). No se fija Content-Type: el navegador pone el boundary. */
+async function reqForm<T>(method: string, path: string, form: FormData): Promise<T> {
+  const res = await fetch(path, { method, credentials: "same-origin", body: form });
+  return leer<T>(res);
 }
 
 export interface Me {
@@ -227,6 +237,8 @@ export interface Grade {
   graded_at: string | null;
   feedback_md: string;
   rubrica?: CriterioCalificado[];
+  /** «ejercicio» cuando la nota viene de un ejercicio autocalificado (assignment_id es el id del ejercicio). */
+  kind?: string;
 }
 export interface RunResult {
   stdout: string;
@@ -461,7 +473,277 @@ export interface Catalogo {
   areas: string[];
 }
 
+
+// ---- Ejercicios autocalificados (contrato: lms/PLAN_EJERCICIOS_AUTOCALIFICADOS.md) ----
+export interface EjercicioSimulador {
+  name: string;
+  url: string;
+}
+export interface EjercicioResumen {
+  id: string;
+  title: string;
+  kind: "quiz" | "practica";
+  lesson_id: string;
+  course_id: string;
+  points: number;
+  /** Intentos permitidos; 0 = sin límite. */
+  attempts: number;
+  due_at: string | null;
+  simulator: EjercicioSimulador | null;
+  /** Mejor puntaje del alumno; null si todavía no tiene ningún intento calificado. */
+  best_score: number | null;
+  attempts_used: number;
+  /** Intentos que le quedan; null = sin límite (o es staff); undefined = el servidor no lo informó. */
+  attempts_left?: number | null;
+  /** La fecha de entrega ya pasó: el servidor rechaza intentos nuevos de alumnos. */
+  closed: boolean;
+  /** Algún intento espera la revisión del instructor (la foto no se pudo leer sola). */
+  pending: boolean;
+}
+export interface EjercicioPregunta {
+  id: string;
+  type: "single" | "multiple" | "short" | "open";
+  prompt: string;
+  options: string[];
+  /** Secciones que debe traer una respuesta abierta (plantilla), si la hay. */
+  template: string[];
+  points: number;
+}
+export interface EjercicioDetalle extends EjercicioResumen {
+  /** Enunciado ya convertido a HTML. */
+  description_html: string;
+  questions: EjercicioPregunta[];
+  evidence: { photo: "required" | "optional" | "none"; prompt: string; points: number };
+  course_slug?: string;
+  course_title?: string;
+  lesson_title?: string;
+}
+export interface IntentoCriterio {
+  /** «q1», «q2»… o «photo». */
+  id: string;
+  points: number;
+  max: number;
+  ok?: boolean;
+  /** Este criterio espera la revisión del instructor (la captura no se pudo leer). */
+  pendiente?: boolean;
+  feedback: string[];
+  /** Lo que le faltó a una respuesta abierta (reglas no cumplidas y secciones sin escribir). */
+  faltan: string[];
+  /** Lo que sacó cada motor de una abierta, de 0 a 1: rules (ideas clave), template (estructura), embedding (sentido). */
+  motores?: Record<string, number>;
+  /** El servidor no muestra todavía la corrección de esta pregunta (le quedan intentos al alumno). */
+  oculto?: boolean;
+  explain?: string;
+}
+export interface Intento {
+  id: string;
+  exercise_id: string;
+  user_id?: string;
+  user_name?: string;
+  user_email?: string;
+  score: number;
+  max_score: number;
+  status: "calificado" | "pendiente_revision";
+  created_at: string;
+  detail: IntentoCriterio[];
+  attempts_left?: number | null;
+  has_photo: boolean;
+  /** Lo que el alumno contestó: texto, o los índices de las opciones marcadas. */
+  answers?: Record<string, unknown>;
+  /** Qué parte de la corrección se muestra: oculta (le quedan intentos), sin_motores o completa. */
+  correccion?: "oculta" | "sin_motores" | "completa";
+  reviewed_at?: string | null;
+  /** Solo la ve el staff. */
+  ocr_text?: string;
+  feedback_md?: string;
+  reviewed_by?: string;
+}
+
+const num = (v: unknown, d = 0): number => (typeof v === "number" && isFinite(v) ? v : d);
+const lista = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === "string" && v ? [v] : []);
+
+// El servidor puede omitir campos vacíos o nombrarlos en español: aquí se deja todo en una sola forma.
+function resumen(r: any): EjercicioResumen {
+  const used = r.attempts_used ?? r.intentos_usados ?? r.used;
+  const best = r.best_score ?? r.mejor_puntaje ?? r.best;
+  return {
+    id: String(r.id),
+    title: String(r.title ?? r.id),
+    kind: r.kind === "quiz" ? "quiz" : "practica",
+    lesson_id: r.lesson_id ?? r.lesson ?? "",
+    course_id: r.course_id ?? "",
+    points: num(r.points),
+    attempts: num(r.attempts),
+    due_at: r.due_at ?? null,
+    simulator: r.simulator?.url ? { name: r.simulator.name ?? "Simulador", url: String(r.simulator.url) } : null,
+    best_score: best == null ? null : num(best),
+    attempts_used: num(used),
+    attempts_left: typeof r.attempts_left === "number" ? r.attempts_left : r.attempts_left === null ? null : undefined,
+    closed: !!r.closed,
+    pending: !!(r.pending ?? r.pendiente ?? r.status === "pendiente_revision"),
+  };
+}
+function detalle(r: any): EjercicioDetalle {
+  return {
+    ...resumen(r),
+    description_html: r.description_html ?? r.html ?? "",
+    questions: (r.questions ?? []).map((q: any) => ({
+      id: String(q.id),
+      type: q.type,
+      prompt: String(q.prompt ?? ""),
+      options: lista(q.options),
+      template: lista(q.template),
+      points: num(q.points),
+    })),
+    evidence: {
+      photo: r.evidence?.photo === "required" || r.evidence?.photo === "optional" ? r.evidence.photo : "none",
+      prompt: r.evidence?.prompt ?? "",
+      points: num(r.evidence?.points),
+    },
+    course_slug: r.course_slug,
+    course_title: r.course_title,
+    lesson_title: r.lesson_title,
+  };
+}
+function intento(r: any): Intento {
+  return {
+    id: String(r.id),
+    exercise_id: String(r.exercise_id ?? ""),
+    user_id: r.user?.id ?? r.user_id,
+    user_name: r.user?.name ?? r.user_name,
+    user_email: r.user?.email ?? r.user_email,
+    score: num(r.score),
+    max_score: num(r.max_score),
+    status: r.status === "pendiente_revision" ? "pendiente_revision" : "calificado",
+    created_at: r.created_at ?? "",
+    detail: (r.detail ?? []).map((d: any) => ({
+      id: String(d.id),
+      points: num(d.points),
+      max: num(d.max),
+      ok: d.ok,
+      pendiente: !!d.pendiente,
+      feedback: lista(d.feedback),
+      faltan: lista(d.faltan),
+      motores: d.motores && typeof d.motores === "object" ? d.motores : undefined,
+      oculto: !!d.oculto,
+      explain: d.explain || undefined,
+    })),
+    attempts_left: r.attempts_left ?? null,
+    has_photo: !!(r.has_photo ?? r.photo ?? (r.detail ?? []).some((d: any) => d.id === "photo")),
+    answers: r.answers && typeof r.answers === "object" ? r.answers : {},
+    correccion: r.correccion,
+    reviewed_at: r.reviewed_at ?? null,
+    ocr_text: r.ocr_text,
+    feedback_md: r.feedback_md,
+    reviewed_by: r.reviewed_by,
+  };
+}
+
+// Tutor IA del curso (POST /api/v1/tutor/{curso}/preguntar).
+export interface TutorFuente {
+  n: number;
+  cita: string;
+  tipo: "leccion" | "escena" | "ejemplo" | "tarea" | "video";
+  titulo: string;
+  extracto: string;
+  url?: string;
+  leccion?: string;
+  clase?: number;
+  minuto?: number;
+}
+
+export interface TutorRespuesta {
+  responde: boolean;
+  mensaje?: string;
+  redaccion?: string;
+  guarda?: string;
+  fuentes: TutorFuente[];
+  video?: TutorFuente;
+  ms: number;
+}
+
+/** Respuesta a una captura de pantalla: lo de siempre más el texto que Mime leyó en la imagen. */
+export interface TutorRespuestaCaptura extends TutorRespuesta {
+  leido: string;
+  id: string;
+}
+
+// Mime conversacional (botón flotante).
+export interface MimeContexto {
+  disponible: boolean;
+  curso?: string;
+  curso_titulo?: string;
+  leccion?: string;
+  ejercicio?: string;
+  cursos?: { id: string; titulo: string }[];
+  redaccion?: boolean;
+  codigo?: boolean;
+  captura?: boolean;
+  voz?: boolean;
+}
+export interface MimeVerificacion {
+  estado: "ok" | "fallo" | "sin_verificar";
+  como: "ejecutado" | "compilado" | "sintaxis" | "";
+  detalle?: string;
+  salida?: string;
+  ms: number;
+}
+export interface MimeBloque {
+  lenguaje: string;
+  codigo: string;
+  verificacion: MimeVerificacion;
+  corregido?: boolean;
+}
+export interface MimeRespuesta {
+  id: string;
+  intencion: "saludo" | "guia" | "curso" | "codigo" | "pista" | "general";
+  texto: string;
+  general?: boolean;
+  fuentes: TutorFuente[];
+  video?: TutorFuente;
+  codigo?: MimeBloque[];
+  acciones?: { etiqueta: string; url: string }[];
+  consulta?: string;
+  ms: number;
+}
+export interface MimeTurno {
+  id?: string;
+  rol: "alumno" | "mime";
+  texto: string;
+  intencion?: string;
+  en: string;
+}
+
 export const api = {
+  tutorInfo: (curso: string) =>
+    req<{ disponible: boolean; redaccion: boolean; captura?: boolean; voz?: boolean }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}`),
+  tutorCaptura: (curso: string, imagen: Blob, pregunta: string, redactar: boolean) => {
+    const f = new FormData();
+    f.append("imagen", imagen, "captura");
+    if (pregunta) f.append("pregunta", pregunta);
+    if (redactar) f.append("redactar", "1");
+    return reqForm<TutorRespuestaCaptura>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/captura`, f);
+  },
+  mimeContexto: (ruta: string) => req<MimeContexto>("GET", `/api/v1/tutor-contexto?ruta=${encodeURIComponent(ruta)}`),
+  mimeChat: (curso: string, mensaje: string, ejercicio?: string) =>
+    req<MimeRespuesta>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`, { mensaje, ejercicio: ejercicio || "" }),
+  mimeHistorial: (curso: string) => req<{ turnos: MimeTurno[] }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`),
+  mimeOlvidar: (curso: string) => req<{ ok: boolean }>("DELETE", `/api/v1/tutor/${encodeURIComponent(curso)}/chat`, {}), // con cookie, las escrituras exigen JSON
+  mimeOpinion: (curso: string, id: string, util: boolean) =>
+    req<{ ok: boolean }>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/opinion`, { id, util }),
+  /** Audio crudo de MediaRecorder (webm/opus o mp4 en Safari) → lo que entendió el servidor. */
+  tutorVoz: async (curso: string, audio: Blob) => {
+    const tipo = (audio.type || "audio/webm").split(";")[0];
+    const res = await fetch(`/api/v1/tutor/${encodeURIComponent(curso)}/voz`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": tipo },
+      body: audio,
+    });
+    return leer<{ texto: string; recortado: boolean }>(res);
+  },
+  tutorPreguntar: (curso: string, pregunta: string, redactar: boolean) =>
+    req<TutorRespuesta>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/preguntar`, { pregunta, redactar }),
   config: () => req<AuthConfig>("GET", "/api/v1/auth/config"),
   catalogo: () => req<Catalogo>("GET", "/api/v1/catalogo"),
   pase: () => req<{ cursos: PaseCurso[]; ahora: string }>("GET", "/api/v1/pase"),
@@ -506,6 +788,25 @@ export const api = {
   submissions: (id: string) => req<Submission[]>("GET", `/api/v1/assignments/${encodeURIComponent(id)}/submissions`),
   grade: (id: string, score: number, feedback_md: string, criterios?: { nivel: number; nota?: string }[]) =>
     req<Submission>("POST", `/api/v1/submissions/${encodeURIComponent(id)}/grade`, { score, feedback_md, ...(criterios ? { criterios } : {}) }),
+  ejercicios: (curso: string) =>
+    req<any[]>("GET", `/api/v1/courses/${encodeURIComponent(curso)}/exercises`).then((l) => (l ?? []).map(resumen)),
+  ejercicio: (id: string) => req<any>("GET", `/api/v1/exercises/${encodeURIComponent(id)}`).then(detalle),
+  /** Califica al instante. `foto` es opcional; las respuestas viajan como JSON dentro del formulario. */
+  enviarIntento: (id: string, answers: Record<string, unknown>, foto?: Blob | null) => {
+    const f = new FormData();
+    f.set("answers", JSON.stringify(answers));
+    if (foto) f.set("photo", foto, (foto as File).name || "captura");
+    return reqForm<any>("POST", `/api/v1/exercises/${encodeURIComponent(id)}/attempts`, f).then(intento);
+  },
+  /** Los intentos del alumno; el staff recibe los de todos o, con `user`, los de uno. */
+  intentos: (id: string, user?: string) =>
+    req<any>("GET", `/api/v1/exercises/${encodeURIComponent(id)}/attempts${user ? `?user=${encodeURIComponent(user)}` : ""}`).then((r) =>
+      ((Array.isArray(r) ? r : r?.attempts ?? []) as any[]).map(intento),
+    ),
+  revisarIntento: (id: string, score: number, feedback_md: string) =>
+    req<any>("POST", `/api/v1/attempts/${encodeURIComponent(id)}/review`, { score, feedback_md }).then(intento),
+  /** Dirección de la foto de un intento (solo su autor y el staff; se pide con la cookie de sesión). */
+  fotoUrl: (intento: string) => `/api/v1/attempts/${encodeURIComponent(intento)}/photo`,
   grades: (course?: string) => req<Grade[]>("GET", `/api/v1/grades${course ? `?course=${encodeURIComponent(course)}` : ""}`),
   questions: (lesson: string) => req<Question[]>("GET", `/api/v1/lessons/${encodeURIComponent(lesson)}/questions`),
   ask: (lesson: string, b: { body_md: string; objective_id?: string; video_ts?: number }) =>

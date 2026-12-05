@@ -16,9 +16,11 @@ import (
 	"time"
 
 	"github.com/davrv93/jmd/lms/api/internal/auth"
+	"github.com/davrv93/jmd/lms/api/internal/calificador"
 	"github.com/davrv93/jmd/lms/api/internal/content"
 	"github.com/davrv93/jmd/lms/api/internal/runner"
 	"github.com/davrv93/jmd/lms/api/internal/store"
+	"github.com/davrv93/jmd/lms/api/internal/tutor"
 	"github.com/davrv93/jmd/lms/api/internal/webdist"
 )
 
@@ -52,6 +54,14 @@ type Server struct {
 	JmrvURL      string         // base del Image Studio (http://jmrv:8790); vacío = sin JMRV (503)
 	// IA: relé de la «clave de la clase» para DeepSeek Harness (ver ia_rele.go); nil = sin clave de la clase.
 	IA *IAConfig
+	// Calificador de los ejercicios (embeddings y OCR). nil = el de producción: Workers AI y tesseract.
+	Calificador *calificador.Motor
+	// Tutor IA por curso (ver tutor.go); nil = sin tutor. TutorRedactar permite la redacción con DeepSeek.
+	Tutor         *tutor.Servicio
+	TutorRedactar bool
+	// Voz del tutor: servicio stt (faster-whisper, perfil «stt» del compose). STTURL vacío = Mime no escucha.
+	STTURL   string
+	STTToken string
 
 	login         *limiter
 	llm           *llmCache
@@ -62,7 +72,10 @@ type Server struct {
 	golLimite     *limiter // POST /api/v1/sorteo-gol/girar por IP
 	opinionLimite *limiter // PUT /api/v1/lessons/{id}/opinion por alumno
 	likeLimite    *limiter // «me gusta» del muro del LIVE y de las opiniones, por persona
+	tutorLimite   *limiter // preguntas al tutor IA, por persona
 	golMu         sync.Mutex
+	ejMu          sync.Mutex // cierra el tope de intentos de un ejercicio entre dos envíos a la vez
+	ejInit        sync.Once
 	termSlots     *slots
 	Aula          AulaMotor // nil = sin aula configurada (503)
 	repaso        *repasoArena
@@ -131,6 +144,9 @@ func (s *Server) Handler() http.Handler {
 	if s.likeLimite == nil {
 		s.likeLimite = newLimiter(60, time.Minute)
 	}
+	if s.tutorLimite == nil {
+		s.tutorLimite = newLimiter(12, time.Minute)
+	}
 	if s.termSlots == nil {
 		s.termSlots = newSlots()
 	}
@@ -187,6 +203,16 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/v1/submissions/{id}", s.authed(s.submission))
 	mux.Handle("GET /api/v1/grades", s.authed(s.grades))
 	mux.Handle("POST /api/v1/lessons/{id}/questions", s.authed(s.createQuestion))
+	mux.Handle("GET /api/v1/tutor/{curso}", s.authed(s.tutorInfo))
+	mux.Handle("POST /api/v1/tutor/{curso}/preguntar", s.authed(s.tutorPreguntar))
+	mux.Handle("POST /api/v1/tutor/{curso}/captura", s.authedForm(s.tutorCaptura))
+	mux.Handle("POST /api/v1/tutor/{curso}/voz", s.authedAudio(s.tutorVoz))
+	mux.Handle("GET /api/v1/tutor/{curso}/chat", s.authed(s.tutorHistorial))
+	mux.Handle("POST /api/v1/tutor/{curso}/chat", s.authed(s.tutorChat))
+	mux.Handle("DELETE /api/v1/tutor/{curso}/chat", s.authed(s.tutorOlvidar))
+	mux.Handle("POST /api/v1/tutor/{curso}/opinion", s.authed(s.tutorOpinion))
+	mux.Handle("GET /api/v1/tutor-contexto", s.authed(s.tutorContexto))
+	mux.Handle("GET /api/v1/tutor-opiniones", s.authed(s.tutorOpiniones))
 
 	// Añadidos (ver docs/CONTRATO_CAMBIOS.md): progreso del ciclo, hilos, enlaces, calificación, ejemplos.
 	mux.Handle("GET /api/v1/lessons/{id}/progress", s.authed(s.progress))
@@ -219,6 +245,13 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /api/v1/laboratorio/{curso}", s.authed(s.laboratorioPut))
 	mux.Handle("GET /api/v1/laboratorio/{curso}/grupo", s.authed(s.staff(s.laboratorioGrupo)))
 	mux.Handle("GET /api/v1/examples/{id}", s.authed(s.example))
+	// Ejercicios autocalificados (ver ejercicios.go y lms/api/EJERCICIOS.md).
+	mux.Handle("GET /api/v1/courses/{slug}/exercises", s.authed(s.courseExercises))
+	mux.Handle("GET /api/v1/exercises/{id}", s.authed(s.exercise))
+	mux.Handle("POST /api/v1/exercises/{id}/attempts", s.authedForm(s.createAttempt))
+	mux.Handle("GET /api/v1/exercises/{id}/attempts", s.authed(s.exerciseAttempts))
+	mux.Handle("GET /api/v1/attempts/{id}/photo", s.authed(s.attemptPhoto))
+	mux.Handle("POST /api/v1/attempts/{id}/review", s.authed(s.staff(s.reviewAttempt)))
 	mux.Handle("POST /api/v1/run", s.authed(s.run))
 	mux.Handle("GET /api/v1/term", s.authed(s.term))
 	// JMRV embebido: el Image Studio detrás de la sesión del LMS (ver jmrv.go).
@@ -587,7 +620,7 @@ func jsonString(s string) []byte {
 }
 
 // shellSections son las rutas con parámetro: el front solo prerenderiza /<sección>/_/.
-var shellSections = map[string]bool{"lessons": true, "assignments": true, "courses": true, "instructor": true, "examples": true, "verificar": true, "live": true, "links": true, "projects": true, "inscripcion": true, "sorteo": true, "patrocinio": true}
+var shellSections = map[string]bool{"lessons": true, "assignments": true, "courses": true, "instructor": true, "examples": true, "verificar": true, "live": true, "links": true, "projects": true, "inscripcion": true, "sorteo": true, "patrocinio": true, "exercises": true}
 
 // shellFor da el archivo genérico (<sección>/_/index.html o q-data.json) para /<sección>/<x>/ y
 // /<sección>/<x>/q-data.json; "" si la ruta no es de ese tipo. p viene limpia (path.Clean).

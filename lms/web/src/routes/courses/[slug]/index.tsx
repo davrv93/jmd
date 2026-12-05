@@ -1,6 +1,6 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
-import { api, errMsg, fmtDate, LEVEL, rel, requireLogin, STATUS, type Certificate, type Course, type ExampleSummary } from "~/lib/api";
+import { api, errMsg, fmtDate, LEVEL, rel, requireLogin, STATUS, type Certificate, type Course, type EjercicioResumen, type ExampleSummary } from "~/lib/api";
 import { SessionContext, isStaff } from "~/lib/session";
 import { getParam, pathId, setParams, setTitle } from "~/lib/url";
 import { modToken, PHASE_BY_ID } from "~/lib/kolb";
@@ -12,13 +12,15 @@ import { temaActual } from "~/lib/live";
 import { identidadDe, nombreArea, nombreDe } from "~/lib/marca";
 import { Portada } from "~/components/portada";
 import { CierreCurso } from "~/components/cierre-curso";
+import { EjerciciosLista } from "~/components/ejercicios";
+import { TutorBoton } from "~/components/tutor";
 import CSS from "./curso.css?inline";
 
 export default component$(() => {
   useStyles$(CSS);
   const loc = useLocation();
   const session = useContext(SessionContext);
-  const st = useStore<{ c: Course | null; ex: ExampleSummary[] | null; error: string; paso: PasoActual | null; opiniones: number; fin: number; cert: Certificate | null }>({ c: null, ex: null, error: "", paso: null, opiniones: 0, fin: 0, cert: null });
+  const st = useStore<{ c: Course | null; ex: ExampleSummary[] | null; ej: EjercicioResumen[]; error: string; paso: PasoActual | null; opiniones: number; fin: number; cert: Certificate | null }>({ c: null, ex: null, ej: [], error: "", paso: null, opiniones: 0, fin: 0, cert: null });
   const tab = useSignal("temario");
 
   const load = $(async () => {
@@ -28,6 +30,8 @@ export default component$(() => {
       st.c = await api.course(slug);
       setTitle(st.c.title);
       st.ex = await api.examples(st.c.id).catch(() => []);
+      // Si el curso no tiene ejercicios (o el servidor aún no los conoce), no se muestra la pestaña.
+      st.ej = await api.ejercicios(st.c.slug).catch(() => [] as EjercicioResumen[]);
       // Solo el número, para la pestaña; la lista la carga la sección al abrirla.
       api.opinionesCurso(st.c.id).then((o) => (st.opiniones = o.total)).catch(() => {});
       // ¿Ya pasó la última clase? Con eso la cabecera cambia de «avance» a «cierre». Si el horario
@@ -123,7 +127,8 @@ export default component$(() => {
               <span>{lessons.filter((l) => l.published).length} {lessons.filter((l) => l.published).length === 1 ? "sesión publicada" : "sesiones publicadas"}</span>
             </span>
           )}
-          {(staff || next) && <span class="row cp-botones">
+          <span class="row cp-botones">
+            <TutorBoton curso={c.id} />
             {staff && (
               <Link class="btn ghost sm" href={`/instructor/${c.slug}/`}>
                 <Icon name="users" size={14} /> Avance de alumnos
@@ -134,7 +139,7 @@ export default component$(() => {
                 <Icon name="play" size={15} /> {st.paso ? (d > 0 ? "Continuar" : "Empezar") : d > 0 ? "Repasar" : "Empezar"}
               </Link>
             )}
-          </span>}
+          </span>
         </div>}
       </div>
 
@@ -154,6 +159,7 @@ export default component$(() => {
         tabs={[
           { id: "temario", label: "Temario", icon: "layers", count: lessons.length },
           { id: "tareas", label: "Tareas", icon: "task", count: c.assignments.length },
+          ...(st.ej.length ? [{ id: "ejercicios", label: "Ejercicios", icon: "target", count: st.ej.length }] : []),
           { id: "ejemplos", label: "Prácticas", icon: "sparkles", count: st.ex?.length ?? 0 },
           { id: "opiniones", label: "Opiniones", icon: "star", count: st.opiniones },
         ]}
@@ -272,6 +278,8 @@ export default component$(() => {
             ))}
           </div>
         ))}
+
+      {tab.value === "ejercicios" && st.ej.length > 0 && <EjerciciosLista items={st.ej} />}
 
       {tab.value === "ejemplos" &&
         (st.ex === null ? (

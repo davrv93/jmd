@@ -36,8 +36,11 @@ type Catalog struct {
 	examples            map[string]*Example
 	// examplesByCourse va ordenado por order y luego por título.
 	examplesByCourse map[string][]*Example
-	agenda           []*AgendaExtra
-	fingerprint      string
+	// exercises son los ejercicios autocalificados (exercises/*.md); sus ids son únicos en todo el catálogo.
+	exercises         map[string]*Exercise
+	exercisesByCourse map[string][]*Exercise
+	agenda            []*AgendaExtra
+	fingerprint       string
 }
 
 var md = goldmark.New(
@@ -58,6 +61,8 @@ func Load(dir string) (*Catalog, error) {
 		assignmentsByCourse: map[string][]*Assignment{},
 		examples:            map[string]*Example{},
 		examplesByCourse:    map[string][]*Example{},
+		exercises:           map[string]*Exercise{},
+		exercisesByCourse:   map[string][]*Exercise{},
 	}
 	coursesDir := filepath.Join(dir, "courses")
 	entries, err := os.ReadDir(coursesDir)
@@ -77,6 +82,11 @@ func Load(dir string) (*Catalog, error) {
 		}
 		c.courses = append(c.courses, course)
 		c.courseByID[course.ID] = course
+	}
+	for id, e := range c.exercises {
+		if _, dup := c.assignments[id]; dup {
+			return nil, fmt.Errorf("ejercicio %s (%s): su id coincide con el de una tarea", id, e.SourceRel)
+		}
 	}
 	sort.Slice(c.courses, func(i, j int) bool { return c.courses[i].Title < c.courses[j].Title })
 	resolverIdentidades(c.courses)
@@ -202,6 +212,26 @@ func loadCourse(dir string, c *Catalog) (*Course, error) {
 		a.CourseID = course.ID
 		c.assignments[a.ID] = a
 		c.assignmentsByCourse[course.ID] = append(c.assignmentsByCourse[course.ID], a)
+	}
+	files, _ = filepath.Glob(filepath.Join(dir, "exercises", "*.md"))
+	sort.Strings(files)
+	for _, f := range files {
+		e, err := loadExercise(f)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", filepath.Base(f), err)
+		}
+		if _, dup := c.exercises[e.ID]; dup {
+			return nil, fmt.Errorf("%s: id de ejercicio repetido: %s", filepath.Base(f), e.ID)
+		}
+		if e.LessonID != "" {
+			if l, ok := c.lessons[e.LessonID]; !ok || l.CourseID != course.ID {
+				return nil, fmt.Errorf("%s: la sesión %q no existe en este curso", filepath.Base(f), e.LessonID)
+			}
+		}
+		e.CourseID = course.ID
+		e.SourceRel, _ = filepath.Rel(dir, f)
+		c.exercises[e.ID] = e
+		c.exercisesByCourse[course.ID] = append(c.exercisesByCourse[course.ID], e)
 	}
 	files, _ = filepath.Glob(filepath.Join(dir, "examples", "*.md"))
 	sort.Strings(files)
@@ -463,6 +493,18 @@ func (c *Catalog) Assignments(courseID string) []*Assignment {
 	out := c.assignmentsByCourse[courseID]
 	if out == nil {
 		return []*Assignment{}
+	}
+	return out
+}
+
+// Exercise busca un ejercicio por id (únicos en todo el catálogo).
+func (c *Catalog) Exercise(id string) *Exercise { return c.exercises[id] }
+
+// Exercises devuelve los ejercicios de un curso en el orden de los archivos.
+func (c *Catalog) Exercises(courseID string) []*Exercise {
+	out := c.exercisesByCourse[courseID]
+	if out == nil {
+		return []*Exercise{}
 	}
 	return out
 }

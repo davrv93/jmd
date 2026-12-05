@@ -38,23 +38,53 @@ type language struct {
 	script string // recibe el código por stdin y lo ejecuta; se pasa a `sh -c`
 }
 
-// supported: solo lenguajes con imagen oficial ligera. Bash usa Alpine; Python, Node y Go sus imágenes.
+// supported: solo lenguajes con imagen oficial ligera. Bash usa Alpine; Python, Node, Go y PHP sus
+// imágenes; C compila con gcc dentro del contenedor (el /tmp es tmpfs con exec, igual que `go run`).
 var supported = map[string]language{
 	"bash":   {image: "alpine:3.20", script: "cat > /tmp/main.sh && sh /tmp/main.sh"},
 	"sh":     {image: "alpine:3.20", script: "cat > /tmp/main.sh && sh /tmp/main.sh"},
 	"python": {image: "python:3.12-alpine", script: "cat > /tmp/main.py && python /tmp/main.py"},
 	"node":   {image: "node:22-alpine", script: "cat > /tmp/main.js && node /tmp/main.js"},
 	"go":     {image: "golang:1.22-alpine", script: "cat > /tmp/main.go && cd /tmp && go run main.go"},
+	"php":    {image: "php:8.3-cli-alpine", script: "cat > /tmp/main.php && php /tmp/main.php"},
+	"c":      {image: "gcc:13", script: "cat > /tmp/main.c && gcc -Wall -O0 -o /tmp/a.out /tmp/main.c -lm && /tmp/a.out"},
 }
 
-// Languages devuelve los lenguajes soportados (para la UI).
-func Languages() []string { return []string{"bash", "python", "node", "go"} }
+// checks: variantes de uso INTERNO que solo comprueban sintaxis o compilan, sin ejecutar el
+// programa (código que abre un servidor, pide entrada, etc.). Las usa la verificación de Mime.
+// No están en `supported` ni en Languages(): Supported() las rechaza, así que el endpoint público
+// /run no las acepta; solo Run() las resuelve.
+var checks = map[string]language{
+	"bash-check":   {image: "alpine:3.20", script: "cat > /tmp/main.sh && sh -n /tmp/main.sh"},
+	"python-check": {image: "python:3.12-alpine", script: "cat > /tmp/main.py && python -m py_compile /tmp/main.py"},
+	"node-check":   {image: "node:22-alpine", script: "cat > /tmp/main.js && node --check /tmp/main.js"},
+	"go-check":     {image: "golang:1.22-alpine", script: "cat > /tmp/main.go && cd /tmp && go build -o /tmp/out main.go"},
+	"php-check":    {image: "php:8.3-cli-alpine", script: "cat > /tmp/main.php && php -l /tmp/main.php"},
+	"c-check":      {image: "gcc:13", script: "cat > /tmp/main.c && gcc -fsyntax-only -Wall /tmp/main.c"},
+}
 
-// Supported dice si el lenguaje se puede ejecutar.
+// Languages devuelve los lenguajes soportados (para la UI). Nunca incluye las variantes -check.
+func Languages() []string { return []string{"bash", "python", "node", "go", "php", "c"} }
+
+// Supported dice si el lenguaje se puede ejecutar de forma pública (no incluye las variantes -check).
 func Supported(lang string) bool { _, ok := supported[normalize(lang)]; return ok }
 
+// lookup resuelve un lenguaje, ejecutable o de solo comprobación (uso interno de Run).
+func lookup(lang string) (language, bool) {
+	n := normalize(lang)
+	if l, ok := supported[n]; ok {
+		return l, true
+	}
+	l, ok := checks[n]
+	return l, ok
+}
+
 func normalize(lang string) string {
-	switch strings.ToLower(strings.TrimSpace(lang)) {
+	l := strings.ToLower(strings.TrimSpace(lang))
+	if base, ok := strings.CutSuffix(l, "-check"); ok {
+		return normalize(base) + "-check"
+	}
+	switch l {
 	case "py", "python3", "python":
 		return "python"
 	case "js", "javascript", "node", "nodejs":
@@ -63,8 +93,12 @@ func normalize(lang string) string {
 		return "bash"
 	case "golang", "go":
 		return "go"
+	case "php":
+		return "php"
+	case "c", "gcc":
+		return "c"
 	}
-	return strings.ToLower(strings.TrimSpace(lang))
+	return l
 }
 
 // Runner ejecuta código. Zero value = deshabilitado.
@@ -90,7 +124,7 @@ func (r *Runner) Run(ctx context.Context, lang, code string) (Result, error) {
 	if len(code) > maxCode {
 		return Result{}, fmt.Errorf("el código supera %d KB", maxCode>>10)
 	}
-	l, ok := supported[normalize(lang)]
+	l, ok := lookup(lang)
 	if !ok {
 		return Result{}, fmt.Errorf("lenguaje no soportado: %s", lang)
 	}

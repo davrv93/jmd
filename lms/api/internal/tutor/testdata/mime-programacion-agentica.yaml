@@ -1,0 +1,115 @@
+# Evaluación de Mime · piloto programacion-agentica. Se corre con:
+#   go run ./cmd/tutor-eval -solo-mime -mime internal/tutor/testdata/mime-programacion-agentica.yaml \
+#     -trans <transcripciones> -modelo <potion-tutor-int8.pjge>
+# Las fuentes esperadas son prefijos de la clave del fragmento, como en preguntas-programacion-agentica.yaml.
+
+# Enrutador de reglas. «previa» es la intención del turno anterior del alumno.
+intenciones:
+  - {msg: "hola", quiero: saludo}
+  - {msg: "¡Gracias, Mime!", quiero: saludo}
+  - {msg: "buenas noches", quiero: saludo}
+  - {msg: "¿Qué hago ahora?", quiero: guia}
+  - {msg: "que me falta para terminar el curso", quiero: guia}
+  - {msg: "cuando es la proxima clase", quiero: guia}
+  - {msg: "no se por donde empezar", quiero: guia}
+  - {msg: "como voy en el curso?", quiero: guia}
+  - {msg: "genera un CRUD en PHP con PDO", quiero: codigo}
+  - {msg: "hazme un componente de React que muestre una lista", quiero: codigo}
+  - {msg: "escribe en C un programa que sume dos números", quiero: codigo}
+  - {msg: "dame un endpoint en Go que devuelva la hora", quiero: codigo}
+  - {msg: "necesito un script en bash que respalde una carpeta", quiero: codigo}
+  - {msg: "crea un componente Vue con un contador", quiero: codigo}
+  - {msg: "quiero un servidor con Express que responda hola", quiero: codigo}
+  - {msg: "const a = 1;\nfunction f() {\n  return a;\n}", quiero: codigo}
+  - {msg: "ahora en PHP", previa: codigo, quiero: codigo}
+  - {msg: "agrégale validación", previa: codigo, quiero: codigo}
+  - {msg: "y con async?", previa: codigo, quiero: codigo}
+  - {msg: "ahora en PHP", previa: curso, quiero: curso}
+  - {msg: "como registro un servidor MCP en opencode", quiero: curso}
+  - {msg: "que es un agente?", quiero: curso}
+  - {msg: "para que sirve el AGENTS.md", quiero: curso}
+  - {msg: "como hago para gastar menos tokens", quiero: curso}
+  - {msg: "¿cuál es la respuesta de la pregunta 2?", ejercicio: true, quiero: pista}
+  - {msg: "resuélvelo por mí", ejercicio: true, quiero: pista}
+  - {msg: "dame la solucion", ejercicio: true, quiero: pista}
+  - {msg: "escribe el código de este ejercicio en Python", ejercicio: true, quiero: pista}
+  - {msg: "no entiendo qué pide la pregunta 1", ejercicio: true, quiero: curso}
+
+# Preguntas de seguimiento: solo tienen sentido con la anterior.
+seguimiento:
+  - previa: como registro un servidor MCP en opencode
+    seguimiento: y en claude code?
+    esperado: [ejemplo/mcp-config, ejemplo/opencode-guia/5, leccion/01/6-mcp, ejemplo/herramienta-y-mcp]
+  - previa: que es una skill y donde se guarda
+    seguimiento: y como creo una?
+    esperado: [ejemplo/skill-saludo, leccion/01/6-tu-primera-skill, leccion/01/7-skill, escena/01/skills, ejemplo/opencode-skills, escena/02/skill-herramienta-prompt]
+  - previa: que es el modo piedra
+    seguimiento: como lo instalo?
+    esperado: [ejemplo/skill-piedra, leccion/02/2-instalar, escena/02/skills-piedra]
+  - previa: con que comando veo los modelos en opencode
+    seguimiento: y como cambio de modelo?
+    esperado: [leccion/01/3-opencode, ejemplo/opencode-guia, leccion/01/4-conceptos, escena/01/opencode]
+  - previa: como conecto opencode al gateway de la clase
+    seguimiento: y si se queda sin cuota?
+    esperado: [leccion/01/5-bis, leccion/01/4-conceptos, leccion/01/3-opencode]
+  - previa: para que sirve el AGENTS.md
+    seguimiento: donde lo pongo?
+    esperado: [leccion/01/5-ahorrar, ejemplo/opencode-guia/3, leccion/01/5-bis, escena/01/ahorrar-contexto]
+  - previa: como hago para gastar menos tokens
+    seguimiento: y con skills?
+    esperado: [leccion/01/5-ahorrar, escena/01/ahorrar-contexto, ejemplo/skill-piedra, leccion/01/5-bis, escena/02/mide-consumo]
+  # Una pregunta completa no debe estropearse por la anterior.
+  - previa: que es el modo piedra
+    seguimiento: para que sirve mcp
+    esperado: [leccion/01/6-mcp, escena/01/mcp, ejemplo/opencode-guia/5, leccion/03/9-herramientas, ejemplo/herramienta-y-mcp, ejemplo/mcp-config, leccion/01/5-bis]
+
+# Capturas: el texto tal como sale del OCR (con su ruido). Sin «esperado» basta con que responda.
+capturas:
+  - nombre: opencode mcp
+    leido: "opencode\nError: MCP server \"github\" failed to start\nspawn npx ENOENT\nCheck the command in opencode.json"
+    esperado: [ejemplo/mcp-config, ejemplo/opencode-guia/5, leccion/01/6-mcp, ejemplo/herramienta-y-mcp]
+  - nombre: claude settings
+    leido: "~/.claude/settings.json\n{\n  \"permissions\": {\n    \"allow\": [\"Bash(npm run *)\"]\n  }\n}\nclaude mcp list"
+  - nombre: ollama
+    leido: "@ @ @ zsh — proyecto-final — 90x24\ndavid@mac proyecto % ollama run qwen2.5-coder:7b\nError: model not found, try pulling it first\ndavid@mac proyecto % ff"
+  - nombre: deepseek api
+    leido: "Error 401: Authentication Fails, Your api key: ****abcd is invalid\nprovider deepseek\nopencode run"
+  - nombre: git push
+    leido: "$ git push origin main\nTo github.com:ana/landing.git\n! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'github.com:ana/landing.git'\nhint: Updates were rejected because the remote contains work"
+  - nombre: npm
+    leido: "npm ERR! code ENOENT\nnpm ERR! syscall open\nnpm ERR! path /Users/ana/proyecto/package.json\nnpm ERR! enoent Could not read package.json"
+  - nombre: dsh
+    leido: "ana@mac ~ % dsh skills\nzsh: command not found: dsh"
+  - nombre: con pregunta escrita
+    pregunta: como lo arreglo
+    leido: "opencode\nProviderModelNotFoundError: model deepseek-chat not configured\nRun opencode models to see available models"
+  - nombre: banco waf
+    fuera: true
+    leido: "Request Rejected\nThe requested URL was rejected. Please consult with your administrator.\nYour support ID is: 8836412093845521"
+  - nombre: receta
+    fuera: true
+    leido: "Ingredientes\n2 tazas de harina\n3 huevos\n1 taza de azúcar\nPrecalentar el horno a 180 °C y hornear 35 minutos"
+  - nombre: factura sunat
+    fuera: true
+    leido: "FACTURA ELECTRÓNICA\nF001-00012345\nRUC 20123456789\nOp. gravada 100.00\nIGV 18.00\nImporte total S/ 118.00"
+  - nombre: whatsapp
+    fuera: true
+    leido: "WhatsApp\nMamá\nYa llegaste? 18:42\nSí, todo bien 18:43 ✓✓\nEscribe un mensaje"
+  - nombre: login
+    fuera: true
+    leido: "Iniciar sesión\nCorreo electrónico\nContraseña\n¿Olvidaste tu contraseña?\nEntrar\nCrear cuenta"
+  - nombre: youtube
+    fuera: true
+    leido: "YouTube\nInicio  Shorts  Suscripciones\n1,2 M de vistas · hace 3 días\nSuscribirme"
+  - nombre: netflix
+    fuera: true
+    leido: "NETFLIX\n¿Quién está viendo ahora?\nAna  Niños  Agregar perfil\nAdministrar perfiles"
+  - nombre: aviso windows
+    fuera: true
+    leido: "Windows Update\nSe necesita reiniciar el equipo para instalar las actualizaciones\nReiniciar ahora  Programar el reinicio"
+  - nombre: word
+    fuera: true
+    leido: "Documento1 - Word\nArchivo  Inicio  Insertar  Diseño  Referencias  Revisar\nPágina 1 de 1   0 palabras   Español (Perú)"
+  - nombre: excel
+    fuera: true
+    leido: "Libro1 - Excel\nA1\n=SUMA(B2:B10)\nHoja1  Hoja2\nListo"
