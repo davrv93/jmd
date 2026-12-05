@@ -59,6 +59,9 @@ type Server struct {
 	// Tutor IA por curso (ver tutor.go); nil = sin tutor. TutorRedactar permite la redacción con DeepSeek.
 	Tutor         *tutor.Servicio
 	TutorRedactar bool
+	// Voz del tutor: servicio stt (faster-whisper, perfil «stt» del compose). STTURL vacío = Mime no escucha.
+	STTURL   string
+	STTToken string
 
 	login         *limiter
 	llm           *llmCache
@@ -202,6 +205,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/v1/lessons/{id}/questions", s.authed(s.createQuestion))
 	mux.Handle("GET /api/v1/tutor/{curso}", s.authed(s.tutorInfo))
 	mux.Handle("POST /api/v1/tutor/{curso}/preguntar", s.authed(s.tutorPreguntar))
+	mux.Handle("POST /api/v1/tutor/{curso}/captura", s.authedForm(s.tutorCaptura))
+	mux.Handle("POST /api/v1/tutor/{curso}/voz", s.authedAudio(s.tutorVoz))
 
 	// Añadidos (ver docs/CONTRATO_CAMBIOS.md): progreso del ciclo, hilos, enlaces, calificación, ejemplos.
 	mux.Handle("GET /api/v1/lessons/{id}/progress", s.authed(s.progress))

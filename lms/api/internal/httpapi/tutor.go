@@ -21,7 +21,7 @@ import (
 // el alumno puede pedir además una redacción breve; la guarda de fidelidad la descarta si trae cifras o
 // nombres que no están en los fragmentos. Ver internal/tutor.
 //
-//	GET  /api/v1/tutor/{curso}            → {disponible, redaccion}
+//	GET  /api/v1/tutor/{curso}            → {disponible, redaccion, captura, voz}
 //	POST /api/v1/tutor/{curso}/preguntar  {pregunta, redactar?} → tutor.Respuesta
 //
 // Solo alumnos del curso (sus cohortes) o personal.
@@ -50,7 +50,8 @@ func (s *Server) tutorInfo(w http.ResponseWriter, r *http.Request, p *Principal)
 	if _, ok := s.tutorCurso(w, r, p); !ok {
 		return
 	}
-	writeJSON(w, 200, map[string]any{"disponible": true, "redaccion": s.tutorPuedeRedactar(p)})
+	writeJSON(w, 200, map[string]any{"disponible": true, "redaccion": s.tutorPuedeRedactar(p),
+		"captura": s.tutorOCR() != nil, "voz": s.tutorTieneVoz()})
 }
 
 func (s *Server) tutorPreguntar(w http.ResponseWriter, r *http.Request, p *Principal) {

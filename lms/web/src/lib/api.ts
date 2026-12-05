@@ -662,8 +662,32 @@ export interface TutorRespuesta {
   ms: number;
 }
 
+/** Respuesta a una captura de pantalla: lo de siempre más el texto que Mime leyó en la imagen. */
+export interface TutorRespuestaCaptura extends TutorRespuesta {
+  leido: string;
+}
+
 export const api = {
-  tutorInfo: (curso: string) => req<{ disponible: boolean; redaccion: boolean }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}`),
+  tutorInfo: (curso: string) =>
+    req<{ disponible: boolean; redaccion: boolean; captura?: boolean; voz?: boolean }>("GET", `/api/v1/tutor/${encodeURIComponent(curso)}`),
+  tutorCaptura: (curso: string, imagen: Blob, pregunta: string, redactar: boolean) => {
+    const f = new FormData();
+    f.append("imagen", imagen, "captura");
+    if (pregunta) f.append("pregunta", pregunta);
+    if (redactar) f.append("redactar", "1");
+    return reqForm<TutorRespuestaCaptura>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/captura`, f);
+  },
+  /** Audio crudo de MediaRecorder (webm/opus o mp4 en Safari) → lo que entendió el servidor. */
+  tutorVoz: async (curso: string, audio: Blob) => {
+    const tipo = (audio.type || "audio/webm").split(";")[0];
+    const res = await fetch(`/api/v1/tutor/${encodeURIComponent(curso)}/voz`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": tipo },
+      body: audio,
+    });
+    return leer<{ texto: string; recortado: boolean }>(res);
+  },
   tutorPreguntar: (curso: string, pregunta: string, redactar: boolean) =>
     req<TutorRespuesta>("POST", `/api/v1/tutor/${encodeURIComponent(curso)}/preguntar`, { pregunta, redactar }),
   config: () => req<AuthConfig>("GET", "/api/v1/auth/config"),

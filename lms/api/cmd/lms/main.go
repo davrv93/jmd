@@ -24,6 +24,8 @@
 //	LMS_TUTOR           familias de cursos con tutor IA (p. ej. programacion-agentica; varias con comas; vacío = sin tutor).
 //	                    Lee <LMS_DATA_DIR>/tutor/transcripciones/*.vtt (limpias, ver lms/scripts/tutor_transcripciones.py)
 //	                    y, si existe, el modelo vectorial <LMS_DATA_DIR>/tutor/modelo.pjge (ver lms/scripts/tutor_modelo.sh).
+//	LMS_STT_URL         base del servicio stt (http://stt:8000) para que Mime entienda preguntas habladas; vacío = sin voz.
+//	                    Las capturas de pantalla usan el tesseract de la imagen (el de los ejercicios).
 //	LMS_TUTOR_REDACTAR  1 = el alumno puede pedir una redacción breve con DeepSeek (clave de la clase), con guarda de fidelidad
 //	                    El tono (la «voz» de la mascota) sale de <LMS_DATA_DIR>/tutor/voz.md o, si no existe, de internal/tutor/voz.md.
 package main
@@ -164,6 +166,8 @@ func run() error {
 		}
 		srv.Tutor = t
 		srv.TutorRedactar = os.Getenv("LMS_TUTOR_REDACTAR") == "1"
+		srv.STTURL = strings.TrimSpace(os.Getenv("LMS_STT_URL"))
+		srv.STTToken = os.Getenv("LMS_AULA_TOKEN")
 		slog.Info("tutor IA activo", "familias", fams, "vectores", t.ConModelo(), "redaccion", srv.TutorRedactar)
 		// El índice se arma en segundo plano (~1 s por familia) para que la primera pregunta no espere.
 		go func() {
