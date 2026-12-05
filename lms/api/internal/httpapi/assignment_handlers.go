@@ -317,6 +317,11 @@ func (s *Server) grades(w http.ResponseWriter, r *http.Request, p *Principal) {
 		internal(w, err)
 		return
 	}
+	mejores, err := s.DB.MejoresEjercicios(r.Context(), p.ID)
+	if err != nil {
+		internal(w, err)
+		return
+	}
 	out := []map[string]any{}
 	for _, c := range cat.Courses() {
 		if !s.canSeeCourse(p, c) || (q != "" && c.ID != q && c.Slug != q) {
@@ -337,6 +342,8 @@ func (s *Server) grades(w http.ResponseWriter, r *http.Request, p *Principal) {
 				"submission_id": sub.ID, "rubrica": rubricaView(sub.RubricJSON),
 			})
 		}
+		// Ejercicios autocalificados: cuenta el mejor intento (ver ejercicios.go).
+		out = append(out, s.notasEjercicios(p, c, mejores)...)
 	}
 	writeJSON(w, 200, out)
 }

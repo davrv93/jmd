@@ -308,7 +308,7 @@ export default component$(() => {
                   {list.map((g) => (
                     <tr key={g.assignment_id}>
                       <td>
-                        <Link href={`/assignments/${g.assignment_id}/`}>{g.title}</Link>
+                        <Link href={`/${g.kind === "ejercicio" ? "exercises" : "assignments"}/${g.assignment_id}/`}>{g.title}</Link>
                         {g.feedback_md && <div class="xs muted" style="max-width:32rem">{g.feedback_md}</div>}
                       </td>
                       <td><Status s={STATUS[g.status] ?? STATUS.pending} /></td>
