@@ -1,7 +1,7 @@
 import { component$, useId, useSignal, useStyles$, useVisibleTask$ } from "@builder.io/qwik";
 import { cargarGsap, sinMovimiento } from "~/lib/movimiento";
 
-// Taki (nombre de trabajo), la mascota del LMS: un arpa dorada con cara. Es la cara del tutor y la que celebra los puntajes.
+// Mime, la mascota del LMS: un arpa dorada con cara. Es la cara del tutor y la que celebra los puntajes.
 // Personalidad y voz en mascota-arpa.md.
 //
 // El dibujo es SVG en texto (como lib/atlas.ts) y no depende del estado: la expresión de cada estado
@@ -9,7 +9,10 @@ import { cargarGsap, sinMovimiento } from "~/lib/movimiento";
 // mascota se ve completa, quieta y con la cara que toca. Con movimiento permitido, lib/mascota-anim.ts
 // (GSAP, cargado perezoso) la hace respirar, cantar y soltar notas, que salen por encima de su caja.
 
-export const ESTADOS_MASCOTA = ["reposo", "escuchando", "pensando", "hablando", "celebrando", "animando"] as const;
+export const ESTADOS_MASCOTA = [
+  "reposo", "escuchando", "pensando", "hablando", "celebrando", "animando", "saludando", "cantando", "bailando",
+  "sorprendida", "confundida", "dormida", "cargando", "despidiendose", "orgullosa", "leyendo",
+] as const;
 export type EstadoMascota = (typeof ESTADOS_MASCOTA)[number];
 
 // Cuerdas: x, y en el cuello, y en la tapa armónica. lib/mascota-anim.ts las hace vibrar leyendo
@@ -30,7 +33,7 @@ export function mascotaSvg(id: string): string {
     ([x, a, b]) => `<path class="ma-cuerda" data-c="${x} ${a} ${b}" d="M${x} ${a}Q${x} ${((a + b) / 2).toFixed(1)} ${x} ${b}"/>`,
   ).join("");
   const ojo = (lado: string, cx: number) =>
-    `<g class="ma-ojo ma-${lado}"><g class="ma-ojo-pose"><g class="ma-ojo-abierto"><ellipse class="ma-pupila" cx="${cx}" cy="80" rx="5.6" ry="6.8"/><circle class="ma-luz" cx="${cx + 2.2}" cy="76.9" r="2.2"/><circle class="ma-luz" cx="${cx - 1.9}" cy="83" r="1"/></g><path class="ma-ojo-feliz" d="M${cx - 4.6} 81.4Q${cx} 75 ${cx + 4.6} 81.4"/></g></g>`;
+    `<g class="ma-ojo ma-${lado}"><g class="ma-ojo-pose"><g class="ma-ojo-abierto"><ellipse class="ma-pupila" cx="${cx}" cy="80" rx="5.6" ry="6.8"/><circle class="ma-luz" cx="${cx + 2.2}" cy="76.9" r="2.2"/><circle class="ma-luz" cx="${cx - 1.9}" cy="83" r="1"/></g><path class="ma-ojo-feliz" d="M${cx - 4.6} 81.4Q${cx} 75 ${cx + 4.6} 81.4"/><path class="ma-ojo-cerrado" d="M${cx - 4.8} 79.6Q${cx} 84.2 ${cx + 4.8} 79.6"/></g></g>`;
   return `<svg class="ma-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="${g("caja")}" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#ffe4a0"/><stop offset=".5" stop-color="#f5bd55"/><stop offset="1" stop-color="#e0923a"/></linearGradient>
@@ -63,14 +66,65 @@ ${ojo("d", 93)}
 <ellipse class="ma-boca ma-b-hmm" cx="85" cy="91.2" rx="1.7" ry="2"/>
 <path class="ma-boca ma-b-tierna" d="M80 90Q82.5 92 85 90"/>
 <g class="ma-boca ma-b-canta"><path class="ma-hueco" d="M78.2 88.4Q82.5 87.2 86.8 88.4Q86.6 96.4 82.5 96.8Q78.4 96.4 78.2 88.4Z"/><path class="ma-lengua" d="M79.7 94.2Q82.5 92.2 85.3 94.2Q84.3 96.3 82.5 96.4Q80.7 96.3 79.7 94.2Z"/></g>
+<ellipse class="ma-boca ma-b-o" cx="82.5" cy="91.6" rx="2.7" ry="3.3"/>
+<path class="ma-boca ma-b-duda" d="M78.8 91.2Q80.6 89.4 82.4 91.2T86 91.2"/>
+<path class="ma-boca ma-b-recta" d="M80 91H85.2"/>
+<path class="ma-boca ma-b-ancha" d="M77.6 88.4Q82.5 94.6 87.4 88.4"/>
 <g class="ma-boca ma-b-alegre"><path class="ma-hueco" d="M76.6 88Q82.5 86.8 88.4 88Q87.8 97.4 82.5 97.8Q77.2 97.4 76.6 88Z"/><path class="ma-lengua" d="M78.8 94.6Q82.5 91.6 86.2 94.6Q84.8 97.3 82.5 97.4Q80.2 97.3 78.8 94.6Z"/></g>
 </g>
 </g></g>
+<g class="ma-libro"><path class="ma-tapas" d="M79 97V110Q85.6 108.4 92 110.4Q98.4 108.4 105 110V97"/><path class="ma-pagina" d="M80.6 95.6Q86.4 93.8 92 96.2V108.6Q86.4 106.4 80.6 108Z"/><path class="ma-pagina" d="M92 96.2Q97.6 93.8 103.4 95.6V108Q97.6 106.4 92 108.6Z"/><path class="ma-renglones" d="M83 98.8L89.6 99.8M83 101.8L89.6 102.8M83 104.8L88 105.6M94.4 99.8L101 98.8M94.4 102.8L101 101.8M94.4 105.6L99.4 104.8"/><path class="ma-pagina ma-hoja" d="M92 96.2Q97.6 93.8 103.4 95.6V108Q97.6 106.4 92 108.6Z"/><circle class="ma-mano" cx="80.2" cy="105.6" r="3.2"/><circle class="ma-mano" cx="103.8" cy="105.6" r="3.2"/></g>
 <path class="ma-joya" d="M27 6.6C27.5 10 28.4 10.9 31.8 11.4C28.4 11.9 27.5 12.8 27 16.2C26.5 12.8 25.6 11.9 22.2 11.4C25.6 10.9 26.5 10 27 6.6Z"/>
 </g></g></g>
 <g class="ma-notas"></g>
 </svg>`;
 }
+
+// La cara de cada estado, sin JS: inclinación (pose), mirada (cara), ojos, cejas, boca, brazo y
+// mejillas. De aquí sale el CSS; lib/mascota-anim.ts solo mueve lo que va encima.
+type Cara = {
+  pose?: string; cara?: string; ojo?: string; ojoI?: string; ojoD?: string; ceja?: string; cejaI?: string; cejaD?: string;
+  ojos?: "guino" | "feliz" | "cerrado"; boca?: string; brazo?: number; mejillas?: number; libro?: true;
+};
+const CARAS: Record<EstadoMascota, Cara> = {
+  reposo: {},
+  escuchando: { pose: "rotate(-5deg)", ojo: "scale(1.13)", ceja: "translateY(-1.8px)", boca: "tierna", brazo: -18 },
+  pensando: { cara: "translate(1.2px,-2px)", ojo: "translate(1px,-1.6px) scale(.94)", cejaI: "translateY(-1.2px) rotate(4deg)", cejaD: "translateY(-3.4px) rotate(-8deg)", boca: "hmm", brazo: -28 },
+  hablando: { ceja: "translateY(-.8px)", boca: "canta", brazo: -58 },
+  celebrando: { ojos: "guino", ojoI: "scale(1.08)", ceja: "translateY(-2.4px)", boca: "alegre", brazo: -112, mejillas: 0.75 },
+  animando: { pose: "rotate(5deg)", ojo: "scale(.92,.86)", cejaI: "translateY(-.6px) rotate(-14deg)", cejaD: "translateY(-.6px) rotate(14deg)", boca: "tierna", brazo: -66, mejillas: 0.72 },
+  saludando: { ojo: "scale(1.12)", ceja: "translateY(-2.2px)", boca: "alegre", brazo: -112, mejillas: 0.7 },
+  cantando: { cara: "translateY(-1px)", ojos: "cerrado", ceja: "translateY(-2.6px)", boca: "o", brazo: -58, mejillas: 0.75 },
+  bailando: { ojos: "feliz", ceja: "translateY(-1.6px)", boca: "alegre", brazo: -112, mejillas: 0.72 },
+  sorprendida: { pose: "rotate(3deg)", ojo: "scale(1.2,.98)", ceja: "translateY(-4px)", boca: "o", brazo: -80 },
+  confundida: { pose: "rotate(4deg)", ojoI: "scale(1.08)", ojoD: "scale(.88)", cejaI: "translateY(-3.2px) rotate(-10deg)", cejaD: "translateY(1px) rotate(8deg)", boca: "duda", brazo: -28 },
+  dormida: { pose: "rotate(3deg)", cara: "translateY(1px)", ojos: "cerrado", ceja: "translateY(1.6px)", boca: "hmm", brazo: 0, mejillas: 0.4 },
+  cargando: { ojo: "scale(1,.8)", cejaI: "translateY(1.2px) rotate(12deg)", cejaD: "translateY(1.2px) rotate(-12deg)", boca: "recta" },
+  despidiendose: { pose: "rotate(3deg)", ojo: "scale(.92,.86)", ceja: "translateY(-1px)", boca: "tierna", brazo: -112 },
+  orgullosa: { pose: "rotate(-3deg)", cara: "translateY(-1.5px)", ojos: "feliz", ceja: "translateY(-2.4px)", boca: "ancha", mejillas: 0.75 },
+  leyendo: { cara: "translateY(-1px)", ojo: "translate(-.6px,2.2px) scale(.95,.9)", ceja: "translateY(.6px)", boca: "tierna", libro: true },
+};
+const CARAS_CSS = Object.entries(CARAS)
+  .map(([e, c]) => {
+    const r: string[] = [];
+    const t = (sel: string, v?: string) => v && r.push(`${sel}{transform:${v}}`);
+    t(".ma-pose", c.pose);
+    t(".ma-cara-pose", c.cara);
+    t(".ma-ojo-pose", c.ojo);
+    t(".ma-ojo.ma-i .ma-ojo-pose", c.ojoI);
+    t(".ma-ojo.ma-d .ma-ojo-pose", c.ojoD);
+    t(".ma-ceja", c.ceja);
+    t(".ma-ceja.ma-i", c.cejaI);
+    t(".ma-ceja.ma-d", c.cejaD);
+    if (c.brazo !== undefined) t(".ma-brazo-pose", `rotate(${c.brazo}deg)`);
+    if (c.mejillas) r.push(`.ma-mejillas ellipse{opacity:${c.mejillas}}`);
+    if (c.boca) r.push(`.ma-b-sonrisa{opacity:0}`, `.ma-b-${c.boca}{opacity:1}`);
+    const lado = c.ojos === "guino" ? ".ma-ojo.ma-d " : ".ma-ojo ";
+    if (c.ojos) r.push(`${lado}.ma-ojo-abierto{opacity:0}`, `${lado}.ma-ojo-${c.ojos === "cerrado" ? "cerrado" : "feliz"}{opacity:1}`);
+    if (c.libro) r.push(".ma-libro{opacity:1}", ".ma-brazo-pose{opacity:0}");
+    return r.map((x) => `.mascota-arpa[data-estado="${e}"] ${x}`).join("\n");
+  })
+  .join("\n");
 
 // Colores propios de la mascota (iguales en los dos temas: el contorno de tinta la recorta tanto en
 // Noche como en Claro). Las cuerdas y las notas sí siguen al tema con las variables del atlas.
@@ -93,9 +147,12 @@ export const MASCOTA_CSS = `
 .mascota-arpa .ma-brazo-borde{fill:none;stroke:var(--ma-tinta);stroke-width:8.8;stroke-linecap:round}
 .mascota-arpa .ma-brazo-piel{fill:none;stroke:#efae4a;stroke-width:4.4;stroke-linecap:round}
 .mascota-arpa .ma-mano{fill:#f5bd55;stroke:var(--ma-tinta);stroke-width:2}
-.mascota-arpa .ma-ceja,.mascota-arpa .ma-ojo-feliz,.mascota-arpa .ma-b-sonrisa,.mascota-arpa .ma-b-tierna{fill:none;stroke:var(--ma-tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mascota-arpa .ma-ojo-feliz{stroke-width:2.4}
-.mascota-arpa .ma-pupila,.mascota-arpa .ma-hueco,.mascota-arpa .ma-b-hmm{fill:var(--ma-tinta)}
+.mascota-arpa .ma-ceja,.mascota-arpa .ma-ojo-feliz,.mascota-arpa .ma-ojo-cerrado,.mascota-arpa .ma-b-sonrisa,.mascota-arpa .ma-b-tierna,.mascota-arpa .ma-b-duda,.mascota-arpa .ma-b-recta,.mascota-arpa .ma-b-ancha{fill:none;stroke:var(--ma-tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mascota-arpa .ma-ojo-feliz,.mascota-arpa .ma-ojo-cerrado{stroke-width:2.4}
+.mascota-arpa .ma-pupila,.mascota-arpa .ma-hueco,.mascota-arpa .ma-b-hmm,.mascota-arpa .ma-b-o{fill:var(--ma-tinta)}
+.mascota-arpa .ma-tapas{fill:#6a52e0;stroke:var(--ma-tinta);stroke-width:1.8;stroke-linejoin:round}
+.mascota-arpa .ma-pagina{fill:#fffaf0;stroke:var(--ma-tinta);stroke-width:1.5;stroke-linejoin:round}
+.mascota-arpa .ma-renglones{fill:none;stroke:#b7aee0;stroke-width:.9;stroke-linecap:round}
 .mascota-arpa .ma-luz{fill:#fff}
 .mascota-arpa .ma-lengua{fill:#ff7f9f}
 .mascota-arpa .ma-joya{fill:#fff6d6;stroke:#e9a82c;stroke-width:.9;stroke-linejoin:round}
@@ -106,46 +163,9 @@ export const MASCOTA_CSS = `
 .mascota-arpa .ma-ojo.ma-d .ma-ojo-pose{transform-origin:93px 80px}
 .mascota-arpa .ma-ceja.ma-i{transform-origin:71.6px 69.4px}
 .mascota-arpa .ma-ceja.ma-d{transform-origin:93.4px 69.4px}
-.mascota-arpa .ma-ojo-feliz,.mascota-arpa .ma-boca{opacity:0}
+.mascota-arpa .ma-ojo-feliz,.mascota-arpa .ma-ojo-cerrado,.mascota-arpa .ma-boca,.mascota-arpa .ma-libro{opacity:0}
 .mascota-arpa .ma-b-sonrisa{opacity:1}
-/* escuchando: se inclina hacia quien habla, ojos y cejas arriba */
-.mascota-arpa[data-estado="escuchando"] .ma-pose{transform:rotate(-5deg)}
-.mascota-arpa[data-estado="escuchando"] .ma-ojo-pose{transform:scale(1.13)}
-.mascota-arpa[data-estado="escuchando"] .ma-ceja{transform:translateY(-1.8px)}
-.mascota-arpa[data-estado="escuchando"] .ma-b-sonrisa{opacity:0}
-.mascota-arpa[data-estado="escuchando"] .ma-brazo-pose{transform:rotate(-18deg)}
-.mascota-arpa[data-estado="escuchando"] .ma-b-tierna{opacity:1}
-/* pensando: mira arriba, una ceja alzada, boca de lado */
-.mascota-arpa[data-estado="pensando"] .ma-cara-pose{transform:translate(1.2px,-2px)}
-.mascota-arpa[data-estado="pensando"] .ma-ojo-pose{transform:translate(1px,-1.6px) scale(.94)}
-.mascota-arpa[data-estado="pensando"] .ma-ceja.ma-d{transform:translateY(-3.4px) rotate(-8deg)}
-.mascota-arpa[data-estado="pensando"] .ma-ceja.ma-i{transform:translateY(-1.2px) rotate(4deg)}
-.mascota-arpa[data-estado="pensando"] .ma-brazo-pose{transform:rotate(-28deg)}
-.mascota-arpa[data-estado="pensando"] .ma-b-sonrisa{opacity:0}
-.mascota-arpa[data-estado="pensando"] .ma-b-hmm{opacity:1}
-/* hablando: canta */
-.mascota-arpa[data-estado="hablando"] .ma-b-sonrisa{opacity:0}
-.mascota-arpa[data-estado="hablando"] .ma-b-canta{opacity:1}
-.mascota-arpa[data-estado="hablando"] .ma-ceja{transform:translateY(-.8px)}
-.mascota-arpa[data-estado="hablando"] .ma-brazo-pose{transform:rotate(-58deg)}
-/* celebrando: guiño, cejas arriba y sonrisa grande */
-.mascota-arpa[data-estado="celebrando"] .ma-ojo.ma-d .ma-ojo-abierto{opacity:0}
-.mascota-arpa[data-estado="celebrando"] .ma-ojo.ma-d .ma-ojo-feliz{opacity:1}
-.mascota-arpa[data-estado="celebrando"] .ma-ojo.ma-i .ma-ojo-pose{transform:scale(1.08)}
-.mascota-arpa[data-estado="celebrando"] .ma-ceja{transform:translateY(-2.4px)}
-.mascota-arpa[data-estado="celebrando"] .ma-b-sonrisa{opacity:0}
-.mascota-arpa[data-estado="celebrando"] .ma-b-alegre{opacity:1}
-.mascota-arpa[data-estado="celebrando"] .ma-mejillas ellipse{opacity:.75}
-.mascota-arpa[data-estado="celebrando"] .ma-brazo-pose{transform:rotate(-112deg)}
-/* animando: cabeza ladeada con ternura, cejas de «tranqui, vamos» */
-.mascota-arpa[data-estado="animando"] .ma-pose{transform:rotate(5deg)}
-.mascota-arpa[data-estado="animando"] .ma-ceja.ma-i{transform:translateY(-.6px) rotate(-14deg)}
-.mascota-arpa[data-estado="animando"] .ma-ceja.ma-d{transform:translateY(-.6px) rotate(14deg)}
-.mascota-arpa[data-estado="animando"] .ma-ojo-pose{transform:scale(.92,.86)}
-.mascota-arpa[data-estado="animando"] .ma-b-sonrisa{opacity:0}
-.mascota-arpa[data-estado="animando"] .ma-b-tierna{opacity:1}
-.mascota-arpa[data-estado="animando"] .ma-mejillas ellipse{opacity:.72}
-.mascota-arpa[data-estado="animando"] .ma-brazo-pose{transform:rotate(-66deg)}
+${CARAS_CSS}
 .mascota-arpa .ma-nota{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.mascota-arpa *{transition:none!important}}
 `;
@@ -164,7 +184,7 @@ export const MascotaArpa = component$((props: Props) => {
   const id = useId();
   const raiz = useSignal<HTMLElement>();
   const lado = props.tamano ?? 96;
-  const etiqueta = props.etiqueta ?? "Taki, la mascota de JMD Learning";
+  const etiqueta = props.etiqueta ?? "Mime, la mascota de JMD Learning";
 
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ track, cleanup }) => {
