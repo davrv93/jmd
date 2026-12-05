@@ -132,7 +132,7 @@ const Reproductor = component$((props: { url: string; titulo: string; sinVoz: bo
     est.sinVersion = false;
     aplicarModo(v, props.url, sv, () => (est.sinVersion = true));
   });
-  const detalle = info.etiqueta ? props.titulo.replace(/^\s*resumen de [15] minutos?\s*[·:\-–—|]*\s*/i, "").trim() : "";
+  const detalle = info.etiqueta ? props.titulo.replace(/^\s*(resumen de [15] minutos?|paso a paso( de la clase)?)\s*[·:\-–—|]*\s*/i, "").trim() : "";
   return (
     <figure class="sv-fig">
       <video ref={ref} controls preload="metadata" playsInline src={props.url} aria-label={info.etiqueta ?? props.titulo} />
@@ -142,7 +142,7 @@ const Reproductor = component$((props: { url: string; titulo: string; sinVoz: bo
         {props.sinVoz && info.resumen && !est.sinVersion && <span>Sin voz · con subtítulos</span>}
       </figcaption>
       <p class="sv-aviso" role="status" aria-live="polite">
-        {est.sinVersion ? "Este resumen aún no tiene versión sin voz: se reproduce en silencio." : ""}
+        {est.sinVersion ? "Este video aún no tiene versión sin voz: se reproduce en silencio." : ""}
       </p>
     </figure>
   );

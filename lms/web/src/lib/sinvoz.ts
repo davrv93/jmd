@@ -3,6 +3,7 @@
 // Convención de archivos (la misma en el repo de cada curso y en sus GitHub Releases):
 //   <base>-resumen-1min.mp4   resumen de 1 minuto, con voz
 //   <base>-resumen-5min.mp4   resumen de 5 minutos, con voz
+//   <base>-pasoapaso.mp4      paso a paso de la clase, con voz (mismo trato: -sinvoz.mp4 y .vtt)
 //   <base>-resumen-Nmin-sinvoz.mp4   la misma pieza sin narración, con los subtítulos quemados
 //   <base>-resumen-Nmin.vtt   subtítulos en español (solo si el navegador puede pedirlos, ver trackPermitido)
 // Cualquier otro video no tiene versión sin voz: en modo sin voz solo se silencia.
@@ -10,10 +11,10 @@
 export const CLAVE_SINVOZ = "jmd-sinvoz";
 export const EVENTO_SINVOZ = "jmd-sinvoz";
 
-export type DuracionResumen = "1min" | "5min";
+export type DuracionResumen = "1min" | "5min" | "paso";
 
 export interface VideoInfo {
-  /** Resumen de 1 o 5 minutos, o null si es otro video. */
+  /** Resumen de 1 o 5 minutos, paso a paso, o null si es otro video. */
   resumen: DuracionResumen | null;
   /** Dirección sin la terminación -resumen-Nmin.mp4 (solo si es resumen). */
   base: string;
@@ -26,28 +27,28 @@ export interface VideoInfo {
   etiqueta: string | null;
 }
 
-const RE_RESUMEN = /^(.*)-resumen-(1|5)min\.mp4((?:\?.*)?)$/i;
+const RE_RESUMEN = /^(.*)-(resumen-(1|5)min|pasoapaso)\.mp4((?:\?.*)?)$/i;
 
 export function infoVideo(url: string): VideoInfo {
   const m = RE_RESUMEN.exec(url);
   if (!m) return { resumen: null, base: url, conVoz: url, sinVoz: null, vtt: null, etiqueta: null };
-  const d: DuracionResumen = m[2] === "1" ? "1min" : "5min";
-  const base = `${m[1]}-resumen-${d}`;
-  const q = m[3] ?? "";
+  const d: DuracionResumen = m[2].toLowerCase() === "pasoapaso" ? "paso" : m[3] === "1" ? "1min" : "5min";
+  const base = d === "paso" ? `${m[1]}-pasoapaso` : `${m[1]}-resumen-${d}`;
+  const q = m[4] ?? "";
   return {
     resumen: d,
     base,
     conVoz: url,
     sinVoz: `${base}-sinvoz.mp4${q}`,
     vtt: `${base}.vtt`,
-    etiqueta: d === "1min" ? "Resumen de 1 minuto" : "Resumen de 5 minutos",
+    etiqueta: d === "1min" ? "Resumen de 1 minuto" : d === "5min" ? "Resumen de 5 minutos" : "Paso a paso de la clase",
   };
 }
 
-/** Orden en la lista: resumen de 1 minuto, de 5 minutos y después los demás (conservan su orden). */
+/** Orden en la lista: resumen de 1 minuto, de 5 minutos, paso a paso y después los demás (conservan su orden). */
 export function ordenVideo(url: string): number {
   const r = infoVideo(url).resumen;
-  return r === "1min" ? 0 : r === "5min" ? 1 : 2;
+  return r === "1min" ? 0 : r === "5min" ? 1 : r === "paso" ? 2 : 3;
 }
 
 // Un <track> de otro origen solo carga si ese servidor manda Access-Control-Allow-Origin.
