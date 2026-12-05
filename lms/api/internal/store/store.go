@@ -70,6 +70,10 @@ func migrate(db *sql.DB) error {
 	if _, err := db.Exec(tablaLaboratorios); err != nil {
 		return fmt.Errorf("tabla laboratorios: %w", err)
 	}
+	// Ejercicios autocalificados (ver ejercicios.go): un intento por fila.
+	if _, err := db.Exec(tablaIntentosEjercicio); err != nil {
+		return fmt.Errorf("tabla exercise_attempts: %w", err)
+	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS visitas_publicas (
 		ruta TEXT NOT NULL, huella TEXT NOT NULL, veces INTEGER NOT NULL DEFAULT 1, ultima TEXT NOT NULL,
 		PRIMARY KEY (ruta, huella));`); err != nil {

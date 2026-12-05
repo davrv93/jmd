@@ -23,6 +23,11 @@ RUN adduser -D -H -u 10001 lms && mkdir -p /data /app/content && chown lms /data
 # Con WITH_RUNNER=0 (por defecto) el LMS no ejecuta código y no incluye el cliente.
 ARG WITH_RUNNER=0
 RUN [ "$WITH_RUNNER" = "1" ] && apk add --no-cache docker-cli || true
+# OCR de las capturas de los ejercicios (api/EJERCICIOS.md): tesseract con español e inglés. Suma unos 82 MB a
+# la imagen (medido con alpine:3.22: tesseract 5 con los datos de spa y eng). Con WITH_OCR=0 no se instala y
+# las capturas quedan «pendiente_revision» para el instructor.
+ARG WITH_OCR=1
+RUN [ "$WITH_OCR" != "1" ] || apk add --no-cache tesseract-ocr tesseract-ocr-data-eng tesseract-ocr-data-spa
 COPY --from=api /lms /usr/local/bin/lms
 COPY content /app/content
 ENV LMS_ADDR=:8080 LMS_DATA_DIR=/data LMS_CONTENT_DIR=/app/content
