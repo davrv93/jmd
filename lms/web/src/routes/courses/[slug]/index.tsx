@@ -1,6 +1,6 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
-import { api, errMsg, fmtDate, LEVEL, rel, requireLogin, STATUS, type Course, type ExampleSummary } from "~/lib/api";
+import { api, errMsg, fmtDate, LEVEL, rel, requireLogin, STATUS, type Certificate, type Course, type ExampleSummary } from "~/lib/api";
 import { SessionContext, isStaff } from "~/lib/session";
 import { getParam, pathId, setParams, setTitle } from "~/lib/url";
 import { modToken, PHASE_BY_ID } from "~/lib/kolb";
@@ -11,13 +11,14 @@ import { OpinionesCursoSeccion } from "~/components/opiniones";
 import { temaActual } from "~/lib/live";
 import { identidadDe, nombreArea, nombreDe } from "~/lib/marca";
 import { Portada } from "~/components/portada";
+import { CierreCurso } from "~/components/cierre-curso";
 import CSS from "./curso.css?inline";
 
 export default component$(() => {
   useStyles$(CSS);
   const loc = useLocation();
   const session = useContext(SessionContext);
-  const st = useStore<{ c: Course | null; ex: ExampleSummary[] | null; error: string; paso: PasoActual | null; opiniones: number }>({ c: null, ex: null, error: "", paso: null, opiniones: 0 });
+  const st = useStore<{ c: Course | null; ex: ExampleSummary[] | null; error: string; paso: PasoActual | null; opiniones: number; fin: number; cert: Certificate | null }>({ c: null, ex: null, error: "", paso: null, opiniones: 0, fin: 0, cert: null });
   const tab = useSignal("temario");
 
   const load = $(async () => {
@@ -29,6 +30,16 @@ export default component$(() => {
       st.ex = await api.examples(st.c.id).catch(() => []);
       // Solo el número, para la pestaña; la lista la carga la sección al abrirla.
       api.opinionesCurso(st.c.id).then((o) => (st.opiniones = o.total)).catch(() => {});
+      // ¿Ya pasó la última clase? Con eso la cabecera cambia de «avance» a «cierre». Si el horario
+      // falla, la página sigue como curso en marcha.
+      const cid = st.c.id;
+      api.horario().then((h) => {
+        const fines = h.clases.filter((k) => k.curso_slug === slug).map((k) => Date.parse(k.fin));
+        st.fin = fines.length ? Math.max(...fines) : 0;
+      }).catch(() => undefined);
+      api.misCertificados().then((cs) => {
+        st.cert = cs.find((x) => x.estado === "valido" && x.ambito !== "clase" && x.course_id === cid) ?? null;
+      }).catch(() => undefined);
       // «Ahora»: el primer paso sin hacer de la clase en curso.
       const cur = st.c.modules.flatMap((m) => m.lessons).find((l) => l.published && l.steps_done < l.steps);
       st.paso = cur ? await api.lesson(cur.id).then(pasoActual).catch(() => null) : null;
@@ -66,6 +77,10 @@ export default component$(() => {
   const id = identidadDe(c);
   const nombre = nombreDe(c);
   let nSesion = 0;
+  // Curso terminado (solo alumnos): ya pasó su última clase del horario.
+  const terminado = !staff && st.fin > 0 && st.fin < Date.now();
+  const publicadas = lessons.filter((l) => l.published);
+  const hechas = publicadas.map((l) => l.steps > 0 && l.steps_done >= l.steps);
 
   return (
     <>
@@ -93,7 +108,9 @@ export default component$(() => {
             </ul>
           </section>
         )}
-        <div class="cp-acciones">
+        {terminado ? (
+          <CierreCurso hechas={hechas} fin={st.fin} cert={st.cert} repasar={next?.id ?? null} />
+        ) : <div class="cp-acciones">
           <Ring pct={t ? (100 * d) / t : 0} size={58} label={`${Math.round(t ? (100 * d) / t : 0)}% de los pasos hechos`} />
           {st.paso && next ? (
             <span class="cp-av">
@@ -118,7 +135,7 @@ export default component$(() => {
               </Link>
             )}
           </span>}
-        </div>
+        </div>}
       </div>
 
       {c.portada && (
@@ -193,7 +210,9 @@ export default component$(() => {
                   ) : (
                     <div class="list">
                       {ls.map((l) => {
-                        const s = lessonState(l.steps_done, l.steps, l.published);
+                        const s0 = lessonState(l.steps_done, l.steps, l.published);
+                        // En un curso terminado, lo no hecho no es «sin empezar»: queda para repasar.
+                        const s = terminado && s0.label === "Sin empezar" ? { icon: "clock", cls: "muted", label: "Para repasar" } : s0;
                         const n = ++nSesion;
                         return (
                           <Link key={l.id} class="item cp-ses" href={`/lessons/${l.id}/`}>
