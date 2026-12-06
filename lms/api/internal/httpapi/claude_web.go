@@ -20,13 +20,18 @@ import (
 // solo si su cohorte tiene clave asignada.
 //
 //	POST /api/v1/claude-web/chat   (sesión de alumno)
-//	{ "modelo": "deepseek-v4-pro", "mensajes": [{ "rol": "yo", "texto": "…" }] }
+//	{ "modelo": "deepseek-v4-pro", "mensajes": [{ "rol": "yo", "texto": "…" }], "modo": "chat"|"codigo" }
 //	→ { "texto": "…", "uso": { "entrada": 812, "salida": 240 } }
+//
+// modo "codigo" (fase Prototipo y «Pídele código»): el servidor añade sus instrucciones para que el modelo
+// devuelva UN archivo HTML autocontenido y sube el tope de salida a cwMaxSalidaCod. Cuenta igual contra el
+// tope diario del alumno (el mismo contador del relé de IA: peticiones y tokens de entrada y salida).
 
 const (
 	cwMaxMensajes  = 24
 	cwMaxTexto     = 4000
 	cwMaxSalida    = 1200
+	cwMaxSalidaCod = 6000
 	cwMaxCuerpo    = 256 << 10
 	cwPorDefecto   = "deepseek-v4-pro"
 	cwRutaPorDefec = "https://api.deepseek.com/chat/completions"
@@ -41,7 +46,17 @@ type cwPeticion struct {
 	Modelo   string      `json:"modelo"`
 	Mensajes []cwMensaje `json:"mensajes"`
 	Sistema  string      `json:"sistema,omitempty"`
+	Modo     string      `json:"modo,omitempty"`
 }
+
+// cwSistemaCodigo se suma al sistema en modo "codigo". Va en el servidor para que manden estas reglas y no
+// las del navegador.
+const cwSistemaCodigo = `MODO CÓDIGO. Entrega UN solo archivo HTML completo dentro de un bloque ` + "```html" + `, autocontenido:
+CSS en <style> y JavaScript en <script> dentro del mismo archivo; sin librerías, fuentes, imágenes ni datos
+externos (nada de http:// ni https://; si hace falta una imagen, dibújala con SVG o CSS). Pensado primero
+para el celular (360 px) y que también se vea bien en pantalla grande. Todos los textos de la interfaz en
+español. No uses alert, confirm ni prompt: muestra los mensajes dentro de la página. Usa datos de ejemplo
+realistas. Después del bloque escribe 2 o 3 líneas: qué hace y qué probar primero con un usuario.`
 
 type cwUso struct {
 	Entrada int `json:"entrada"`
@@ -61,7 +76,7 @@ type cwContador struct {
 }
 
 var (
-	cwMu    sync.Mutex
+	cwMu     sync.Mutex
 	cwUsoDia = map[string]*cwContador{}
 )
 
@@ -124,6 +139,16 @@ func (s *Server) claudeWebChat(w http.ResponseWriter, r *http.Request, p *Princi
 		return
 	}
 
+	modo := strings.TrimSpace(req.Modo)
+	if modo != "" && modo != "chat" && modo != "codigo" {
+		writeErr(w, 400, "modo", "El modo debe ser chat o codigo.")
+		return
+	}
+	maxSalida, espera := cwMaxSalida, 90*time.Second
+	if modo == "codigo" {
+		maxSalida, espera = cwMaxSalidaCod, 4*time.Minute
+	}
+
 	modelo := strings.TrimSpace(req.Modelo)
 	if !cwModeloValido(modelo) {
 		modelo = cwPorDefecto
@@ -134,7 +159,11 @@ func (s *Server) claudeWebChat(w http.ResponseWriter, r *http.Request, p *Princi
 	if sistema == "" {
 		sistema = "Eres Claude en un taller de Design Thinking. Respondes en español neutro, claro y práctico, con tablas y listas cortas. Máximo 250 palabras salvo que pidan una tabla."
 	}
-	mensajes = append(mensajes, map[string]string{"role": "system", "content": cwRecorta(sistema, 2000)})
+	sistema = cwRecorta(sistema, 2000)
+	if modo == "codigo" {
+		sistema += "\n\n" + cwSistemaCodigo
+	}
+	mensajes = append(mensajes, map[string]string{"role": "system", "content": sistema})
 	entradaTexto := 0
 	for _, m := range req.Mensajes {
 		texto := strings.TrimSpace(m.Texto)
@@ -159,16 +188,20 @@ func (s *Server) claudeWebChat(w http.ResponseWriter, r *http.Request, p *Princi
 		writeErr(w, 429, "tope", "Llegaste al tope de hoy. Mañana se reinicia.")
 		return
 	}
+	if !s.cwCobrarPeticion(p, grupo) {
+		writeErr(w, 429, "tope", "Llegaste al tope de hoy de la clave de la clase. Mañana se renueva.")
+		return
+	}
 
 	cuerpo, _ := json.Marshal(map[string]any{
 		"model":       modelo,
 		"messages":    mensajes,
 		"temperature": 0.6,
-		"max_tokens":  cwMaxSalida,
+		"max_tokens":  maxSalida,
 		"stream":      false,
 	})
 
-	ctx, cancelar := context.WithTimeout(r.Context(), 90*time.Second)
+	ctx, cancelar := context.WithTimeout(r.Context(), espera)
 	defer cancelar()
 
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, cwUpstream(), bytes.NewReader(cuerpo))
@@ -218,8 +251,9 @@ func (s *Server) claudeWebChat(w http.ResponseWriter, r *http.Request, p *Princi
 		return
 	}
 
+	s.cwCobrarTokens(p.ID, salida.Usage.Prompt, salida.Usage.Completion)
 	texto := strings.TrimSpace(salida.Choices[0].Message.Content)
-	slog.Info("claude-web", "alumno", p.ID, "grupo", grupo, "modelo", modelo,
+	slog.Info("claude-web", "alumno", p.ID, "grupo", grupo, "modelo", modelo, "modo", modo,
 		"ms", time.Since(t0).Milliseconds(), "tokens_entrada", salida.Usage.Prompt, "tokens_salida", salida.Usage.Completion)
 
 	writeJSON(w, 200, cwRespuesta{
@@ -250,3 +284,40 @@ func cwUpstream() string {
 	return cwRutaPorDefec
 }
 
+// cwCobrarPeticion cuenta la petición en el tope diario del alumno, el mismo del relé de IA (el personal no
+// tiene tope). false = ya llegó al tope de hoy.
+func (s *Server) cwCobrarPeticion(p *Principal, grupo string) bool {
+	c := s.IA
+	c.iniciar()
+	u := c.uso
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	ahora := time.Now()
+	u.alDia(ahora)
+	k := u.contador(p.ID)
+	k.Grupo = grupo
+	if !p.Staff() && (k.Peticiones >= c.topePeticiones() || k.tokens() >= c.topeTokens()) {
+		k.Rechazadas++
+		return false
+	}
+	k.Peticiones++
+	k.Ultima = ahora.UTC().Format(time.RFC3339)
+	u.guardarSiToca(ahora, false)
+	return true
+}
+
+// cwCobrarTokens suma los tokens que informó DeepSeek al contador del día del alumno.
+func (s *Server) cwCobrarTokens(sub string, entrada, salida int) {
+	u := s.IA.uso
+	if u == nil {
+		return
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	ahora := time.Now()
+	u.alDia(ahora)
+	k := u.contador(sub)
+	k.Entrada += int64(entrada)
+	k.Salida += int64(salida)
+	u.guardarSiToca(ahora, false)
+}

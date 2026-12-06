@@ -70,6 +70,10 @@ func migrate(db *sql.DB) error {
 	if _, err := db.Exec(tablaLaboratorios); err != nil {
 		return fmt.Errorf("tabla laboratorios: %w", err)
 	}
+	// Trabajos de la clase del Claude Web (ver trabajos_claude.go): un prototipo HTML por fila.
+	if _, err := db.Exec(tablaTrabajosClaude); err != nil {
+		return fmt.Errorf("tabla claude_web_trabajos: %w", err)
+	}
 	// Ejercicios autocalificados (ver ejercicios.go): un intento por fila.
 	if _, err := db.Exec(tablaIntentosEjercicio); err != nil {
 		return fmt.Errorf("tabla exercise_attempts: %w", err)
