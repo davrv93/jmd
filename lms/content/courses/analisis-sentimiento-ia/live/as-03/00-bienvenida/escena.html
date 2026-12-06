@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu tablero y tu proyecto final · Análisis de sentimiento con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/as.css">
+<style>
+  .preg { font-size: 1.05em; font-weight: 700; margin: 0; }
+  .preg em { font-style: normal; color: var(--accent); }
+  .camino { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em; }
+  .camino div { background: var(--s2); border-radius: .7em; padding: .5em .7em; font-size: .78em; }
+  .camino small { display: block; font: 700 .78em var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .camino .hoy { background: var(--accent-bg); }
+  .camino .hoy small { color: var(--accent); }
+  @media (max-width: 760px) { .camino { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Sesión 3 de 3 · Análisis de sentimiento con IA</p>
+  <h1>Tus datos, en <em>una sola pantalla</em></h1>
+  <p class="es-sub">Ya sabes medir polaridad, emociones, NPS y sentimiento por tema, y comprobar con el kappa si la IA etiqueta como tú. Hoy lo juntas en un tablero con tus propios datos y sales con tu proyecto final: un hallazgo, una decisión y la fecha en que la vas a medir.</p>
+
+  <div class="camino" aria-label="El camino del curso">
+    <div><small>Sesión 1</small>Qué sienten tus datos: polaridad, Plutchik y el laboratorio.</div>
+    <div><small>Sesión 2</small>Sentimiento por tema, encuesta de la botica y kappa de Cohen.</div>
+    <div class="hoy"><small>Hoy · Sesión 3</small>Tablero, alertas y tu proyecto final.</div>
+  </div>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <h2>La clase de hoy · 60 minutos</h2>
+      <ol class="explica">
+        <li><b>Teoría (12 min):</b> un tablero responde una pregunta (Few) y una semana mala no es una alerta (Shewhart).</li>
+        <li><b>Tus datos (25 min):</b> limpieza rápida con una checklist y tu tablero: indicadores, árbol de emociones y gráfico de control.</li>
+        <li><b>Proyecto final (15 min):</b> tu ficha, tu reporte de una página y un minuto para presentarlo.</li>
+        <li><b>Cierre (5 min):</b> cómo seguir midiendo cuando termine el curso.</li>
+      </ol>
+    </section>
+    <section class="es-panel">
+      <h2>Antes de empezar</h2>
+      <p class="preg">¿Qué datos <em>trajiste</em> hoy?</p>
+      <div class="es-fila" id="opciones"></div>
+      <p class="estado" id="estado" role="status" aria-live="polite"></p>
+      <p class="es-nota-al-pie">Si no trajiste datos, no pasa nada: el tablero tiene tres ejemplos de la clase (botica, alumnos y colaboradores) y con cualquiera puedes armar tu proyecto.</p>
+    </section>
+  </div>
+</main>
+<script src="../../comun/as.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var OPC = ["Una encuesta en Excel", "Reseñas de Google o redes", "Mensajes de WhatsApp", "Encuesta de alumnos", "Comentarios de mi equipo", "Usaré un ejemplo de la clase"];
+  var RESP = {
+    "Usaré un ejemplo de la clase": "Perfecto. En «Tu tablero» eliges la botica, los alumnos o los colaboradores.",
+    "Mensajes de WhatsApp": "Anotado. Exporta el chat, deja solo los mensajes de clientes y quita nombres y teléfonos: lo vemos en la guía de limpieza."
+  };
+  var st = AS.cargar();
+  function pintar() {
+    $("opciones").innerHTML = "";
+    OPC.forEach(function (o) {
+      var on = st.trajo === o;
+      $("opciones").appendChild(AS.h("button", { type: "button", class: "btn" + (on ? " pri" : ""), "aria-pressed": String(on), text: o, onclick: function () {
+        st = AS.cargar(); st.trajo = o; AS.guardar(st); pintar();
+        $("estado").className = "estado bien"; $("estado").textContent = RESP[o] || "Anotado. En unos minutos preparas el archivo y armas tu tablero con él.";
+        AS.evidencia("trajo: " + o);
+      } }));
+    });
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>

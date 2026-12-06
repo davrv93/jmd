@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu tablero · Análisis de sentimiento con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/as.css">
+<style>
+  .tb { gap: 1em; }
+  .tb-cab { display: flex; flex-direction: column; gap: .2em; }
+  .tb-cab small { font: 700 .66em var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tb-cab h2 { font-size: 1.25em; margin: 0; }
+  .sb { justify-content: space-between; }
+  .mini { flex-direction: row !important; align-items: center; gap: .5em !important; }
+  .mini select { width: auto; padding: .25em .5em; }
+  .ctl-svg text { fill: var(--muted); font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ctl-svg .rej { stroke: var(--line); stroke-width: 1; }
+  .ctl-svg .eje { stroke: var(--fg); stroke-width: 1.2; opacity: .6; }
+  .ctl-svg .base { fill: var(--accent-bg); }
+  .ctl-svg .centro { stroke: var(--ok); stroke-width: 2; }
+  .ctl-svg .lim { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; }
+  .ctl-svg .linea { fill: none; stroke: var(--fg); stroke-width: 1.4; opacity: .55; }
+  .ctl-svg .pt { fill: var(--fg); }
+  .ctl-svg .pt.fuera { fill: var(--bad); stroke: var(--s1); stroke-width: 2; }
+  .ctl-svg .barra { fill: var(--muted); opacity: .55; }
+  .ctl-svg .barra.fuera { fill: var(--bad); opacity: .9; }
+  .ctl-svg .nom { fill: var(--fg); font: 600 11px system-ui, sans-serif; }
+  .ctl-ley { display: flex; flex-wrap: wrap; gap: .3em 1em; font-size: .7em; color: var(--muted); }
+  .ctl-ley i { display: inline-block; width: 1.4em; height: 0; border-top: 2px solid; vertical-align: .25em; margin-right: .35em; }
+  .al { display: flex; gap: .6em; align-items: flex-start; border-radius: .6em; padding: .45em .7em; font-size: .76em; background: var(--s2); }
+  .al svg { flex: none; margin-top: .1em; }
+  .al.roja { background: var(--bad-bg); color: var(--bad); font-weight: 650; }
+  .al.verde { background: var(--ok-bg); color: var(--ok); font-weight: 650; }
+  .al.hall { background: var(--accent-bg); }
+  .al.hall b { color: var(--accent); }
+  .segs { display: flex; flex-wrap: wrap; gap: .3em; padding: .1em 0 .3em 1em; }
+  .segs span { font-size: .7em; border-radius: 1em; padding: .1em .6em; background: var(--s2); border: 1px solid var(--line2); }
+  .segs span b { font-family: var(--mono); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Tu tablero · 20 minutos</p>
+  <h1>Tu tablero en <em>una sola pantalla</em></h1>
+  <p class="es-sub">Elige tus datos y escribe la pregunta que quieres responder. El tablero arma las cifras con su comparación, el árbol de emociones y el gráfico de control, y te propone un hallazgo para tu proyecto final.</p>
+
+  <section class="es-panel">
+    <h2>1 · Tus datos y tu pregunta</h2>
+    <div class="as-cards" id="cards"></div>
+    <details id="propios">
+      <summary class="btn chico" style="width:max-content">O usa tus propios textos (CSV o pegados)</summary>
+      <div class="es-col" style="margin-top:.6em">
+        <label>Pega tu CSV (texto, fecha, nota 0–10, grupo) o un comentario por línea
+          <textarea id="pegado" rows="6" maxlength="80000" placeholder="texto,fecha,nota,grupo&#10;&quot;La atención fue rápida y amable&quot;,2026-11-20,9,Miraflores&#10;&quot;El pedido llegó tarde otra vez&quot;,2026-11-21,4,Surco"></textarea></label>
+        <div class="es-fila">
+          <label class="btn chico" style="flex-direction:row;color:var(--fg)">Subir CSV o TXT <input type="file" id="archivo" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+          <button type="button" class="btn ia" id="conIA">Analizar con la IA de la clase (DeepSeek)</button>
+          <button type="button" class="btn chico" id="sinIA">Estimación rápida sin IA</button>
+        </div>
+        <p class="es-nota-al-pie" id="detectado">La IA de la clase clasifica hasta 120 textos (en lotes de 40); el resto se estima con el léxico del curso. Tus textos solo se usan para esta clasificación.</p>
+      </div>
+    </details>
+    <label>La pregunta de tu tablero
+      <input type="text" id="pregunta" maxlength="120" placeholder="¿Dónde estoy perdiendo clientes este trimestre?"></label>
+  </section>
+
+  <section class="es-panel as-proc" id="proc" hidden>
+    <div class="es-fila sb"><h2 id="procTit">Procesando…</h2><span class="chk" id="procN"></span></div>
+    <div class="as-barra"><i id="procBarra"></i></div>
+    <div class="as-etapas" id="etapas"></div>
+  </section>
+
+  <section class="es-panel tb" id="tablero" hidden>
+    <div class="tb-cab"><small id="tbFuente"></small><h2 id="tbPreg"></h2></div>
+    <div class="as-kpis" id="kpis"></div>
+    <div class="as-grid">
+      <section class="es-panel">
+        <div class="es-fila sb"><h2>Árbol de emociones</h2><span class="es-nota-al-pie">emoción → tema → grupo · toca para abrir</span></div>
+        <div class="as-arbol" id="arbol"></div>
+      </section>
+      <div class="es-col" style="gap:1em">
+        <section class="es-panel">
+          <div class="es-fila sb"><h2 id="ctlTit">Gráfico de control</h2><label class="mini" id="baseLbl">Semanas de base <select id="baseN"></select></label></div>
+          <div id="control"></div>
+          <div class="ctl-ley" id="ctlLey"></div>
+          <p class="es-nota-al-pie" id="ctlNota"></p>
+        </section>
+        <section class="es-panel">
+          <h2>Alertas y hallazgo</h2>
+          <div class="es-col" id="alertas"></div>
+        </section>
+      </div>
+    </div>
+    <div class="es-fila sb">
+      <p class="as-pie" id="fuente"></p>
+      <div class="es-fila">
+        <button type="button" class="btn chico" id="exportar">Exportar CSV etiquetado</button>
+        <button type="button" class="btn pri" id="guardar">Llevar a mi proyecto final</button>
+      </div>
+    </div>
+    <p class="estado" id="estado" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script src="../../comun/datos-sentimiento.js"></script>
+<script src="../../comun/as.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var h = AS.h, S = AS.s, EMO = AS.EMO;
+  var D = window.DATOS_SENT || {};
+  var EJ = [
+    { k: "botica", preg: "¿Dónde estoy perdiendo clientes este trimestre?" },
+    { k: "alumnos", preg: "¿Qué tengo que cambiar en el curso para el próximo grupo?" },
+    { k: "colaboradores", preg: "¿Qué área necesita atención primero?" }
+  ].filter(function (e) { return D[e.k]; });
+  var NEGEMO = ["ira", "aversión", "tristeza", "miedo"];
+  var actual = null; // {titulo, sub, fuente, filas, seg, R, ctl}
+
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function fechaCorta(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
+  function fechaLarga(iso) { return iso.split("-").reverse().join("/"); }
+  function semana(iso) {
+    var d = new Date(iso + "T12:00:00"); if (isNaN(d)) return "";
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  var ICO = {
+    alerta: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
+    ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>',
+    lupa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>'
+  };
+  function aviso(cls, ico, html) { var d = h("div", { class: "al " + cls }); d.innerHTML = ICO[ico] + "<span></span>"; d.lastChild.innerHTML = html; return d; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // ---------- 1 · datos ----------
+  EJ.forEach(function (e) {
+    var d = D[e.k];
+    $("cards").appendChild(h("button", { type: "button", class: "as-ds", "aria-pressed": "false", "data-k": e.k, onclick: function () { elegir(e.k); } },
+      [h("span", { class: "n", text: d.filas.length + " textos · ejemplo" }), h("b", { text: d.titulo }), h("small", { text: d.sub })]));
+  });
+  function marcar(k) { Array.prototype.forEach.call(document.querySelectorAll(".as-ds"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-k") === k)); }); }
+
+  var ETAPAS = ["Leer", "Polaridad", "Emociones", "Temas", "Árbol", "Control", "Alertas"];
+  function etapas(hasta, activa) {
+    var E = $("etapas"); E.innerHTML = "";
+    ETAPAS.forEach(function (n, k) { E.appendChild(h("span", { class: k < hasta ? "hecha" : (k === activa ? "activa" : ""), text: n })); });
+    $("procBarra").style.width = Math.round(hasta / ETAPAS.length * 100) + "%";
+  }
+  function animarProceso(n, titulo) {
+    $("proc").hidden = false; $("procTit").textContent = titulo; $("procN").textContent = n + " textos";
+    var paso = AS.quieto() ? 0 : 200;
+    return new Promise(function (ok) { var k = 0; etapas(0, 0); (function sig() { k++; etapas(k, k); if (k < ETAPAS.length) setTimeout(sig, paso); else ok(); })(); });
+  }
+  function elegir(k) {
+    var d = D[k], e = EJ.filter(function (x) { return x.k === k; })[0]; marcar(k);
+    if (!$("pregunta").value.trim() || $("pregunta").dataset.auto === "1") { $("pregunta").value = e.preg; $("pregunta").dataset.auto = "1"; }
+    animarProceso(d.filas.length, "Armando el tablero de «" + d.titulo + "»").then(function () {
+      mostrar({ titulo: d.titulo, sub: d.sub, fuente: String(d.fuente || "").replace(/\.?\s*$/, ".") + " Etiquetas preparadas con IA y revisadas.", filas: d.filas, seg: d.seg || "Grupo", ejemplo: true });
+    });
+  }
+  $("pregunta").addEventListener("input", function () {
+    $("pregunta").dataset.auto = "";
+    if (actual) { $("tbPreg").textContent = $("pregunta").value.trim() || "Escribe arriba la pregunta de tu tablero"; }
+  });
+
+  $("archivo").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 800000) { AS.toast("El archivo pesa más de 800 KB: recórtalo a 400 filas."); return; }
+    var r = new FileReader(); r.onload = function () { $("pegado").value = String(r.result || ""); detectar(); }; r.readAsText(f);
+  });
+  $("pegado").addEventListener("input", detectar);
+  function detectar() {
+    var T = AS.leerTabla($("pegado").value);
+    $("detectado").textContent = T.filas.length ? "Detecté " + T.filas.length + " textos · " + T.columnas + ". La IA de la clase clasifica hasta 120; el resto se estima con el léxico." : "La IA de la clase clasifica hasta 120 textos (en lotes de 40); el resto se estima con el léxico del curso. Tus textos solo se usan para esta clasificación.";
+    return T;
+  }
+  function propios(usarIA) {
+    var T = detectar();
+    if (T.filas.length < 3) { AS.toast("Pega al menos 3 textos."); $("pegado").focus(); return; }
+    marcar("");
+    if ($("pregunta").dataset.auto === "1") { $("pregunta").value = ""; $("pregunta").dataset.auto = ""; }
+    if (!usarIA) {
+      animarProceso(T.filas.length, "Estimación rápida con léxico").then(function () {
+        mostrar({ titulo: "Tus textos", sub: T.columnas, fuente: "Estimación con léxico (sin IA): un primer vistazo, no la verdad.", filas: T.filas.map(function (f) { return Object.assign({}, f, AS.lexico(f.t)); }), seg: "Grupo" });
+      });
+      return;
+    }
+    var b = $("conIA"); b.disabled = true;
+    $("proc").hidden = false; $("procTit").textContent = "DeepSeek está leyendo tus textos…"; $("procN").textContent = T.filas.length + " textos"; etapas(1, 1);
+    var t0 = Date.now();
+    AS.conIA(T.filas, function (hechos, total) {
+      $("procTit").textContent = "DeepSeek: lote " + hechos + " de " + total + " · " + Math.round((Date.now() - t0) / 1000) + " s";
+      etapas(1 + Math.round(hechos / total * 3), 1 + Math.round(hechos / total * 3));
+    }).then(function (x) {
+      b.disabled = false; etapas(ETAPAS.length, -1);
+      if (x.fallo && !x.conIA) AS.toast(x.fallo + " Usé la estimación con léxico.");
+      mostrar({ titulo: "Tus textos", sub: T.columnas, fuente: x.conIA + " textos clasificados por DeepSeek" + (T.filas.length - x.conIA > 0 ? " y " + (T.filas.length - x.conIA) + " estimados con léxico" : "") + ". Valida una muestra a mano (kappa) antes de decidir.", filas: x.filas, seg: "Grupo" });
+      AS.evidencia("tablero con " + T.filas.length + " textos propios (IA)");
+    });
+  }
+  $("conIA").addEventListener("click", function () { propios(true); });
+  $("sinIA").addEventListener("click", function () { propios(false); });
+
+  // ---------- gráfico de control (gráfico p de Shewhart) ----------
+  function semanas(filas) {
+    var W = {};
+    filas.forEach(function (f) { if (!f.f) return; var k = semana(f.f); if (!k) return; W[k] = W[k] || { k: k, n: 0, neg: 0 }; W[k].n++; if (f.p === "neg") W[k].neg++; });
+    return Object.keys(W).sort().map(function (k) { return W[k]; });
+  }
+  function baseSugerida(nW) { return Math.max(3, Math.min(6, Math.round(nW / 3))); }
+  function control(filas, nBase) {
+    var W = semanas(filas);
+    if (W.length < 5) return { tipo: "grupos", W: W };
+    nBase = Math.max(2, Math.min(nBase || baseSugerida(W.length), W.length - 2));
+    var B = W.slice(0, nBase), bn = 0, bneg = 0;
+    B.forEach(function (w) { bn += w.n; bneg += w.neg; });
+    var pb = bn ? bneg / bn : 0;
+    W.forEach(function (w, i) {
+      w.p = w.n ? w.neg / w.n : 0;
+      w.lcs = Math.min(1, pb + 3 * Math.sqrt(pb * (1 - pb) / Math.max(1, w.n)));
+      w.base = i < nBase;
+      w.fuera = !w.base && w.p > w.lcs;
+    });
+    return { tipo: "semanas", W: W, nBase: nBase, pb: pb, bn: bn, bneg: bneg };
+  }
+  function porGrupo(filas) {
+    var G = {}, n = 0, neg = 0;
+    filas.forEach(function (f) { if (!f.s) return; G[f.s] = G[f.s] || { k: f.s, n: 0, neg: 0 }; G[f.s].n++; n++; if (f.p === "neg") { G[f.s].neg++; neg++; } });
+    var pb = n ? neg / n : 0;
+    var L = Object.keys(G).map(function (k) { var g = G[k]; g.p = g.neg / g.n; g.lcs = Math.min(1, pb + 3 * Math.sqrt(pb * (1 - pb) / g.n)); g.fuera = g.p > g.lcs; return g; })
+      .sort(function (a, b) { return b.p - a.p; }).slice(0, 10);
+    return { G: L, pb: pb, n: n };
+  }
+  function pintarControl(A) {
+    var C = A.ctl, box = $("control"); box.innerHTML = ""; $("ctlLey").innerHTML = "";
+    if (C.tipo === "semanas") {
+      $("ctlTit").textContent = "Gráfico de control · negativos por semana"; $("baseLbl").hidden = false;
+      var sel = $("baseN"); sel.innerHTML = "";
+      for (var b = 2; b <= Math.min(8, C.W.length - 2); b++) sel.appendChild(h("option", { value: b, text: b + (b === baseSugerida(C.W.length) ? " (sugerida)" : "") }));
+      sel.value = String(C.nBase);
+      var Wd = 520, Hd = 250, L = 40, R = 8, T = 10, B = 38, n = C.W.length;
+      var maxV = Math.max.apply(null, C.W.map(function (w) { return Math.max(w.p, w.lcs); }));
+      var yMax = Math.min(1, Math.max(.2, Math.ceil(maxV * 10 + .5) / 10));
+      var paso = (Wd - L - R) / n, X = function (i) { return L + paso * (i + .5); }, Y = function (v) { return T + (Hd - T - B) * (1 - v / yMax); };
+      var svg = S("svg", { class: "as-svg ctl-svg", viewBox: "0 0 " + Wd + " " + Hd, role: "img", "aria-label": "Gráfico de control: porcentaje de comentarios negativos por semana, con límite superior y semanas fuera del límite en rojo" });
+      svg.appendChild(S("rect", { class: "base", x: L, y: T, width: paso * C.nBase, height: Hd - T - B }));
+      for (var g = 0; g <= yMax + 1e-9; g += (yMax > .5 ? .2 : .1)) {
+        svg.appendChild(S("line", { class: "rej", x1: L, x2: Wd - R, y1: Y(g), y2: Y(g) }));
+        svg.appendChild(S("text", { x: L - 6, y: Y(g) + 3, "text-anchor": "end", text: Math.round(g * 100) + " %" }));
+      }
+      svg.appendChild(S("line", { class: "eje", x1: L, x2: Wd - R, y1: Y(0), y2: Y(0) }));
+      svg.appendChild(S("line", { class: "centro", x1: L, x2: Wd - R, y1: Y(C.pb), y2: Y(C.pb) }));
+      var d = "";
+      C.W.forEach(function (w, i) { d += (i ? " V" + Y(w.lcs).toFixed(1) + " H" : "M" + (X(i) - paso / 2).toFixed(1) + " " + Y(w.lcs).toFixed(1) + " H") + (X(i) + paso / 2).toFixed(1); });
+      svg.appendChild(S("path", { class: "lim", d: d }));
+      svg.appendChild(S("path", { class: "linea", d: C.W.map(function (w, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(w.p).toFixed(1); }).join(" ") }));
+      var cada = n > 16 ? 3 : n > 9 ? 2 : 1;
+      C.W.forEach(function (w, i) {
+        var c = S("circle", { class: "pt" + (w.fuera ? " fuera" : ""), cx: X(i).toFixed(1), cy: Y(w.p).toFixed(1), r: w.fuera ? 5.5 : 4.5 });
+        c.appendChild(S("title", { text: "Semana del " + fechaLarga(w.k) + ": " + w.neg + " de " + w.n + " negativos (" + pct(w.neg, w.n) + " %) · límite " + Math.round(w.lcs * 100) + " %" }));
+        svg.appendChild(c);
+        if (i % cada === 0) svg.appendChild(S("text", { x: X(i), y: Hd - B + 15, "text-anchor": "middle", text: fechaCorta(w.k) }));
+      });
+      svg.appendChild(S("text", { x: L, y: Hd - 6, text: "semana que empieza el lunes…" }));
+      box.appendChild(svg);
+      $("ctlLey").innerHTML = '<span><i style="border-color:var(--ok)"></i>base: ' + pct(C.bneg, C.bn) + ' % (' + C.bneg + ' de ' + C.bn + ')</span><span><i style="border-color:var(--bad);border-top-style:dashed"></i>límite superior (3 desviaciones)</span><span><i style="border:0;width:.7em;height:.7em;border-radius:50%;background:var(--bad);vertical-align:-.05em"></i>semana fuera del límite</span>';
+      $("ctlNota").textContent = "Base: las " + C.nBase + " primeras semanas (sombreadas). Elige semanas «normales», sin cambios grandes. Con menos de unas 10 respuestas por semana, el límite es solo aproximado. Pasa el cursor por un punto para ver su cuenta.";
+      return;
+    }
+    // sin fechas suficientes: el mismo gráfico p, pero entre grupos
+    $("baseLbl").hidden = true;
+    var P = porGrupo(A.filas);
+    if (P.G.length < 2) {
+      $("ctlTit").textContent = "Gráfico de control";
+      box.appendChild(aviso("", "lupa", "Tus datos no tienen fechas de al menos 5 semanas ni una columna de grupo, así que no hay con qué comparar. Agrega la <b>fecha</b> o el <b>grupo</b> (sede, canal, área) y vuelve a armar el tablero."));
+      $("ctlNota").textContent = "";
+      return;
+    }
+    $("ctlTit").textContent = "Negativos por " + String(A.seg || "grupo").toLowerCase() + " (control entre grupos)";
+    var Wg = 520, filaH = 26, Lg = 110, Rg = 70, Hg = P.G.length * filaH + 30;
+    var Xg = function (v) { return Lg + (Wg - Lg - Rg) * v; };
+    var sg = S("svg", { class: "as-svg ctl-svg", viewBox: "0 0 " + Wg + " " + Hg, role: "img", "aria-label": "Porcentaje de negativos por grupo, con el promedio y el límite superior de cada grupo" });
+    P.G.forEach(function (g, i) {
+      var y = 8 + i * filaH;
+      sg.appendChild(S("text", { class: "nom", x: Lg - 8, y: y + 14, "text-anchor": "end", text: g.k.length > 16 ? g.k.slice(0, 15) + "…" : g.k }));
+      sg.appendChild(S("rect", { class: "barra" + (g.fuera ? " fuera" : ""), x: Lg, y: y + 3, width: Math.max(1, Xg(g.p) - Lg), height: filaH - 10, rx: 3 }));
+      sg.appendChild(S("line", { class: "lim", x1: Xg(g.lcs), x2: Xg(g.lcs), y1: y, y2: y + filaH - 4 }));
+      sg.appendChild(S("text", { x: Wg - 4, y: y + 14, "text-anchor": "end", text: pct(g.neg, g.n) + " % · " + g.n }));
+    });
+    sg.appendChild(S("line", { class: "centro", x1: Xg(P.pb), x2: Xg(P.pb), y1: 2, y2: Hg - 24 }));
+    sg.appendChild(S("text", { x: Xg(P.pb), y: Hg - 8, "text-anchor": "middle", text: "promedio " + Math.round(P.pb * 100) + " %" }));
+    box.appendChild(sg);
+    $("ctlLey").innerHTML = '<span><i style="border-color:var(--ok)"></i>promedio de todos los grupos</span><span><i style="border-color:var(--bad);border-top-style:dashed"></i>límite de cada grupo (3 desviaciones)</span><span><i style="border:0;width:.9em;height:.6em;background:var(--bad);vertical-align:0"></i>grupo fuera del límite</span>';
+    $("ctlNota").textContent = "Tus datos no tienen fechas de al menos 5 semanas: en vez del tiempo, se comparan los grupos. La cifra de la derecha es el % de negativos y cuántos comentarios tiene el grupo.";
+    A.grupos = P;
+  }
+  $("baseN").addEventListener("change", function () {
+    if (!actual) return;
+    actual.ctl = control(actual.filas, +$("baseN").value);
+    pintarControl(actual); kpis(actual); alertas(actual);
+  });
+
+  // ---------- árbol: emoción → tema → grupo ----------
+  function ramas(filas) {
+    var E = {};
+    filas.forEach(function (f) {
+      if (!f.e || f.e === "ninguna") return;
+      var a = f.a || "general";
+      var e = E[f.e] = E[f.e] || { n: 0, T: {} };
+      var t = e.T[a] = e.T[a] || { n: 0, G: {}, F: [] };
+      e.n++; t.n++; if (f.s) t.G[f.s] = (t.G[f.s] || 0) + 1; t.F.push(f);
+    });
+    return E;
+  }
+  // La rama más pesada: el par emoción → tema con más comentarios negativos y, dentro de él, el grupo que más pesa.
+  function ramaPesada(filas) {
+    var c = {}, best = null;
+    filas.forEach(function (f) {
+      if (f.p !== "neg" || !f.e || f.e === "ninguna") return;
+      var k = f.e + "|" + (f.a || "general"), x = c[k] = c[k] || { n: 0, G: {} };
+      x.n++; if (f.s) x.G[f.s] = (x.G[f.s] || 0) + 1;
+      if (!best || x.n > c[best].n) best = k;
+    });
+    if (!best) return null;
+    var p = best.split("|"), x = c[best], g = Object.keys(x.G).sort(function (a, b) { return x.G[b] - x.G[a]; })[0] || "";
+    return { e: p[0], a: p[1], n: x.n, s: g, sn: g ? x.G[g] : 0 };
+  }
+  function pintarArbol(A) {
+    var E = ramas(A.filas), box = $("arbol"); box.innerHTML = "";
+    var orden = Object.keys(E).sort(function (a, b) { return E[b].n - E[a].n; });
+    var max = orden.length ? E[orden[0]].n : 1, abrir = A.rama ? A.rama.e : orden[0];
+    orden.forEach(function (eid) {
+      var e = E[eid], col = (EMO.filter(function (x) { return x.id === eid; })[0] || {}).c || "var(--accent)";
+      var det = h("details", { style: "--c:" + col }); if (eid === abrir) det.open = true;
+      det.appendChild(h("summary", {}, [h("span", { class: "nom", text: eid + (NEGEMO.indexOf(eid) >= 0 ? " · negativa" : "") }), h("span", { class: "bar" }, [h("i", { style: "width:" + Math.round(e.n / max * 100) + "%" })]), h("span", { class: "cnt", text: String(e.n) })]));
+      var temas = Object.keys(e.T).sort(function (a, b) { return e.T[b].n - e.T[a].n; }).slice(0, 5);
+      temas.forEach(function (tid, j) {
+        var t = e.T[tid];
+        var dt = h("details", {}); if (eid === abrir && (A.rama ? tid === A.rama.a : j === 0)) dt.open = true;
+        dt.appendChild(h("summary", {}, [h("span", { class: "nom", text: tid }), h("span", { class: "bar" }, [h("i", { style: "width:" + Math.round(t.n / e.n * 100) + "%" })]), h("span", { class: "cnt", text: String(t.n) })]));
+        var gs = Object.keys(t.G).sort(function (a, b) { return t.G[b] - t.G[a]; }).slice(0, 6);
+        if (gs.length) dt.appendChild(h("div", { class: "segs" }, gs.map(function (g) { return h("span", {}, [g + " ", h("b", { text: String(t.G[g]) })]); })));
+        var fr = h("div", { class: "frases" });
+        t.F.slice(0, 2).forEach(function (f) { fr.appendChild(h("div", { class: "frase", style: "--p:" + AS.COLPOL[f.p] }, [f.t.length > 180 ? f.t.slice(0, 177) + "…" : f.t, f.s ? h("small", { text: f.s }) : null])); });
+        dt.appendChild(fr);
+        det.appendChild(dt);
+      });
+      box.appendChild(det);
+    });
+    if (!orden.length) box.appendChild(h("p", { class: "es-nota-al-pie", text: "No hay emociones que mostrar: todos los textos salieron neutros." }));
+  }
+
+  // ---------- indicadores con su comparación ----------
+  function kpi(cls, et, val, sub) { return h("div", { class: "as-kpi " + (cls || "") }, [h("small", { text: et }), h("b", { text: val }), h("span", { text: sub })]); }
+  function kpis(A) {
+    var R = A.R, K = $("kpis"), n = R.total, C = A.ctl; K.innerHTML = "";
+    var fechas = A.filas.map(function (f) { return f.f; }).filter(Boolean).sort();
+    K.appendChild(kpi("", "Comentarios", String(n), fechas.length ? fechaLarga(fechas[0]) + " – " + fechaLarga(fechas[fechas.length - 1]) : "sin fechas"));
+    var ult = C.tipo === "semanas" ? C.W[C.W.length - 1] : null;
+    K.appendChild(kpi("neg", "Negativos", pct(R.pol.neg, n) + " %", ult ? "base: " + pct(C.bneg, C.bn) + " % · última semana: " + pct(ult.neg, ult.n) + " %" : "positivos: " + pct(R.pol.pos, n) + " % · neutros: " + pct(R.pol.neu, n) + " %"));
+    K.appendChild(R.nps != null ? kpi(R.nps >= 0 ? "pos" : "neg", "NPS", (R.nps > 0 ? "+" : R.nps < 0 ? "−" : "") + Math.abs(R.nps), R.pro + " promotores · " + R.det + " detractores") : kpi("neu", "NPS", "—", "sin columna de nota 0–10"));
+    var domN = R.dominante !== "ninguna" ? R.emo[R.dominante] : 0;
+    K.appendChild(kpi("", "Emoción dominante", R.dominante, domN ? domN + " de " + n + " (" + pct(domN, n) + " %)" : "todo neutro"));
+  }
+
+  // ---------- alertas y hallazgo ----------
+  function alertas(A) {
+    var box = $("alertas"), C = A.ctl, R = A.R; box.innerHTML = ""; A.textosAlerta = [];
+    if (C.tipo === "semanas") {
+      var fuera = C.W.filter(function (w) { return w.fuera; }), ult = C.W[C.W.length - 1];
+      if (fuera.length) {
+        var p1 = fuera[0];
+        var t1 = "Primera semana fuera del límite: la del " + fechaLarga(p1.k) + ", con " + p1.neg + " de " + p1.n + " negativos (" + pct(p1.neg, p1.n) + " %) sobre un límite de " + Math.round(p1.lcs * 100) + " %. En total, están fuera " + fuera.length + " de las " + (C.W.length - C.nBase) + " semanas posteriores a la base.";
+        box.appendChild(aviso("roja", "alerta", esc(t1))); A.textosAlerta.push(t1);
+      } else {
+        var t0 = "Ninguna semana sale del límite: la variación cabe en lo normal de tu base. No hay alerta en el tiempo.";
+        box.appendChild(aviso("verde", "ok", esc(t0))); A.textosAlerta.push(t0);
+      }
+      var tu = "Última semana (" + fechaLarga(ult.k) + "): " + ult.neg + " de " + ult.n + " negativos, " + (ult.fuera ? "fuera" : "dentro") + " del límite.";
+      box.appendChild(aviso(ult.fuera ? "roja" : "", ult.fuera ? "alerta" : "ok", esc(tu))); A.textosAlerta.push(tu);
+    } else if (A.grupos) {
+      A.grupos.G.filter(function (g) { return g.fuera; }).slice(0, 2).forEach(function (g) {
+        var tg = g.k + ": " + g.neg + " de " + g.n + " negativos (" + pct(g.neg, g.n) + " %), por encima de su límite de " + Math.round(g.lcs * 100) + " %.";
+        box.appendChild(aviso("roja", "alerta", esc(tg))); A.textosAlerta.push(tg);
+      });
+    }
+    (R.alertas || []).slice(0, 2).forEach(function (a) { box.appendChild(aviso("roja", "alerta", esc(a.texto))); A.textosAlerta.push(a.texto); });
+    var r = A.rama;
+    if (r) {
+      var negs = R.pol.neg || 1;
+      A.hallazgo = r.n + " de los " + negs + " comentarios negativos (" + pct(r.n, negs) + " %) son de " + r.e + " por «" + r.a + "»" + (r.s && r.sn >= 2 ? (r.sn === r.n ? "; todos vienen de " : "; " + r.sn + " de ellos vienen de ") + r.s : "") + ".";
+      box.appendChild(aviso("hall", "lupa", "<b>Hallazgo sugerido (la rama más pesada del árbol):</b> " + esc(A.hallazgo) + " Ábrela en el árbol y lee sus frases antes de decidir."));
+    } else {
+      A.hallazgo = "No hay comentarios negativos con una emoción clara.";
+      box.appendChild(aviso("verde", "ok", esc(A.hallazgo)));
+    }
+  }
+
+  // ---------- pintar todo ----------
+  function mostrar(A) {
+    actual = A;
+    A.R = AS.analizar(A.filas);
+    A.rama = ramaPesada(A.filas);
+    A.ctl = control(A.filas);
+    A.grupos = null;
+    $("tablero").hidden = false;
+    $("tbFuente").textContent = A.titulo + " · " + A.sub;
+    $("tbPreg").textContent = $("pregunta").value.trim() || "Escribe arriba la pregunta de tu tablero";
+    pintarControl(A); kpis(A); pintarArbol(A); alertas(A);
+    $("fuente").textContent = A.fuente + " Motor: el del curso (polaridad, Plutchik, tema) y el gráfico p de Shewhart.";
+    $("estado").textContent = ""; $("estado").className = "estado";
+    setTimeout(function () { $("tablero").scrollIntoView({ behavior: AS.quieto() ? "auto" : "smooth", block: "start" }); }, 120);
+  }
+
+  $("exportar").addEventListener("click", function () { if (actual) AS.descargar("tablero-etiquetado.csv", AS.aCSV(actual.filas)); });
+  $("guardar").addEventListener("click", function () {
+    if (!actual) return;
+    var A = actual, R = A.R, C = A.ctl, preg = $("pregunta").value.trim();
+    if (preg.length < 8) { $("estado").className = "estado mal"; $("estado").textContent = "Escribe la pregunta de tu tablero (arriba) antes de llevarlo a tu proyecto."; $("pregunta").focus(); return; }
+    var st = AS.cargar();
+    st.tablero = {
+      titulo: A.titulo, sub: A.sub, ejemplo: !!A.ejemplo, pregunta: preg, total: R.total,
+      pos: R.pol.pos, neu: R.pol.neu, neg: R.pol.neg, nps: R.nps == null ? null : R.nps, pro: R.pro, det: R.det,
+      dominante: R.dominante, domN: R.dominante !== "ninguna" ? R.emo[R.dominante] : 0,
+      base: C.tipo === "semanas" ? { semanas: C.nBase, pct: pct(C.bneg, C.bn), n: C.bn } : null,
+      ultima: C.tipo === "semanas" ? { semana: C.W[C.W.length - 1].k, pct: pct(C.W[C.W.length - 1].neg, C.W[C.W.length - 1].n), fuera: C.W[C.W.length - 1].fuera } : null,
+      semanasFuera: C.tipo === "semanas" ? C.W.filter(function (w) { return w.fuera; }).length : null,
+      alertas: (A.textosAlerta || []).slice(0, 4), hallazgo: A.hallazgo, rama: A.rama, fuente: A.fuente
+    };
+    AS.guardar(st);
+    $("estado").className = "estado bien"; $("estado").textContent = "Listo: tu tablero quedó guardado. Sigue en «Tu proyecto final».";
+    AS.evidencia("tablero: " + A.titulo + " · " + R.total + " textos · " + (A.rama ? A.rama.e + " → " + A.rama.a : "sin rama"));
+  });
+
+  // Si vuelve a la escena, la pregunta guardada sigue ahí.
+  var prev = AS.cargar().tablero;
+  if (prev && prev.pregunta) $("pregunta").value = prev.pregunta;
+})();
+</script>
+</body>
+</html>

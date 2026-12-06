@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Foto en capas">
+<title>Convierte tu foto en capas que puedes mover</title>
+<!-- Lámina VT2. Maqueta del editor de Canvix con una foto seleccionada. El HTML trae el estado FINAL
+     (fondo quitado, cuchara separada como capa, texto convertido); preparar() lo devuelve al inicio. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  /* Maqueta del editor de Canvix (jmd-learn.online/canvix). Colores fijos: es una captura, no cambia con el tema. */
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; background: #0F1015; color: #E8E8EE; }
+  .cx-top { flex: none; display: flex; align-items: center; gap: 1.5cqw; padding: .9cqw 1.6cqw; background: linear-gradient(90deg, #1C9CC4, #5B3FD6 45%, #7A35D8); color: #fff; font-weight: 650; font-size: .82em; white-space: nowrap; }
+  .cx-top .sp { flex: 1; }
+  .cx-top .pill { background: #fff; color: #1D1B29; border-radius: .9cqw; padding: .45cqw 1.1cqw; }
+  .cx-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 7.4cqw 30cqw minmax(0, 1fr); }
+  .cx-rail { background: #1D1F26; display: flex; flex-direction: column; align-items: center; gap: .35cqw; padding-top: .8cqw; font-size: .68em; color: rgba(255,255,255,.62); }
+  .cx-rail > span:not(.vt-marca) { width: 6.4cqw; padding: .75cqw 0; text-align: center; border-radius: 1cqw; }
+  .cx-rail > .on { background: #2A2C35; color: #fff; }
+  .cx-panel { background: #16181D; border-right: 1px solid rgba(255,255,255,.06); padding: 1.1cqw 1.3cqw; overflow: hidden; font-size: .8em; display: flex; flex-direction: column; gap: .75cqw; min-width: 0; }
+  .cx-h { font-weight: 700; color: #fff; font-size: 1.1em; }
+  .cx-sub { color: rgba(255,255,255,.5); }
+  .cx-sec { display: flex; justify-content: space-between; gap: 1cqw; font-weight: 700; font-size: .85em; letter-spacing: .04em; color: rgba(255,255,255,.55); white-space: nowrap; }
+  .cx-sec i { font-style: normal; font-weight: 500; letter-spacing: 0; }
+  .cx-chips { display: flex; gap: .5cqw; flex-wrap: wrap; }
+  .cx-chips > span:not(.vt-marca) { padding: .25cqw .9cqw; border-radius: 99px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.65); font-size: .9em; }
+  .cx-chips > .on { background: #7630D7; color: #fff; }
+  .cx-sfx { display: grid; grid-template-columns: 1fr 1fr; gap: .55cqw; }
+  .cx-sfx > span:not(.vt-marca), .cx-res { border: 1px solid rgba(255,255,255,.1); border-radius: .9cqw; padding: .5cqw .8cqw; background: rgba(255,255,255,.03); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cx-sfx small, .cx-res small { display: block; color: rgba(255,255,255,.45); font-size: .85em; overflow: hidden; text-overflow: ellipsis; }
+  .cx-campo { border: 1px solid rgba(255,255,255,.14); border-radius: .9cqw; padding: .55cqw .9cqw; color: #fff; min-height: 1.3em; }
+  .cx-btn { display: block; text-align: center; border-radius: .9cqw; padding: .6cqw; background: #7630D7; color: #fff; font-weight: 650; }
+  .cx-lienzo { position: relative; display: grid; place-items: center; min-width: 0; }
+
+  .cx-subido { border-radius: .9cqw; overflow: hidden; border: 2px solid #7630D7; }
+  .cx-subido svg { display: block; width: 100%; height: auto; }
+  .cx-lienzo { align-content: start; justify-items: center; padding-top: 1cqw; gap: 1cqw; }
+  .cx-barra { display: flex; gap: .4cqw; padding: .45cqw; border-radius: 1cqw; background: #1D1F26; font-size: .74em; white-space: nowrap; }
+  .cx-barra > span:not(.vt-marca) { padding: .35cqw .75cqw; border-radius: .7cqw; color: rgba(255,255,255,.75); }
+  .cx-barra > .ia { color: #fff; background: rgba(118,48,215,.35); }
+  .cx-foto { position: relative; width: 58%; aspect-ratio: 4 / 3; }
+  .cx-foto > svg, .cx-foto > .capa { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cx-cuchara { position: absolute; left: 71%; top: 40%; width: 24%; }
+  .cx-cuchara svg { display: block; width: 100%; height: auto; }
+  .cx-sel { position: absolute; inset: -6%; border: .25cqw solid #02C0CC; border-radius: .4cqw; }
+  .cx-texto { position: absolute; left: 2%; top: 4%; padding: .2cqw .6cqw; border: .2cqw dashed #02C0CC; color: #3A2410; background: rgba(255,255,255,.85); font: 800 1.5cqw/1.2 system-ui, sans-serif; white-space: nowrap; }
+  .cx-pop { position: absolute; right: 1.4cqw; bottom: 1.4cqw; width: 34%; background: #16181D; border: 1px solid rgba(255,255,255,.12); border-radius: 1cqw; padding: .9cqw; font-size: .78em; display: grid; gap: .6cqw; z-index: 2; box-shadow: 0 1cqw 2cqw rgba(0,0,0,.5); }
+  .cx-pop .leido { border: 1px solid rgba(255,255,255,.12); border-radius: .7cqw; padding: .5cqw .7cqw; font-family: ui-monospace, Menlo, monospace; }
+  .vt-ancla { position: relative; overflow: visible !important; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+  #rSub > .vt-marca { left: 92%; top: 10%; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 2 de 4">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Plantilla y sonido</span></li>
+      <li class="ahora" aria-current="step"><span>Foto en capas</span></li>
+      <li><span>Textos y voz</span></li>
+      <li><span>Comparte</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>2</b> / 4</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Convierte tu foto en capas que puedes mover</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> quitar el fondo, separar un objeto con un clic y pasar el texto de una etiqueta a texto editable.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta del editor de Canvix con el panel Subidos abierto y una foto de un frasco de miel con una etiqueta que dice MIEL · S/ 25 y una cuchara de madera. La foto está seleccionada y arriba se ve su barra: Recortar, Ajustes, Quitar fondo, Mejorar, Borrador, Texto, Captura y Expandir. El fondo ya se quitó (se ve el damero de transparencia), la cuchara está separada en su propia capa y el texto de la etiqueta ya es una capa de texto editable. Un recuadro muestra el texto leído y el botón Convertir en capas de texto.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">jmd-learn.online<b>/canvix/design/…</b></span></div>
+        <div class="vt-pantalla">
+          <div class="cx-top"><span>Archivo</span><span>Tamaño</span><span>Edición</span><span>Miel de la sierra</span><span class="sp"></span><span>Vista previa</span><span class="pill">Compartir</span></div>
+          <div class="cx-main">
+            <div class="cx-rail"><span>Plantillas</span><span>Elementos</span><span>Texto</span><span class="on vt-ancla" id="rSub">Subidos<span class="vt-marca" id="m1">1</span></span><span>Fotos</span><span>Audio</span><span>Mockups</span><span>Apps</span></div>
+            <div class="cx-panel">
+              <div><div class="cx-h">Subidos</div><div class="cx-sub">Tus imágenes, audio y video</div></div>
+              <div class="cx-btn">Subir archivos</div>
+              <div class="cx-subido" id="mini"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#C9B89A"/><rect y="84" width="160" height="36" fill="#8C6A44"/><rect x="56" y="34" width="44" height="58" rx="8" fill="#E2A52B"/><rect x="58" y="26" width="40" height="10" rx="3" fill="#6B4A2B"/><rect x="62" y="52" width="32" height="18" rx="2" fill="#FFF7E6"/><path d="M106 88 L134 52" stroke="#9A6B3C" stroke-width="5" stroke-linecap="round"/><circle cx="136" cy="49" r="7" fill="#9A6B3C"/></svg></div>
+              <div class="cx-sub">miel.jpg · 1,8 MB</div>
+            </div>
+            <div class="cx-lienzo">
+              <div class="cx-barra"><span>Recortar</span><span>Ajustes</span><span class="ia vt-ancla" id="tFondo">Quitar fondo<span class="vt-marca" id="m2">2</span></span><span class="ia">Mejorar</span><span class="ia">Borrador</span><span class="ia vt-ancla" id="tTexto">Texto<span class="vt-marca" id="m4">4</span></span><span class="ia vt-ancla" id="tCaptura">Captura<span class="vt-marca" id="m3">3</span></span><span class="ia">Expandir</span></div>
+              <div class="cx-foto" id="foto">
+                <svg viewBox="0 0 400 300" aria-hidden="true">
+                  <defs><pattern id="damero" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#e4e4e4"/><rect x="10" y="10" width="10" height="10" fill="#e4e4e4"/></pattern></defs>
+                  <rect width="400" height="300" fill="url(#damero)"/>
+                  <g id="pared" class="solo-anim"><rect width="400" height="300" fill="#C9B89A"/><rect y="210" width="400" height="90" fill="#8C6A44"/></g>
+                  <rect x="140" y="84" width="110" height="146" rx="20" fill="#E2A52B"/>
+                  <rect x="146" y="64" width="98" height="26" rx="6" fill="#6B4A2B"/>
+                  <rect x="156" y="128" width="78" height="46" rx="4" fill="#FFF7E6"/>
+                  <text x="195" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" fill="#3A2410">MIEL</text>
+                  <text x="195" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#3A2410">S/ 25</text>
+                  <g id="cucharaOrig" class="solo-anim"><path d="M262 222 L330 132" stroke="#9A6B3C" stroke-width="12" stroke-linecap="round"/><circle cx="336" cy="124" r="16" fill="#9A6B3C"/></g>
+                </svg>
+                <div class="cx-cuchara" id="cuchara"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M12 112 L78 26" stroke="#9A6B3C" stroke-width="12" stroke-linecap="round"/><circle cx="84" cy="18" r="16" fill="#9A6B3C"/></svg><span class="cx-sel" id="selC"></span></div>
+                <span class="cx-texto" id="capaTexto">MIEL · S/ 25</span>
+              </div>
+              <div class="cx-pop" id="pop"><b>Texto de la imagen</b><span class="leido">MIEL<br>S/ 25</span><span class="cx-btn vt-ancla" id="bConv">Convertir en capas de texto</span></div>
+            </div>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta con los nombres reales de los botones de la barra de imagen de Canvix (revisado en su código el 6-12-2026). La foto, la marca «Miel de la sierra» y el precio son de ejemplo; la barra real muestra iconos con estos nombres.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Sube tu foto</b><p>Abre «Subidos», toca «Subir archivos» o arrastra tu foto (hasta 10 MB) y llévala a la página. Tócala para seleccionarla: arriba aparece su barra.</p></li>
+          <li><b>Quita el fondo</b><p>Toca «Quitar fondo». La primera vez descarga el modelo y luego lo hace en tu equipo en segundos. Si no te gusta, Ctrl+Z lo deshace.</p></li>
+          <li><b>Separa un objeto con un clic</b><p>Toca «Captura» y haz clic sobre el objeto. Usa «Añadir» o «Quitar» para afinar y luego «Separar como capa»: el objeto queda en su propia capa.</p><p class="aparte">Puedes marcar «Rellenar el hueco en la foto» para que el borrador mágico complete lo que quedó detrás.</p></li>
+          <li><b>Convierte el texto en capas</b><p>Si la foto tiene un cartel o etiqueta, toca «Texto». Revisa el texto leído y toca «Convertir en capas de texto» para editarlo como cualquier texto.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Haz los cuatro pasos con tu propia foto dentro del diseño de la práctica 1. Mueve la capa que separaste para comprobar que es independiente.</p>
+        <div class="vt-copiable"><code>https://jmd-learn.online/canvix/</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Canvix en jmd-learn.online/canvix. Modelos en el navegador: u2netp (Quitar fondo), MobileSAM (Captura) y PP-OCRv5 mobile (Texto).</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>15 min. Hazlo primero tú con una foto propia y luego deja 8 minutos para que cada uno lo haga con la suya.</li>
+      <li>Cada función descarga su modelo la primera vez (Quitar fondo: unos 9 MB con el motor la primera vez; Captura: unos 22 MB entre codificador y decodificador). Con internet lento, que empiecen por Quitar fondo.</li>
+      <li>En laptops sin WebGPU la Captura tarda más al abrir el diálogo (prepara la imagen en segundo plano); cada clic después es rápido. Pide paciencia, no que recarguen.</li>
+      <li>Si el primer clic toma solo una parte del objeto, «Añadir» y otro clic; si toma de más, «Quitar». «Otra selección» propone otro recorte del mismo clic.</li>
+      <li>Pide en el chat una captura con la capa separada movida a otro lugar. Criterio para «Lo logré»: fondo quitado o una capa separada, y un texto convertido si su foto tenía texto.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { // 1. sube la foto
+      VT2.clic(tl, "#rSub");
+      VT2.clic(tl, "#mini");
+      VT2.aparecer(tl, ["#foto", "#m1"], "<.1");
+    },
+    function (tl) { // 2. quitar fondo
+      VT2.clic(tl, "#tFondo");
+      tl.to("#pared", { autoAlpha: 0, duration: .6 });
+      VT2.aparecer(tl, "#m2", "<.2");
+    },
+    function (tl) { // 3. captura mágica: la cuchara pasa a su propia capa
+      VT2.clic(tl, "#tCaptura");
+      VT2.clic(tl, "#foto", { ancla: [84, 42] });
+      tl.to("#cucharaOrig", { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#cuchara", { autoAlpha: 0, xPercent: -28, yPercent: -10 }, { autoAlpha: 1, xPercent: 0, yPercent: 0, duration: .55, ease: "power2.out" }, "<");
+      tl.fromTo("#selC", { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 });
+      VT2.aparecer(tl, "#m3", "<");
+    },
+    function (tl) { // 4. texto de la imagen → capas de texto
+      VT2.clic(tl, "#tTexto");
+      VT2.aparecer(tl, "#pop", "<.2");
+      VT2.clic(tl, "#bConv");
+      VT2.aparecer(tl, ["#capaTexto", "#m4"], "<.1");
+      VT2.soltarCursor(tl, "+=.3");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(".vt-cursor", { autoAlpha: 0, left: "60%", top: "90%" });
+      gsap.set("#pared, #cucharaOrig", { autoAlpha: 1 });
+    },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

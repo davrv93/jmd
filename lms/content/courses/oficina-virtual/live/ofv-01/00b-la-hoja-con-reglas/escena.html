@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 2 · Una hoja con reglas no deja pasar el error</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  #punto { fill: var(--acento); }
+  .teo-fuente a { color: inherit; }
+  .nt .t.mono { hyphens: none; overflow-wrap: anywhere; }
+  .ficha .letra { white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 3 · Broman y Woo (2018) · Ziemann, Eren y El-Osta (2016)</p>
+    <h1>Una hoja con reglas <em>no deja pasar</em> el error</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Flujo de izquierda a derecha: la entrada (formulario o tecleo) pasa por una regla (lista cerrada, fecha válida, texto) y llega a una hoja rectangular con una fila por solicitud y un dato por celda. Lo que no cumple la regla se rechaza abajo. Arriba, el caso de Ziemann y colegas: nombres de genes convertidos en fechas en uno de cada cinco artículos con listas en Excel. A la derecha, la columna Estado de la oficina con tres valores.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a0" class="trazo" d="M196 262 L292 262"/>
+        <path id="a1" class="trazo" d="M500 262 L590 262"/>
+        <path id="a2" class="trazo guion" d="M396 318 L396 392"/>
+      </svg>
+      <div class="nt cmd" id="n0" data-r="-1" style="left:2%; top:42%; width:22%"><span class="k">Entrada</span><span class="t">Formulario o tecleo</span></div>
+      <div class="nt pol" id="n1" data-r="1" style="left:37%; top:40%; width:25%"><span class="k">Regla</span><span class="t">Lista cerrada<br>fecha válida · texto</span></div>
+      <div class="nt info" id="n2" data-r="-.8" style="left:74%; top:38%; width:24%"><span class="k">Hoja rectangular</span><span class="t">1 fila = 1 solicitud<br>1 celda = 1 dato</span></div>
+      <div class="nt hot" id="n3" data-r="1.5" style="left:35%; top:77%; width:29%"><span class="k">Rechazado</span><span class="t">«Listo» no está en la lista</span></div>
+      <div class="nt ev" id="n4" data-r="-1.2" style="left:2%; top:4%; width:46%"><span class="k">Caso · Genome Biology, 2016</span><span class="t">SEPT2 → 2-sep<br>704 de 3597 artículos (19,6 %)</span><span class="sello solo-anim" id="sello" style="top:auto; bottom:-.7em">CONVERTIDO</span></div>
+      <div class="nt act" id="n5" data-r="1" style="left:56%; top:5%; width:40%"><span class="k">Tu columna Estado</span><span class="t">Pendiente · En proceso · Atendida</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Primero, un rectángulo</b><p>Broman y Woo piden una tabla simple: una fila por registro, una columna por dato y una sola cosa en cada celda. Sin celdas combinadas ni notas sueltas: así la hoja se puede filtrar, contar y compartir.</p></li>
+        <li><b>La regla va en la entrada</b><p>Recomiendan usar la validación de datos para evitar errores al ingresar. Es más barato impedir un valor malo que buscarlo después entre cientos de filas.</p></li>
+        <li><b>Lo que no cumple, no entra</b><p>Una lista cerrada rechaza «Listo» si solo existen Pendiente, En proceso y Atendida. Y el estado va escrito en su columna: los autores advierten que pintar celdas de colores no sirve como dato.</p></li>
+        <li><b>Cuando la hoja decide por ti</b><p>Ziemann y colegas revisaron archivos de 18 revistas (2005–2015): Excel, con su configuración por defecto, convirtió nombres de genes como SEPT2 en fechas. Encontraron errores en 704 de 3597 artículos, el 19,6 %.</p><p class="aparte">En su prueba, Google Sheets no convirtió esos nombres. La defensa vale en cualquier programa: columnas de texto, reglas y una revisión.</p></li>
+        <li><b>En tu hoja</b><p>La oficina de Imprenta Kusi tendrá una columna Estado con tres valores y rechazo de lo demás. En la demostración la creamos y la contamos en un tablero.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Broman, K. W. y Woo, K. H. (2018). Data Organization in Spreadsheets. <i>The American Statistician</i> 72(1), 2–10. · Ziemann, M., Eren, Y. y El-Osta, A. (2016). Gene name errors are widespread in the scientific literature. <i>Genome Biology</i> 17, 177. doi:10.1186/s13059-016-1044-7</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var puntas = {};
+  function flecha(tl, id, pos) { TEO.trazar(tl, "#" + id, { duration: .55 }, pos); tl.fromTo(puntas[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, "-=.1"); }
+  TEO.escena([
+    function (tl) { TEO.pegar(tl, "#n2"); },
+    function (tl) { TEO.pegar(tl, "#n0"); flecha(tl, "a0"); TEO.pegar(tl, "#n1"); flecha(tl, "a1"); },
+    function (tl) { flecha(tl, "a2"); TEO.pegar(tl, "#n3"); },
+    function (tl) {
+      TEO.pegar(tl, "#n4");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.3");
+    },
+    function (tl) { TEO.pegar(tl, "#n5"); }
+  ], {
+    preparar: function () {
+      ["a0", "a1", "a2"].forEach(function (id) { puntas[id] = TEO.punta(TEO.$("#" + id)); });
+      gsap.set("#sello", { autoAlpha: 0 });
+    },
+    textoFin: "Siguiente teoría"
+  });
+})();
+</script>
+</body>
+</html>

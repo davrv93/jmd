@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Comparte">
+<title>Comparte tu diseño con un enlace y descárgalo</title>
+<!-- Lámina VT2. Maqueta del editor de Canvix con las ventanas Compartir y Descargar y el panel Mockups.
+     El HTML trae el estado FINAL; preparar() y los fromTo lo devuelven al inicio. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  /* Maqueta del editor de Canvix (jmd-learn.online/canvix). Colores fijos: es una captura, no cambia con el tema. */
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; background: #0F1015; color: #E8E8EE; }
+  .cx-top { flex: none; display: flex; align-items: center; gap: 1.5cqw; padding: .9cqw 1.6cqw; background: linear-gradient(90deg, #1C9CC4, #5B3FD6 45%, #7A35D8); color: #fff; font-weight: 650; font-size: .82em; white-space: nowrap; }
+  .cx-top .sp { flex: 1; }
+  .cx-top .pill { background: #fff; color: #1D1B29; border-radius: .9cqw; padding: .45cqw 1.1cqw; }
+  .cx-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 7.4cqw 30cqw minmax(0, 1fr); }
+  .cx-rail { background: #1D1F26; display: flex; flex-direction: column; align-items: center; gap: .35cqw; padding-top: .8cqw; font-size: .68em; color: rgba(255,255,255,.62); }
+  .cx-rail > span:not(.vt-marca) { width: 6.4cqw; padding: .75cqw 0; text-align: center; border-radius: 1cqw; }
+  .cx-rail > .on { background: #2A2C35; color: #fff; }
+  .cx-panel { background: #16181D; border-right: 1px solid rgba(255,255,255,.06); padding: 1.1cqw 1.3cqw; overflow: hidden; font-size: .8em; display: flex; flex-direction: column; gap: .75cqw; min-width: 0; }
+  .cx-h { font-weight: 700; color: #fff; font-size: 1.1em; }
+  .cx-sub { color: rgba(255,255,255,.5); }
+  .cx-sec { display: flex; justify-content: space-between; gap: 1cqw; font-weight: 700; font-size: .85em; letter-spacing: .04em; color: rgba(255,255,255,.55); white-space: nowrap; }
+  .cx-sec i { font-style: normal; font-weight: 500; letter-spacing: 0; }
+  .cx-chips { display: flex; gap: .5cqw; flex-wrap: wrap; }
+  .cx-chips > span:not(.vt-marca) { padding: .25cqw .9cqw; border-radius: 99px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.65); font-size: .9em; }
+  .cx-chips > .on { background: #7630D7; color: #fff; }
+  .cx-sfx { display: grid; grid-template-columns: 1fr 1fr; gap: .55cqw; }
+  .cx-sfx > span:not(.vt-marca), .cx-res { border: 1px solid rgba(255,255,255,.1); border-radius: .9cqw; padding: .5cqw .8cqw; background: rgba(255,255,255,.03); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cx-sfx small, .cx-res small { display: block; color: rgba(255,255,255,.45); font-size: .85em; overflow: hidden; text-overflow: ellipsis; }
+  .cx-campo { border: 1px solid rgba(255,255,255,.14); border-radius: .9cqw; padding: .55cqw .9cqw; color: #fff; min-height: 1.3em; }
+  .cx-btn { display: block; text-align: center; border-radius: .9cqw; padding: .6cqw; background: #7630D7; color: #fff; font-weight: 650; }
+  .cx-lienzo { position: relative; display: grid; place-items: center; min-width: 0; }
+
+  .cx-lienzo { grid-template-columns: 1fr 1fr; align-items: start; gap: 1.4cqw; padding: 1.4cqw; place-items: start stretch; }
+  .cx-vent { background: #16181D; border: 1px solid rgba(255,255,255,.12); border-radius: 1.6cqw; padding: 1.3cqw; font-size: .78em; display: grid; gap: .8cqw; min-width: 0; box-shadow: 0 1cqw 2.4cqw rgba(0,0,0,.45); }
+  .cx-vent h3 { margin: 0; font-size: 1.15em; color: #fff; }
+  .cx-vent p { margin: 0; color: rgba(255,255,255,.6); }
+  .cx-enlace { display: flex; align-items: center; gap: .6cqw; border: 1px solid rgba(255,255,255,.12); border-radius: .9cqw; padding: .4cqw .4cqw .4cqw .8cqw; min-width: 0; }
+  .cx-enlace code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.8); font-size: .9em; }
+  .cx-enlace .cx-btn { padding: .4cqw .9cqw; white-space: nowrap; }
+  .cx-reglas { border: 1px solid rgba(255,255,255,.1); border-radius: .9cqw; padding: .7cqw .9cqw; display: grid; gap: .4cqw; color: rgba(255,255,255,.6); }
+  .cx-reglas b { color: rgba(255,255,255,.85); }
+  .cx-fmt { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5cqw; }
+  .cx-fmt > span:not(.vt-marca) { border: 1px solid rgba(255,255,255,.12); border-radius: .8cqw; padding: .45cqw .6cqw; text-align: center; white-space: nowrap; }
+  .cx-fmt > .on { border-color: #7630D7; background: rgba(118,48,215,.3); color: #fff; }
+  .cx-mock { display: grid; grid-template-columns: 1fr 1fr; gap: .6cqw; }
+  .cx-mock > span:not(.vt-marca) { border: 1px solid rgba(255,255,255,.14); border-radius: .9cqw; padding: 2.2cqw .6cqw .5cqw; text-align: left; background: linear-gradient(#2A2C35, #22242C); white-space: nowrap; }
+  .cx-mock > .on { border: 2px solid #7630D7; }
+  .vt-ancla { position: relative; overflow: visible !important; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 4 de 4">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Plantilla y sonido</span></li>
+      <li class="ya"><span>Foto en capas</span></li>
+      <li class="ya"><span>Textos y voz</span></li>
+      <li class="ahora" aria-current="step"><span>Comparte</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>4</b> / 4</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Comparte tu diseño con un enlace y descárgalo</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> copiar el enlace de tu diseño, descargarlo en PNG, PDF o video y probarlo en un mockup.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta del editor de Canvix. A la izquierda, el panel Mockups con Polera, Taza, Celular y Caja, y el botón Descargar PNG. En el centro, la ventana Compartir con el enlace del diseño, el botón Copiar enlace y quién puede abrirlo: diseños sin dueño, que cualquiera con el enlace puede editar, y diseños con dueño, que los demás solo pueden ver. A la derecha, la ventana Descargar con los tipos de archivo PNG, JPG, WebP, PDF, PDF imprenta, PPTX, SVG, Video y GIF.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">jmd-learn.online<b>/canvix/design/…</b></span></div>
+        <div class="vt-pantalla">
+          <div class="cx-top"><span>Archivo</span><span>Tamaño</span><span>Edición</span><span>Miel de la sierra</span><span class="sp"></span><span>Vista previa</span><span>Presentar</span><span class="pill vt-ancla" id="bComp">Compartir</span><span class="vt-ancla" id="bDesc">Descargar</span></div>
+          <div class="cx-main">
+            <div class="cx-rail"><span>Plantillas</span><span>Texto</span><span>Subidos</span><span>Audio</span><span class="on vt-ancla" id="rMock">Mockups</span><span>Proyectos</span><span>Apps</span></div>
+            <div class="cx-panel" id="pMock">
+              <div><div class="cx-h">Mockups</div><div class="cx-sub">Tu diseño sobre productos, listo para mostrar.</div></div>
+              <div class="cx-mock"><span>Polera</span><span class="on vt-ancla" id="mTaza">Taza</span><span>Celular</span><span>Caja</span></div>
+              <div class="cx-btn vt-ancla" id="bMockPng">Descargar PNG<span class="vt-marca" id="m4">4</span></div>
+            </div>
+            <div class="cx-lienzo">
+              <div class="cx-vent" id="vComp">
+                <h3>Compartir «Miel de la sierra»</h3>
+                <p>Comparte este enlace: abre el diseño en este mismo Canvix.</p>
+                <div class="cx-enlace"><code>https://jmd-learn.online/canvix/design/…</code><span class="cx-btn vt-ancla" id="bCopiar"><span class="vt-capas"><span id="t0" class="solo-anim">Copiar enlace</span><span id="t1">Copiado</span></span><span class="vt-marca" id="m1">1</span></span></div>
+                <div class="cx-reglas vt-ancla" id="reglas"><b>Quién puede abrir este enlace</b><span><b>Diseños sin dueño</b> (creados sin iniciar sesión): cualquiera con el enlace puede verlos y editarlos.</span><span><b>Diseños con dueño</b> (creados con tu cuenta): los demás solo pueden verlos.</span><span class="vt-marca" id="m2">2</span></div>
+              </div>
+              <div class="cx-vent" id="vDesc">
+                <h3>Descargar</h3>
+                <p>Sin marcas de agua. Los archivos se generan en tu navegador.</p>
+                <b>Tipo de archivo</b>
+                <div class="cx-fmt"><span class="on vt-ancla" id="fPng">PNG<span class="vt-marca" id="m3">3</span></span><span>JPG</span><span>WebP</span><span>PDF</span><span>PDF imprenta</span><span>PPTX</span><span>SVG</span><span>Video</span><span>GIF</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta con los textos reales de las ventanas Compartir y Descargar y del panel Mockups de Canvix (revisados el 6-12-2026). En el editor, Compartir y Descargar se abren por separado; aquí van juntas para verlas en una sola lámina.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Copia el enlace</b><p>Toca «Compartir» arriba a la derecha y luego «Copiar enlace». Ese enlace abre tu diseño en este mismo Canvix.</p></li>
+          <li><b>Decide quién lo edita</b><p>Si creaste el diseño sin iniciar sesión, cualquiera con el enlace puede editarlo. Si lo creaste con tu cuenta, los demás solo pueden verlo.</p><p class="aparte">Para un cliente, comparte una descarga o un diseño con dueño.</p></li>
+          <li><b>Descárgalo</b><p>Con el botón de descarga eliges el tipo: PNG para redes, PDF para imprimir o enviar, y Video o GIF si tu diseño tiene animación.</p></li>
+          <li><b>Pruébalo en un mockup</b><p>Abre «Mockups», elige Polera, Taza, Celular o Caja y toca «Descargar PNG». Sirve para mostrar tu marca antes de mandarla a producir.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Copia el enlace de tu diseño y pégalo en el chat de Zoom. Descarga una versión en PNG y un mockup.</p>
+        <div class="vt-copiable"><code>https://jmd-learn.online/canvix/</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Canvix en jmd-learn.online/canvix (revisado el 6-12-2026). «Miel de la sierra» es una marca de ejemplo.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>10 min. Abre en vivo el enlace que alguien pegue en el chat: así ven que el enlace funciona fuera de su computadora.</li>
+      <li>Explica la regla de acceso con calma: un diseño sin dueño lo puede editar cualquiera que tenga el enlace. No es un error, es como está diseñado Canvix.</li>
+      <li>En «Descargar», PDF y PPTX traen todas las páginas: útil para la versión en dos idiomas.</li>
+      <li>Criterio para «Lo logré»: enlace pegado en el chat y una descarga en PNG o PDF.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { // 1. Compartir → Copiar enlace
+      VT2.clic(tl, "#bComp");
+      VT2.aparecer(tl, "#vComp", "<.2");
+      VT2.clic(tl, "#bCopiar");
+      VT2.cambiar(tl, "#t0", "#t1");
+      VT2.aparecer(tl, "#m1", "<");
+    },
+    function (tl) { // 2. quién puede abrirlo
+      VT2.foco(tl, "#reglas");
+      VT2.aparecer(tl, "#m2", "<.2");
+    },
+    function (tl) { // 3. Descargar
+      tl.to(".vt-foco", { autoAlpha: 0, duration: .2 });
+      VT2.clic(tl, "#bDesc");
+      VT2.aparecer(tl, "#vDesc", "<.2");
+      VT2.clic(tl, "#fPng");
+      VT2.aparecer(tl, "#m3", "<");
+    },
+    function (tl) { // 4. Mockups
+      VT2.clic(tl, "#rMock");
+      VT2.aparecer(tl, "#pMock", "<.2");
+      VT2.clic(tl, "#mTaza");
+      VT2.clic(tl, "#bMockPng");
+      VT2.aparecer(tl, "#m4", "<");
+      VT2.soltarCursor(tl, "+=.3");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(".vt-cursor", { autoAlpha: 0, left: "60%", top: "90%" });
+    },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

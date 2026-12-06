@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · Una foto se vuelve capas</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .nt .t { font-size: 2.3cqw; }
+  .capa-n { width: 33%; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .teo-fuente a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · Kirillov et al. (2023) y Zhang et al. (2023)</p>
+    <h1>Un clic basta para que una foto se vuelva <em>capas</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una foto plana a la izquierda se separa en tres capas apiladas a la derecha: fondo, objeto y texto. Debajo, el caso de Segment Anything: 1.100 millones de máscaras en 11 millones de fotos, y MobileSAM, que reduce el codificador de imagen de 632 millones a 5,78 millones de parámetros para que corra en tu navegador.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a1" class="trazo" d="M232 230 C290 200 320 90 376 72"/>
+        <path id="a2" class="trazo" d="M232 245 C300 240 340 210 408 205"/>
+        <path id="a3" class="trazo" d="M232 262 C290 290 360 330 440 336"/>
+        <path id="a4" class="trazo guion" d="M300 420 L436 456"/>
+        <circle id="punto" class="solo-anim" cx="232" cy="245" r="9"/>
+      </svg>
+
+      <div class="nt cmd" id="n0" data-r="-1.5" style="left:5%; top:34%; width:24%"><span class="k">Tu foto</span><span class="t">Una sola capa de píxeles</span></div>
+
+      <div class="nt info capa-n" id="n1" data-r="1" style="left:47%; top:6%"><span class="k">Capa 1 · Fondo</span><span class="t">Quitar fondo deja solo lo importante</span></div>
+      <div class="nt ev capa-n" id="n2" data-r="-1" style="left:51%; top:31%"><span class="k">Capa 2 · Objeto</span><span class="t">Captura mágica: un clic, una máscara</span><span class="sello solo-anim" id="sello">1 CLIC</span></div>
+      <div class="nt act capa-n" id="n3" data-r="1.2" style="left:55%; top:56%"><span class="k">Capa 3 · Texto</span><span class="t">Texto de la imagen → texto editable</span></div>
+
+      <div class="nt hot" id="n4" data-r="-2" style="left:4%; top:68%; width:34%"><span class="k">SAM · Meta, 2023</span><span class="t">1.100 millones de máscaras en 11 millones de fotos</span></div>
+      <div class="nt pol" id="n5" data-r="1.5" style="left:55%; top:82%; width:40%"><span class="k">MobileSAM · 2023</span><span class="t">Codificador: de 632 M a 5,78 M parámetros</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Una foto es una sola capa</b><p>Para la computadora, tu foto es una cuadrícula de puntos de color. No sabe dónde termina la taza y empieza la mesa: por eso no puedes mover el producto sin arrastrar el fondo.</p></li>
+        <li><b>La IA propone tres capas</b><p>Separar es decidir, punto por punto, a qué pertenece cada píxel. Canvix lo hace con tres funciones: Quitar fondo, Captura mágica y Texto de la imagen. Cada una entrega una capa que puedes mover, cambiar o borrar.</p></li>
+        <li><b>Un clic es la instrucción</b><p>Segment Anything (SAM) es un modelo que recibe una instrucción, por ejemplo un punto, y devuelve la máscara del objeto que está debajo. No necesita saber qué es el objeto: solo dónde hiciste clic.</p></li>
+        <li><b>Meta lo entrenó en grande</b><p>Para lograrlo, Meta armó SA-1B: más de 1.100 millones de máscaras sobre 11 millones de fotos con licencia. El precio fue un codificador de imagen de 632 millones de parámetros, pensado para una tarjeta gráfica.</p><p class="aparte">Cifras del artículo de SAM (ICCV 2023) y de la tabla 1 de MobileSAM.</p></li>
+        <li><b>MobileSAM lo hizo caber</b><p>Zhang y su equipo destilaron ese codificador en uno de 5,78 millones de parámetros que funciona con el mismo decodificador. Por eso Canvix puede correr la Captura mágica en tu navegador, sin enviar tu foto a otro servidor.</p><p class="aparte">En equipos sin WebGPU, Canvix usa una versión de MobileSAM comprimida a 8 bits: la primera vez descarga unos 22 MB entre codificador y decodificador.</p></li>
+        <li><b>Ahora, con tu foto</b><p>Vas a subir tu foto, quitarle el fondo, separar un objeto con un clic y convertir el texto de un cartel en texto editable. Si el primer clic no toma todo el objeto, agrega otro clic: así está diseñado el modelo.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente"><a href="https://openaccess.thecvf.com/content/ICCV2023/html/Kirillov_Segment_Anything_ICCV_2023_paper.html" target="_blank" rel="noopener">Kirillov, A., et al. (2023). Segment Anything. ICCV 2023, pp. 4015–4026.</a> · <a href="https://arxiv.org/abs/2306.14289" target="_blank" rel="noopener">Zhang, C., et al. (2023). Faster Segment Anything: Towards Lightweight SAM for Mobile Applications. arXiv:2306.14289.</a></p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  TEO.escena([
+    function (tl) { TEO.pegar(tl, "#n0"); },
+    function (tl) {
+      TEO.trazar(tl, "#a1", { duration: .5 }); TEO.pegar(tl, "#n1", "-=.1");
+      TEO.trazar(tl, "#a2", { duration: .5 }); TEO.pegar(tl, "#n2", "-=.1");
+      TEO.trazar(tl, "#a3", { duration: .5 }); TEO.pegar(tl, "#n3", "-=.1");
+    },
+    function (tl) {
+      tl.fromTo("#punto", { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 });
+      TEO.viajar(tl, TEO.$("#punto"), TEO.$("#a2"), 1);
+      tl.to("#punto", { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+    },
+    function (tl) { TEO.pegar(tl, "#n4"); },
+    function (tl) {
+      TEO.trazar(tl, "#a4", { duration: .7 });
+      TEO.pegar(tl, "#n5", "-=.2");
+    },
+    function (tl) {
+      tl.fromTo("#punto", { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 });
+      TEO.viajar(tl, TEO.$("#punto"), TEO.$("#a1"), .8);
+      tl.to("#punto", { autoAlpha: 0, duration: .15 });
+      tl.set("#punto", { autoAlpha: 1 }); TEO.viajar(tl, TEO.$("#punto"), TEO.$("#a3"), .8);
+      tl.to("#punto", { autoAlpha: 0, duration: .2 });
+    }
+  ], {
+    preparar: function () { gsap.set("#punto", { autoAlpha: 0 }); gsap.set("#sello", { autoAlpha: 0 }); },
+    textoFin: "A la práctica"
+  });
+})();
+</script>
+</body>
+</html>

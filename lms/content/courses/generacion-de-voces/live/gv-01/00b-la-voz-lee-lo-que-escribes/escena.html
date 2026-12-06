@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 2 · La voz lee lo que escribes · Generación de voces con IA</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .paso { width: 36%; }
+  #guion { width: 33%; min-height: 22%; }
+  #guion .t { font-size: 1.05em; line-height: 1.3; }
+  .caso { width: 44%; }
+  .caso .t { font: 600 .95em/1.3 var(--mono); hyphens: none; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 3 · W3C SSML 1.1 y Gemini TTS</p>
+    <h1>La voz lee lo que <em>escribes</em>, no lo que piensas</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Un guion crudo pasa por tres filtros: segmentar en ideas cortas, puntuar y escribir los números, siglas y símbolos como se dicen. Abajo, el caso de Gemini TTS: una indicación de estilo escrita dentro del texto se lee en voz alta; la forma correcta pone el estilo en su propio campo.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a1" class="trazo flecha" d="M290 150 C320 150 320 76 352 76"/>
+        <path id="a2" class="trazo flecha" d="M290 170 L352 186"/>
+        <path id="a3" class="trazo flecha" d="M290 190 C320 190 320 300 352 300"/>
+        <path id="sep" class="trazo fino guion" d="M24 362 L776 362"/>
+      </svg>
+
+      <div class="nt info" id="guion" data-r="-1.2" style="left:3%; top:16%">
+        <span class="k">Tu guion</span>
+        <div class="capas t"><span class="av solo-anim">Pague S/ 25.50 antes del 15/12 IGV incluido</span><span class="bo">Paga veinticinco soles con cincuenta antes del quince de diciembre. Incluye el i-ge-ve.</span></div>
+      </div>
+      <div class="nt cmd paso" id="n1" data-r="1" style="left:45%; top:5%"><span class="k">1 · Segmenta</span><span class="t">Una oración, una idea</span></div>
+      <div class="nt act paso" id="n2" data-r="-.8" style="left:45%; top:27%"><span class="k">2 · Puntúa</span><span class="t">La puntuación es la partitura</span></div>
+      <div class="nt ev paso" id="n3" data-r="1.2" style="left:45%; top:49%"><span class="k">3 · Escribe como se dice</span><span class="t">Números, siglas y símbolos</span></div>
+
+      <div class="nt hot caso" id="mal" data-r="-1.5" style="left:2%; top:74%"><span class="k">Texto</span><span class="t">(con voz alegre) ¡Bienvenidos!</span><span class="sello solo-anim" id="sello">SE LEE</span></div>
+      <div class="nt pol caso" id="bien" data-r="1" style="left:52%; top:74%"><span class="k">Estilo aparte · texto limpio</span><span class="t">alegre y cálido → ¡Bienvenidos!</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Segmenta: una oración, una idea</b><p>Bloques cortos le dan respiración a la voz y te permiten regenerar solo el trozo que salió mal, sin repetir todo el audio. Si una oración no se puede decir de un aliento, pártela.</p></li>
+        <li><b>La puntuación es la partitura</b><p>La coma pide una pausa corta; el punto cierra y baja el tono; los signos de pregunta y exclamación cambian la entonación. Un guion sin puntos obliga al modelo a adivinar dónde respirar.</p></li>
+        <li><b>Escribe como se dice</b><p>«S/ 25.50», «15/12» o «IGV» pueden leerse de varias formas. Escríbelos como quieres oírlos. El estándar SSML del W3C tiene etiquetas para esto (pausas, siglas, fechas); si tu herramienta no las acepta, escríbelo con palabras.</p><p class="aparte">Compara siempre: escucha la versión cruda y la corregida antes de decidir.</p></li>
+        <li><b>Gemini lee el texto al pie de la letra</b><p>La documentación de Gemini TTS indica que el campo de texto se trata como transcripción literal. Una indicación como «(con voz alegre)» escrita ahí puede terminar dicha en voz alta: el estilo va en su propio campo, y las pausas puntuales, con etiquetas como &lt;short pause&gt;.</p></li>
+        <li><b>Tu guion tiene sus trampas</b><p>Antes del laboratorio, subraya en tu guion de 30 segundos tres palabras de riesgo: un número, una sigla y un nombre propio. Decide cómo escribirlas y luego verifica cómo suenan.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">W3C (2010). Speech Synthesis Markup Language (SSML) Version 1.1. Recomendación W3C, 7 de septiembre · Google AI Studio. Text-to-speech generation, sección «Control speech style with metadata and tags». Consulta 6-12-2026.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {};
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .5 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .2 }, "-=.1");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. guion crudo y segmentar
+      TEO.pegar(tl, "#guion");
+      flecha(tl, "a1");
+      TEO.pegar(tl, "#n1", "-=.2");
+    },
+    function (tl) { // 2. puntuar
+      flecha(tl, "a2");
+      TEO.pegar(tl, "#n2", "-=.2");
+    },
+    function (tl) { // 3. escribir como se dice: el guion gira y queda limpio
+      flecha(tl, "a3");
+      TEO.pegar(tl, "#n3", "-=.2");
+      tl.to("#guion .capas", { rotationY: 90, duration: .22, ease: "power1.in" }, "+=.2");
+      tl.set("#guion .av", { autoAlpha: 0 });
+      tl.set("#guion .bo", { autoAlpha: 1 });
+      tl.to("#guion .capas", { rotationY: 0, duration: .32, ease: "power2.out" });
+    },
+    function (tl) { // 4. el caso de Gemini
+      tl.fromTo("#sep", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      TEO.pegar(tl, "#mal");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+      TEO.pegar(tl, "#bien", "+=.3");
+    },
+    function (tl) { // 5. en tu guion: las tres notas laten
+      tl.to(["#n1", "#n2", "#n3"], { x: 6, duration: .18, yoyo: true, repeat: 1, stagger: .15, ease: "power2.out" });
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "a3"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set("#guion .capas", { transformPerspective: 700 });
+      gsap.set("#guion .av", { autoAlpha: 1 });
+      gsap.set("#guion .bo", { autoAlpha: 0 });
+      gsap.set(["#sep", "#sello"], { autoAlpha: 0 });
+    },
+    textoFin: "Sigue: el consentimiento"
+  });
+})();
+</script>
+</body>
+</html>

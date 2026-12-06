@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Formulario">
+<title>Un formulario con campos obligatorios</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el estado FINAL; preparar() y los fromTo de cada paso lo devuelven
+     al inicio solo cuando GSAP está. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-ancla { position: relative; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; }
+  .f-tabs { display: flex; gap: 2cqw; margin-left: auto; font-weight: 650; color: var(--app-muted); }
+  .f-tabs span { padding: .3cqw .2cqw; border-bottom: .3cqw solid transparent; }
+  .f-tabs .on { color: #673ab7; border-color: #673ab7; }
+  .f-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 1.4cqw; padding: 1.2cqw 1.8cqw; background: #f0ebf8; }
+  .f-pregs { display: grid; grid-template-columns: 1fr 1fr; gap: .9cqw; align-content: start; min-width: 0; }
+  .f-titulo { grid-column: 1 / -1; background: var(--app-s1); border-radius: .9cqw; border-top: .6cqw solid #673ab7; padding: .9cqw 1.2cqw; }
+  .f-titulo b { font-size: 1.1em; display: block; }
+  .f-titulo span { color: var(--app-muted); font-size: .86em; }
+  .f-preg { background: var(--app-s1); border-radius: .9cqw; padding: .8cqw 1.1cqw; display: grid; gap: .35cqw; border: 1px solid var(--app-line); min-width: 0; }
+  .f-preg b { font-size: .95em; line-height: 1.2; }
+  .f-tipo { color: var(--app-muted); font-size: .8em; }
+  .f-val { justify-self: start; font-size: .76em; padding: .15cqw .8cqw; border-radius: 99px; background: #ede7f6; color: #4a2a8a; }
+  .f-ob { display: flex; align-items: center; justify-content: flex-end; gap: .7cqw; font-size: .8em; color: var(--app-muted); }
+  .f-sw { position: relative; width: 3.2cqw; height: 1.7cqw; border-radius: 99px; background: #c9c4cf; flex: none; }
+  .f-sw::after { content: ""; position: absolute; top: .2cqw; left: .2cqw; width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #fff; }
+  .f-sw.on { background: #673ab7; }
+  .f-sw.on::after { left: auto; right: .2cqw; }
+  .f-lado { background: var(--app-s1); border-radius: .9cqw; padding: 1.2cqw; display: grid; gap: .9cqw; align-content: start; border: 1px solid var(--app-line); }
+  .f-lado .app-btn { background: #188038; font-size: .9em; }
+  .f-num { font-size: 1.9em; font-weight: 800; line-height: 1; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 2 de 6">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Carpetas</span></li>
+      <li class="ahora" aria-current="step"><span>Formulario</span></li>
+      <li><span>Hoja y tablero</span></li>
+      <li><span>Laboratorio</span></li>
+      <li><span>Datos de prueba</span></li>
+      <li><span>Verificación</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>2</b> / 6</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Recibe solicitudes con un formulario que no acepta datos a medias</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> publicar un formulario con campos obligatorios, una lista cerrada y un correo validado que guarde cada respuesta en una hoja.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta del editor de Google Formularios: formulario «Solicitudes · Imprenta Kusi» con seis preguntas; cinco tienen el interruptor Obligatoria encendido y el código de pedido queda opcional. El correo tiene validación de dirección de correo electrónico y el tipo de solicitud es un desplegable con cuatro opciones. A la derecha, la pestaña Respuestas con el botón Vincular a Hojas de cálculo y la hoja ya creada.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">docs.google.com<b>/forms/…/edit</b></span></div>
+        <div class="vt-pantalla">
+          <div class="app-cab">
+            <span class="app-logo" style="color:#673ab7">Formularios<small>Solicitudes · Imprenta Kusi</small></span>
+            <span class="f-tabs"><span class="on">Preguntas</span><span class="vt-ancla" id="tabResp">Respuestas</span></span>
+          </div>
+          <div class="f-cuerpo">
+            <div class="f-pregs">
+              <div class="f-titulo" id="titulo"><b>Solicitudes · Imprenta Kusi</b><span>Cuéntanos qué necesitas. Los campos con * son obligatorios.</span></div>
+              <div class="f-preg " id="q1"><b>Nombre o empresa *</b><span class="f-tipo">Respuesta corta</span><span class="f-ob">Obligatoria <span class="f-sw on"></span></span></div>
+              <div class="f-preg vt-ancla" id="q2"><b>Correo de contacto *</b><span class="f-tipo">Respuesta corta</span><span class="f-val" id="valida">Validación: dirección de correo electrónico</span><span class="f-ob">Obligatoria <span class="f-sw on"></span></span></div>
+              <div class="f-preg vt-ancla" id="q3"><b>Tipo de solicitud *</b><span class="f-tipo">Desplegable: Cotización · Cambio de pedido · Reclamo · Consulta</span><span class="f-ob">Obligatoria <span class="vt-capas"><span class="f-sw solo-anim" id="swOff"></span><span class="f-sw on" id="swOn"></span></span></span><span class="vt-marca" id="m2">2</span></div>
+              <div class="f-preg " id="q4"><b>Detalle *</b><span class="f-tipo">Párrafo</span><span class="f-ob">Obligatoria <span class="f-sw on"></span></span></div>
+              <div class="f-preg " id="q5"><b>Fecha en que lo necesita *</b><span class="f-tipo">Fecha</span><span class="f-ob">Obligatoria <span class="f-sw on"></span></span></div>
+              <div class="f-preg " id="q6"><b>Código de pedido</b><span class="f-tipo">Respuesta corta · opcional</span><span class="f-ob">Obligatoria <span class="f-sw"></span></span></div>
+            </div>
+            <div class="f-lado">
+              <b>Respuestas</b>
+              <span class="f-num">0</span>
+              <span class="app-btn vt-ancla" id="vincular">Vincular a Hojas de cálculo<span class="vt-marca" id="m4">4</span></span>
+              <span class="app-ok" id="hoja">Hoja creada: «Solicitudes · Imprenta Kusi (respuestas)»</span>
+            </div>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta ilustrativa de Google Formularios; el negocio es ficticio. Los nombres de botones pueden variar un poco según la versión de tu cuenta.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Crea el formulario</b><p>Abre forms.new con tu cuenta de Google. Título «Solicitudes · Imprenta Kusi» y una línea que explique qué hacer.</p></li>
+          <li><b>Marca lo obligatorio</b><p>Seis preguntas; enciende «Obligatoria» en cinco. El tipo de solicitud va como Desplegable con cuatro opciones fijas: así nadie escribe un tipo nuevo.</p></li>
+          <li><b>Valida el correo</b><p>En la pregunta del correo: ⋮ → Validación de respuesta → Texto → Dirección de correo electrónico. Un correo mal escrito ya no entra.</p></li>
+          <li><b>Conecta la hoja</b><p>Pestaña Respuestas → Vincular a Hojas de cálculo → crear una hoja nueva. Mueve la hoja a 01_Entrada y renombra su pestaña como «Solicitudes».</p><p class="aparte">En Microsoft Forms cada pregunta tiene su interruptor de obligatoria y las respuestas se abren en Excel desde la pestaña Respuestas.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Abre un formulario nuevo con este atajo (con tu sesión de Google iniciada):</p>
+        <div class="vt-copiable"><code>https://forms.new</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Maqueta de Google Formularios · Imprenta Kusi es un negocio ficticio.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>9 min. Arma el formulario en vivo; los alumnos lo hacen a la par con sus propios tipos de solicitud.</li>
+      <li>Explica por qué el código de pedido es opcional: una cotización todavía no tiene pedido.</li>
+      <li>Tropiezo típico: la hoja vinculada queda en «Mi unidad». Que la muevan a 01_Entrada (clic derecho → Organizar → Mover).</li>
+      <li>No activen la recolección de correos de cuenta Google: hoy trabajamos con datos ficticios y el correo ya es una pregunta.</li>
+      <li>Prueba en el chat: captura de la pestaña Respuestas con la hoja vinculada.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.aparecer(tl, "#titulo"); },
+    function (tl) { VT2.clic(tl, "#swOn", { ancla: [.5, .5] }); VT2.cambiar(tl, "#swOff", "#swOn"); VT2.aparecer(tl, "#m2", "<"); },
+    function (tl) { VT2.clic(tl, "#q2", { ancla: [.8, .3] }); VT2.aparecer(tl, "#valida", "<.1"); },
+    function (tl) {
+      VT2.clic(tl, "#tabResp");
+      VT2.clic(tl, "#vincular");
+      VT2.aparecer(tl, ["#hoja", "#m4"], "<.1");
+      VT2.soltarCursor(tl, "+=.2");
+    }
+  ], {
+    preparar: function () { gsap.set(".vt-cursor", { autoAlpha: 0, left: "40%", top: "92%" }); },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

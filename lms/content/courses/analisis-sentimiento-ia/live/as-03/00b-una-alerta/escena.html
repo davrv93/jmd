@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una semana mala no es una alerta</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. Escala: y = 430 − 4 × porcentaje. */
+  .rot.chico { font-size: 11px; letter-spacing: .06em; }
+  .rejilla { stroke: var(--linea); stroke-width: 1; }
+  .eje { stroke: var(--tinta); stroke-width: 1.6; }
+  .pt { fill: var(--tinta); }
+  .ptR { fill: var(--rojo); stroke: var(--papel); stroke-width: 2; }
+  .lim { fill: none; stroke: var(--rojo); stroke-width: 2.4; stroke-dasharray: 7 5; }
+  .centro { stroke: var(--verde); stroke-width: 2.4; }
+  .base { fill: var(--z-maq); }
+  .media { stroke: var(--gris); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+  .pastilla { white-space: nowrap; }
+  .pastilla.form { font-size: 1.5cqw; }
+  .pastilla.chica { font-size: 1.2cqw; color: var(--gris); }
+  .nt .num { font: 700 1.5em/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .nt .t { font-size: .9em; }
+  .nt.chica { font-size: 1.5cqw; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 2 · Shewhart (1931)</p>
+    <h1>Una semana mala <em>no es una alerta</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Gráfico de control del porcentaje de reseñas negativas de la botica, por semana, del 31 de agosto al 16 de noviembre de 2026. Las cuatro primeras semanas, sombreadas como período base, tienen entre 0 y 14 % de negativas; su promedio, 7 %, es la línea verde. Una línea roja escalonada marca el límite de control superior de cada semana, entre 19 y 52 % según cuántas reseñas hubo. Desde el 28 de septiembre todos los puntos quedan por encima del límite y se marcan en rojo. Una nota explica que en octubre las quejas eran de precio y stock en las cuatro sedes, y en noviembre casi todas eran del delivery de Surco.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="zonaBase" class="base" x="82" y="100" width="224" height="330"/>
+        <g id="gEjes">
+          <line class="rejilla" x1="82" y1="350" x2="760" y2="350"/>
+          <line class="rejilla" x1="82" y1="270" x2="760" y2="270"/>
+          <line class="rejilla" x1="82" y1="190" x2="760" y2="190"/>
+          <line class="rejilla" x1="82" y1="110" x2="760" y2="110"/>
+          <line class="eje" x1="82" y1="430" x2="760" y2="430"/>
+          <text class="rot chico" x="72" y="434" text-anchor="end">0 %</text>
+          <text class="rot chico" x="72" y="354" text-anchor="end">20 %</text>
+          <text class="rot chico" x="72" y="274" text-anchor="end">40 %</text>
+          <text class="rot chico" x="72" y="194" text-anchor="end">60 %</text>
+          <text class="rot chico" x="72" y="114" text-anchor="end">80 %</text>
+          <text class="rot chico" x="110" y="456" text-anchor="middle">31 ago</text>
+          <text class="rot chico" x="166" y="456" text-anchor="middle">7 sep</text>
+          <text class="rot chico" x="222" y="456" text-anchor="middle">14 sep</text>
+          <text class="rot chico" x="278" y="456" text-anchor="middle">21 sep</text>
+          <text class="rot chico" x="334" y="456" text-anchor="middle">28 sep</text>
+          <text class="rot chico" x="390" y="456" text-anchor="middle">5 oct</text>
+          <text class="rot chico" x="446" y="456" text-anchor="middle">12 oct</text>
+          <text class="rot chico" x="502" y="456" text-anchor="middle">19 oct</text>
+          <text class="rot chico" x="558" y="456" text-anchor="middle">26 oct</text>
+          <text class="rot chico" x="614" y="456" text-anchor="middle">2 nov</text>
+          <text class="rot chico" x="670" y="456" text-anchor="middle">9 nov</text>
+          <text class="rot chico" x="726" y="456" text-anchor="middle">16 nov</text>
+          <text class="rot chico" x="82" y="482">% DE RESEÑAS NEGATIVAS POR SEMANA</text>
+        </g>
+        <line id="media" class="media solo-anim" x1="82" y1="246.9" x2="760" y2="246.9"/>
+        <line id="centro" class="centro" x1="82" y1="401.4" x2="760" y2="401.4"/>
+        <path id="lcs" class="lim" d="M82 292.2 H138 V318.8 H194 V315.7 H250 V284.6 H306 V292.2 H362 V315.7 H418 V318.8 H474 V308.2 H530 V223 H586 V334 H642 V338.3 H698 V353.2 H754"/>
+        <path id="linea" class="trazo fino" d="M110 430 L166 401.4 L222 399.2 L278 372.9 L334 280 L390 153.1 L446 144.3 L502 248.2 L558 163.3 L614 201.4 L670 180 L726 215.4"/>
+        <circle class="pt" cx="110" cy="430" r="7"/>
+        <circle class="pt" cx="166" cy="401.4" r="7"/>
+        <circle class="pt" cx="222" cy="399.2" r="7"/>
+        <circle class="pt" cx="278" cy="372.9" r="7"/>
+        <circle class="pt" cx="334" cy="280" r="7"/>
+        <circle class="pt" cx="390" cy="153.1" r="7"/>
+        <circle class="pt" cx="446" cy="144.3" r="7"/>
+        <circle class="pt" cx="502" cy="248.2" r="7"/>
+        <circle class="pt" cx="558" cy="163.3" r="7"/>
+        <circle class="pt" cx="614" cy="201.4" r="7"/>
+        <circle class="pt" cx="670" cy="180" r="7"/>
+        <circle class="pt" cx="726" cy="215.4" r="7"/>
+        <circle class="ptR" cx="334" cy="280" r="8"/>
+        <circle class="ptR" cx="390" cy="153.1" r="8"/>
+        <circle class="ptR" cx="446" cy="144.3" r="8"/>
+        <circle class="ptR" cx="502" cy="248.2" r="8"/>
+        <circle class="ptR" cx="558" cy="163.3" r="8"/>
+        <circle class="ptR" cx="614" cy="201.4" r="8"/>
+        <circle class="ptR" cx="670" cy="180" r="8"/>
+        <circle class="ptR" cx="726" cy="215.4" r="8"/>
+        <path id="flecha" class="trazo fino" d="M262 214 C300 226 318 248 328 268"/>
+      </svg>
+
+      <div class="capa solo-anim" id="ingenuo">
+        <p class="pastilla chica" style="left:66%; top:49.5%">promedio de todo: 46 %</p>
+        <div class="nt hot chica" data-r="-2" style="left:44%; top:6%; width:21%"><span class="k">12 oct · 71 %</span><span class="t">¡Alarma! ¡Reunión urgente!</span></div>
+        <div class="nt info chica" data-r="2" style="left:68%; top:9%; width:21%"><span class="k">19 oct · 45 %</span><span class="t">Bajó. Ya pasó.</span></div>
+      </div>
+
+      <p class="pastilla form" id="formula" style="left:12%; top:4%">LCS = p̄ + 3 · √( p̄ (1 − p̄) / n )</p>
+      <p class="pastilla chica" id="basePill" style="left:12%; top:12.5%">base: 31 ago–21 sep · p̄ = 3 / 42 = 7 %</p>
+
+      <div class="nt hot" id="alerta" data-r="-1.2" style="left:12%; top:23%; width:22%"><span class="k">Alerta · 28 sep</span><span class="t">3 de 8 (38 %), sobre un límite de 34 %. El 5 oct: 9 de 13.</span></div>
+
+      <div class="nt ev chica" id="oct" data-r="-1.5" style="left:46%; top:3%; width:22%"><span class="k">Octubre</span><span class="t">Precio y stock, en las cuatro sedes</span></div>
+      <div class="nt ev chica" id="nov" data-r="1.5" style="left:72%; top:3%; width:24%"><span class="k">Noviembre · Surco</span><span class="t">Delivery: 9 de 12, 10 de 15 y 21 de 22 quejas</span></div>
+
+      <p class="pastilla solo-anim" id="turno" style="left:26%; top:94%">Tu tablero: tus primeras semanas son la base</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El jefe que reacciona a todo</b><p>Doce semanas de reseñas de la botica. El 12 de octubre las negativas llegan a 71 % y se convoca a una reunión urgente. Una semana después bajan a 45 % y todos respiran. ¿Pasó algo de verdad, o fue el azar de pocas reseñas?</p></li>
+        <li><b>Límites hechos con tu historia</b><p>Shewhart (1931) separa la variación de siempre de la que tiene una causa. Tomas un período tranquilo como base (aquí, 7 % de negativas) y trazas un límite a tres desviaciones. Con pocas reseñas en la semana, el límite se abre: hay más azar.</p><p class="aparte">La fórmula es la del gráfico p, para proporciones. Con menos de unas 10 reseñas por semana es solo aproximada.</p></li>
+        <li><b>Fuera del límite: eso sí es alerta</b><p>El 28 de septiembre el punto sale apenas: 3 de 8. El 5 de octubre ya no hay duda: 9 de 13. Y el 19 de octubre, la semana del alivio, sigue fuera: 45 % contra un límite de 30 %. No se había arreglado nada.</p><p class="aparte">Shewhart eligió tres desviaciones como equilibrio económico: con límites más estrechos buscas causas que no existen; con más anchos, se te escapan las reales.</p></li>
+        <li><b>La alerta dice cuándo; el árbol, dónde</b><p>El gráfico no explica nada: solo avisa. Para saber qué pasó vuelves al árbol de emociones. En octubre las quejas eran de precio y stock, repartidas en las cuatro sedes. En noviembre, casi todas son del delivery de Surco.</p></li>
+        <li><b>Tu gráfico de control</b><p>En tu tablero, el gráfico toma tus primeras semanas como base y marca en rojo las que salen del límite. Si no tienes fechas, no hay alerta en el tiempo: compara grupos (sedes, canales, áreas) en el árbol.</p><p class="aparte">Datos ficticios del laboratorio de la clase: 177 reseñas, etiquetadas con el motor del curso.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Shewhart, W. A. (1931). <i>Economic Control of Quality of Manufactured Product</i>. Van Nostrand. · Datos: reseñas ficticias de la botica del laboratorio de la clase (177, del 31 de agosto al 22 de noviembre de 2026).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  TEO.escena([
+    function (tl) { // 1. la lectura ingenua: puntos, línea, promedio y reacciones
+      tl.from("#gEjes", { autoAlpha: 0, duration: .4 });
+      tl.from(".pt", { autoAlpha: 0, attr: { r: 0 }, duration: .25, stagger: .07, ease: "back.out(2)" });
+      TEO.trazar(tl, "#linea", { duration: 1 }, "<");
+      tl.fromTo("#media", { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 });
+      tl.from("#ingenuo .pastilla", { autoAlpha: 0, duration: .3 }, "<");
+      TEO.pegar(tl, "#ingenuo .nt", "+=.1", { stagger: .4 });
+    },
+    function (tl) { // 2. se va la lectura ingenua; base, línea central y límites
+      tl.to(["#ingenuo", "#media"], { autoAlpha: 0, duration: .4 });
+      tl.from("#zonaBase", { autoAlpha: 0, duration: .4 });
+      tl.from("#basePill", { autoAlpha: 0, y: 8, duration: .35 }, "<");
+      TEO.trazar(tl, "#centro", { duration: .6 });
+      tl.from("#formula", { autoAlpha: 0, y: 10, duration: .4 }, "+=.1");
+      TEO.trazar(tl, "#lcs", { duration: 1.6, ease: "none" });
+      tl.set("#lcs", { strokeDasharray: "7 5", strokeDashoffset: 0 });
+    },
+    function (tl) { // 3. los puntos fuera se vuelven rojos
+      tl.fromTo(".ptR", { autoAlpha: 0, attr: { r: 0 } }, { autoAlpha: 1, attr: { r: 8 }, duration: .3, stagger: .15, ease: "back.out(2.4)" });
+      TEO.pegar(tl, "#alerta", "-=.4");
+      TEO.trazar(tl, "#flecha", { duration: .5 });
+    },
+    function (tl) { // 4. el porqué sale del árbol
+      TEO.pegar(tl, ["#oct", "#nov"], null, { stagger: .5 });
+    },
+    function (tl) { // 5. el giro a los alumnos
+      tl.fromTo("#turno", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .45 });
+    }
+  ], {
+    preparar: function () {
+      gsap.set([".ptR", "#turno", "#media"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

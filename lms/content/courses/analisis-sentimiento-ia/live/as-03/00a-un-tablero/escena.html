@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un tablero responde una pregunta</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .marco { fill: none; stroke: var(--tinta); stroke-width: 2.4; }
+  .barra-marco { fill: var(--linea); }
+  .kpis { flex-direction: row; gap: 0; padding: 0; }
+  .kpis .c { flex: 1; padding: .55em .8em .65em; display: flex; flex-direction: column; gap: .15em; }
+  .kpis .c + .c { border-left: 1px solid rgba(22, 24, 29, .2); }
+  .kpis .num { font: 700 2.05em/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .kpis .cmp { font-size: .72em; font-weight: 600; opacity: .8; }
+  .rama .num { font: 700 1.6em/1 var(--serif); }
+  .rama .t { font-size: .92em; }
+  .dec .fila { font-size: .86em; }
+  .dec .fila b { font: 700 .78em/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; min-width: 4.6em; display: inline-block; }
+  .preg .t { font: 600 1.25em/1.2 var(--serif); }
+  .nt.fantasma .t { font-size: .9em; }
+  .pastilla { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · Few (2006)</p>
+    <h1>Un tablero responde <em>una pregunta</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una pantalla dibujada a mano. Arriba, la pregunta: ¿dónde estoy perdiendo clientes este trimestre? Debajo, una franja con tres cifras y su comparación: 177 reseñas de septiembre a noviembre, 46 % negativas frente a 7 % en septiembre, y NPS de menos 21 con 56 promotores y 94 detractores. Abajo a la izquierda, una rama del árbol de emociones que baja en escalera: ira, 43 reseñas; delivery, 34; Surco, 32, con un sello de alerta. Abajo a la derecha, la ficha de la decisión: qué, quién, cuándo y con qué cifra se mide.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="marco" class="marco" x="24" y="14" width="752" height="492" rx="14"/>
+        <path id="rama1" class="trazo" d="M108 322 V352 H196"/>
+        <path id="rama2" class="trazo" d="M260 384 V414 H348"/>
+      </svg>
+
+      <div class="capa solo-anim" id="ruido">
+        <div class="nt fantasma" data-r="-4" style="left:6%; top:8%; width:20%"><span class="k">sesión 1</span><span class="t">Nube de palabras</span></div>
+        <div class="nt fantasma" data-r="3" style="left:39%; top:6%; width:20%"><span class="k">sesión 1</span><span class="t">Rueda de Plutchik</span></div>
+        <div class="nt fantasma" data-r="-2" style="left:71%; top:10%; width:21%"><span class="k">sesión 1</span><span class="t">Mapa de calor</span></div>
+        <div class="nt fantasma" data-r="5" style="left:10%; top:44%; width:20%"><span class="k">sesión 2</span><span class="t">NPS por canal</span></div>
+        <div class="nt fantasma" data-r="-5" style="left:42%; top:40%; width:22%"><span class="k">sesión 2</span><span class="t">Barras por tema</span></div>
+        <div class="nt fantasma" data-r="2" style="left:72%; top:48%; width:20%"><span class="k">sesión 2</span><span class="t">Tú vs la IA</span></div>
+      </div>
+
+      <div class="nt act preg" id="preg" data-r="-1" style="left:6%; top:7%; width:62%"><span class="k">La pregunta</span><span class="t">¿Dónde estoy perdiendo clientes este trimestre?</span></div>
+
+      <div class="nt cmd kpis" id="kpis" data-r=".6" style="left:6%; top:28%; width:88%">
+        <div class="c"><span class="k">Reseñas</span><span class="num">177</span><span class="cmp">sep–nov 2026</span></div>
+        <div class="c"><span class="k">Negativas</span><span class="num">46 %</span><span class="cmp">en septiembre: 7 %</span></div>
+        <div class="c"><span class="k">NPS</span><span class="num">−21</span><span class="cmp">56 promotores · 94 detractores</span></div>
+      </div>
+
+      <div class="nt ev rama" id="n1" data-r="-1.5" style="left:5%; top:52%; width:17%"><span class="k">Emoción</span><span class="t">Ira</span><span class="num">43</span></div>
+      <div class="nt ev rama" id="n2" data-r="1.2" style="left:25%; top:64%; width:17%"><span class="k">Tema</span><span class="t">Delivery</span><span class="num">34</span></div>
+      <div class="nt hot rama" id="n3" data-r="-1" style="left:44%; top:76%; width:17%"><span class="k">Sede</span><span class="t">Surco</span><span class="num">32</span><span class="sello solo-anim" id="sello">ALERTA</span></div>
+
+      <div class="nt ficha dec" id="dec" data-r="1.4" style="left:66%; top:52%; width:28%">
+        <span class="k">La decisión</span>
+        <span class="fila"><b>Qué</b>rutas del delivery</span>
+        <span class="fila"><b>Quién</b>jefe de Surco</span>
+        <span class="fila"><b>Cuándo</b>esta semana</span>
+        <span class="fila"><b>Se mide</b>quejas por semana</span>
+      </div>
+
+      <p class="pastilla solo-anim" id="turno" style="right:3%; top:90%">Tu turno: la misma forma con tus datos</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Seis gráficos no son un tablero</b><p>En las sesiones 1 y 2 usaste nube, rueda, calor, NPS por canal, barras por tema y kappa. Sirven para explorar. Pero quien decide necesita otra cosa: saber de un vistazo si hay un problema y dónde está.</p></li>
+        <li><b>Primero, la pregunta</b><p>Few (2006) define el tablero como la información más importante para lograr uno o más objetivos, en una sola pantalla, para vigilarla de un vistazo. Sin una pregunta no hay «lo más importante»: todo compite por el mismo espacio.</p><p class="aparte">Es una paráfrasis. Few la publicó primero en 2004, en el artículo «Dashboard Confusion» de la revista <i>Intelligent Enterprise</i>.</p></li>
+        <li><b>Pocas cifras, cada una con su comparación</b><p>«46 % de reseñas negativas» no dice si es mucho. Junto a septiembre (7 %), ya es una noticia. Few insiste en dar contexto a cada número: la meta, el período anterior o el promedio. Tres o cuatro cifras bastan.</p></li>
+        <li><b>El árbol baja a lo concreto</b><p>De la emoción al tema y del tema al grupo: ira 43, delivery 34, Surco 32. En tres saltos pasas de «los clientes están molestos» a «el delivery de Surco», y eso ya tiene un responsable.</p></li>
+        <li><b>Termina en una decisión</b><p>El tablero cierra con una ficha: qué cambias, quién, cuándo y con qué cifra lo vas a medir. Tu proyecto final tendrá esta misma forma: pregunta, pocas cifras con comparación, el árbol y la decisión.</p><p class="aparte">La botica y sus 177 reseñas son datos ficticios del laboratorio de la clase.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Few, S. (2006). <i>Information Dashboard Design: The Effective Visual Communication of Data</i>. O'Reilly. · Datos: reseñas ficticias de la botica del laboratorio de la clase (177, sep–nov 2026), etiquetadas con el motor del curso.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  TEO.escena([
+    function (tl) { // 1. el ruido: seis gráficos del curso
+      TEO.pegar(tl, "#ruido .nt", null, { stagger: .12 });
+    },
+    function (tl) { // 2. se va el ruido, se dibuja la pantalla y cae la pregunta
+      tl.to("#ruido", { autoAlpha: 0, duration: .45 });
+      TEO.trazar(tl, "#marco", { duration: 1.1 }, "-=.1");
+      TEO.pegar(tl, "#preg", "-=.3");
+    },
+    function (tl) { // 3. la franja de cifras, con su comparación
+      TEO.pegar(tl, "#kpis");
+      tl.from("#kpis .cmp", { autoAlpha: 0, y: 6, duration: .35, stagger: .25 }, "+=.15");
+    },
+    function (tl) { // 4. el árbol baja en escalera
+      TEO.pegar(tl, "#n1");
+      TEO.trazar(tl, "#rama1", { duration: .5 }, "-=.15");
+      TEO.pegar(tl, "#n2", "-=.1");
+      TEO.trazar(tl, "#rama2", { duration: .5 }, "-=.15");
+      TEO.pegar(tl, "#n3", "-=.1");
+    },
+    function (tl) { // 5. sello de alerta, ficha de decisión y el giro a los alumnos
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.4 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.6)" });
+      TEO.pegar(tl, "#dec", "+=.15");
+      tl.from("#dec .fila", { autoAlpha: 0, x: -8, duration: .3, stagger: .18 });
+      tl.fromTo("#turno", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 }, "+=.2");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(["#sello", "#turno"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

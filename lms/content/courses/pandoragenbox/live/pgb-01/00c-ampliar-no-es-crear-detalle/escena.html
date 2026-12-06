@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 3 · Ampliar no es crear detalle</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .flecha { fill: none; }
+  .marco { fill: none; stroke: var(--tinta); stroke-width: 2.4; }
+  .ficha-l { display: block; font: 600 .95em/1.35 var(--mono); }
+  .ficha-l b { font-weight: 800; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 3 de 3 · Wang, Xie, Dong y Shan (2021)</p>
+    <h1>Ampliar no es crear <em>detalle</em>: anota las dos resoluciones</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una imagen nativa de 512 × 512 se amplía cuatro veces a 2048 × 2048: dieciséis veces más píxeles calculados a partir de los mismos 262 144. Debajo, dos acercamientos del mismo borde: estirado, con escalones, y con un reescalador de IA como Real-ESRGAN, nítido pero con detalle inventado. A la derecha, una ficha con la resolución nativa y la final por separado, y una nota con el criterio del laboratorio.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <defs>
+          <symbol id="paisaje" viewBox="0 0 160 160">
+            <rect width="160" height="160" fill="#F6D9A8"/>
+            <circle cx="124" cy="34" r="14" fill="#F2A65A"/>
+            <polygon points="0,160 46,72 76,104 112,48 160,118 160,160" fill="#6B7FA8"/>
+            <polygon points="46,72 37,89 56,87" fill="#fff"/><polygon points="112,48 101,67 124,65" fill="#fff"/>
+            <rect y="144" width="160" height="16" fill="#8FAE6B"/>
+          </symbol>
+          <pattern id="rejilla" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0 L0 0 L0 20" fill="none" stroke="#16181D" stroke-width=".8" opacity=".35"/>
+          </pattern>
+        </defs>
+
+        <g id="gNativa">
+          <use href="#paisaje" x="40" y="70" width="160" height="160"/>
+          <rect x="40" y="70" width="160" height="160" fill="url(#rejilla)"/>
+          <rect class="marco" x="40" y="70" width="160" height="160"/>
+          <text class="rot fuerte" x="120" y="256" text-anchor="middle">NATIVA</text>
+          <text class="rot" x="120" y="276" text-anchor="middle">512 × 512</text>
+        </g>
+
+        <path id="a1" class="trazo flecha" d="M206 150 L318 150"/>
+        <text id="rX4" class="rot fuerte" x="262" y="138" text-anchor="middle">×4</text>
+
+        <g id="gGrande">
+          <use href="#paisaje" x="330" y="40" width="200" height="200"/>
+          <rect class="marco" x="330" y="40" width="200" height="200"/>
+          <text class="rot fuerte" x="430" y="28" text-anchor="middle">AMPLIADA · 2048 × 2048</text>
+        </g>
+
+        <g id="gZona">
+          <rect x="338" y="164" width="44" height="44" fill="none" stroke="#B3261E" stroke-width="2" stroke-dasharray="4 4"/>
+          <path class="trazo fino guion" d="M338 208 L140 328 M382 208 L400 328"/>
+        </g>
+
+        <g id="gEstirar">
+          <rect x="40" y="330" width="200" height="140" fill="#F6D9A8"/>
+          <polygon points="40,470 40,442 68,442 68,414 96,414 96,386 124,386 124,358 152,358 152,330 240,330 240,470" fill="#6B7FA8"/>
+          <rect class="marco" x="40" y="330" width="200" height="140"/>
+          <text class="rot fuerte" x="140" y="496" text-anchor="middle">ESTIRAR</text>
+        </g>
+        <g id="gIA">
+          <rect x="300" y="330" width="200" height="140" fill="#F6D9A8"/>
+          <polygon points="300,470 300,446 424,330 500,330 500,470" fill="#6B7FA8"/>
+          <path d="M332 428 L350 420 M362 404 L384 392 M398 372 L414 366 M430 346 L446 340" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <rect class="marco" x="300" y="330" width="200" height="140"/>
+          <text class="rot fuerte" x="400" y="496" text-anchor="middle">REESCALADOR CON IA</text>
+        </g>
+      </svg>
+
+      <div class="nt hot solo-anim" id="nInventa" data-r="1.5" style="left:64%; top:68%; width:17%"><span class="k">Ojo</span><span class="t">Esa nieve la inventó el reescalador</span></div>
+
+      <div class="nt ficha" id="nFicha" data-r="-1" style="left:70%; top:6%; width:28%; --c: var(--azul)">
+        <span class="k">Ficha · prueba 1</span>
+        <span class="ficha-l"><b>Nativa:</b> 512 × 512</span>
+        <span class="ficha-l"><b>Final:</b> 2048 × 2048</span>
+        <span class="ficha-l"><b>Cómo:</b> ×4 con Real-ESRGAN</span>
+      </div>
+      <div class="nt act solo-anim" id="nTuyo" data-r="1" style="left:70%; top:36%; width:28%"><span class="k">Criterio del laboratorio</span><span class="t">No confundir ampliación con resolución nativa</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>La resolución nativa</b><p>Es el tamaño en que el modelo crea la imagen. Stable Diffusion 1.5 trabaja de fábrica en 512 × 512; otros modelos, en 1024 × 1024 o más. Es la que de verdad «pensó» el modelo.</p></li>
+        <li><b>Ampliar ×4 no es 4K real</b><p>Pasar de 512 × 512 a 2048 × 2048 da 16 veces más píxeles, pero todos se calculan a partir de los mismos 262 144 originales. El archivo pesa más; la información de partida es la misma.</p></li>
+        <li><b>Estirar o reescalar con IA</b><p>Estirar repite píxeles y deja escalones o borrones. Un reescalador como Real-ESRGAN fue entrenado para dibujar bordes nítidos: se ve mejor, pero el detalle nuevo es inventado, no recuperado.</p><p class="aparte">Local Dream incluye Real-ESRGAN para ampliar en el celular; muchas apps llaman a esto «HD» o «4K».</p></li>
+        <li><b>Anota las dos cifras</b><p>Mira las dimensiones en la información de la foto (en la galería, el botón de detalles o «i») antes y después de ampliar, y escribe cómo ampliaste.</p></li>
+        <li><b>Es un criterio de hoy</b><p>En tu ficha del dispositivo, la resolución nativa y la final van en líneas separadas. Si una app promete «HD», compruebas cuál de las dos te dio.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Wang, X., Xie, L., Dong, C. y Shan, Y. (2021). Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data. ICCV Workshops 2021. · Local Dream: github.com/xororz/local-dream (créditos del README, consultado 6-12-2026).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {};
+  TEO.escena([
+    function (tl) { tl.from("#gNativa", { autoAlpha: 0, y: 10, duration: .6 }); },
+    function (tl) {
+      TEO.trazar(tl, "#a1", { duration: .5 }); tl.from(puntas.a1, { autoAlpha: 0, duration: .15 }, "-=.1");
+      tl.from("#rX4", { autoAlpha: 0, duration: .2 });
+      tl.from("#gGrande", { autoAlpha: 0, scale: .67, transformOrigin: "0% 50%", duration: .8, ease: "power2.out" });
+    },
+    function (tl) {
+      tl.from("#gZona", { autoAlpha: 0, duration: .4 });
+      tl.from("#gEstirar", { autoAlpha: 0, y: 10, duration: .4 });
+      tl.from("#gIA", { autoAlpha: 0, y: 10, duration: .4 }, "+=.3");
+      tl.fromTo("#nInventa", { autoAlpha: 0, y: -20, scale: 1.16 }, { autoAlpha: 1, y: 0, scale: 1, duration: .5, ease: "back.out(1.8)" });
+    },
+    function (tl) { TEO.pegar(tl, "#nFicha"); },
+    function (tl) {
+      tl.fromTo("#nTuyo", { autoAlpha: 0, y: -26, scale: 1.16 }, { autoAlpha: 1, y: 0, scale: 1, duration: .6, ease: "back.out(1.8)" });
+    }
+  ], {
+    preparar: function () {
+      puntas.a1 = TEO.punta($("#a1"));
+      gsap.set(["#nInventa", "#nTuyo"], { autoAlpha: 0 });
+    },
+    textoFin: "A la práctica"
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Hoja y tablero">
+<title>Validación y tablero en la hoja</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el estado FINAL; preparar() y los fromTo de cada paso lo devuelven
+     al inicio solo cuando GSAP está. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-ancla { position: relative; }
+  .vt-ancla > .vt-marca { left: 0; top: 0; }
+  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; }
+  .s-menu { display: flex; gap: 1.4cqw; color: var(--app-muted); font-size: .9em; }
+  .s-menu .on { color: var(--app-fg); font-weight: 700; }
+  .s-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 33%; gap: 1.2cqw; padding: 1cqw 1.4cqw; }
+  .s-izq { display: grid; align-content: start; gap: 1cqw; min-width: 0; }
+  .s-tabla { display: grid; grid-template-columns: 2.4cqw 1fr 1fr 1fr 1.2fr; border: 1px solid var(--app-line); font-size: .86em; min-width: 0; }
+  .s-tabla > span { padding: .45cqw .6cqw; border-right: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-tabla .h { background: var(--app-s2); color: var(--app-muted); text-align: center; font-weight: 650; }
+  .s-tabla .c { background: #f1f3f4; font-weight: 650; }
+  .s-dd { display: inline-flex; gap: .4cqw; align-items: center; padding: 0 .7cqw; border-radius: 99px; background: #e8f0fe; color: #1a4b9c; }
+  .s-dd.at { background: #e6f4ea; color: var(--app-ok); }
+  .s-dd.pe { background: #fef7e0; color: var(--app-aviso); }
+  .s-mal { color: var(--app-bad); text-decoration: line-through; }
+  .s-aviso { padding: .55cqw .9cqw; border-radius: .7cqw; background: #fde3e1; color: var(--app-bad); font-weight: 650; font-size: .86em; }
+  .s-tab { border: 1px solid var(--app-line); border-radius: .8cqw; padding: .8cqw 1cqw; display: grid; grid-template-columns: 1fr auto; gap: .3cqw 1.4cqw; font-size: .9em; background: var(--app-s1); }
+  .s-tab b { grid-column: 1 / -1; }
+  .s-tab .n { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+  .s-panel { background: var(--app-s1); border: 1px solid var(--app-line); border-radius: .9cqw; padding: 1cqw 1.2cqw; display: grid; gap: .7cqw; align-content: start; font-size: .88em; }
+  .s-panel .etq { color: var(--app-muted); font-size: .86em; }
+  .s-panel .app-campo { font-size: .9em; padding: .4cqw .8cqw; }
+  .s-chips { display: flex; flex-wrap: wrap; gap: .4cqw; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 3 de 6">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Carpetas</span></li>
+      <li class="ya"><span>Formulario</span></li>
+      <li class="ahora" aria-current="step"><span>Hoja y tablero</span></li>
+      <li><span>Laboratorio</span></li>
+      <li><span>Datos de prueba</span></li>
+      <li><span>Verificación</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>3</b> / 6</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>La columna Estado solo acepta tres valores y el tablero los cuenta</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> agregar una lista desplegable que rechaza valores ajenos y un tablero que cuenta las solicitudes por estado.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Maqueta de Hojas de cálculo de Google con la pestaña Solicitudes: columnas Marca temporal, Tipo, Fecha requerida y Estado. La fila 3 intentó «Listo», la hoja lo rechazó y quedó «En proceso». A la derecha, el panel de reglas de validación: rango Solicitudes!H2:H500, menú desplegable con Pendiente, En proceso y Atendida, y Rechazar la entrada. Abajo, el tablero cuenta 1 pendiente, 1 en proceso y 1 atendida.">
+      <div class="vt-panel vt-navegador">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">docs.google.com<b>/spreadsheets/…</b></span></div>
+        <div class="vt-pantalla">
+          <div class="app-cab">
+            <span class="app-logo" style="color:#188038">Hojas de cálculo<small>Solicitudes · Imprenta Kusi (respuestas)</small></span>
+            <span class="s-menu"><span>Archivo</span><span>Editar</span><span>Insertar</span><span>Formato</span><span class="on vt-ancla" id="menuDatos">Datos</span></span>
+          </div>
+          <div class="s-cuerpo">
+            <div class="s-izq">
+              <div class="s-tabla">
+                <span class="h"></span><span class="h">A · Marca temporal</span><span class="h">D · Tipo</span><span class="h">F · Fecha req.</span><span class="h">H · Estado</span>
+                <span class="c">2</span><span>06/12/2026 9:41</span><span>Cotización</span><span>2026-12-10</span><span><span class="s-dd pe">Pendiente ▾</span></span>
+                <span class="c">3</span><span>06/12/2026 9:44</span><span>Reclamo</span><span>2026-12-08</span><span class="vt-ancla" id="celda"><span class="vt-capas"><span class="s-mal solo-anim" id="malo">Listo</span><span class="s-dd" id="bueno">En proceso ▾</span></span><span class="vt-marca" id="m3">3</span></span>
+                <span class="c">4</span><span>06/12/2026 9:52</span><span>Consulta</span><span>2026-12-09</span><span><span class="s-dd at">Atendida ▾</span></span>
+              </div>
+              <span class="s-aviso" id="aviso">«Listo» no cumple la regla de validación: la hoja rechazó el valor.</span>
+              <div class="s-tab vt-ancla" id="tablero"><b>Tablero</b><span>Pendiente</span><span class="n">1</span><span>En proceso</span><span class="n">1</span><span>Atendida</span><span class="n">1</span><span class="vt-marca" id="m4">4</span></div>
+            </div>
+            <div class="s-panel vt-ancla" id="panel">
+              <b>Reglas de validación de datos</b>
+              <span class="etq">Aplicar al rango</span><span class="app-campo">Solicitudes!H2:H500</span>
+              <span class="etq">Criterios · Menú desplegable</span>
+              <span class="s-chips"><span class="s-dd pe">Pendiente</span><span class="s-dd">En proceso</span><span class="s-dd at">Atendida</span></span>
+              <span class="etq">Si los datos no son válidos</span><span class="app-campo">Rechazar la entrada</span>
+              <span class="vt-marca" id="m2">2</span>
+            </div>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Maqueta ilustrativa: se muestran solo cuatro columnas y el aviso de rechazo está resumido; en tu hoja el mensaje real puede decirlo con otras palabras.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Agrega Estado y Responsable al final</b><p>Escríbelos en H1 e I1, a la derecha de lo que llena el formulario. No insertes columnas en medio de las del formulario.</p></li>
+          <li><b>Crea la regla</b><p>Selecciona H2:H500 → Datos → Validación de datos → Agregar regla → Menú desplegable con Pendiente, En proceso y Atendida. En Opciones avanzadas elige Rechazar la entrada.</p></li>
+          <li><b>Pruébala con un valor malo</b><p>Escribe «Listo» en H3: la hoja lo rechaza. Elige «En proceso» desde la lista.</p></li>
+          <li><b>Arma el tablero</b><p>Pestaña nueva «Tablero»: en A2:A4 los tres estados y en B2 la fórmula de abajo; arrástrala hasta B4. La suma debe dar el total de filas.</p><p class="aparte">Si la fórmula marca error, cambia ; por , (depende de la configuración regional). En Excel: Datos → Validación de datos → Permitir: Lista.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Pega esta fórmula en B2 de la pestaña Tablero (en una hoja en inglés, la función se llama COUNTIF):</p>
+        <div class="vt-copiable"><code>=CONTAR.SI(Solicitudes!$H:$H;A2)</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Maqueta de Hojas de cálculo de Google · datos ficticios de Imprenta Kusi.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>8 min. Envía dos o tres respuestas de prueba por el formulario antes de la lámina, para que la hoja tenga filas.</li>
+      <li>Insiste: el Estado se escribe en su columna, no se pinta la fila de colores (teoría 2).</li>
+      <li>Tropiezo típico: separador de argumentos. Si sale error de análisis, prueba con coma.</li>
+      <li>Prueba en el chat: captura del tablero con la suma igual al número de filas.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.foco(tl, ".s-tabla"); },
+    function (tl) { VT2.clic(tl, "#menuDatos"); VT2.aparecer(tl, ["#panel", "#m2"], "<.1"); VT2.foco(tl, "#panel", "<"); },
+    function (tl) {
+      VT2.foco(tl, "#celda");
+      VT2.clic(tl, "#celda", { ancla: [.4, .5], pos: "<" });
+      tl.fromTo("#malo", { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 });
+      VT2.aparecer(tl, "#aviso", "+=.2");
+      VT2.cambiar(tl, "#malo", "#bueno", "+=.5");
+      VT2.aparecer(tl, "#m3", "<");
+    },
+    function (tl) { VT2.soltarCursor(tl); VT2.aparecer(tl, ["#tablero", "#m4"], "<"); VT2.foco(tl, "#tablero", "<.2"); }
+  ], {
+    preparar: function () { gsap.set(".vt-cursor", { autoAlpha: 0, left: "40%", top: "92%" }); },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

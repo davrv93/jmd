@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pantalla simulada es fiel y señala lo que importa</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas de la figura: viewBox 800 × 520 → left = x / 8 %, top = y / 5.2 %. */
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  #anillo { stroke: var(--rojo); stroke-width: 4; }
+  #barra { stroke-width: 1.5; }
+  #cRuido { opacity: .22; }
+  .teo-fuente a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · van der Meij y van der Meij (2013) · Mayer (2021)</p>
+    <h1>La pantalla simulada es fiel y <em>señala</em> lo que importa</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una ventana simulada con la cinta de opciones real (Inicio, Insertar, Vista) y el botón Inmovilizar. Las notificaciones y los datos personales quedan atenuados porque no ayudan a la tarea. Un anillo rojo, añadido encima de la interfaz, señala el botón. A la derecha, el caso de los videos de Word de van der Meij y van der Meij y, al final, la fila del guion del alumno que apunta al mismo botón.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <text id="rVentana" class="rot fuerte" x="34" y="36">TU PANTALLA SIMULADA</text>
+        <path id="ventana" class="trazo" d="M30 50 H470 V440 H30 Z"/>
+        <path id="barra" class="trazo" d="M30 92 H470"/>
+        <ellipse id="anillo" class="trazo" cx="320" cy="243" rx="104" ry="52"/>
+        <path id="a1" class="trazo flecha" d="M508 176 C470 182 446 196 428 214"/>
+        <path id="a2" class="trazo flecha" d="M508 340 C470 336 440 318 418 290"/>
+        <circle id="punto" class="solo-anim" cx="508" cy="340" r="9"/>
+      </svg>
+
+      <div class="nt cmd" id="nCinta" data-r="-.6" style="left:6%; top:21%; width:47%"><span class="k">Cinta de opciones</span><span class="t">Inicio · Insertar · Vista</span></div>
+      <div class="nt ev" id="nBoton" data-r="1" style="left:30%; top:41%; width:20%"><span class="k">Botón real</span><span class="t">Inmovilizar</span></div>
+
+      <div class="capa" id="cRuido">
+        <div class="nt fantasma" id="f1" data-r="-1.4" style="left:6%; top:64%; width:23%"><span class="k">Ruido</span><span class="t">3 notificaciones</span></div>
+        <div class="nt fantasma" id="f2" data-r="1.2" style="left:32%; top:68%; width:23%"><span class="k">Ruido</span><span class="t">Correo y nombre reales</span></div>
+      </div>
+
+      <div class="nt hot" id="nSenal" data-r="1.4" style="left:64%; top:25%; width:33%"><span class="k">Señal añadida</span><span class="t">Roja, grande y siempre igual</span></div>
+      <div class="nt info" id="nCaso" data-r="-1" style="left:64%; top:57%; width:33%">
+        <div class="capas">
+          <div class="av"><span class="k">Caso · videos de Word</span><span class="t">90 % de éxito con video, 63 % con papel</span></div>
+          <div class="bo solo-anim"><span class="k">Tu guion · sesión 1</span><span class="t">Fila 3: Vista → Inmovilizar</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Copia la interfaz real</b><p>Una pantalla simulada no es un dibujo libre: usa los mismos nombres, el mismo orden y la misma posición que verá el alumno. La pauta 2.1 de van der Meij y van der Meij pide ser fiel a la interfaz real. Si el botón no está donde lo mostraste, el alumno se detiene.</p></li>
+        <li><b>Quita lo que no ayuda</b><p>Notificaciones, pestañas abiertas y datos personales distraen y, además, exponen información. Mayer llama coherencia a eliminar el material que no sirve al objetivo. En una simulación los retiras sin cambiar el recorrido que el alumno debe repetir.</p></li>
+        <li><b>Señala sin confundir</b><p>Un anillo, un foco o el cursor resaltado llevan la mirada al lugar exacto. Los autores advierten que la señal debe verse añadida, nunca como un botón más de la interfaz, y conviene mantenerla constante: mismo color, misma forma.</p></li>
+        <li><b>Caso: los videos de Word</b><p>Con estas pautas diseñaron videos sobre el formato de Word: señales rojas, pausas deliberadas de unos 5 s y un video por tarea, de poco más de un minuto. En la conclusión informan 90 % de éxito durante el entrenamiento, frente a 63 % con un tutorial en papel.</p><p class="aparte">Esa cifra compara video con papel; no aísla el efecto de la señal por sí sola.</p></li>
+        <li><b>Tu guion ya trae las pantallas</b><p>Cada fila de tu guion de la sesión 1 con «acción en pantalla» será una pantalla simulada con una sola señal. En la práctica la construirás con HTML y la animarás con GSAP dentro de HyperFrames.</p></li>
+      </ol>
+      <p class="aparte">La figura simplifica una cinta de opciones para discutirla en clase; no reproduce la interfaz completa de Excel.</p>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente"><a href="https://ris.utwente.nl/ws/portalfiles/portal/6827789/s4.pdf" target="_blank" rel="noopener">van der Meij, H. y van der Meij, J. (2013). Eight guidelines for the design of instructional videos for software training. Technical Communication, 60(3), 205–228.</a> · Mayer, R. E. (2021). Multimedia Learning (3.ª ed.). Cambridge University Press.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, punto = $("#punto");
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .6 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .2 }, "-=.1");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. la ventana y la interfaz real
+      tl.from("#rVentana", { autoAlpha: 0, y: 8, duration: .4 });
+      TEO.trazar(tl, ["#ventana", "#barra"], { duration: 1 });
+      TEO.pegar(tl, ["#nCinta", "#nBoton"]);
+    },
+    function (tl) { // 2. el ruido aparece y se atenúa
+      tl.set("#cRuido", { opacity: 1 });
+      TEO.pegar(tl, ["#f1", "#f2"]);
+      tl.to("#cRuido", { opacity: .22, duration: .8 }, "+=.5");
+    },
+    function (tl) { // 3. la señal se dibuja encima
+      TEO.trazar(tl, "#anillo", { duration: .8 });
+      TEO.pegar(tl, "#nSenal", "-=.2");
+      flecha(tl, "a1");
+    },
+    function (tl) { // 4. el caso real
+      TEO.pegar(tl, "#nCaso");
+    },
+    function (tl) { // 5. la ficha gira hacia el guion del alumno y el punto viaja al botón
+      tl.to("#nCaso", { rotationY: 90, duration: .22, ease: "power1.in" });
+      tl.set("#nCaso .av", { autoAlpha: 0 });
+      tl.set("#nCaso .bo", { autoAlpha: 1 });
+      tl.to("#nCaso", { rotationY: 0, duration: .32, ease: "power2.out" });
+      flecha(tl, "a2", "+=.1");
+      tl.set(punto, { attr: { cx: 508, cy: 340 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#a2"), .9);
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .35 }, "+=.3");
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set(punto, { autoAlpha: 0 });
+      gsap.set("#nCaso", { transformPerspective: 700 });
+      gsap.set("#nCaso .bo", { autoAlpha: 0 });
+    },
+    textoFin: "A la práctica"
+  });
+})();
+</script>
+</body>
+</html>

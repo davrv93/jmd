@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Piper local">
+<title>Guía 2 · Una voz local y gratuita con Piper</title>
+<!-- Lámina VT2 (skill vt2). Panel: terminal. Comandos probados el 6-12-2026 con piper-tts 1.9.0 y Python 3.12 en macOS. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-terminal .vt-pantalla { display: flex; flex-direction: column; }
+  .vt-term { flex: 1; font-size: 1.42cqw; }
+  .vt-copiable + .vt-copiable { margin-top: -.1em; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 2 de 4">
+    <ol class="vt-ruta">
+      <li class="ya"><span>AI Studio</span></li>
+      <li class="ahora" aria-current="step"><span>Piper local</span></li>
+      <li><span>Formato y niveles</span></li>
+      <li><span>Laboratorio</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>2</b> / 4</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Genera la misma narración en tu compu con Piper, sin internet</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> instalar Piper, bajar una voz en español y crear un WAV desde la terminal.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Terminal con cuatro comandos: instalar piper-tts con pip, bajar la voz es_MX-claude-high, generar variante-c.wav a partir de guion.txt y generar una versión más lenta con length-scale 1.15. La salida confirma la descarga de la voz y un WAV de 22 050 Hz, mono.">
+      <div class="vt-panel vt-terminal">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">Terminal · macOS, Linux o Windows (en Windows escribe py en vez de python3)</span></div>
+        <div class="vt-pantalla">
+          <div class="vt-term">
+            <div class="ln com" id="k1"># 1. Instala Piper una sola vez (Python 3.11 a 3.14)</div>
+            <div class="ln"><span class="ps">$</span><span class="cmd" id="x1">python3 -m pip install piper-tts</span></div>
+            <div class="ln sal ok" id="o1">Successfully installed piper-tts-1.9.0 …</div>
+            <div class="ln com" id="k2"># 2. Baja una voz en español (México, calidad alta, ~60 MB)</div>
+            <div class="ln"><span class="ps">$</span><span class="cmd" id="x2">python3 -m piper_tts.download_voices es_MX-claude-high</span></div>
+            <div class="ln sal ok" id="o2">INFO:__main__:Downloaded: es_MX-claude-high</div>
+            <div class="ln com" id="k3"># 3. Tu guion va en guion.txt (una oración por línea)</div>
+            <div class="ln"><span class="ps">$</span><span class="cmd" id="x3">python3 -m piper_tts -m es_MX-claude-high --input-file guion.txt -f variante-c.wav</span></div>
+            <div class="ln sal ok" id="o3">variante-c.wav · 1 canal, 22 050 Hz, 16 bits</div>
+            <div class="ln com" id="k4"># 4. Más pausado: 1.0 es normal; 1.15, un 15 % más lento</div>
+            <div class="ln"><span class="ps">$</span><span class="cmd" id="x4">python3 -m piper_tts -m es_MX-claude-high --length-scale 1.15 --input-file guion.txt -f variante-c-lenta.wav</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Comandos reales, probados con piper-tts 1.9.0. La salida está abreviada. La voz es_MX-claude-high declara un conjunto de datos con licencia Apache 2.0: revisa siempre el MODEL_CARD de la voz que elijas.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Instala Piper</b><p>Necesitas Python 3.11 a 3.14. En Windows usa <code>py</code> en lugar de <code>python3</code>.</p><p class="aparte">Con Python 3.15 todavía falla: onnxruntime, que Piper necesita, aún no tiene versión para él.</p></li>
+          <li><b>Baja una voz en español</b><p>La voz se guarda en la carpeta donde estás. Hay voces de México, España y Argentina; escúchalas antes en la página de muestras de Piper.</p></li>
+          <li><b>Genera desde un archivo</b><p>Guarda tu guion en <code>guion.txt</code>. Leer desde archivo evita problemas con tildes y comillas en la terminal de Windows.</p></li>
+          <li><b>Ajusta el ritmo</b><p>Con <code>--length-scale</code> la voz va más lenta o más rápida sin tocar el texto. Compara las dos versiones con audífonos.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Copia los comandos en orden. Cuando tengas <code>variante-c.wav</code>, escribe su duración en el chat.</p>
+        <div class="vt-copiable"><code>python3 -m pip install piper-tts</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+        <div class="vt-copiable"><code>python3 -m piper_tts.download_voices es_MX-claude-high</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+        <div class="vt-copiable"><code>python3 -m piper_tts -m es_MX-claude-high --input-file guion.txt -f variante-c.wav</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">OHF-Voice/piper1-gpl · docs/CLI.md y docs/VOICES.md · MODEL_CARD de es_MX-claude-high en rhasspy/piper-voices. Consulta 6-12-2026.</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>12 min. Probado el 6-12-2026 en macOS con Python 3.12: el WAV sale de 22 050 Hz, mono, ~6,3 s para la frase del café.</li>
+      <li>Si alguien tiene Python 3.15, que instale 3.12 o 3.13 (python.org) o pase a la variante C con otra voz de AI Studio.</li>
+      <li>Windows: <code>py -m pip install piper-tts</code> y <code>py -m piper_tts …</code>. Si «py» no existe, falta instalar Python desde python.org marcando «Add to PATH».</li>
+      <li>La voz pesa ~60 MB: pide que la descarguen al inicio de la lámina para no esperar.</li>
+      <li>Piper deja silencio digital entre oraciones; aquí no se nota porque su salida es limpia. Con voces en la nube sí se nota: se ve en la lámina siguiente.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  function linea(tl, k, x, cps) {
+    VT2.aparecer(tl, k);
+    VT2.aparecer(tl, VT2.$(x).parentNode, "+=.05", { y: 0, duration: .15 });
+    VT2.escribir(tl, x, { cps: cps });
+  }
+  VT2.escena([
+    function (tl) { linea(tl, "#k1", "#x1", 30); VT2.aparecer(tl, "#o1", "+=.2"); },
+    function (tl) { linea(tl, "#k2", "#x2", 34); VT2.aparecer(tl, "#o2", "+=.3"); },
+    function (tl) { linea(tl, "#k3", "#x3", 40); VT2.aparecer(tl, "#o3", "+=.3"); },
+    function (tl) { linea(tl, "#k4", "#x4", 44); }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>

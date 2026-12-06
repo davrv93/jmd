@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · Una imagen nace del ruido</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .marco { fill: none; stroke: var(--tinta); stroke-width: 2.4; }
+  .flecha { fill: none; }
+  .nt .t { font-size: 1.05em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Ho, Jain y Abbeel (2020) · Rombach et al. (2022)</p>
+    <h1>Una imagen nace del <em>ruido</em>, paso a paso</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Cuatro cuadros en fila unidos por flechas: ruido puro, manchas, formas y la imagen final de una llama frente a montañas al amanecer. Arriba, el texto del prompt guía con líneas punteadas cada paso de limpieza. Abajo, una nota dice que Stable Diffusion trabaja en un espacio comprimido de 64 × 64 × 4 en vez de 512 × 512 píxeles, 48 veces menos valores, y otra nota dice que en tu celular la semilla elige el ruido inicial.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <defs>
+          <pattern id="ruidoA" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#9a968e"/>
+            <rect x="0" y="0" width="4" height="4" fill="#5d5a55"/><rect x="4" y="0" width="4" height="4" fill="#d8d3c8"/>
+            <rect x="8" y="4" width="4" height="4" fill="#3f3d3a"/><rect x="0" y="8" width="4" height="4" fill="#c4bfb4"/>
+            <rect x="4" y="4" width="4" height="4" fill="#7b7770"/><rect x="8" y="8" width="4" height="4" fill="#e6e1d6"/>
+          </pattern>
+          <pattern id="ruidoB" width="7" height="7" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="3" height="3" fill="#2b2a28" opacity=".45"/><rect x="4" y="3" width="3" height="3" fill="#f4f1ea" opacity=".5"/>
+          </pattern>
+          <filter id="borroso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+          <clipPath id="c2"><rect x="225" y="170" width="155" height="140"/></clipPath>
+          <clipPath id="c3"><rect x="420" y="170" width="155" height="140"/></clipPath>
+          <clipPath id="c4"><rect x="615" y="170" width="155" height="140"/></clipPath>
+        </defs>
+
+        <!-- Cuadro 1: ruido puro -->
+        <g id="g1"><rect x="30" y="170" width="155" height="140" fill="url(#ruidoA)"/><rect x="30" y="170" width="155" height="140" fill="url(#ruidoB)"/></g>
+        <!-- Cuadro 2: manchas -->
+        <g id="g2" clip-path="url(#c2)">
+          <rect x="225" y="170" width="155" height="140" fill="#c9b9a0"/>
+          <ellipse cx="300" cy="282" rx="70" ry="28" fill="#6B7FA8" filter="url(#borroso)"/>
+          <ellipse cx="352" cy="196" rx="20" ry="20" fill="#F2A65A" filter="url(#borroso)"/>
+          <rect x="225" y="170" width="155" height="140" fill="url(#ruidoA)" opacity=".45"/>
+        </g>
+        <!-- Cuadro 3: formas -->
+        <g id="g3" clip-path="url(#c3)">
+          <rect x="420" y="170" width="155" height="140" fill="#efd3a6"/>
+          <polygon points="420,310 465,230 495,262 530,205 575,270 575,310" fill="#7d8db0" opacity=".8"/>
+          <circle cx="547" cy="196" r="13" fill="#F2A65A" opacity=".8"/>
+          <ellipse cx="465" cy="285" rx="17" ry="9" fill="#f6ecdc" opacity=".8"/>
+          <rect x="420" y="170" width="155" height="140" fill="url(#ruidoB)" opacity=".6"/>
+        </g>
+        <!-- Cuadro 4: imagen final -->
+        <g id="g4" clip-path="url(#c4)">
+          <rect x="615" y="170" width="155" height="140" fill="#F6D9A8"/>
+          <circle cx="742" cy="196" r="13" fill="#F2A65A"/>
+          <polygon points="615,310 660,230 690,262 725,205 770,270 770,310" fill="#6B7FA8"/>
+          <polygon points="660,230 651,247 670,245" fill="#fff"/><polygon points="725,205 714,224 737,222" fill="#fff"/>
+          <rect x="615" y="296" width="155" height="14" fill="#8FAE6B"/>
+          <g stroke="#16181D" stroke-width="1.4" stroke-linecap="round">
+            <path d="M650 291 L650 306 M656 293 L656 306 M665 293 L665 306 M671 291 L671 306"/>
+            <ellipse cx="660" cy="285" rx="16" ry="9" fill="#FFF8EC"/>
+            <rect x="670" y="257" width="6" height="26" rx="2" fill="#FFF8EC"/>
+            <ellipse cx="677" cy="256" rx="7.5" ry="4.5" fill="#FFF8EC"/>
+            <path d="M673 252 L672 245 M677 252 L677 245" fill="none"/>
+          </g>
+          <rect x="668.5" y="269" width="9" height="5" fill="#C2185B"/>
+        </g>
+
+        <rect id="f1" class="marco" x="30" y="170" width="155" height="140"/>
+        <rect id="f2" class="marco" x="225" y="170" width="155" height="140"/>
+        <rect id="f3" class="marco" x="420" y="170" width="155" height="140"/>
+        <rect id="f4" class="marco" x="615" y="170" width="155" height="140"/>
+
+        <path id="a1" class="trazo flecha" d="M190 240 L218 240"/>
+        <path id="a2" class="trazo flecha" d="M385 240 L413 240"/>
+        <path id="a3" class="trazo flecha" d="M580 240 L608 240"/>
+
+        <path id="guia" class="trazo fino guion" d="M330 112 L302 166 M400 112 L497 166 M470 112 L692 166"/>
+
+        <text id="r1" class="rot fuerte" x="107" y="336" text-anchor="middle">RUIDO</text>
+        <text id="r2" class="rot" x="302" y="336" text-anchor="middle">MANCHAS</text>
+        <text id="r3" class="rot" x="497" y="336" text-anchor="middle">FORMAS</text>
+        <text id="r4" class="rot fuerte" x="692" y="336" text-anchor="middle">IMAGEN</text>
+
+        <path id="viaje" d="M107 240 L692 240" fill="none" stroke="none"/>
+        <circle id="punto" class="solo-anim" cx="107" cy="240" r="9"/>
+      </svg>
+
+      <div class="nt cmd" id="nTexto" data-r="-1" style="left:33%; top:3%; width:44%"><span class="k">Tu texto · el prompt</span><span class="t">«Una llama con chalina tejida frente a montañas nevadas al amanecer»</span></div>
+      <div class="nt info" id="nLatente" data-r="1" style="left:4%; top:70%; width:43%">
+        <span class="k">Rombach et al. · 2022</span><span class="t">No limpia 512 × 512 píxeles: limpia una versión comprimida de 64 × 64 × 4</span>
+        <span class="sello solo-anim" id="sello">48× MENOS</span>
+      </div>
+      <div class="nt act" id="nTuyo" data-r="-1.2" style="left:54%; top:70%; width:42%"><span class="k">En tu celular</span><span class="t">La semilla elige el ruido inicial. Misma semilla y mismo texto: mismo punto de partida</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Todo empieza en ruido</b><p>Un modelo de difusión aprende a quitar ruido de imágenes, un poco cada vez. Para crear una imagen nueva hace lo contrario: arranca de un cuadro de ruido al azar.</p></li>
+        <li><b>Cada paso limpia un poco</b><p>En cada paso el modelo estima qué parte es ruido y la resta. Primero aparecen manchas, luego formas y al final detalle. Más pasos tardan más; muy pocos dejan la imagen tosca.</p></li>
+        <li><b>Tu texto guía la limpieza</b><p>El prompt no se «dibuja»: en cada paso empuja la limpieza hacia lo que describe. Por eso un texto concreto (qué, dónde, luz, estilo) da resultados más previsibles que uno vago.</p></li>
+        <li><b>El truco que lo hizo ligero</b><p>Stable Diffusion no limpia los 786 432 valores de una imagen de 512 × 512: limpia una versión comprimida de 64 × 64 × 4, 48 veces menos valores. Por eso cabe en una laptop y hasta en un celular.</p><p class="aparte">Las cifras son de Stable Diffusion 1.x. Otros modelos (Gemini, FLUX) usan otras arquitecturas y tamaños.</p></li>
+        <li><b>La semilla es tu ruido inicial</b><p>Si la herramienta te deja fijar la semilla, repites el mismo punto de partida y la misma imagen. Cambias una palabra y obtienes una variante controlada. Lo probamos en el laboratorio.</p></li>
+      </ol>
+      <p class="aparte">Los cuadros intermedios son una ilustración del proceso, no capturas reales de un modelo.</p>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Ho, J., Jain, A. y Abbeel, P. (2020). Denoising Diffusion Probabilistic Models. NeurIPS 33. · Rombach, R., Blattmann, A., Lorenz, D., Esser, P. y Ommer, B. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. CVPR 2022, pp. 10684–10695.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, punto = $("#punto");
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .4 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .15 }, "-=.1");
+  }
+  function cuadro(tl, n, pos) {
+    TEO.trazar(tl, "#f" + n, { duration: .6 }, pos);
+    tl.from("#g" + n, { autoAlpha: 0, duration: .5 }, "-=.3");
+    tl.from("#r" + n, { autoAlpha: 0, y: 6, duration: .3 }, "-=.2");
+  }
+  TEO.escena([
+    function (tl) { cuadro(tl, 1); },
+    function (tl) {
+      flecha(tl, "a1"); cuadro(tl, 2);
+      flecha(tl, "a2"); cuadro(tl, 3);
+      flecha(tl, "a3"); cuadro(tl, 4);
+    },
+    function (tl) {
+      TEO.pegar(tl, "#nTexto");
+      tl.from("#guia", { autoAlpha: 0, duration: .5 });
+    },
+    function (tl) {
+      TEO.pegar(tl, "#nLatente");
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+    },
+    function (tl) {
+      TEO.pegar(tl, "#nTuyo");
+      tl.set(punto, { attr: { cx: 107, cy: 240 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#viaje"), 1.6);
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .3 }, "+=.2");
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "a3"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set(punto, { autoAlpha: 0 });
+      gsap.set("#sello", { autoAlpha: 0 });
+    },
+    textoFin: "Siguiente teoría"
+  });
+})();
+</script>
+</body>
+</html>

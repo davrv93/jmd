@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un 200 que miente · Claude Code PRO</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %.
+     La ruta va a la altura y = 260, del tablero (x 140) a la decisión (x 770).
+     Las tres puertas están en x = 250, 420 y 590; sus letreros arriba y los casos abajo. */
+  @media (max-width: 900px) { .teo-fig { overflow-x: clip; overflow-clip-margin: 8px; } }
+  .puerta { fill: none; stroke: var(--tinta); stroke-width: 6; stroke-linecap: round; }
+  .marca circle { stroke: var(--papel); stroke-width: 3; }
+  .marca path { fill: none; stroke: #FFFFFF; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .marca.ok circle { fill: var(--verde); }
+  .marca.mal circle { fill: var(--rojo); }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .oculto { fill: none; stroke: none; }
+  .letrero { width: 19%; }
+  .lado { width: 16%; }
+  .abajo { width: 35%; }
+  .valor { display: grid; font: 700 2.1em/1.05 var(--serif); }
+  .valor > span { grid-area: 1 / 1; }
+  .valor .malo { color: #8A1C15; }
+  .evals { margin: .1em 0 0; padding: 0; list-style: none; display: grid; gap: .25em; font-size: .86em; }
+  .evals li { display: flex; justify-content: space-between; gap: .6em; border-bottom: 1px dashed rgba(22, 24, 29, .3); padding-bottom: .15em; }
+  .evals b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #formula { left: 1.5%; top: 90.5%; white-space: nowrap; }
+  #formula .capas { display: grid; }
+  #formula .capas > span { grid-area: 1 / 1; }
+  #giro { left: 1%; top: 55.5%; width: 21%; font-size: 1.3cqw; }
+  #selloFalso { top: auto; bottom: -.9em; right: -.5em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Pruebas · el oráculo y las evals</p>
+    <h1>Un tablero que abre <em>no es</em> un tablero que dice la verdad</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una ruta va de tu tablero, a la izquierda, a la decisión que tomas con él, a la derecha. En el camino hay tres puertas. Puerta 1: ¿abre? Es el código 200, la página llegó. Puerta 2: ¿cuadra con la fuente? Es el oráculo, tu Excel. Puerta 3: ¿la IA acierta siempre? Son las evals, preguntas fijas con respuesta conocida. Abajo, el caso de Reinhart y Rogoff, 2010: con deuda mayor al 90 % del PIB publicaron un crecimiento promedio de menos 0,1 %; la hoja promediaba las filas 30 a 44 en vez de 30 a 49 y dejaba fuera cinco países. Corregido, el promedio es 2,2 %. A la derecha, una lista de tres preguntas fijas con su respuesta: venta de Lima Centro, mes con más venta y margen ponderado. Al final, la pregunta para tu tablero: ¿el margen es 36,0 % o 34,7 %?">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="ruta" class="trazo fino guion" d="M140 260 L770 260"/>
+        <path id="g1" class="puerta" d="M250 182 L250 338"/>
+        <path id="g2" class="puerta" d="M420 182 L420 338"/>
+        <path id="g3" class="puerta" d="M590 182 L590 338"/>
+        <g id="ok1" class="marca ok"><circle cx="250" cy="260" r="16"/><path d="M242 260 l6 6 l10 -12"/></g>
+        <g id="x2" class="marca mal solo-anim"><circle cx="420" cy="260" r="16"/><path d="M413 253 l14 14 M427 253 l-14 14"/></g>
+        <g id="ok2" class="marca ok"><circle cx="420" cy="260" r="16"/><path d="M412 260 l6 6 l10 -12"/></g>
+        <g id="ok3" class="marca ok"><circle cx="590" cy="260" r="16"/><path d="M582 260 l6 6 l10 -12"/></g>
+        <path id="pA" class="oculto" d="M140 260 L404 260"/>
+        <path id="pB" class="oculto" d="M140 260 L770 260"/>
+        <circle id="punto" class="solo-anim" cx="140" cy="260" r="9"/>
+      </svg>
+
+      <div class="nt ficha s lado" id="nTablero" data-r="-1" style="left:1%; top:41%">
+        <span class="k">Lo que ve tu cliente</span>
+        <span class="t">Tu tablero</span>
+      </div>
+
+      <div class="nt cmd letrero" id="n1" data-r="-1" style="left:21.75%; top:6%">
+        <span class="k">Puerta 1 · el «200»</span>
+        <span class="t">¿Abre?</span>
+        <span>la página llegó</span>
+      </div>
+      <div class="nt info letrero" id="n2" data-r="1" style="left:43%; top:6%">
+        <span class="k">Puerta 2 · el oráculo</span>
+        <span class="t">¿Cuadra con la fuente?</span>
+        <span>tu Excel, otro camino</span>
+      </div>
+      <div class="nt pol letrero" id="n3" data-r="-.8" style="left:64.25%; top:6%">
+        <span class="k">Puerta 3 · las evals</span>
+        <span class="t">¿La IA acierta siempre?</span>
+        <span>preguntas fijas</span>
+      </div>
+
+      <div class="nt act lado" id="nDecide" data-r="1" style="left:83%; top:41%">
+        <span class="k">Del otro lado</span>
+        <span class="t">Decides con esa cifra</span>
+      </div>
+
+      <div class="nt ev abajo" id="nCaso" data-r="-1" style="left:1.5%; top:68%">
+        <span class="k">Reinhart y Rogoff, 2010</span>
+        <span>Deuda &gt; 90 % del PIB → crecimiento promedio</span>
+        <span class="valor"><span class="malo solo-anim">−0,1 %</span><span class="bueno">2,2 %</span></span>
+        <span class="sello solo-anim" id="selloFalso">FALSO</span>
+      </div>
+
+      <p class="pastilla" id="formula"><span class="capas"><span class="malo solo-anim">promedio de las filas 30 a 44</span><span class="bueno">promedio de las filas 30 a 49</span></span></p>
+
+      <div class="nt pol abajo" id="nEvals" data-r="1" style="left:63.5%; top:66%">
+        <span class="k">3 preguntas fijas · respuesta conocida</span>
+        <ul class="evals">
+          <li><span>Venta de Lima Centro</span><b>S/ 1 707 820,77</b></li>
+          <li><span>Mes con más venta</span><b>Enero</b></li>
+          <li><span>Margen ponderado</span><b>34,74 %</b></li>
+        </ul>
+      </div>
+
+      <p class="pastilla solo-anim" id="giro">Tu margen:<br>¿36,0 % o 34,7 %?</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Que abra no es que diga la verdad</b><p>Cuando abres tu tablero, el servidor responde «200»: el código de la web que significa que la petición salió bien. Solo dice que la página llegó. No dice nada de si sus cifras son correctas. Es la primera puerta, y la más fácil.</p></li>
+        <li><b>El oráculo: una fuente que no es el tablero</b><p>Para saber si una cifra está bien necesitas la respuesta esperada, calculada por otro camino. En pruebas de software eso se llama oráculo. El tuyo es tu Excel: si el tablero y el Excel coinciden, la cifra pasa la segunda puerta.</p><p class="aparte">Barr y colegas (2015) lo llaman «el problema del oráculo». Cuando no hay otra fuente, el último oráculo es una persona que conoce el negocio.</p></li>
+        <li><b>Caso real: la hoja que olvidó cinco filas</b><p>En 2010, Reinhart y Rogoff publicaron que los países con deuda mayor al 90 % del PIB crecían, en promedio, −0,1 %. En 2013, Thomas Herndon, estudiante de doctorado, pidió su hoja: el promedio tomaba las filas 30 a 44, no de la 30 a la 49. Cinco países quedaban fuera y la hoja no mostraba ningún error.</p></li>
+        <li><b>Con todos los datos: 2,2 %</b><p>Herndon, Ash y Pollin recalcularon con todas las filas, sin los años excluidos y promediando de la forma usual: 2,2 % de crecimiento, no −0,1 %. Esa cifra se había usado en debates sobre austeridad. La hoja «funcionaba»; faltaba una prueba contra la fuente.</p><p class="aparte">Por sí solo, el error de filas movía el promedio unos 0,3 puntos; el 2,2 % sale de corregir también los años excluidos y la forma de promediar. Reinhart y Rogoff reconocieron el error de la hoja.</p></li>
+        <li><b>La IA también se prueba: evals</b><p>Si tu tablero tiene chat, o le preguntas a Claude por tus datos, la respuesta puede variar de una vez a otra. Anthropic recomienda evals: preguntas con respuesta correcta conocida, calificadas por coincidencia exacta cuando se puede. Las repites tras cada cambio: es una prueba de regresión.</p></li>
+        <li><b>Tu tablero, por las tres puertas</b><p>Los datos de las boticas tienen su propia trampa: el promedio simple del margen da 36,0 %; ponderado por venta, 34,7 %. Es de la misma familia que el error de Reinhart y Rogoff: pesar mal al promediar. En la siguiente escena pasas tus cinco cifras por las tres puertas.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Fuentes: Herndon, T., Ash, M. y Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. Cambridge Journal of Economics 38(2), 257–279. Reinhart, C. y Rogoff, K. (2010). Growth in a Time of Debt. American Economic Review 100(2), 573–578. Barr, E. T., Harman, M., McMinn, P., Shahbaz, M. y Yoo, S. (2015). The Oracle Problem in Software Testing: A Survey. IEEE Transactions on Software Engineering 41(5), 507–525. Anthropic (consultado el 06-12-2026), «Define success criteria and build evaluations», platform.claude.com. IETF (2022), RFC 9110 «HTTP Semantics», §15.3.1 (200 OK). Cifras de las boticas: cálculo propio sobre ventas-ejemplo.csv.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, punto = $("#punto");
+
+  function marca(tl, id, pos) { // la marca de una puerta entra con un rebote
+    tl.fromTo(id, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.4)", transformOrigin: "50% 50%" }, pos);
+  }
+  function salePunto(tl) {
+    tl.set(punto, { attr: { cx: 140, cy: 260 } });
+    tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+  }
+
+  TEO.escena([
+    function (tl) { // 1. el tablero, la ruta y la primera puerta
+      TEO.pegar(tl, "#nTablero");
+      TEO.trazar(tl, "#ruta", { duration: .9 }, "-=.2");
+      TEO.pegar(tl, "#nDecide", "-=.3");
+      TEO.trazar(tl, "#g1", { duration: .4 });
+      TEO.pegar(tl, "#n1", "-=.1");
+      marca(tl, "#ok1", "+=.1");
+    },
+    function (tl) { // 2. el oráculo
+      TEO.trazar(tl, "#g2", { duration: .4 });
+      TEO.pegar(tl, "#n2", "-=.1");
+    },
+    function (tl) { // 3. el caso: pasa la puerta 1, choca en la 2
+      TEO.pegar(tl, "#nCaso");
+      tl.fromTo("#formula", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 });
+      salePunto(tl);
+      TEO.viajar(tl, punto, $("#pA"), 1.4);
+      tl.fromTo("#ok1", { scale: 1 }, { scale: 1.25, duration: .15, yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, "<.55");
+      marca(tl, "#x2", ">-.05");
+      tl.to(punto, { autoAlpha: 0, duration: .2 }, "<");
+      tl.fromTo("#selloFalso", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.15");
+    },
+    function (tl) { // 4. la corrección: 44 → 49 y −0,1 → 2,2
+      tl.to("#formula .malo", { autoAlpha: 0, duration: .25 });
+      tl.fromTo("#formula .bueno", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      tl.to("#selloFalso", { autoAlpha: 0, duration: .25 }, "+=.2");
+      tl.to("#nCaso .malo", { autoAlpha: 0, y: -8, duration: .25 }, "<");
+      tl.fromTo("#nCaso .bueno", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .35 });
+      tl.to("#x2", { autoAlpha: 0, duration: .2 }, "+=.1");
+      marca(tl, "#ok2", "<");
+    },
+    function (tl) { // 5. las evals
+      TEO.trazar(tl, "#g3", { duration: .4 });
+      TEO.pegar(tl, "#n3", "-=.1");
+      TEO.pegar(tl, "#nEvals", "+=.1");
+      tl.from("#nEvals .evals li", { autoAlpha: 0, x: -10, duration: .3, stagger: .2 });
+    },
+    function (tl) { // 6. tu tablero recorre las tres puertas
+      salePunto(tl);
+      TEO.viajar(tl, punto, $("#pB"), 2.2);
+      marca(tl, "#ok3", "<1.4");
+      tl.to(punto, { autoAlpha: 0, duration: .2 });
+      tl.fromTo("#giro", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 });
+    }
+  ], {
+    preparar: function () {
+      gsap.set([punto, "#giro", "#selloFalso", "#x2", "#ok2", "#ok3", "#formula", "#nCaso .bueno", "#formula .bueno"], { autoAlpha: 0 });
+      gsap.set(["#ok1"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

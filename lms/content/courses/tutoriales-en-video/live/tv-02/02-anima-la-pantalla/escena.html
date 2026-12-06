@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Pantalla">
+<title>Anima una pantalla simulada</title>
+<!-- Lámina VT2 (skill vt2). Panel de editor: index.html de HyperFrames a la izquierda y la vista previa a la
+     derecha. El HTML trae el estado final; preparar() y los fromTo lo devuelven al inicio cuando GSAP está.
+     vt2.css y vt2.js van junto a la escena porque el _comun del curso no los trae. -->
+<link rel="stylesheet" href="vt2.css">
+<style>
+  .e-pant { display: grid; grid-template-columns: 62% minmax(0, 1fr); }
+  .e-cod { position: relative; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .e-cod .vt-codigo { font-size: 1.32cqw; padding-top: 2.4cqw; }
+  .e-cod .com { color: var(--muted); font-style: italic; }
+  .e-cod .bloque { display: block; }
+  .e-guardado { position: absolute; right: 1.4cqw; top: 1cqw; padding: .35cqw 1cqw; border-radius: 99px; background: var(--ok-bg); color: var(--ok); font-weight: 650; font-size: .86em; }
+  .e-prev { position: relative; display: flex; flex-direction: column; background: var(--app-bg); color: var(--app-fg); min-width: 0; font-size: 1.4cqw; }
+  .e-prev .barra { padding: .9cqw 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); font: 500 .9em var(--mono); color: var(--app-muted); }
+  .p-tabs { display: flex; gap: 1.2cqw; padding: 1cqw 1.2cqw 0; background: #1f6f43; color: #fff; font-weight: 600; }
+  .p-tabs span { padding: .5cqw .4cqw .7cqw; opacity: .8; }
+  .p-tabs .act { opacity: 1; border-bottom: .35cqw solid #fff; }
+  .p-cinta { display: flex; align-items: center; gap: 1cqw; padding: 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); }
+  .p-btn { position: relative; padding: .7cqw 1.1cqw; border-radius: .6cqw; border: 1px solid var(--app-line); background: var(--app-s2); font-weight: 650; }
+  .p-otro { color: var(--app-muted); font-size: .9em; }
+  .p-senal { position: absolute; inset: -1.1cqw; border: .45cqw solid #e11d48; border-radius: 1.2cqw; pointer-events: none; }
+  .p-hoja { flex: 1; display: grid; grid-template-columns: 2.6cqw repeat(3, 1fr); grid-auto-rows: 2.6cqw; margin: 1.2cqw; font: 500 .9em var(--mono); color: var(--app-muted); }
+  .p-hoja span { border: 1px solid var(--app-line); padding: 0 .4cqw; background: var(--app-s1); white-space: nowrap; overflow: hidden; }
+  .p-hoja .cab { background: #e7f3ec; color: var(--app-fg); font-weight: 650; }
+  .p-nota { margin: 0 1.2cqw 1.2cqw; padding: .7cqw 1cqw; border-radius: .8cqw; background: var(--app-s2); color: var(--app-muted); font-size: .86em; }
+  .vt-prueba code { font-size: .78em; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 2 de 4">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Tu proyecto</span></li>
+      <li class="ahora" aria-current="step"><span>Pantalla</span></li>
+      <li><span>Voz</span></li>
+      <li><span>Sincronía</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>2</b> / 4</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Arma la pantalla con HTML y anímala con GSAP</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> una escena de 8 s donde el cursor llega al botón real de tu tarea y una señal roja lo marca, vista en la vista previa de HyperFrames.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="A la izquierda, index.html con la sección de la pantalla simulada (cinta con la pestaña Vista y el botón Inmovilizar, la señal y el cursor) y el script de GSAP: el cursor se mueve en el segundo 2, la señal aparece en el segundo 3 y el timeline se registra en window.__timelines. A la derecha, la vista previa: la pestaña Vista activa, el cursor sobre Inmovilizar y un anillo rojo alrededor del botón.">
+      <div class="vt-panel vt-editor">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">mi-tutorial / <b>index.html</b></span></div>
+        <div class="vt-pantalla e-pant">
+          <div class="e-cod">
+<pre class="vt-codigo"><span class="bloque" id="bHtml"><span class="l">&lt;<span class="k">section</span> id=<span class="s">"pantalla"</span> class=<span class="s">"clip"</span></span>
+<span class="l">  data-start=<span class="n">"0"</span> data-duration=<span class="n">"8"</span>&gt;</span>
+<span class="l">  &lt;<span class="k">nav</span> class=<span class="s">"tabs"</span>&gt;… &lt;b&gt;Vista&lt;/b&gt;&lt;/<span class="k">nav</span>&gt;</span>
+<span class="l">  &lt;<span class="k">span</span> class=<span class="s">"boton"</span>&gt;</span>
+<span class="l">    &lt;<span class="k">button</span> id=<span class="s">"inmovilizar"</span>&gt;Inmovilizar&lt;/<span class="k">button</span>&gt;</span>
+<span class="l">    &lt;<span class="k">span</span> id=<span class="s">"senal"</span>&gt;&lt;/<span class="k">span</span>&gt;&lt;/<span class="k">span</span>&gt;</span>
+<span class="l">  &lt;<span class="k">svg</span> id=<span class="s">"cursor"</span>&gt;…&lt;/<span class="k">svg</span>&gt;</span>
+<span class="l">&lt;/<span class="k">section</span>&gt;</span></span>
+<span class="l">&lt;<span class="k">script</span>&gt;</span>
+<span class="l">  <span class="k">const</span> tl = gsap.timeline({ paused: <span class="k">true</span> });</span>
+<span class="l"><span id="t1a">  tl.to("#cursor", { x: -830, y: -538,</span></span>
+<span class="l"><span id="t1b">    duration: 1 }, 2);</span></span>
+<span class="l"><span id="t2a">  tl.fromTo("#senal", { opacity: 0, scale: 1.3 },</span></span>
+<span class="l"><span id="t2b">    { opacity: 1, scale: 1, duration: 0.4 }, 3);</span></span>
+<span class="l"><span id="t3">  window.__timelines["main"] = tl;</span></span>
+<span class="l">&lt;/<span class="k">script</span>&gt;</span></pre>
+            <span class="e-guardado" id="guardado">Guardado · Ctrl/⌘ + S</span>
+          </div>
+          <div class="e-prev">
+            <div class="barra">localhost:3002 · 0:03 / 0:08</div>
+            <div class="p-tabs" id="pTabs"><span>Inicio</span><span>Insertar</span><span class="act">Vista</span></div>
+            <div class="p-cinta"><span class="p-btn" id="pBoton">Inmovilizar<span class="p-senal" id="pSenal"></span></span><span class="p-otro">Zoom</span></div>
+            <div class="p-hoja"><span>1</span><span class="cab">Fecha</span><span class="cab">Producto</span><span class="cab">Total</span><span>2</span><span>02/12</span><span>Café</span><span>18,00</span><span>3</span><span>02/12</span><span>Pan</span><span>6,50</span></div>
+            <p class="p-nota" id="pNota">Cada clic, a su segundo</p>
+          </div>
+          <div class="vt-foco solo-anim" aria-hidden="true"></div>
+          <div class="vt-cursor solo-anim" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15 8.6-6.6 1.6 3.9 7-2.6 1.4-3.9-7L5 18.6z" fill="#fff" stroke="#14122b" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <span class="vt-onda solo-anim" aria-hidden="true"></span>
+        </div>
+      </div>
+      <figcaption>Extracto del archivo de arranque que está en la lección (con estilos y cabecera completos). La vista previa es una maqueta de lo que verás en tu navegador.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Copia la interfaz con HTML</b><p>Reemplaza el <code>index.html</code> de tu proyecto por el archivo de arranque de la lección. Cambia pestañas y botón por los nombres reales de tu tarea, tal como aparecen en tu pantalla.</p></li>
+          <li><b>Mueve el cursor con GSAP</b><p><code>tl.to("#cursor", …, 2)</code> lleva el cursor hasta el botón en el segundo 2. Ajusta <code>x</code> e <code>y</code> en píxeles hasta que la punta caiga sobre el botón.</p></li>
+          <li><b>Agrega una sola señal</b><p><code>tl.fromTo("#senal", …, 3)</code> hace aparecer el anillo rojo en el segundo 3. Una señal por paso, siempre del mismo color.</p></li>
+          <li><b>Registra y guarda</b><p>La línea <code>window.__timelines["main"] = tl</code> va al final y no se cambia. Guarda: la vista previa se actualiza. Luego corre <code>npx hyperframes check</code>.</p><p class="aparte">El nombre <code>"main"</code> tiene que ser igual al <code>data-composition-id</code> de la raíz.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Adapta el archivo de arranque a una fila de tu guion. Si usas una IA, pégale este pedido junto con el archivo:</p>
+        <div class="vt-copiable"><code>Adapta este index.html de HyperFrames a esta fila de mi guion: [pega voz y acción en pantalla]. Usa los nombres reales de la interfaz, una sola señal roja sobre el elemento que se usa y mueve el cursor con GSAP. No cambies data-composition-id, data-start, data-duration ni la línea window.__timelines. Si no sabes un nombre, escribe PENDIENTE.</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Estructura mínima de una composición: hyperframes.heygen.com (raíz con data-composition-id, clips con data-start y data-duration, timeline de GSAP en pausa registrado en window.__timelines).</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>20 min: 5 de demostración con el archivo de arranque y 15 para que cada quien lo adapte a una fila de su guion de la sesión 1.</li>
+      <li>Tropiezo típico: animar <code>left</code>/<code>top</code> o poner un <code>transform</code> en el CSS del cursor. HyperFrames pide animar <code>x</code> e <code>y</code> y dejar la posición inicial con <code>left</code>/<code>top</code>.</li>
+      <li>Si la vista previa queda en blanco: falta la línea de <code>window.__timelines</code> o el id no coincide con <code>data-composition-id</code>. <code>npx hyperframes check</code> lo señala con una línea «Fix:».</li>
+      <li>Recordar la teoría: la señal debe verse añadida (roja, gruesa), nunca parecer un botón más. Sin datos personales en la maqueta.</li>
+      <li>Criterio: captura de la vista previa con el anillo sobre el botón real de su tarea, y «Lo logré».</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { // 1. el bloque HTML y la interfaz copiada
+      VT2.foco(tl, "#bHtml", undefined, -1);
+      VT2.aparecer(tl, "#pTabs", "<.3");
+    },
+    function (tl) { // 2. se escribe el movimiento y el cursor llega al botón
+      tl.to(".vt-foco", { autoAlpha: 0, duration: .25 });
+      VT2.escribir(tl, ["#t1a", "#t1b"], { cps: 30 });
+      VT2.clic(tl, "#pBoton", { pos: "+=.1" });
+    },
+    function (tl) { // 3. se escribe la señal y aparece el anillo
+      VT2.escribir(tl, ["#t2a", "#t2b"], { cps: 32 });
+      tl.fromTo("#pSenal", { autoAlpha: 0, scale: 1.3 }, { autoAlpha: 1, scale: 1, duration: .4, ease: "back.out(1.8)" }, "+=.1");
+    },
+    function (tl) { // 4. se registra el timeline y se guarda
+      VT2.escribir(tl, "#t3", { cps: 30 });
+      VT2.aparecer(tl, "#guardado", "+=.1");
+      VT2.aparecer(tl, "#pNota", "<.1");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(".vt-cursor", { autoAlpha: 0, left: "70%", top: "92%" });
+      gsap.set("#pSenal", { autoAlpha: 0 });
+    },
+    textoFin: "Listo"
+  });
+})();
+</script>
+</body>
+</html>

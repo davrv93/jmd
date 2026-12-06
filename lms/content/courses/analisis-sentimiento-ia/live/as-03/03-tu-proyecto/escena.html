@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu proyecto final · Análisis de sentimiento con IA</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/es.css">
+<link rel="stylesheet" href="../../comun/as.css">
+<style>
+  .res { margin: 0; padding-left: 1.1em; font-size: .8em; display: flex; flex-direction: column; gap: .2em; }
+  .tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
+  .bloque { display: flex; flex-direction: column; gap: .55em; border-top: 1px solid var(--line); padding-top: .7em; }
+  .bloque h3 { margin: 0; font-size: .9em; display: flex; gap: .5em; align-items: baseline; }
+  .bloque h3 span { font: 700 .8em var(--mono); color: var(--accent); }
+  .checks { display: flex; flex-wrap: wrap; gap: .4em; }
+  .muro { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: .6em; }
+  .muro .m { background: var(--s2); border-radius: .7em; padding: .6em .8em; font-size: .78em; border-left: 4px solid var(--accent); animation: as-sube .4s ease both; }
+  .muro .m small { display: block; color: var(--muted); margin-top: .3em; font-size: .85em; }
+  .minuto { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+  .minuto .reloj { font: 700 2em var(--mono); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+  .guion-min { margin: 0; padding-left: 1.2em; font-size: .82em; }
+  @media (max-width: 760px) { .tri { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="es">
+  <p class="es-paso">Proyecto final · 15 minutos</p>
+  <h1>Del dato a la <em>decisión</em></h1>
+  <p class="es-sub">Tu proyecto final tiene cuatro partes: la pregunta, el hallazgo con una cifra, la decisión (qué, quién y cuándo) y cómo la vas a medir. Al terminar descargas tu reporte de una página, publicas el resumen en el muro y lo presentas en un minuto.</p>
+
+  <div class="es-2">
+    <section class="es-panel">
+      <h2>Tu tablero</h2>
+      <ul class="res" id="resumen"><li>Todavía no hay tablero guardado: vuelve a «Tu tablero», ármalo y pulsa «Llevar a mi proyecto final».</li></ul>
+
+      <div class="bloque">
+        <h3><span>1</span>La pregunta</h3>
+        <label>¿Qué pregunta responde tu tablero?
+          <input type="text" id="pregunta" maxlength="120" placeholder="¿Dónde estoy perdiendo clientes este trimestre?"></label>
+      </div>
+      <div class="bloque">
+        <h3><span>2</span>El hallazgo, con una cifra</h3>
+        <label>Lo que encontraste (empieza por el número)
+          <textarea id="hallazgo" rows="2" maxlength="240" placeholder="34 de los 81 comentarios negativos (42 %) son de ira por el delivery; 32 de ellos vienen de Surco."></textarea></label>
+      </div>
+      <div class="bloque">
+        <h3><span>3</span>La decisión</h3>
+        <div class="tri">
+          <label>Qué cambias <input type="text" id="que" maxlength="90" placeholder="Rutas y horario del delivery"></label>
+          <label>Quién lo hace <input type="text" id="quien" maxlength="60" placeholder="Jefe de la sede Surco"></label>
+          <label>Cuándo <input type="text" id="cuando" maxlength="60" placeholder="Esta semana, antes del jueves"></label>
+        </div>
+      </div>
+      <div class="bloque">
+        <h3><span>4</span>Cómo lo vas a medir</h3>
+        <div class="tri">
+          <label>Indicador <input type="text" id="indicador" maxlength="90" placeholder="% de quejas de delivery en Surco por semana"></label>
+          <label>Meta <input type="text" id="meta" maxlength="60" placeholder="Volver bajo el límite: menos de 20 %"></label>
+          <label>Próxima medición <input type="date" id="fecha"></label>
+        </div>
+        <label>Validación de la IA (opcional): ¿cuánto te dio el kappa con tu muestra?
+          <input type="text" id="kappa" maxlength="60" placeholder="κ = 0,62 con 30 comentarios etiquetados a mano"></label>
+      </div>
+      <div class="checks" id="checks"></div>
+    </section>
+
+    <div class="es-col" style="gap:1em">
+      <section class="es-panel">
+        <h2>Tu reporte de una página</h2>
+        <p class="es-nota-al-pie">Un archivo HTML que abres en cualquier navegador (Windows, Mac, Linux o celular) y que puedes imprimir o guardar en PDF con Ctrl/⌘ + P.</p>
+        <div class="es-fila">
+          <button type="button" class="btn pri" id="descargar">Descargar mi reporte</button>
+          <button type="button" class="btn chico" id="copiar">Copiar el texto del reporte</button>
+        </div>
+        <p class="estado" id="estRep" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="es-panel">
+        <h2>Publica tu proyecto en el muro</h2>
+        <label>Resumen para la clase (máximo 200 caracteres)
+          <textarea id="corto" rows="3" maxlength="200"></textarea></label>
+        <div class="es-fila">
+          <span class="chk" id="cuenta">0 / 200</span>
+          <button type="button" class="btn chico" id="armar">Armar desde mi ficha</button>
+          <button type="button" class="btn pri" id="publicar">Publicar en el muro</button>
+        </div>
+        <p class="estado" id="estMuro" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="es-panel">
+        <h2>Tu minuto</h2>
+        <ol class="guion-min">
+          <li>La pregunta de tu tablero.</li>
+          <li>El hallazgo, empezando por la cifra.</li>
+          <li>La decisión: qué, quién y cuándo.</li>
+          <li>Cómo y cuándo lo vas a medir.</li>
+        </ol>
+        <div class="minuto">
+          <span class="reloj" id="reloj" role="timer" aria-live="off">1:00</span>
+          <button type="button" class="btn pri" id="iniciar">Iniciar mi minuto</button>
+          <button type="button" class="btn chico" id="reiniciar">Reiniciar</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="es-panel">
+    <div class="es-fila" style="justify-content:space-between"><h2>Los proyectos de la clase</h2><button type="button" class="btn chico" id="refrescar">Actualizar</button></div>
+    <div class="muro" id="muro"><p class="es-nota-al-pie">Todavía no hay proyectos publicados.</p></div>
+  </section>
+</main>
+<script src="../../comun/as.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var h = AS.h;
+  var CAMPOS = ["pregunta", "hallazgo", "que", "quien", "cuando", "indicador", "meta", "fecha", "kappa"];
+  var st = AS.cargar(), T = st.tablero, P = st.proyecto || {};
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fechaTxt(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T12:00:00"); if (isNaN(d)) return iso;
+    return d.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // ---------- resumen del tablero ----------
+  function lineasTablero() {
+    if (!T) return [];
+    var L = [T.titulo + ": " + T.total + " comentarios",
+      pct(T.neg, T.total) + " % negativos · " + pct(T.pos, T.total) + " % positivos · " + pct(T.neu, T.total) + " % neutros"];
+    if (T.base && T.ultima) L.push("Base: " + T.base.pct + " % negativos · última semana: " + T.ultima.pct + " % (" + (T.ultima.fuera ? "fuera" : "dentro") + " del límite)");
+    if (T.nps != null) L.push("NPS: " + (T.nps > 0 ? "+" : T.nps < 0 ? "−" : "") + Math.abs(T.nps) + " (" + T.pro + " promotores, " + T.det + " detractores)");
+    if (T.dominante && T.dominante !== "ninguna") L.push("Emoción dominante: " + T.dominante + " (" + T.domN + ")");
+    return L.concat(T.alertas || []);
+  }
+  if (T) {
+    var R = $("resumen"); R.innerHTML = "";
+    lineasTablero().forEach(function (x) { R.appendChild(h("li", { text: x })); });
+  }
+
+  // ---------- ficha: valores guardados o sugeridos ----------
+  var SUG = {};
+  if (T) {
+    SUG.pregunta = T.pregunta || "";
+    SUG.hallazgo = T.hallazgo || "";
+    if (T.rama) SUG.indicador = "% de comentarios negativos sobre «" + T.rama.a + "»" + (T.rama.s ? " en " + T.rama.s : "") + (T.base ? ", por semana" : "");
+  }
+  CAMPOS.forEach(function (c) {
+    $(c).value = P[c] != null ? P[c] : (SUG[c] || "");
+    $(c).addEventListener("input", function () { st = AS.cargar(); st.proyecto = st.proyecto || {}; st.proyecto[c] = $(c).value; AS.guardar(st); revisar(); });
+  });
+  function v(c) { return $(c).value.trim(); }
+
+  function revisar() {
+    var C = [
+      ["Tu pregunta está escrita", v("pregunta").length >= 8],
+      ["Tu hallazgo tiene una cifra", /\d/.test(v("hallazgo"))],
+      ["Tu decisión dice qué, quién y cuándo", v("que").length > 2 && v("quien").length > 2 && v("cuando").length > 2],
+      ["Tu medición tiene indicador, meta y fecha", v("indicador").length > 3 && v("meta").length > 1 && !!v("fecha")]
+    ];
+    var box = $("checks"); box.innerHTML = "";
+    C.forEach(function (x) { box.appendChild(h("span", { class: "chk" + (x[1] ? " si" : ""), text: x[0] })); });
+    return C.every(function (x) { return x[1]; });
+  }
+  revisar();
+
+  // ---------- reporte ----------
+  function textoReporte() {
+    var L = ["PROYECTO FINAL · Análisis de sentimiento con IA", "",
+      "Pregunta: " + v("pregunta"), "",
+      "Hallazgo: " + v("hallazgo"), "",
+      "Decisión: " + v("que") + " · Quién: " + v("quien") + " · Cuándo: " + v("cuando"), "",
+      "Medición: " + v("indicador") + " · Meta: " + v("meta") + " · Próxima medición: " + fechaTxt(v("fecha"))];
+    if (v("kappa")) L.push("", "Validación de la IA: " + v("kappa"));
+    var tb = lineasTablero();
+    if (tb.length) { L.push("", "Tablero:"); tb.forEach(function (x) { L.push("- " + x); }); }
+    return L.join("\n");
+  }
+  function htmlReporte() {
+    var tb = lineasTablero();
+    var css = "body{font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#16181D;background:#fff;max-width:46em;margin:2em auto;padding:0 1.2em}" +
+      "h1{font:700 1.6em/1.2 Georgia,serif;margin:.2em 0}small{color:#5b606b;font:700 .75em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}" +
+      "h2{font-size:1em;margin:1.3em 0 .3em;color:#5b2fb3}.caja{border:1px solid #ddd;border-radius:.6em;padding:.7em 1em}" +
+      "table{border-collapse:collapse;width:100%}td{padding:.35em .5em;border-bottom:1px solid #eee;vertical-align:top}td:first-child{width:9em;color:#5b606b;font-weight:600}" +
+      "ul{margin:.3em 0;padding-left:1.2em}footer{margin-top:2em;font-size:.8em;color:#5b606b}@media print{body{margin:0}}";
+    var fila = function (a, b) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td></tr>"; };
+    return "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Proyecto final · Análisis de sentimiento</title><style>" + css + "</style></head><body>" +
+      "<small>Proyecto final · Análisis de sentimiento con IA · JMD Learning</small>" +
+      "<h1>" + esc(v("pregunta") || "Mi pregunta") + "</h1>" +
+      "<h2>Hallazgo</h2><div class=\"caja\">" + esc(v("hallazgo")) + "</div>" +
+      "<h2>Decisión</h2><table>" + fila("Qué", v("que")) + fila("Quién", v("quien")) + fila("Cuándo", v("cuando")) + "</table>" +
+      "<h2>Cómo lo voy a medir</h2><table>" + fila("Indicador", v("indicador")) + fila("Meta", v("meta")) + fila("Próxima medición", fechaTxt(v("fecha"))) + (v("kappa") ? fila("Validación de la IA", v("kappa")) : "") + "</table>" +
+      (tb.length ? "<h2>Tablero</h2><ul>" + tb.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+      "<footer>" + esc(T ? (T.fuente || "") : "") + " Motor del curso: polaridad, emociones de Plutchik, tema y gráfico de control (Shewhart).</footer>" +
+      "</body></html>";
+  }
+  $("descargar").addEventListener("click", function () {
+    if (!revisar()) { $("estRep").className = "estado mal"; $("estRep").textContent = "Completa las cuatro partes de la ficha (los cuatro checks en verde) y vuelve a descargar."; return; }
+    AS.descargar("proyecto-final-sentimiento.html", htmlReporte(), "text/html");
+    $("estRep").className = "estado bien"; $("estRep").textContent = "Descargado. Ábrelo con doble clic; para PDF, imprímelo con Ctrl/⌘ + P.";
+    AS.evidencia("reporte del proyecto descargado");
+  });
+  $("copiar").addEventListener("click", function () {
+    AS.copiar(textoReporte()).then(function (ok) { AS.toast(ok ? "Texto del reporte copiado." : "No se pudo copiar: selecciónalo a mano."); });
+  });
+
+  // ---------- muro ----------
+  function armarCorto() {
+    var t = (v("hallazgo") ? v("hallazgo").replace(/\.$/, "") + ". " : "") +
+      (v("que") ? "Decisión: " + v("que") + (v("quien") ? " (" + v("quien") + (v("cuando") ? ", " + v("cuando").charAt(0).toLowerCase() + v("cuando").slice(1) : "") + ")" : "") + ". " : "") +
+      (v("meta") ? "Meta: " + v("meta") + "." : "");
+    if (t.length > 200) t = t.slice(0, 199) + "…";
+    return t.trim();
+  }
+  $("corto").value = P.corto || "";
+  function contar() { $("cuenta").textContent = $("corto").value.length + " / 200"; }
+  $("corto").addEventListener("input", function () { st = AS.cargar(); st.proyecto = st.proyecto || {}; st.proyecto.corto = $("corto").value; AS.guardar(st); contar(); });
+  $("armar").addEventListener("click", function () { $("corto").value = armarCorto(); $("corto").dispatchEvent(new Event("input")); $("corto").focus(); });
+  contar();
+  function leer() {
+    AS.muroLeer().then(function (E) {
+      var M = $("muro"); M.innerHTML = "";
+      if (!E.length) { M.appendChild(h("p", { class: "es-nota-al-pie", text: "Todavía no hay proyectos publicados." })); return; }
+      E.forEach(function (e) { M.appendChild(h("div", { class: "m" }, [e.texto || "", h("small", { text: e.nombre || e.autor || "" })])); });
+    });
+  }
+  $("publicar").addEventListener("click", function () {
+    var t = $("corto").value.trim();
+    if (t.length < 30) { $("estMuro").className = "estado mal"; $("estMuro").textContent = "Escribe tu resumen (o pulsa «Armar desde mi ficha») con al menos 30 caracteres."; $("corto").focus(); return; }
+    AS.muroPublicar(t.slice(0, 200)).then(function (x) {
+      if (x.estado >= 200 && x.estado < 300) { $("estMuro").className = "estado bien"; $("estMuro").textContent = "Publicado en el muro de la clase."; AS.evidencia("proyecto final publicado"); leer(); }
+      else { $("estMuro").className = "estado mal"; $("estMuro").textContent = "No se pudo publicar ahora. Copia tu resumen y compártelo en el chat de Zoom."; }
+    });
+  });
+  $("refrescar").addEventListener("click", leer);
+  leer(); setInterval(leer, 15000);
+
+  // ---------- el minuto de presentación ----------
+  var resto = 60, tick = null;
+  function pintarReloj() {
+    $("reloj").textContent = Math.floor(resto / 60) + ":" + ("0" + (resto % 60)).slice(-2);
+    $("reloj").classList.toggle("poco", resto <= 10);
+  }
+  $("iniciar").addEventListener("click", function () {
+    if (tick) { clearInterval(tick); tick = null; $("iniciar").textContent = "Seguir"; return; }
+    if (resto <= 0) resto = 60;
+    $("iniciar").textContent = "Pausar";
+    tick = setInterval(function () {
+      resto--; pintarReloj();
+      if (resto <= 0) { clearInterval(tick); tick = null; $("iniciar").textContent = "Iniciar mi minuto"; AS.toast("¡Tiempo! Gracias por presentar."); }
+    }, 1000);
+  });
+  $("reiniciar").addEventListener("click", function () { if (tick) clearInterval(tick); tick = null; resto = 60; pintarReloj(); $("iniciar").textContent = "Iniciar mi minuto"; });
+  pintarReloj();
+})();
+</script>
+</body>
+</html>

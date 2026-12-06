@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quita lo que sobra · Crea contenido con OpenMontage</title>
+<!-- Lámina de teoría (skill teoria-animada). teoria.css, teoria.js y gsap.min.js van en la carpeta de la escena
+     porque live/_comun del curso es de otra sesión. Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. -->
+<link rel="stylesheet" href="teoria.css">
+<style>
+  .col { width: 25%; }
+  .tacha { stroke: var(--rojo); stroke-width: 3.2; }
+  .encima { pointer-events: none; }
+  .barra { fill: var(--acento); opacity: .82; }
+  .pantalla { fill: var(--papel2); }
+  .halo { position: absolute; inset: -5px; border: 3px solid var(--azul); border-radius: 5px; pointer-events: none; }
+  #pSen { white-space: nowrap; }
+  #sello6 { left: 77.5%; top: 47%; right: auto; font-size: 2cqw; }
+  #nRev .t { font-weight: 600; }
+  #capaSobra { opacity: .45; } /* estado final: lo que sobra queda atenuado */
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría · Richard E. Mayer; Guo, Kim y Rubin</p>
+    <h1>Un explicador se entiende cuando <em>quitas</em> lo que sobra</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="A la izquierda, las cinco partes de un video: gancho, dato curioso, la idea, música alta y cierre; el dato curioso y la música alta quedan tachados y una flecha señala la idea. Al centro, una pantalla donde un párrafo que repite la voz se cambia por una palabra clave. A la derecha, una cita de Mayer y un gráfico de barras de Guo, Kim y Rubin: con videos de menos de 6 minutos se mira casi todo; de 9 a 12 minutos, la mitad; de 12 a 40, cerca del 20 %. Abajo, las cuatro preguntas antes de publicar.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <text id="rVideo" class="rot fuerte" x="30" y="30">TU VIDEO · 60 s</text>
+        <path id="aSen" class="trazo flecha" d="M330 240 L246 240"/>
+        <rect id="pant" class="pantalla" x="270" y="300" width="230" height="116" rx="10"/>
+        <rect id="pantB" class="trazo fino" x="270" y="300" width="230" height="116" rx="10"/>
+        <text id="rPant" class="rot" x="385" y="290" text-anchor="middle">EN PANTALLA</text>
+        <text id="rBarras" class="rot" x="660" y="196" text-anchor="middle">% DEL VIDEO VISTO</text>
+        <line id="eje" class="trazo fino" x1="530" y1="470" x2="790" y2="470"/>
+        <rect id="b1" class="barra" x="545" y="230" width="60" height="240"/>
+        <rect id="b2" class="barra" x="630" y="350" width="60" height="120"/>
+        <rect id="b3" class="barra" x="715" y="422" width="60" height="48"/>
+        <g id="valores">
+          <text class="rot fuerte" x="575" y="220" text-anchor="middle">≈100 %</text>
+          <text class="rot fuerte" x="660" y="340" text-anchor="middle">≈50 %</text>
+          <text class="rot fuerte" x="745" y="412" text-anchor="middle">≈20 %</text>
+        </g>
+        <g id="ejeX">
+          <text class="rot" x="575" y="494" text-anchor="middle">&lt; 6 MIN</text>
+          <text class="rot" x="660" y="494" text-anchor="middle">9–12</text>
+          <text class="rot" x="745" y="494" text-anchor="middle">12–40</text>
+        </g>
+      </svg>
+
+      <div class="nt act col" id="nG" data-r="-1" style="left:3.75%; top:9%"><span class="k">Gancho</span><span class="t">La pregunta inicial</span></div>
+      <div class="capa" id="capaSobra">
+        <div class="nt fantasma col" id="nD" data-r="1.2" style="left:3.75%; top:25%"><span class="k">Dato curioso</span><span class="t">Interesante, pero no ayuda</span></div>
+        <div class="nt fantasma col" id="nM" data-r="-.8" style="left:3.75%; top:57%"><span class="k">Música alta</span><span class="t">Tapa la voz</span></div>
+      </div>
+      <div class="nt cmd col" id="nI" data-r=".6" style="left:3.75%; top:41%"><span class="k">La idea</span><span class="t">Lo único que debe quedar</span><span class="halo solo-anim" id="haloI"></span></div>
+      <div class="nt pol col" id="nC" data-r="1" style="left:3.75%; top:73%"><span class="k">Cierre</span><span class="t">Qué hacer después</span></div>
+
+      <!-- Segundo SVG, encima de las notas: los tachones cruzan el papel. -->
+      <svg class="encima" viewBox="0 0 800 520" aria-hidden="true">
+          <g id="tachones">
+            <path id="t1" class="trazo tacha" d="M24 160 L236 150"/>
+            <path id="t2" class="trazo tacha" d="M24 327 L236 317"/>
+          </g>
+      </svg>
+
+      <p class="pastilla" id="pSen" style="left:42%; top:43%">Señálalo</p>
+
+      <div class="nt fantasma solo-anim" id="nP1" data-r="-1" style="left:35.5%; top:62%; width:26%"><span class="k">Párrafo</span><span class="t">El mismo texto que ya dice la voz, palabra por palabra</span></div>
+      <div class="nt info" id="nP2" data-r="1" style="left:39%; top:63.5%; width:19%"><span class="k">Palabra clave</span><span class="t">«Calma»</span></div>
+
+      <p class="cita" id="cita" style="left:64%; top:5%; width:34%">«La gente aprende mejor cuando se excluye el material ajeno, en vez de incluirlo.»<small>Mayer (2009) · coherencia</small></p>
+      <span class="sello solo-anim" id="sello6">6 MIN</span>
+
+      <div class="nt info" id="nRev" data-r="-.6" style="left:33.5%; top:83%; width:29%"><span class="k">Antes de publicar</span><span class="t">¿Sobra algo? ¿Se ve lo esencial? ¿Repite la voz? ¿Dura lo justo?</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Lo que sobra, compite</b><p>Mayer lo llama coherencia: lo interesante pero ajeno al tema, como un dato curioso o una música que tapa la voz, le roba atención a lo importante. Quitarlo ayuda a entender: en su revisión de 2017, el efecto es d = 0,70.</p></li>
+        <li><b>Señala lo esencial</b><p>Señalización: una flecha, un color o un acercamiento que diga «mira aquí». Le cuesta poco al video y guía la vista hacia la idea (d = 0,46).</p></li>
+        <li><b>No dupliques la voz</b><p>Redundancia: si la voz ya lo dice, no pongas el mismo párrafo en pantalla. Deja una palabra clave (d = 0,87).</p><p class="aparte">En redes mucha gente mira sin sonido, y ahí el subtítulo es su único acceso a las palabras. Mantenerlo es una decisión práctica nuestra: Mayer no estudió feeds.</p></li>
+        <li><b>6,9 millones de sesiones</b><p>Guo, Kim y Rubin midieron cuánto miraban los alumnos de cuatro cursos de edX. Con videos de menos de 6 minutos, la mediana fue casi el video completo; con 12 a 40 minutos, cerca del 20 %.</p><p class="aparte">Eran cursos en línea, no redes sociales: tómalo como orientación. Porcentajes según el resumen de Brame (2016).</p></li>
+        <li><b>Tu video, con las mismas reglas</b><p>Tu explicador dura un minuto: ahí cada segundo cuenta. Antes de publicar, cuatro preguntas. Las usarás en la revisión de hoy, después del render.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Mayer, R. E. (2009). Multimedia Learning (2.ª ed.), cap. 4, Cambridge University Press · Mayer, R. E. (2017). Using multimedia for e-learning. Journal of Computer Assisted Learning, 33(5), 403–423 · Guo, P. J., Kim, J. y Rubin, R. (2014). How video production affects student engagement. L@S ’14, ACM, 41–50 · Brame, C. J. (2016). Effective educational videos. CBE—Life Sciences Education, 15(4), es6.</p>
+  </footer>
+</main>
+<script src="gsap.min.js"></script>
+<script src="teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntaSen = null;
+
+  TEO.escena([
+    function (tl) { // 1. coherencia: las cinco partes, la cita y dos tachones
+      tl.from("#rVideo", { autoAlpha: 0, y: 8, duration: .4 });
+      TEO.pegar(tl, ["#nG", "#nD", "#nI", "#nM", "#nC"], "-=.1");
+      tl.from(TEO.palabras($("#cita")), { autoAlpha: 0, y: 12, duration: .4, stagger: .06 }, "-=.2");
+      tl.from("#cita small", { autoAlpha: 0, duration: .4 });
+      TEO.trazar(tl, ["#t1", "#t2"], { duration: .5, stagger: .25 });
+    },
+    function (tl) { // 2. señalización: flecha, pastilla y halo sobre la idea
+      tl.fromTo("#capaSobra", { opacity: 1 }, { opacity: .45, duration: .4 });
+      TEO.trazar(tl, "#aSen", { duration: .55 }, "<");
+      tl.from(puntaSen, { autoAlpha: 0, duration: .2 }, "-=.1");
+      tl.from("#pSen", { autoAlpha: 0, x: 14, duration: .35 }, "<");
+      tl.fromTo("#haloI", { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: .45, ease: "back.out(2)" });
+    },
+    function (tl) { // 3. redundancia: el párrafo que repite la voz se cambia por una palabra clave
+      tl.from(["#pant", "#rPant"], { autoAlpha: 0, duration: .4 });
+      TEO.trazar(tl, "#pantB", { duration: .7 }, "<");
+      tl.fromTo("#nP1", { autoAlpha: 0, y: -20, rotation: -6 }, { autoAlpha: 1, y: 0, rotation: -1, duration: .5, ease: "back.out(1.8)" });
+      tl.to("#nP1", { autoAlpha: 0, scale: .9, duration: .3 }, "+=1.1");
+      tl.fromTo("#nP2", { autoAlpha: 0, scale: .7 }, { autoAlpha: 1, scale: 1, duration: .4, ease: "back.out(2.2)" });
+    },
+    function (tl) { // 4. el caso real: las barras de Guo, Kim y Rubin y el sello de 6 minutos
+      tl.from(["#rBarras", "#ejeX"], { autoAlpha: 0, duration: .4 });
+      TEO.trazar(tl, "#eje", { duration: .5 }, "<");
+      tl.from(["#b1", "#b2", "#b3"], { scaleY: 0, transformOrigin: "50% 100%", duration: .7, stagger: .25, ease: "power2.out" });
+      tl.from("#valores text", { autoAlpha: 0, y: 6, duration: .3, stagger: .2 }, "-=.4");
+      tl.fromTo("#sello6", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+    },
+    function (tl) { // 5. en tu video: las cuatro preguntas
+      tl.to("#tachones", { opacity: .45, duration: .4 });
+      TEO.pegar(tl, "#nRev", "<");
+    }
+  ], {
+    preparar: function () {
+      puntaSen = TEO.punta($("#aSen"));
+      gsap.set(["#nP1", "#nP2", "#haloI", "#sello6"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

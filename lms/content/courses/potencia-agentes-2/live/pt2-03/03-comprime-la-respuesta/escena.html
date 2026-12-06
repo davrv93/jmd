@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprime la respuesta, no la pregunta (CAVEWOMAN, JetBrains)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  #cEnt { fill: var(--n-cmd); } #cSal { fill: var(--n-ev); } #cCod { fill: var(--n-cmd); }
+  .banda { stroke: var(--tinta); stroke-width: 1.5; }
+  #caja { fill: var(--papel2); }
+  .rot.chico { font-size: 12px; letter-spacing: .1em; }
+  .capa { position: absolute; inset: 0; pointer-events: none; }
+  .ancho { width: 33%; }
+  .nt .t small { display: block; font-weight: 500; font-size: .86em; margin-top: .25em; }
+  #pPrecio { white-space: nowrap; }
+  #selloP { top: auto; bottom: -1.2em; right: -.3em; }
+  #selloM { top: auto; bottom: -1.1em; right: -.5em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría · Adeyemi, Rossi y Dernoncourt, 2026 · JetBrains, 2026</p>
+    <h1>Comprime la <em>respuesta</em>, no la pregunta</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Al centro, el modelo. Por la izquierda entra una banda azul: la pregunta y el contexto, que cuestan 2 dólares por millón de tokens en Sonnet 5.5. Por la derecha sale una banda naranja: la respuesta, que cuesta 10 dólares por millón, cinco veces más. Comprimir la respuesta la adelgaza y baja el costo real 1,7 veces en promedio sin perder exactitud. Comprimir la pregunta adelgaza la entrada pero la salida engorda: pierde-pierde. Más de la mitad de las respuestas comprimidas siguen siendo correctas pero ya no dicen lo mismo. En un agente que programa, casi toda la salida es código y llamadas a herramientas: la promesa de 65 % se volvió 8,5 % medido, con la misma calidad. El plugin suma unos 1 830 tokens fijos por sesión, así que hay que medir caracteres y calidad.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="cEnt" class="banda" x="40" y="230" width="290" height="30"/>
+        <rect id="cSal" class="banda" x="470" y="230" width="290" height="30"/>
+        <rect id="cCod" class="banda solo-anim" x="470" y="230" width="245" height="30"/>
+        <rect id="caja" class="trazo" x="330" y="196" width="140" height="98" rx="10"/>
+        <text id="rModelo" class="rot fuerte" x="400" y="250" text-anchor="middle">MODELO</text>
+        <text id="rEnt" class="rot" x="185" y="218" text-anchor="middle">ENTRA</text>
+        <text id="rSal" class="rot" x="615" y="218" text-anchor="middle">SALE</text>
+        <text id="rCod" class="rot chico solo-anim" x="592" y="282" text-anchor="middle">CÓDIGO Y HERRAMIENTAS</text>
+      </svg>
+
+      <div class="nt cmd ancho" id="nEnt" data-r="-1.2" style="left:4%; top:5%"><span class="k">Entrada · lo que lee</span><span class="t">Tu pregunta y el contexto<small>Sonnet 5.5: 2 USD por millón</small></span></div>
+      <div class="nt ev ancho" id="nSal" data-r="1.2" style="left:63%; top:5%"><span class="k">Salida · lo que escribe</span><span class="t">La respuesta<small>Sonnet 5.5: 10 USD por millón</small></span></div>
+      <p class="pastilla" id="pPrecio" style="left:40%; top:23%">salida = 5 × entrada</p>
+
+      <div class="capa solo-anim" id="capaA">
+        <div class="nt info ancho" id="nGana" data-r="1.4" style="left:63%; top:60%"><span class="k">Comprimir la respuesta</span><span class="t">Costo real ÷1,7 en promedio, hasta ÷3, sin perder exactitud</span></div>
+        <div class="nt hot ancho" id="nPierde" data-r="-1.3" style="left:4%; top:60%"><span class="k">Comprimir la pregunta</span><span class="t">El modelo escribe más y acierta menos: hasta +96 % de costo</span><span class="sello" id="selloP">PIERDE-PIERDE</span></div>
+        <div class="nt act ancho" id="nIgual" data-r="-.8" style="left:34%; top:78%"><span class="k">Ojo</span><span class="t">Más de la mitad: correcta, pero ya no dice lo mismo</span></div>
+      </div>
+
+      <div class="nt ficha ancho" id="nAgente" data-r="1.1" style="left:63%; top:60%"><span class="k">JetBrains · 86 tareas con Claude Code</span><span class="t">Promesa −65 %. Medido: −8,5 % de salida, calidad igual (p = 0,82)</span><span class="sello solo-anim" id="selloM">MEDIDO</span></div>
+      <div class="nt pol ancho" id="nCosto" data-r="-1.4" style="left:4%; top:58%"><span class="k">No es gratis</span><span class="t">El plugin suma ~1 830 tokens fijos por sesión</span></div>
+      <div class="nt info ancho" id="nTu" data-r="1.3" style="left:4%; top:80%"><span class="k">Escena 5 · tú</span><span class="t">Mides dos cosas: caracteres y si dice lo mismo</span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Dos canales, dos precios</b><p>Todo lo que el modelo lee entra por un lado y lo que escribe sale por el otro. No cuestan igual: en la API de Claude el token de salida cuesta cinco veces el de entrada. RTK recortó la entrada; hoy toca la salida.</p></li>
+        <li><b>Comprimir la respuesta gana</b><p>CAVEWOMAN, de Adobe Research, midió nueve modelos y cinco niveles de compresión. Pedirle al modelo que responda en estilo telegráfico bajó el costo real 1,7 veces en promedio, hasta 3, sin perder exactitud.</p></li>
+        <li><b>Comprimir la pregunta pierde</b><p>Al revés no funciona. Cuando el estudio comprimió la pregunta, los modelos compensaron escribiendo más y acertaron menos en todos los niveles. Por eso Caveman nunca toca lo que tú escribes: solo lo que responde el agente.</p></li>
+        <li><b>Correcta no es lo mismo</b><p>El hallazgo incómodo: en los modelos sin razonamiento, más de la mitad de las respuestas comprimidas seguían siendo correctas, pero ya no decían lo mismo que la respuesta normal. Algo se cae en el camino, como el consejo de los callbacks.</p><p class="aparte">Los autores piden medir por separado exactitud, parecido con la respuesta normal y costo.</p></li>
+        <li><b>Un agente no es un chat</b><p>JetBrains lo probó en 86 tareas reales con Claude Code. El README promete 65 %; la medición dio 8,5 % menos tokens de salida y ninguna diferencia de calidad detectable. Casi todo lo que escribe un agente es código y herramientas, y eso no se comprime.</p><p class="aparte">Fue el mejor caso: forzaron Caveman en cada respuesta. 64 de 82 tareas sacaron la misma nota.</p></li>
+        <li><b>Tu número, otra vez</b><p>Caveman tampoco es gratis: en la Mac del instructor, <code>claude plugin details</code> proyecta unos 1 830 tokens fijos por sesión. Así que no le creemos a nadie. Lo instalas, haces la misma pregunta con y sin Caveman y mides caracteres y calidad.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Adeyemi, M. D., Rossi, R. A. y Dernoncourt, F. (2026). CAVEWOMAN: How Large Language Models Behave Under Linguistic Input and Output Compression. <i>Proceedings of EMNLP 2026</i>, 28162–28188. Shiryaev, D. (julio de 2026). Does Speaking to Agents Like Cavemen Really Save 65% of Tokens? We Test. <i>JetBrains AI Blog</i>. Anthropic (2026). Pricing, platform.claude.com.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  TEO.escena([
+    function (tl) { // 1. dos canales, dos precios
+      TEO.trazar(tl, "#caja", { duration: .7 });
+      tl.from("#rModelo", { autoAlpha: 0, duration: .3 }, "-=.2");
+      tl.fromTo("#cEnt", { attr: { width: 0, x: 330 } }, { attr: { width: 290, x: 40 }, duration: .6, ease: "power2.out" });
+      tl.from("#rEnt", { autoAlpha: 0, duration: .25 }, "<.3");
+      TEO.pegar(tl, "#nEnt", "-=.2");
+      tl.fromTo("#cSal", { attr: { width: 0 } }, { attr: { width: 290 }, duration: .6, ease: "power2.out" });
+      tl.from("#rSal", { autoAlpha: 0, duration: .25 }, "<.3");
+      TEO.pegar(tl, "#nSal", "-=.2");
+      tl.from("#pPrecio", { autoAlpha: 0, y: 8, duration: .35 }, "+=.1");
+    },
+    function (tl) { // 2. comprimir la salida: la banda adelgaza
+      tl.fromTo("#cSal", { attr: { y: 230, height: 30 } }, { attr: { y: 240, height: 10 }, duration: .9, ease: "power2.inOut" });
+      TEO.pegar(tl, "#nGana", "+=.1");
+    },
+    function (tl) { // 3. comprimir la pregunta: entra menos, sale más
+      tl.fromTo("#cEnt", { attr: { y: 230, height: 30 } }, { attr: { y: 240, height: 10 }, duration: .7, ease: "power2.inOut" });
+      tl.fromTo("#cSal", { attr: { y: 240, height: 10 } }, { attr: { y: 222, height: 46 }, duration: .9, ease: "power2.inOut" }, "+=.15");
+      TEO.pegar(tl, "#nPierde", "+=.05");
+      tl.fromTo("#selloP", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+    },
+    function (tl) { // 4. volvemos a lo que funciona, pero ojo con la calidad
+      tl.fromTo("#cEnt", { attr: { y: 240, height: 10 } }, { attr: { y: 230, height: 30 }, duration: .6, ease: "power2.inOut" });
+      tl.fromTo("#cSal", { attr: { y: 222, height: 46 } }, { attr: { y: 240, height: 10 }, duration: .6, ease: "power2.inOut" }, "<");
+      TEO.pegar(tl, "#nIgual", "+=.1");
+    },
+    function (tl) { // 5. un agente: casi toda la salida es código
+      tl.to("#capaA", { autoAlpha: 0, duration: .4 });
+      tl.fromTo("#cSal", { attr: { y: 240, height: 10 } }, { attr: { y: 230, height: 30 }, duration: .6, ease: "power2.inOut" });
+      tl.fromTo("#cCod", { autoAlpha: 0, attr: { width: 0 } }, { autoAlpha: 1, attr: { width: 245 }, duration: .8, ease: "power2.out" });
+      tl.fromTo("#rCod", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      TEO.pegar(tl, "#nAgente", "+=.1");
+      tl.fromTo("#selloM", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+    },
+    function (tl) { // 6. no es gratis: mide tú
+      TEO.pegar(tl, "#nCosto");
+      TEO.pegar(tl, "#nTu", "+=.3");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(["#cCod", "#rCod", "#selloP", "#selloM"], { autoAlpha: 0 });
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

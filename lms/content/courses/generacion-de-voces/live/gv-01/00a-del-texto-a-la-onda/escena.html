@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · Del texto a la onda · Generación de voces con IA</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* viewBox 800 × 520: left = x / 8 %, top = y / 5.2 % */
+  .nodo { width: 25%; min-height: 17%; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  #onda { stroke: var(--acento); stroke-width: 3; }
+  #mos { font-size: 4.2cqw; }
+  #narra { font: 650 1.6cqw/1.25 var(--sans); padding: .55em 1em; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 3 · Shen et al., 2018</p>
+    <h1>Una voz sintética es una <em>cadena de traducciones</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Cadena de un sistema de texto a voz: el texto escrito se convierte en unidades de sonido (caracteres o fonemas); una red predice un espectrograma mel; un vocoder lo convierte en la onda que escuchas. Abajo, el resultado de Tacotron 2: 4,53 de calificación media frente a 4,58 de la grabación profesional.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a0" class="trazo flecha" d="M232 112 L290 112"/>
+        <path id="a1" class="trazo flecha" d="M502 112 L560 112"/>
+        <path id="a2" class="trazo flecha" d="M664 186 L664 282"/>
+        <path id="a3" class="trazo flecha" d="M560 346 L500 346"/>
+        <path id="onda" class="trazo" d="M40 346 C52 316 60 316 70 346 S88 376 98 346 S114 300 126 346 S142 392 152 346 S166 322 176 346 S192 370 200 346 S216 296 228 346 S244 396 254 346 S268 328 278 346 S296 364 304 346 S322 306 334 346 S350 386 360 346 S376 330 386 346 S404 362 412 346 S430 318 440 346 S458 372 470 346 L490 346"/>
+        <text id="rOnda" class="rot fuerte" x="40" y="278">LA ONDA QUE ESCUCHAS</text>
+        <circle id="punto" class="solo-anim" cx="232" cy="112" r="9"/>
+      </svg>
+
+      <div class="nt cmd nodo" id="n0" data-r="-1.2" style="left:2%; top:10%"><span class="k">Texto</span><span class="t">«Hoy cerramos a las 8 p. m.»</span></div>
+      <div class="nt act nodo" id="n1" data-r="1" style="left:36.5%; top:10%"><span class="k">Unidades de sonido</span><span class="t">Caracteres o fonemas, ya normalizados</span></div>
+      <div class="nt ev nodo" id="n2" data-r="-.8" style="left:70%; top:10%"><span class="k">Espectrograma mel</span><span class="t">Energía por frecuencia, cuadro a cuadro</span></div>
+      <div class="nt pol nodo" id="n3" data-r="1.4" style="left:70%; top:55%"><span class="k">Vocoder</span><span class="t">Convierte el espectrograma en muestras de audio</span></div>
+
+      <p class="formula" id="mos" style="left:4%; top:80%">4,53 <span style="opacity:.55">vs</span> 4,58<span class="que"><span>Tacotron 2 · grabación profesional (MOS 1–5)</span></span></p>
+
+      <p class="pastilla solo-anim" id="narra" style="left:3%; top:.5%; width:62%"><span class="capas">
+        <span>Tú escribes el texto</span>
+        <span>Se vuelve sonidos a pronunciar</span>
+        <span>Se decide duración y entonación</span>
+        <span>El vocoder fabrica la onda</span>
+        <span>Tú controlas la entrada… y escuchas la salida</span>
+      </span></p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El modelo no lee letras como tú</b><p>Primero el texto se limpia y se convierte en unidades de sonido: caracteres o fonemas. «8 p. m.» tiene que volverse «ocho de la noche» antes de sonar. Piper, la voz local que usaremos hoy, usa espeak-ng para pasar el texto a fonemas.</p></li>
+        <li><b>Una red dibuja el sonido</b><p>En Tacotron 2, una red secuencia a secuencia predice un espectrograma mel: cuánta energía hay en cada frecuencia, cuadro a cuadro. Aquí se deciden la duración de cada sonido, las pausas y la entonación: la prosodia.</p></li>
+        <li><b>El vocoder fabrica la onda</b><p>Un WaveNet modificado convierte ese dibujo en muestras de audio. El WAV que descargarás hoy de Gemini trae 24 000 muestras por segundo, en mono: cada una es un punto de esta onda.</p></li>
+        <li><b>Casi como una persona grabando</b><p>Shen y su equipo pidieron a oyentes calificar del 1 al 5. Tacotron 2 obtuvo 4,53 y las grabaciones profesionales, 4,58. En 2018 la cadena ya sonaba casi humana.</p><p class="aparte">MOS es el promedio de esas notas. Se midió en inglés y con una sola hablante; muchos sistemas actuales cambian el espectrograma por otras representaciones, pero conservan la idea: texto → representación intermedia → onda.</p></li>
+        <li><b>Tú mandas en los extremos</b><p>No tocarás la red, pero sí la entrada (qué escribes y cómo lo puntúas) y la salida (cómo escuchas y revisas el audio). Por eso la siguiente lámina trata del texto.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Shen, J., Pang, R., Weiss, R. J. et al. (2018). Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions. ICASSP 2018 (arXiv:1712.05884) · van den Oord, A. et al. (2016). WaveNet: A Generative Model for Raw Audio (arXiv:1609.03499).</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, narra = [], punto = $("#punto");
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .6 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .2 }, "-=.1");
+  }
+  function decir(tl, k, nodo) {
+    if (k > 0) tl.to(narra[k - 1], { autoAlpha: 0, duration: .15 });
+    tl.to(narra[k], { autoAlpha: 1, duration: .2 }, k > 0 ? "<+.08" : undefined);
+    if (nodo) tl.to(nodo, { scale: 1.1, duration: .16, yoyo: true, repeat: 1, ease: "power2.out" }, "<");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. texto → unidades
+      TEO.pegar(tl, "#n0");
+      flecha(tl, "a0");
+      TEO.pegar(tl, "#n1", "-=.2");
+    },
+    function (tl) { // 2. espectrograma
+      flecha(tl, "a1");
+      TEO.pegar(tl, "#n2", "-=.2");
+    },
+    function (tl) { // 3. vocoder y onda
+      flecha(tl, "a2");
+      TEO.pegar(tl, "#n3", "-=.2");
+      flecha(tl, "a3");
+      tl.fromTo("#rOnda", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 });
+      TEO.trazar(tl, "#onda", { duration: 1.4, ease: "none" }, "<");
+    },
+    function (tl) { // 4. el caso: MOS
+      tl.fromTo("#mos", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: "power2.out" });
+    },
+    function (tl) { // 5. el punto recorre la cadena
+      tl.fromTo("#narra", { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: .4 });
+      tl.set(punto, { attr: { cx: 232, cy: 112 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, transformOrigin: "50% 50%" });
+      decir(tl, 0, "#n0");
+      TEO.viajar(tl, punto, $("#a0"), .7); decir(tl, 1, "#n1");
+      TEO.viajar(tl, punto, $("#a1"), .7); decir(tl, 2, "#n2");
+      TEO.viajar(tl, punto, $("#a2"), .7); decir(tl, 3, "#n3");
+      TEO.viajar(tl, punto, $("#a3"), .6); decir(tl, 4, null);
+      tl.to(punto, { autoAlpha: 0, scale: .3, duration: .35 }, "+=.4");
+    }
+  ], {
+    preparar: function () {
+      ["a0", "a1", "a2", "a3"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      narra = gsap.utils.toArray("#narra .capas > span");
+      gsap.set(narra, { autoAlpha: 0 });
+      gsap.set([punto, "#narra", "#mos", "#rOnda"], { autoAlpha: 0 });
+    },
+    textoFin: "Sigue: el texto"
+  });
+})();
+</script>
+</body>
+</html>

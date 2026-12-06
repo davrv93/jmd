@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escena · Predice: ¿cuánto se achica una respuesta?</title>
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/pt.css">
+<style id="esc-propio">
+.p2 { display: grid; grid-template-columns: .9fr .9fr 1.3fr; gap: 1.4vw; align-items: start; }
+.p2-q { font-size: .64em; margin: .1em 0 .5em; color: var(--muted); }
+.p2-q code { font-size: .95em; }
+.p2-tapa { display: grid; place-items: center; min-height: 9em; border: 2px dashed var(--line2); border-radius: .8em; color: var(--muted); font-size: .7em; text-align: center; padding: 1em; }
+.p2-res { display: grid; gap: .55em; }
+.p2-r { margin: 0; font-size: .56em; line-height: 1.5; background: var(--s2); border: 1px solid var(--line); border-radius: .7em; padding: .6em .8em; }
+.p2-r .et { display: flex; justify-content: space-between; gap: .5em; font: 800 .95em var(--mono); margin-bottom: .3em; }
+.p2-r .et b { color: var(--ok); }
+.p2-r.con { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.p2-r .resta { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.p2-lec { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; font-size: .6em; }
+.p2-lec li { padding: .4em .6em; border-radius: .5em; background: var(--ok-bg); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.p2-lec li.ojo { background: var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+@media (max-width: 1100px) { .p2 { grid-template-columns: 1fr 1fr; } .p2 > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .p2 { grid-template-columns: 1fr; } .p2-r, .p2-lec, .p2-q, .p2-tapa { font-size: .86em; } }
+</style>
+</head>
+<body>
+<svg class="esc-cielo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <path class="t" pathLength="1" d="M1180 92 L1252 150 L1330 110 L1390 190 L1450 160"/>
+  <g><circle class="eo" cx="1180" cy="92" r="4.5"/><circle class="e" cx="1252" cy="150" r="5"/><circle class="eg" cx="1330" cy="110" r="4"/><circle class="eo" cx="1390" cy="190" r="5"/><circle class="e" cx="1450" cy="160" r="3.5"/></g>
+  <g><circle class="e p" style="--p:.2s" cx="320" cy="140" r="1.8"/><circle class="eo p" style="--p:.7s" cx="860" cy="70" r="1.7"/><circle class="e p" style="--p:3.6s" cx="1380" cy="820" r="1.7"/></g>
+</svg>
+
+<div class="esc">
+  <header class="esc-cab">
+    <span class="esc-fase" data-ph="ec">Experiencia concreta</span>
+    <span class="esc-num">PT-03 · 02 / 08</span>
+  </header>
+
+  <main class="esc-cuerpo">
+    <div>
+      <h1 class="esc-titulo a-in">Antes de ver el dato: <em>predice</em></h1>
+      <p class="esc-sub a-in" style="--d:.1s">Una pregunta de React, la misma dos veces: una con el agente normal y otra con Caveman.</p>
+    </div>
+    <div class="p2">
+      <div class="esc-card a-in" style="--d:.2s">
+        <p class="p2-q">La respuesta normal midió <b>884 caracteres</b>. ¿Y con Caveman?</p>
+        <div id="v1"></div>
+      </div>
+      <div class="esc-card a-in" style="--d:.3s">
+        <p class="p2-q">Ahora un agente que programa: 86 tareas reales con Claude Code. ¿Cuánto bajan sus tokens de salida?</p>
+        <div id="v2"></div>
+      </div>
+      <div class="esc-card a-in" style="--d:.4s">
+        <span class="pt-et">Lo que pasó de verdad</span>
+        <div class="p2-tapa" id="tapa">Se destapa cuando el grupo haya votado.<br>Primero tus dos predicciones.</div>
+        <div class="p2-res" id="real" hidden>
+          <p class="p2-r"><span class="et"><span>Normal</span><span>884</span></span>Cuando pasas un objeto literal como prop… React compara las props por referencia, no por valor (<code>{a: 1} !== {a: 1}</code>)… memoiza con <code>useMemo</code> o mueve el objeto fuera del render. <span class="resta">Este es un problema común… también con funciones callback: <code>onClick={() =&gt; …}</code> causa re-renders en componentes con <code>React.memo</code>.</span></p>
+          <p class="p2-r con"><span class="et"><span>Caveman full</span><span><b>282 · −68 %</b></span></span>Ref nueva cada render. React compara props por referencia (===), no contenido. Ref nueva = cambio detectado = re-render disparado. Solución: <code>useMemo</code> mantiene ref o define objeto fuera componente.</p>
+          <ul class="p2-lec">
+            <li><b>En una pregunta de chat, el recorte es grande.</b> Mismo diagnóstico, misma solución.</li>
+            <li class="ojo"><b>Pero se perdió algo:</b> el consejo de las funciones callback ya no está. Correcto no es lo mismo que completo.</li>
+            <li><b>En un agente que programa, JetBrains midió −8,5 %</b> (no −65 %): casi todo lo que escribe es código, y eso Caveman no lo toca.</li>
+          </ul>
+        </div>
+        <button type="button" class="pt-btn sec" id="ver" style="margin-top:.5em">Destapar</button>
+        <p class="pt-nota" style="margin-top:.4em">Mac del instructor, Claude Code con Haiku, 06-12-2026, una corrida. JetBrains: Shiryaev (julio de 2026).</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="esc-pie">
+    <span class="esc-nota">¿Acertaste? Lo vas a comprobar con tu propia pregunta en la escena 5</span>
+  </footer>
+</div>
+
+<script src="../../comun/pt.js"></script>
+<script>
+(function () {
+  var a = PT.votos(document.getElementById("v1"), "02-predice-chat", "", [
+    { id: "c800", t: "Unos 800 (−10 %)" },
+    { id: "c600", t: "Unos 600 (−30 %)" },
+    { id: "c300", t: "Unos 300 (−65 %)" },
+    { id: "c100", t: "Menos de 100 (−90 %)" }
+  ], { correcta: "c300" });
+  var b = PT.votos(document.getElementById("v2"), "02-predice-agente", "", [
+    { id: "p65", t: "Alrededor de 65 %" },
+    { id: "p30", t: "Alrededor de 30 %" },
+    { id: "p8", t: "Menos de 10 %" },
+    { id: "p0", t: "Nada, o sube" }
+  ], { correcta: "p8" });
+  document.getElementById("ver").addEventListener("click", function () {
+    a.revelar(); b.revelar();
+    document.getElementById("tapa").hidden = true; document.getElementById("real").hidden = false; this.hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

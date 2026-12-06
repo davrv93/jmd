@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenta tu video · OpenMontage</title>
+<!-- Sesión 4 (om-04). Ocho alumnos, unos dos minutos cada uno. El cronómetro es solo de esta página: no guarda nada. -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<link rel="stylesheet" href="../../comun/om.css">
+<style>
+.om-prompt { font: 500 17px/1.5 system-ui, sans-serif; background: var(--s2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0; white-space: pre-wrap; }
+.reloj { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.reloj-cifra { font: 800 clamp(44px, 7vw, 72px)/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; min-width: 4.2ch; }
+.reloj-cifra.final { color: var(--accent); }
+.reloj-cifra.cero { color: var(--muted); }
+.reloj .fila { margin: 0; }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main class="ipt">
+  <p class="ipt-paso">Sesión 4 · 6 de 7</p>
+  <h1>Muestra tu video y lee <em>el primer renglón</em> de tu copy</h1>
+  <p class="ipt-sub">Unos dos minutos por persona. No hace falta que esté perfecto: queremos ver qué decidiste y por qué.</p>
+
+  <ol class="lista">
+    <li><span class="num">1</span><div><b>Comparte pantalla y pon tu video</b><span>Si dura más de un minuto, muestra solo el primer minuto. Con sonido.</span></div></li>
+    <li><span class="num">2</span><div><b>Lee el primer renglón de tu copy</b><span>Es lo único que se ve en el feed sin tocar «más». ¿Se entiende solo?</span></div></li>
+    <li><span class="num">3</span><div><b>Cuenta una decisión</b><span>Algo que aprobaste, cambiaste o quitaste en alguna etapa (guion, escenas, música) y por qué.</span></div></li>
+  </ol>
+
+  <div class="dos">
+    <div class="tarjeta" aria-labelledby="t-reloj">
+      <span class="rubro" id="t-reloj">Tiempo de quien presenta</span>
+      <div class="reloj">
+        <span class="reloj-cifra" id="cifra" role="timer" aria-live="off">2:00</span>
+        <div class="fila">
+          <button class="boton" type="button" id="iniciar">Iniciar</button>
+          <button class="boton sec" type="button" id="reiniciar">Volver a 2:00</button>
+        </div>
+      </div>
+      <p class="para" id="estado" aria-live="polite">Listo para la primera persona.</p>
+    </div>
+    <div class="tarjeta">
+      <span class="rubro">Comentarios del grupo, en el chat</span>
+      <pre class="om-prompt" id="p-comentario">Me quedo con: …
+Probaría: …</pre>
+      <div class="fila"><button class="boton" type="button" data-copiar-de="p-comentario">Copiar el formato <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6"/></svg></button></div>
+      <p class="para">Una cosa que funciona y una que cambiarías. Concreto y amable: «el gancho de los 3 primeros segundos», no «está bonito».</p>
+    </div>
+  </div>
+
+  <p class="calma">El orden lo da el instructor. Mientras alguien presenta, los demás escriben su comentario en el chat con el formato de arriba.</p>
+</main>
+<div class="ipt-toast" id="om-toast" role="status" aria-live="polite"></div>
+<script src="../../comun/om.js"></script>
+<script>
+// Cronómetro de 2 minutos: Iniciar / Pausar / Seguir, y volver a 2:00. Sin sonidos ni ventanas emergentes.
+(function () {
+  var TOTAL = 120, resta = TOTAL, t = null;
+  var cifra = document.getElementById('cifra'), btn = document.getElementById('iniciar');
+  var volver = document.getElementById('reiniciar'), estado = document.getElementById('estado');
+  function pintar() {
+    var m = Math.floor(resta / 60), s = resta % 60;
+    cifra.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    cifra.classList.toggle('final', resta > 0 && resta <= 20);
+    cifra.classList.toggle('cero', resta === 0);
+  }
+  function parar() { clearInterval(t); t = null; }
+  btn.addEventListener('click', function () {
+    if (t) { parar(); btn.textContent = 'Seguir'; estado.textContent = 'En pausa.'; return; }
+    if (resta === 0) resta = TOTAL;
+    btn.textContent = 'Pausar'; estado.textContent = 'Corriendo.';
+    t = setInterval(function () {
+      resta = Math.max(0, resta - 1); pintar();
+      if (resta === 20) estado.textContent = 'Quedan 20 segundos.';
+      if (resta === 0) { parar(); btn.textContent = 'Iniciar'; estado.textContent = 'Tiempo. Gracias: ahora los comentarios.'; }
+    }, 1000);
+  });
+  volver.addEventListener('click', function () {
+    parar(); resta = TOTAL; pintar(); btn.textContent = 'Iniciar'; estado.textContent = 'Listo para la siguiente persona.';
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>
