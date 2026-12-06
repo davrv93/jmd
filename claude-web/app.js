@@ -41,6 +41,7 @@ const S = {
   yo: null,          // sesión del LMS ({ name, staff }) o null
   sesionVista: false,
   vista: 'chat',     // chat | trabajos
+  apiTrabajos: true, // false si el LMS todavía no tiene /claude-web/trabajos (404): se guarda en el navegador
 };
 
 const FASES = [
@@ -1019,7 +1020,7 @@ function abreGuardar(t) {
   $('g-fase').value = t.fase || 'prototipo';
   $('g-compartir').checked = false;
   $('g-error').textContent = '';
-  const enLMS = !!S.yo && !t.soloLocal;
+  const enLMS = !!S.yo && !t.soloLocal && S.apiTrabajos;
   $('g-compartir-fila').hidden = !enLMS;
   $('g-donde').textContent = enLMS
     ? 'Se guarda en los trabajos de la clase. Si lo compartes, tu grupo lo ve con tu primer nombre.'
@@ -1039,7 +1040,7 @@ async function guardaTrabajo() {
   const btn = $('g-guardar');
   btn.disabled = true;
   try {
-    if (S.yo && !t.soloLocal) {
+    if (S.yo && !t.soloLocal && S.apiTrabajos) {
       try {
         await api('POST', API_TRABAJOS, { ...datos, compartido: $('g-compartir').checked });
         $('dlg-guardar').close();
@@ -1047,8 +1048,9 @@ async function guardaTrabajo() {
         if (t.alGuardar) t.alGuardar();
         return;
       } catch (e) {
-        if (e.status !== 401) { err.textContent = e.message; return; }
-        S.yo = null;   // la sesión venció: cae a este navegador
+        if (e.status === 404 || e.status === 405) S.apiTrabajos = false;   // LMS sin la ruta: al navegador
+        else if (e.status === 401) S.yo = null;   // la sesión venció: cae a este navegador
+        else { err.textContent = e.message; return; }
       }
     }
     const lista = leeLocales();
@@ -1097,14 +1099,16 @@ async function cargaTrabajos() {
   T.locales = leeLocales();
   T.lista = [];
   T.error = '';
-  if (!S.yo) return;
+  if (!S.yo || !S.apiTrabajos) return;
   try {
     const q = T.cohorte ? '?cohorte=' + encodeURIComponent(T.cohorte) : '';
     const d = await api('GET', API_TRABAJOS + q);
     T.lista = d.trabajos || [];
     S.yo.staff = !!d.personal;
   } catch (e) {
-    if (e.status === 401) { S.yo = null; pintaCuenta(); } else T.error = e.message;
+    if (e.status === 401) { S.yo = null; pintaCuenta(); }
+    else if (e.status === 404 || e.status === 405) S.apiTrabajos = false;
+    else T.error = e.message;
   }
 }
 
@@ -1229,7 +1233,7 @@ function pintaGaleria() {
     c.appendChild(e);
   }
 
-  if (S.yo) {
+  if (S.yo && S.apiTrabajos) {
     const barra = document.createElement('div');
     barra.className = 'filtros';
     barra.setAttribute('role', 'group');
@@ -1260,7 +1264,7 @@ function pintaGaleria() {
       : 'Todavía no tienes trabajos guardados.'));
   }
 
-  if (T.locales.length || !S.yo) {
+  if (T.locales.length || !S.yo || !S.apiTrabajos) {
     const h2 = document.createElement('h2');
     h2.className = 'tr-seccion';
     h2.textContent = 'Mis trabajos (solo en este navegador)';
@@ -1326,7 +1330,7 @@ async function abreTrabajo(t) {
     });
     fila.appendChild(etiqueta);
   }
-  if (t.local && S.yo) {
+  if (t.local && S.yo && S.apiTrabajos) {
     fila.appendChild(boton('Guardar en el LMS', () => abreGuardar({
       doc: html, titulo: t.titulo, prompt: t.prompt, fase: t.fase, modelo: t.modelo,
       alGuardar: () => { /* queda también en el navegador; el alumno decide si lo borra */ },
