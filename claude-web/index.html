@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="marco">
+  <aside class="barra-lateral" id="barra-lateral">
+    <div class="marca">
+      <span class="sol" aria-hidden="true">✻</span>
+      <span class="marca-texto">Claude</span>
+    </div>
+
+    <button class="nuevo" id="btn-nuevo" type="button">
+      <span class="lapiz" aria-hidden="true">✎</span> Chat nuevo
+    </button>
+
+    <nav class="seccion">
+      <p class="rotulo">Taller</p>
+      <ul class="lista" id="fases"></ul>
+    </nav>
+
+    <nav class="seccion">
+      <p class="rotulo">Clase</p>
+      <ul class="lista">
+        <li id="li-trabajos"><button type="button" id="btn-trabajos"><span class="n ic"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span><span>Trabajos de la clase<br><small class="mini">prototipos guardados</small></span></button></li>
+      </ul>
+    </nav>
+
+    <nav class="seccion crece">
+      <p class="rotulo">Chats</p>
+      <ul class="lista" id="chats"></ul>
+    </nav>
+
+    <div class="cuenta">
+      <button class="btn-cuenta" id="btn-ajustes" type="button">
+        <span class="inicial" id="cuenta-inicial">T</span>
+        <span class="cuenta-texto"><span id="cuenta-nombre">Taller</span><small id="estado">plantillas del taller</small></span>
+      </button>
+      <a class="enlace-sim" href="/claude-sim/">Simulador de CLI ↗</a>
+    </div>
+  </aside>
+
+  <main class="lienzo">
+    <header class="cabecera">
+      <button class="icono" id="btn-barra" type="button" aria-label="Mostrar u ocultar la barra">☰</button>
+      <div class="derecha">
+        <button class="pastilla-modelo" id="btn-trabajos-cab" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg> Trabajos</button>
+      </div>
+    </header>
+
+    <div class="hilo" id="hilo" aria-live="polite"></div>
+
+    <section class="trabajos" id="trabajos" hidden aria-label="Trabajos de la clase"></section>
+
+    <div class="compuesta" id="compuesta">
+      <div class="sugerencias" id="herramientas"></div>
+      <div class="compositor">
+        <textarea id="entrada" rows="1" placeholder="¿En qué te ayudo hoy?" aria-label="Mensaje para Claude"></textarea>
+        <div class="compositor-pie">
+          <button class="icono" type="button" title="Adjuntar (no disponible en el taller)" disabled>+</button>
+          <button class="herramientas-btn" id="btn-herramientas" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12M5 2v6M11 8v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Herramientas
+          </button>
+          <button class="herramientas-btn modo-codigo" id="btn-codigo" type="button" aria-pressed="false" title="Pedir un archivo HTML que funciona y verlo aquí mismo">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4L1.8 8l3.7 4M10.5 4l3.7 4-3.7 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Código
+          </button>
+          <button class="pastilla-modelo chica" id="selector-modelo" type="button" aria-haspopup="listbox" title="Cambiar de modelo">
+            <span id="modelo-nombre">Sonnet 5.5</span>
+            <svg width="9" height="5" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button class="enviar" id="enviar" type="submit" form="form" aria-label="Enviar">
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="legal">Claude puede cometer errores. Verifica la información importante.</p>
+    </div>
+  </main>
+</div>
+
+<footer class="academico">
+  <span><b>Material académico</b> · réplica no oficial de Claude hecha para el taller de Design Thinking · el producto real es <code>claude.ai</code></span>
+</footer>
+
+<form id="form" hidden></form>
+
+<dialog id="dlg-modelos" class="modal">
+  <h2>Modelo</h2>
+  <p class="mini">Eliges el nivel de Claude que quieres emular. La tabla compara poder y precio con su equivalente — para explicarlo en clase, no para el alumno.</p>
+  <div class="lista-modelos" id="lista-modelos"></div>
+  <table class="tabla" id="tabla-modelos"></table>
+  <p class="mini" id="nota-precios"></p>
+  <div class="fila"><button class="btn" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlg-ajustes" class="modal">
+  <h2>Motor</h2>
+  <p class="mini">El chat funciona sin clave con las plantillas del taller. Si pegas una clave de DeepSeek
+  (se guarda solo en este navegador), las respuestas las escribe el modelo real.</p>
+  <label class="campo"><span>Clave de DeepSeek</span>
+    <input id="in-clave" type="password" placeholder="sk-… (opcional)" autocomplete="off">
+  </label>
+  <label class="campo"><span>Modelo interno</span>
+    <select id="in-modelo">
+      <option value="deepseek-flash">deepseek-flash · rápido y barato</option>
+      <option value="deepseek-v4-pro">deepseek-v4-pro · el más capaz</option>
+      <option value="deepseek-reasoner">deepseek-reasoner · razona antes de responder</option>
+    </select>
+  </label>
+  <p class="mini" id="estado-motor">Motor: plantillas del taller.</p>
+  <div class="fila">
+    <button id="btn-probar" class="btn ghost" type="button">Probar</button>
+    <button id="btn-guardar" class="btn" type="button">Guardar</button>
+    <button class="btn ghost" type="button" id="btn-cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-guardar" class="modal hoja" aria-labelledby="g-h">
+  <h2 id="g-h">Guardar en trabajos</h2>
+  <p class="mini" id="g-donde"></p>
+  <label class="campo"><span>Título</span>
+    <input id="g-titulo" type="text" maxlength="120" autocomplete="off">
+  </label>
+  <label class="campo"><span>Fase del taller</span>
+    <select id="g-fase">
+      <option value="reto">1 · El reto</option>
+      <option value="idear">2 · Idear</option>
+      <option value="elegir">3 · Elegir</option>
+      <option value="prototipo">4 · Prototipo</option>
+      <option value="probar">5 · Probar</option>
+      <option value="libre">Libre</option>
+    </select>
+  </label>
+  <label class="check" id="g-compartir-fila"><input type="checkbox" id="g-compartir"> Compartir con la clase</label>
+  <p class="mini error" id="g-error" role="alert"></p>
+  <div class="fila">
+    <button class="btn ghost" type="button" id="g-cancelar">Cancelar</button>
+    <button class="btn principal" type="button" id="g-guardar">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-confirmar" class="modal hoja" aria-labelledby="conf-titulo" aria-describedby="conf-texto">
+  <h2 id="conf-titulo"></h2>
+  <p class="mini" id="conf-texto"></p>
+  <div class="fila">
+    <button class="btn ghost" type="button" id="conf-no">Cancelar</button>
+    <button class="btn" type="button" id="conf-si">Aceptar</button>
+  </div>
+</dialog>
+
+<div class="aviso-flotante" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
