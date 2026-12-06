@@ -1,0 +1,22 @@
+Actúa como desarrollador sénior especializado en seguridad web.
+
+Construye un login seguro para una web pequeña con Node.js 22.13 o superior, sin frameworks ni paquetes de npm: solo node:http, node:sqlite y node:crypto. Todo en un solo archivo server.js que escuche en el puerto 3000.
+
+Páginas: /registro, /login, /panel (solo con sesión) y /logout.
+
+Debe cumplir estas 10 reglas:
+1. Contraseñas con scrypt y una sal aleatoria por usuario. Nunca en texto plano ni en los logs.
+2. Comparación del hash en tiempo constante con crypto.timingSafeEqual.
+3. Un solo mensaje de error, "Correo o contraseña incorrectos", exista o no el correo.
+4. Límite de intentos: 5 fallos por IP en 15 minutos; el siguiente intento responde 429 con Retry-After.
+5. Sesión en la cookie __Host-sid con HttpOnly, Secure, SameSite=Strict y Path=/. El id es aleatorio (32 bytes) y se guarda en el servidor. Se crea uno nuevo al iniciar sesión y expira tras 30 minutos sin actividad.
+6. Protección CSRF: token por formulario en un campo oculto y verificación del encabezado Origin en todo POST (si falta o no coincide, 403).
+7. Cabeceras: Content-Security-Policy estricta (sin scripts en línea), frame-ancestors 'none', X-Content-Type-Options: nosniff y Referrer-Policy: no-referrer.
+8. Contraseña de al menos 12 caracteres al registrarse.
+9. Cerrar sesión borra la sesión del servidor y la cookie.
+10. Consultas SQL con parámetros, nunca armadas concatenando texto.
+
+Entrega:
+- El archivo server.js completo.
+- Cómo correrlo en Windows, Mac y Linux.
+- Seis pruebas con curl que demuestren las reglas 3, 4, 6 y 8.
