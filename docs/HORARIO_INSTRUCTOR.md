@@ -1,6 +1,6 @@
 # Horario del instructor · JMD Learning
 
-Generado el 06-12-2026 19:12 (hora de Lima) desde el contenido del LMS, con las clases desde el domingo 6 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
+Generado el 06-12-2026 22:34 (hora de Lima) desde el contenido del LMS, con las clases desde el domingo 6 de diciembre. Para regenerarlo: `python3 lms/scripts/horario_instructor.py` (instrucciones dentro del script).
 
 Reglas del instructor: no da clases del viernes a la puesta del sol al sábado a la puesta del sol (sábado bíblico), ni lunes y jueves entre 6:00 y 9:00 p. m. Entre clases deja al menos 15 minutos.
 
@@ -87,6 +87,7 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 | Videojuegos con IA | Grupo 2 | 3: dom 20/12, lun 21/12, mar 22/12 | 6:45 p. m. a 8:00 p. m.; 9:15 p. m. a 10:30 p. m. | cerrada |
 | Seguridad con IA | Grupo 2 | 3: dom 20/12, dom 27/12, dom 3/1 | 8:15 p. m. a 9:45 p. m. | cerrada |
 | H3 UltraLite · Grupo 2 · Video con audio por IA en tu computadora | Pack Creative AI | 2: mar 22/12, mié 23/12 | 6:30 p. m. a 8:00 p. m. | cerrada |
+| H3 avanzado | Grupo 1 | 2: mar 5/1, mar 12/1 | 7:00 p. m. a 8:30 p. m. | cerrada |
 | DeepSeek Turbo Local | Grupo 1 | 3: mié 6/1, mié 13/1, mié 20/1 | 7:30 p. m. a 9:00 p. m. | cerrada |
 
 ## Día por día
@@ -195,8 +196,14 @@ Las clases en la franja de lunes y jueves de 6 a 9 p. m. pueden ser de otro inst
 ### Domingo 3 de enero
 - 8:15 p. m. a 9:45 p. m. · **Seguridad con IA · Grupo 2** · Sesión 3 · Brotli y las dependencias que se olvidan
 
+### Martes 5 de enero
+- 7:00 p. m. a 8:30 p. m. · **H3 avanzado · Grupo 1** · Sesión 1 · Tus clips, tu estilo: prepara lo que H3 va a aprender
+
 ### Miércoles 6 de enero
 - 7:30 p. m. a 9:00 p. m. · **DeepSeek Turbo Local · Grupo 1** · Sesión 1 · Más tokens por segundo sin cambiar la respuesta
+
+### Martes 12 de enero
+- 7:00 p. m. a 8:30 p. m. · **H3 avanzado · Grupo 1** · Sesión 2 · Entrena tu adaptador y genera con tu sello
 
 ### Miércoles 13 de enero
 - 7:30 p. m. a 9:00 p. m. · **DeepSeek Turbo Local · Grupo 1** · Sesión 2 · Tu servidor local compatible con OpenAI y Anthropic
