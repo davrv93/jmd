@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Tiro libre">
+<title>Tips 8 · La barrera a 9,15 m y la cámara que se acerca</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el ESTADO FINAL del momento (lo que se ve sin GSAP); preparar() y los
+     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: editor. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .e-pant { display: grid; grid-template-columns: 60% minmax(0, 1fr); }
+  .e-cod { position: relative; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .e-cod .vt-codigo { padding-top: 1.8cqw; }
+  .e-cod .com { color: var(--muted); font-style: italic; }
+  .e-prev { display: flex; flex-direction: column; background: var(--app-bg); color: var(--app-fg); min-width: 0; }
+  .e-prev .barra { display: flex; align-items: center; gap: .9cqw; padding: .9cqw 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); font: 500 .86em var(--mono); color: var(--app-muted); }
+  .e-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; padding: 1.5cqw; }
+  .e-foto { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1cqw; border: 1px solid var(--app-line); }
+  .e-rot { margin: 0; font-size: .84em; color: var(--app-muted); }
+  .e-medidor { height: 1.5cqw; border-radius: 99px; background: var(--app-s2); overflow: hidden; }
+  .e-medidor i { display: block; height: 100%; border-radius: inherit; background: var(--app-marca); }
+  .e-fila { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; font-variant-numeric: tabular-nums; }
+  .e-dato { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .e-svg { display: block; width: 100%; height: auto; }
+  .e-svg text { font: 600 11px system-ui, sans-serif; fill: var(--app-muted); }
+  .vt-prueba code { font-size: .8em; }
+
+  .e-svg .cancha { fill: #3a8a55; }
+  .e-svg .linea { fill: none; stroke: #fff; stroke-width: 2; }
+  .e-svg .ruta { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .8; }
+  .e-svg .cota { fill: none; stroke: #ffd34d; stroke-width: 2.5; }
+  .e-svg .cota-t { font: 700 13px system-ui, sans-serif; fill: #ffd34d; }
+  .e-svg .def { fill: #1d1b19; stroke: #ffd34d; stroke-width: 1.5; }
+  .e-svg .pelota { fill: #fff; stroke: #1d1b19; stroke-width: 1.5; }
+  .e-svg .cam { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 10 6; }
+  .e-svg .cam-t { font: 700 12px system-ui, sans-serif; fill: #fff; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 8 de 10">
+    <ol class="vt-ruta">
+      <li class="ya"><span>El evento gol</span></li>
+      <li class="ya"><span>Seis recursos</span></li>
+      <li class="ya"><span>preload()</span></li>
+      <li class="ya"><span>Ambiente</span></li>
+      <li class="ya"><span>Cántico</span></li>
+      <li class="ya"><span>Hinchada</span></li>
+      <li class="ya"><span>Penal</span></li>
+      <li class="ahora" aria-current="step"><span>Tiro libre</span></li>
+      <li><span>Tu futbolista</span></li>
+      <li><span>Tu IA</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>8</b> / 10</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>La barrera se para a 9,15 metros y la cámara se acerca</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> un tiro libre con la distancia del reglamento y un encuadre de televisión.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Editor con src/scenes/Partido.js abierto a la izquierda y una vista previa a la derecha.">
+      <div class="vt-panel vt-editor">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">tu-juego / <b>src/scenes/Partido.js</b></span></div>
+        <div class="vt-pantalla e-pant">
+          <div class="e-cod">
+<pre class="vt-codigo"><span class="l" id="c1"><span class="k">const</span> PX = <span class="n">10</span>;           <span class="com">// 10 px = 1 metro</span></span>
+<span class="l" id="c2"><span class="k">const</span> d = <span class="n">9.15</span> * PX, paso = <span class="n">0.62</span> * PX;</span>
+<span class="l"><span class="k">const</span> dir = <span class="k">new</span> Phaser.Math.Vector2(</span>
+<span class="l">  <span class="k">this</span>.arco.x - <span class="k">this</span>.pelota.x,</span>
+<span class="l">  <span class="k">this</span>.arco.y - <span class="k">this</span>.pelota.y).normalize();</span>
+<span class="l" id="c3"><span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> [-<span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>]) {</span>
+<span class="l" id="c4">  <span class="k">this</span>.add.image(</span>
+<span class="l" id="c5">    <span class="k">this</span>.pelota.x + dir.x * d - dir.y * i * paso,</span>
+<span class="l" id="c6">    <span class="k">this</span>.pelota.y + dir.y * d + dir.x * i * paso,</span>
+<span class="l" id="c7">    <span class="s">'defensa'</span>);</span>
+<span class="l">}</span>
+<span class="l" id="c8"><span class="k">const</span> cam = <span class="k">this</span>.cameras.main;</span>
+<span class="l" id="c9">cam.pan(<span class="k">this</span>.pelota.x, <span class="k">this</span>.pelota.y, <span class="n">600</span>);</span>
+<span class="l" id="c10">cam.zoomTo(<span class="n">1.6</span>, <span class="n">600</span>);</span></pre>
+          </div>
+          <div class="e-prev">
+            <div class="barra">vista de arriba · ilustrativa</div>
+            <div class="e-cuerpo">
+              <svg class="e-svg" viewBox="0 0 300 250" role="img" aria-label="Vista desde arriba: la pelota, la barrera de tres a 9,15 metros en la línea hacia el arco y el encuadre de la cámara con zoom 1,6.">
+                <rect class="cancha" width="300" height="250" rx="8"/>
+                <path class="linea" d="M0 14 H300 M95 14 V54 H205 V14"/>
+                <path class="ruta" d="M200 215 L150 14"/>
+                <path id="cota" class="cota" d="M178 220 L156 129"/>
+                <text id="cotaT" class="cota-t" x="98" y="182">9,15 m</text>
+                <g id="barrera"><circle class="def" cx="167" cy="125" r="6"/><circle class="def" cx="177" cy="123" r="6"/><circle class="def" cx="187" cy="120" r="6"/></g>
+                <circle class="pelota" cx="200" cy="215" r="5"/>
+                <rect id="cam" class="cam" x="92" y="80" width="187" height="162" rx="4"/>
+                <text id="camT" class="cam-t" x="100" y="236">zoom 1,6</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Esquema a escala de la distancia. Si tus sprites son grandes, sube PX: lo que importa es la proporción.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Mide en metros</b><p>Decide cuántos píxeles es un metro (aquí 10). Así los 9,15 m del reglamento son 91,5 px.</p></li>
+          <li><b>Arma la barrera</b><p>Tres defensas en la línea pelota–arco, separados 0,62 m: hombro con hombro.</p></li>
+          <li><b>Acerca la cámara</b><p><code>pan</code> y <code>zoomTo</code> en 600 ms: el encuadre de televisión antes del disparo.</p><p class="aparte">Después del tiro, cam.zoomTo(1, 600) devuelve la vista normal.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Mira <code>tiro-libre.mp4</code> y cuenta cuántos pone la barrera. Si son cinco, cambia el <code>for</code>.</p>
+        <div class="vt-copiable"><code>for (const i of [-2, -1, 0, 1, 2])</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Reglamento: la barrera va a 9,15 m. Football Lab: barrera de 3, separados 0,62 m (referee.js). Phaser 4: cameras.main.pan y zoomTo.</p>
+  </footer>
+
+  <!-- Notas del instructor: ocultas. Se abren con la tecla N o con ?notas=1. -->
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>4 min. La idea clave es tener una unidad (metros) y convertir; así todos los números reales del fútbol entran al juego.</li>
+      <li>Prueba en el chat: captura del tiro libre con la barrera.</li>
+      <li>Tropiezo: su juego es de vista lateral, no de arriba. Que usen solo la x: barrera en pelota.x ± 91,5 px hacia el arco.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.aparecer(tl, ["#c1", "#c2"]); VT2.trazar(tl, "#cota", { duration: .7 }, "<.2"); VT2.aparecer(tl, "#cotaT"); },
+    function (tl) { VT2.aparecer(tl, ["#c3", "#c4", "#c5", "#c6", "#c7"]); VT2.aparecer(tl, "#barrera", "<.2"); },
+    function (tl) {
+      VT2.aparecer(tl, ["#c8", "#c9", "#c10"]);
+      tl.fromTo("#cam", { attr: { x: 4, y: 4, width: 292, height: 242 } }, { attr: { x: 92, y: 80, width: 187, height: 162 }, duration: .9, ease: "sine.inOut" }, "<");
+      VT2.aparecer(tl, "#camT");
+    }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>

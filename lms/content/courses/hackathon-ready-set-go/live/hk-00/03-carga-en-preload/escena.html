@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="preload()">
+<title>Tips 3 · Carga todo en preload()</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el ESTADO FINAL del momento (lo que se ve sin GSAP); preparar() y los
+     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: editor. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .e-pant { display: grid; grid-template-columns: 60% minmax(0, 1fr); }
+  .e-cod { position: relative; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .e-cod .vt-codigo { padding-top: 1.8cqw; }
+  .e-cod .com { color: var(--muted); font-style: italic; }
+  .e-prev { display: flex; flex-direction: column; background: var(--app-bg); color: var(--app-fg); min-width: 0; }
+  .e-prev .barra { display: flex; align-items: center; gap: .9cqw; padding: .9cqw 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); font: 500 .86em var(--mono); color: var(--app-muted); }
+  .e-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; padding: 1.5cqw; }
+  .e-foto { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1cqw; border: 1px solid var(--app-line); }
+  .e-rot { margin: 0; font-size: .84em; color: var(--app-muted); }
+  .e-medidor { height: 1.5cqw; border-radius: 99px; background: var(--app-s2); overflow: hidden; }
+  .e-medidor i { display: block; height: 100%; border-radius: inherit; background: var(--app-marca); }
+  .e-fila { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; font-variant-numeric: tabular-nums; }
+  .e-dato { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .e-svg { display: block; width: 100%; height: auto; }
+  .e-svg text { font: 600 11px system-ui, sans-serif; fill: var(--app-muted); }
+  .vt-prueba code { font-size: .8em; }
+
+  .e-lista { display: grid; gap: .7cqw; margin: 0; padding: 0; list-style: none; font: 500 .9em var(--mono); }
+  .e-lista li { display: flex; align-items: center; gap: .8cqw; }
+  .e-lista li::before { content: "✓"; display: grid; place-items: center; width: 2cqw; height: 2cqw; border-radius: 50%; background: #e3f4e8; color: var(--app-ok); font: 800 .8em system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 3 de 10">
+    <ol class="vt-ruta">
+      <li class="ya"><span>El evento gol</span></li>
+      <li class="ya"><span>Seis recursos</span></li>
+      <li class="ahora" aria-current="step"><span>preload()</span></li>
+      <li><span>Ambiente</span></li>
+      <li><span>Cántico</span></li>
+      <li><span>Hinchada</span></li>
+      <li><span>Penal</span></li>
+      <li><span>Tiro libre</span></li>
+      <li><span>Tu futbolista</span></li>
+      <li><span>Tu IA</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>3</b> / 10</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Carga el audio, el video y las fotos en <code>preload()</code></h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> tener todo en memoria antes del saque inicial, sin tirones a mitad del partido.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Editor con src/scenes/Partido.js abierto a la izquierda y una vista previa a la derecha.">
+      <div class="vt-panel vt-editor">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">tu-juego / <b>src/scenes/Partido.js</b></span></div>
+        <div class="vt-pantalla e-pant">
+          <div class="e-cod">
+<pre class="vt-codigo"><span class="l">preload() {</span>
+<span class="l" id="c1">  <span class="com">// Audio</span></span>
+<span class="l" id="c2">  <span class="k">this</span>.load.audio(<span class="s">'ambiente'</span>, <span class="s">'assets/ambiente.mp3'</span>);</span>
+<span class="l" id="c3">  <span class="k">this</span>.load.audio(<span class="s">'cantico'</span>, <span class="s">'assets/cantico.mp3'</span>);</span>
+<span class="l" id="c4">  <span class="com">// Video: true = sin pista de audio</span></span>
+<span class="l" id="c5">  <span class="k">this</span>.load.video(<span class="s">'hinchada'</span>, <span class="s">'assets/hinchada.mp4'</span>, true);</span>
+<span class="l" id="c6">  <span class="com">// Fotos de tu futbolista</span></span>
+<span class="l" id="c7">  <span class="k">this</span>.load.image(<span class="s">'frente'</span>, <span class="s">'assets/frente.jpg'</span>);</span>
+<span class="l" id="c8">  <span class="k">this</span>.load.image(<span class="s">'perfil'</span>, <span class="s">'assets/perfil.jpg'</span>);</span>
+<span class="l">}</span></pre>
+          </div>
+          <div class="e-prev">
+            <div class="barra">localhost:5173 · tu juego</div>
+            <div class="e-cuerpo">
+              <b>Cargando el partido…</b>
+              <div class="e-medidor"><i id="barra" style="width:100%"></i></div>
+              <ul class="e-lista">
+                <li id="f1">ambiente.mp3</li><li id="f2">cantico.mp3</li><li id="f3">hinchada.mp4</li><li id="f4">frente.jpg</li><li id="f5">perfil.jpg</li>
+              </ul>
+              <p class="e-rot">5 de 5 archivos. Recién ahí corre <code>create()</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>El archivo y los nombres de escena son ilustrativos: usa los de tu juego. Las llamadas de Phaser son las reales.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Los dos audios</b><p><code>this.load.audio(clave, ruta)</code>. La clave es el nombre con el que lo usarás después.</p></li>
+          <li><b>El video de la hinchada</b><p>El tercer valor, <code>true</code>, le dice a Phaser que no busque audio dentro del video.</p></li>
+          <li><b>Las dos fotos</b><p><code>this.load.image</code> para frente y perfil. Una ruta mal escrita sale como error 404 en la consola.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Agrega esta línea al inicio de <code>preload()</code>: te dice qué archivo no encontró.</p>
+        <div class="vt-copiable"><code>this.load.on('loaderror', f =&gt; console.warn('Falta', f.src));</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Phaser 4: this.load.audio, this.load.video y this.load.image. Las claves son las que usarás en las láminas siguientes.</p>
+  </footer>
+
+  <!-- Notas del instructor: ocultas. Se abren con la tecla N o con ?notas=1. -->
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>3 min. Recalca que la clave ('ambiente') es lo que usarán en todo el código; el nombre del archivo da igual.</li>
+      <li>Prueba en el chat: «0 errores en la consola» o el nombre del archivo que faltaba.</li>
+      <li>Tropiezo: abren index.html con doble clic (file://) y nada carga. Necesitan un servidor: npx vite o la extensión Live Server.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) {
+      VT2.aparecer(tl, ["#c1", "#c2", "#c3"]); VT2.aparecer(tl, ["#f1", "#f2"], "<.2");
+      tl.fromTo("#barra", { width: "0%" }, { width: "40%", duration: .6 }, "<");
+    },
+    function (tl) {
+      VT2.aparecer(tl, ["#c4", "#c5"]); VT2.aparecer(tl, "#f3", "<.2");
+      tl.fromTo("#barra", { width: "40%" }, { width: "60%", duration: .5, immediateRender: false }, "<");
+    },
+    function (tl) {
+      VT2.aparecer(tl, ["#c6", "#c7", "#c8"]); VT2.aparecer(tl, ["#f4", "#f5"], "<.2");
+      tl.fromTo("#barra", { width: "60%" }, { width: "100%", duration: .6, immediateRender: false }, "<");
+    }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>

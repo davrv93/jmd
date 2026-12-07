@@ -7,7 +7,7 @@ published: true
 objectives:
   - {id: hk-01-o1, title: "Construir en una tarde un videojuego de fútbol con tu propia IA"}
   - {id: hk-01-o2, title: "Dejar tu juego en un repositorio público para la presentación final"}
-  - {id: hk-01-o3, title: "Presentar tu juego ante el jurado y competir por S/ 280"}
+  - {id: hk-01-o3, title: "Presentar tu juego ante el jurado y competir por S/ 300"}
 materials:
   - {id: cuenta, title: "Cuenta regresiva a pantalla completa", kind: link, url: "/api/v1/live/hk-01/escenas/01-cuenta-regresiva/html"}
   - {id: bases, title: "Bases, cronograma e inscripción (jmd-learn.online/readysetgo)", kind: link, url: "https://jmd-learn.online/readysetgo/", objective_ids: [hk-01-o1]}
@@ -40,7 +40,7 @@ cycle:
 **Domingo 13 de diciembre, de 1:30 a 7:15 p. m. (hora de Lima).**
 
 Una tarde para crear, probar y presentar tu videojuego de fútbol hecho con IA. El mejor se lleva
-**S/ 280**.
+**S/ 300**.
 
 **Requisito:** haber llevado un curso con JMD Learning. Si te inscribiste a Curso + Hackathon, ya lo
 cumples.
@@ -54,7 +54,7 @@ cumples.
 | 1:40 – 2:30 | Presentación de los patrocinadores |
 | 2:30 – 5:30 | Desarrollo (cierra a las 5:30) |
 | 5:30 – 7:00 | Revisión de los proyectos |
-| 7:00 – 7:15 | **Premiación (S/ 280)** |
+| 7:00 – 7:15 | **Premiación (S/ 300)** |
 | 7:15 p. m. | Fin |
 
 ## Así se califica

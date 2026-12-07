@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Cántico">
+<title>Tips 5 · El cántico sube con el gol y se apaga solo</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el ESTADO FINAL del momento (lo que se ve sin GSAP); preparar() y los
+     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: editor. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .e-pant { display: grid; grid-template-columns: 60% minmax(0, 1fr); }
+  .e-cod { position: relative; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .e-cod .vt-codigo { padding-top: 1.8cqw; }
+  .e-cod .com { color: var(--muted); font-style: italic; }
+  .e-prev { display: flex; flex-direction: column; background: var(--app-bg); color: var(--app-fg); min-width: 0; }
+  .e-prev .barra { display: flex; align-items: center; gap: .9cqw; padding: .9cqw 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); font: 500 .86em var(--mono); color: var(--app-muted); }
+  .e-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; padding: 1.5cqw; }
+  .e-foto { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1cqw; border: 1px solid var(--app-line); }
+  .e-rot { margin: 0; font-size: .84em; color: var(--app-muted); }
+  .e-medidor { height: 1.5cqw; border-radius: 99px; background: var(--app-s2); overflow: hidden; }
+  .e-medidor i { display: block; height: 100%; border-radius: inherit; background: var(--app-marca); }
+  .e-fila { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; font-variant-numeric: tabular-nums; }
+  .e-dato { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .e-svg { display: block; width: 100%; height: auto; }
+  .e-svg text { font: 600 11px system-ui, sans-serif; fill: var(--app-muted); }
+  .vt-prueba code { font-size: .8em; }
+
+  .e-svg .eje { stroke: var(--app-line); stroke-width: 1.2; }
+  .e-svg .curva { fill: none; stroke: var(--app-marca); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .e-svg .fuerte { fill: var(--app-fg); }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 5 de 10">
+    <ol class="vt-ruta">
+      <li class="ya"><span>El evento gol</span></li>
+      <li class="ya"><span>Seis recursos</span></li>
+      <li class="ya"><span>preload()</span></li>
+      <li class="ya"><span>Ambiente</span></li>
+      <li class="ahora" aria-current="step"><span>Cántico</span></li>
+      <li><span>Hinchada</span></li>
+      <li><span>Penal</span></li>
+      <li><span>Tiro libre</span></li>
+      <li><span>Tu futbolista</span></li>
+      <li><span>Tu IA</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>5</b> / 10</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>El cántico sube con el gol y se apaga solo</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> que el gol suene a estadio y que el silencio vuelva sin un corte brusco.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Editor con src/scenes/Partido.js abierto a la izquierda y una vista previa a la derecha.">
+      <div class="vt-panel vt-editor">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">tu-juego / <b>src/scenes/Partido.js</b></span></div>
+        <div class="vt-pantalla e-pant">
+          <div class="e-cod">
+<pre class="vt-codigo"><span class="l"><span class="k">this</span>.cantico = <span class="k">this</span>.sound.add(<span class="s">'cantico'</span>);</span>
+<span class="l"><span class="k">this</span>.events.on(<span class="s">'gol'</span>, () =&gt; {</span>
+<span class="l">  <span class="k">this</span>.cantico.play({ volume: <span class="n">0</span> });</span>
+<span class="l" id="c1">  <span class="k">this</span>.tweens.add({ targets: <span class="k">this</span>.cantico,</span>
+<span class="l" id="c2">    volume: <span class="n">0.8</span>, duration: <span class="n">600</span> });</span>
+<span class="l" id="c3">  <span class="k">this</span>.time.delayedCall(<span class="n">12000</span>, () =&gt; {</span>
+<span class="l" id="c4">    <span class="k">this</span>.tweens.add({ targets: <span class="k">this</span>.cantico,</span>
+<span class="l" id="c5">      volume: <span class="n">0</span>, duration: <span class="n">2000</span>,</span>
+<span class="l" id="c6">      onComplete: () =&gt; <span class="k">this</span>.cantico.stop() });</span>
+<span class="l">  });</span>
+<span class="l">});</span></pre>
+          </div>
+          <div class="e-prev">
+            <div class="barra">localhost:5173 · tu juego</div>
+            <div class="e-cuerpo">
+              <b>Volumen del cántico</b>
+              <svg class="e-svg" viewBox="0 0 300 170" role="img" aria-label="Volumen: sube de 0 a 0,8 en 0,6 segundos, se queda 12 segundos y baja a 0 en 2 segundos.">
+                <path class="eje" d="M20 140 H292 M20 140 V14"/>
+                <text x="20" y="160">0 s</text><text x="140" y="160">6 s</text><text x="242" y="160">12 s</text><text x="276" y="160">14</text>
+                <text x="24" y="12">volumen</text>
+                <path id="e1" class="curva" d="M20 140 L32 44"/>
+                <path id="e2" class="curva" d="M32 44 L252 44"/>
+                <path id="e3" class="curva" d="M252 44 L290 140"/>
+                <text id="t1" class="fuerte" x="36" y="64">sube en 0,6 s</text>
+                <text id="t2" class="fuerte" x="118" y="36">0.8 durante 12 s</text>
+                <text id="t3" class="fuerte" x="186" y="120">baja en 2 s</text>
+              </svg>
+              <p class="e-rot">El jugador oye la celebración entera y el estadio vuelve a su murmullo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>La curva está a escala de tiempo. Pega el código en create(), después de cargar el cántico.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Entra en 0,6 segundos</b><p>Arranca en volumen 0 y un tween lo sube a 0.8. Así no salta de golpe.</p></li>
+          <li><b>Se queda 12 segundos</b><p><code>delayedCall(12000, …)</code> espera lo que dura una celebración.</p></li>
+          <li><b>Se apaga en 2 segundos</b><p>Otro tween lo baja a 0 y <code>onComplete</code> lo detiene.</p><p class="aparte">Si hay dos goles seguidos, guarda el delayedCall en una variable y llama a .remove() antes de crear otro.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Pon el gol en una tecla de prueba y escucha la curva completa sin tener que meter un gol.</p>
+        <div class="vt-copiable"><code>this.input.keyboard.on('keydown-G', () =&gt; this.events.emit('gol'));</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Football Lab: el cántico dura 12 s después del gol (src/audio). Phaser 4: this.tweens.add sobre el volumen y this.time.delayedCall.</p>
+  </footer>
+
+  <!-- Notas del instructor: ocultas. Se abren con la tecla N o con ?notas=1. -->
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>4 min. Haz la prueba en vivo con la tecla G: el grupo oye la entrada suave y la salida.</li>
+      <li>Prueba en el chat: «suena y se apaga solo» o el error que sale.</li>
+      <li>Tropiezo: tween sobre this.cantico antes de crearlo (undefined). El sound.add va antes del events.on.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.aparecer(tl, ["#c1", "#c2"]); VT2.trazar(tl, "#e1", { duration: .4 }, "<"); VT2.aparecer(tl, "#t1"); },
+    function (tl) { VT2.aparecer(tl, "#c3"); VT2.trazar(tl, "#e2", { duration: 1.2, ease: "none" }, "<"); VT2.aparecer(tl, "#t2", "<.3"); },
+    function (tl) { VT2.aparecer(tl, ["#c4", "#c5", "#c6"]); VT2.trazar(tl, "#e3", { duration: .7 }, "<"); VT2.aparecer(tl, "#t3"); }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>

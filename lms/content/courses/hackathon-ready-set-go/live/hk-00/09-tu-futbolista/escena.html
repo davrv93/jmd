@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Tu futbolista">
+<title>Tips 9 · Tu futbolista de frente y de perfil</title>
+<!-- Lámina VT2 (skill vt2). El HTML trae el ESTADO FINAL del momento (lo que se ve sin GSAP); preparar() y los
+     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: editor. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .e-pant { display: grid; grid-template-columns: 60% minmax(0, 1fr); }
+  .e-cod { position: relative; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .e-cod .vt-codigo { padding-top: 1.8cqw; }
+  .e-cod .com { color: var(--muted); font-style: italic; }
+  .e-prev { display: flex; flex-direction: column; background: var(--app-bg); color: var(--app-fg); min-width: 0; }
+  .e-prev .barra { display: flex; align-items: center; gap: .9cqw; padding: .9cqw 1.2cqw; background: var(--app-s1); border-bottom: 1px solid var(--app-line); font: 500 .86em var(--mono); color: var(--app-muted); }
+  .e-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; padding: 1.5cqw; }
+  .e-foto { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1cqw; border: 1px solid var(--app-line); }
+  .e-rot { margin: 0; font-size: .84em; color: var(--app-muted); }
+  .e-medidor { height: 1.5cqw; border-radius: 99px; background: var(--app-s2); overflow: hidden; }
+  .e-medidor i { display: block; height: 100%; border-radius: inherit; background: var(--app-marca); }
+  .e-fila { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; font-variant-numeric: tabular-nums; }
+  .e-dato { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .e-svg { display: block; width: 100%; height: auto; }
+  .e-svg text { font: 600 11px system-ui, sans-serif; fill: var(--app-muted); }
+  .vt-prueba code { font-size: .8em; }
+
+  .e-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1cqw; }
+  .e-tres figure { margin: 0; display: grid; gap: .5cqw; justify-items: center; text-align: center; font-size: .84em; }
+  .e-tres img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: .8cqw; border: 1px solid var(--app-line); }
+  .e-tres .espejo { transform: scaleX(-1); }
+  .e-tres b { font: 700 .95em var(--mono); color: var(--app-marca); }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 9 de 10">
+    <ol class="vt-ruta">
+      <li class="ya"><span>El evento gol</span></li>
+      <li class="ya"><span>Seis recursos</span></li>
+      <li class="ya"><span>preload()</span></li>
+      <li class="ya"><span>Ambiente</span></li>
+      <li class="ya"><span>Cántico</span></li>
+      <li class="ya"><span>Hinchada</span></li>
+      <li class="ya"><span>Penal</span></li>
+      <li class="ya"><span>Tiro libre</span></li>
+      <li class="ahora" aria-current="step"><span>Tu futbolista</span></li>
+      <li><span>Tu IA</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>9</b> / 10</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Tu futbolista se ve de frente quieto y de perfil al correr</h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> que el jugador muestre la foto que corresponde a hacia dónde se mueve.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Editor con src/scenes/Partido.js abierto a la izquierda y una vista previa a la derecha.">
+      <div class="vt-panel vt-editor">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">tu-juego / <b>src/scenes/Partido.js</b></span></div>
+        <div class="vt-pantalla e-pant">
+          <div class="e-cod">
+<pre class="vt-codigo"><span class="l">create() {</span>
+<span class="l">  <span class="k">this</span>.jugador = <span class="k">this</span>.physics.add</span>
+<span class="l">    .image(<span class="n">400</span>, <span class="n">300</span>, <span class="s">'frente'</span>).setDisplaySize(<span class="n">64</span>, <span class="n">64</span>);</span>
+<span class="l">}</span>
+<span class="l">update() {</span>
+<span class="l">  <span class="k">const</span> j = <span class="k">this</span>.jugador, v = j.body.velocity;</span>
+<span class="l" id="c1">  <span class="k">if</span> (Math.abs(v.x) &lt; <span class="n">20</span>) {</span>
+<span class="l" id="c2">    j.setTexture(<span class="s">'frente'</span>).setFlipX(false);</span>
+<span class="l" id="c3">  } <span class="k">else</span> {</span>
+<span class="l" id="c4">    <span class="com">// perfil.jpg mira a la derecha</span></span>
+<span class="l" id="c5">    j.setTexture(<span class="s">'perfil'</span>).setFlipX(v.x &lt; <span class="n">0</span>);</span>
+<span class="l">  }</span>
+<span class="l">}</span></pre>
+          </div>
+          <div class="e-prev">
+            <div class="barra">localhost:5173 · tu juego</div>
+            <div class="e-cuerpo">
+              <b>Lo que ve el jugador</b>
+              <div class="e-tres">
+                <figure id="q1"><img src="frente.webp" alt="Futbolista de frente." width="320" height="320"><figcaption><b>quieto</b><br>frente</figcaption></figure>
+                <figure id="q2"><img src="perfil.webp" alt="Futbolista de perfil mirando a la derecha." width="320" height="320"><figcaption><b>→</b><br>perfil</figcaption></figure>
+                <figure id="q3"><img class="espejo" src="perfil.webp" alt="El mismo perfil en espejo, mirando a la izquierda." width="320" height="320"><figcaption><b>←</b><br>perfil en espejo</figcaption></figure>
+              </div>
+              <p class="e-rot">Con dos fotos tienes tres vistas: el espejo sale gratis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Fotos reales de un jugador de Football Lab. En tu juego, las de tu futbolista favorito.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Quieto: de frente</b><p>Si casi no se mueve de lado (menos de 20 px/s), muestra <code>frente</code>.</p></li>
+          <li><b>Corre: de perfil</b><p><code>setTexture('perfil')</code> cambia la foto sin crear otro sprite.</p></li>
+          <li><b>A la izquierda: espejo</b><p><code>setFlipX(v.x &lt; 0)</code> voltea el perfil para que mire hacia donde corre.</p><p class="aparte">Las dos fotos deben medir lo mismo (por ejemplo 256 × 256) o el jugador cambia de tamaño.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Corre a los dos lados. Si el perfil mira al revés, tu foto mira a la izquierda: invierte la condición.</p>
+        <div class="vt-copiable"><code>j.setTexture('perfil').setFlipX(v.x &gt; 0);</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">Fotos: jugador de Football Lab, de frente y de perfil. Phaser 4: setTexture y setFlipX (física Arcade).</p>
+  </footer>
+
+  <!-- Notas del instructor: ocultas. Se abren con la tecla N o con ?notas=1. -->
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>4 min. Recuerda lo de la licencia: en el repo público, su propia foto o una con licencia libre.</li>
+      <li>Prueba en el chat: un GIF o dos capturas, de frente y de perfil.</li>
+      <li>Tropiezo: su juego no usa física Arcade y body es null. Que comparen la x con la del cuadro anterior.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  VT2.escena([
+    function (tl) { VT2.aparecer(tl, ["#c1", "#c2"]); VT2.aparecer(tl, "#q1", "<.2"); },
+    function (tl) { VT2.aparecer(tl, ["#c3", "#c4", "#c5"]); VT2.aparecer(tl, "#q2", "<.2"); },
+    function (tl) { tl.fromTo("#q3", { autoAlpha: 0, rotationY: 180 }, { autoAlpha: 1, rotationY: 0, duration: .7, ease: "power2.out" }); }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>
