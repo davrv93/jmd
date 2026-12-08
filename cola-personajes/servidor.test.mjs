@@ -76,6 +76,30 @@ test('animar: sólo versiones propias y listas, devuelve MP4 y lo sirve por troz
   assert.equal((await post('api/encargos', anim({ origen: e.id }))).status, 400);                  // no se anima una animación
 });
 
+test('hoja de poses: PNG y tope de 3 por alumno', async () => {
+  const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  const origen = l.encargos.find((e) => e.estado === 'listo' && e.tipo !== 'animar').id;
+  const pedir = () => post('api/encargos', { clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'animar', origen,
+    movimiento: 'poses', punto: { x: 0.5, y: 0.5 } });
+  let r = await pedir();
+  assert.equal(r.status, 201);
+  const auth = { Authorization: 'Bearer trab-123' };
+  const t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo;
+  assert.equal(t.movimiento, 'poses');
+  assert.equal(t.detalleOrigen, 'con bufanda');
+  assert.equal((await post(`api/trabajador/${t.id}/listo?seg=60`, PNG, auth)).status, 200);
+  for (let i = 0; i < 2; i++) {
+    const e = await (await pedir()).json();
+    const x = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo;
+    assert.equal(x.id, e.id);
+    await post(`api/trabajador/${x.id}/listo?seg=60`, PNG, auth);
+  }
+  r = await pedir();
+  assert.equal(r.status, 429);
+  const hecho = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((e) => e.id === t.id);
+  assert.match(hecho.salida, /\.png$/);
+});
+
 test('la laptop cuenta como conectada mientras genera', async () => {
   const r = await post('api/encargos', pedido({ cliente: 'latido-cliente-1' }));
   assert.equal(r.status, 201);

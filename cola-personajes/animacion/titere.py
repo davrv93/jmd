@@ -419,8 +419,23 @@ def animar(img: Image.Image, movimiento: str, punto: tuple[float, float] | None,
         return (tmp / "sal.mp4").read_bytes()
 
 
+def recorte_en_blanco(img: Image.Image, punto: tuple[float, float] | None, lado: int = 512) -> Image.Image:
+    """El personaje tocado, solo, centrado sobre blanco: así entra limpio al IP-Adapter de la hoja de poses."""
+    rgba, _ = recortar(img, punto)
+    im = Image.fromarray(rgba, "RGBA")
+    k = lado * 0.9 / max(im.size)
+    im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    fondo = Image.new("RGB", (lado, lado), "white")
+    fondo.paste(im, ((lado - im.width) // 2, (lado - im.height) // 2), im)
+    return fondo
+
+
 if __name__ == "__main__":
     import sys
+    if sys.argv[1] == "recorte":   # python titere.py recorte imagen.png salida.png x y
+        pt = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else None
+        recorte_en_blanco(Image.open(sys.argv[2]), pt).save(sys.argv[3])
+        sys.exit(0)
     ruta, mov, sal = sys.argv[1], sys.argv[2], sys.argv[3]
     pt = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else None
     frase = sys.argv[6] if len(sys.argv) > 6 else ""

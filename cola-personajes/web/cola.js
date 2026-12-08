@@ -50,6 +50,7 @@
     ['lado', 'Corre de lado', 'correr', 'Corre hacia la derecha y el suelo pasa por debajo. Bucle de 4 segundos.', 'Toca a tu personaje'],
     ['frente', 'Corre hacia ti', 'frente', 'Viene corriendo por un camino, rodilla a rodilla. Bucle de 4 segundos.', 'Toca a tu personaje'],
     ['hablar', 'Habla', 'hablar', 'Dice tu frase con voz, la boca se abre con el volumen y sale un globo de cómic.', 'Toca su boca'],
+    ['poses', 'Hoja de poses', 'poses', 'Tu personaje de frente, tres cuartos, perfil y espalda en una sola hoja. Tarda cerca de un minuto. Máximo 3.', 'Toca a tu personaje'],
   ];
   const NOMBRE_MOV = Object.fromEntries(MOVIMIENTOS.map((m) => [m[0], m[1]]));
   const VOCES = [
@@ -255,7 +256,7 @@
       <button type="button" class="par" aria-label="Ver en grande la versión de ${escapar(e.nombre)}">
         <div class="hueco"></div>
         <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : e.tipo === 'animar' ? 'Imagen animada' : 'Referencia'}" loading="lazy" src="${e.entrada}">
-        ${e.tipo === 'animar' ? `<span class="cinta">${SVG(e.movimiento === 'hablar' ? 'hablar' : 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
+        ${e.tipo === 'animar' ? `<span class="cinta">${SVG({ hablar: 'hablar', poses: 'poses' }[e.movimiento] || 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
       </button>
       <div class="pie">
         <span class="quien"></span>
@@ -279,11 +280,14 @@
     let slot = par.children[0];
     if (e.estado === 'listo') {
       let img;
-      if (e.tipo === 'animar') {   // en bucle y sin sonido en la viñeta; con sonido en el visor
+      if (e.tipo === 'animar' && e.movimiento !== 'poses') {   // en bucle y sin sonido en la viñeta; con sonido en el visor
         img = document.createElement('video');
         Object.assign(img, { className: 'resultado', muted: true, loop: true, autoplay: true, playsInline: true, preload: 'metadata', src: e.salida });
         img.setAttribute('aria-label', 'Animación generada');
-      } else { img = new Image(); img.className = 'resultado'; img.alt = 'Versión generada'; img.src = e.salida; }
+      } else {
+        img = new Image(); img.className = 'resultado' + (e.movimiento === 'poses' ? ' ancha' : ''); img.src = e.salida;
+        img.alt = e.movimiento === 'poses' ? 'Hoja de poses: frente, tres cuartos, perfil y espalda' : 'Versión generada';
+      }
       slot.replaceWith(img);
       if (anima && celebrable && v.estado) celebrar(v.el, img);
     } else {
@@ -301,9 +305,9 @@
     const acc = v.el.querySelector('.acciones');
     acc.innerHTML = '';
     if (e.salida) {
-      const video = e.tipo === 'animar';
+      const video = e.tipo === 'animar' && e.movimiento !== 'poses';
       acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.${video ? 'mp4' : 'png'}" data-tip="${video ? 'Descarga el video (MP4).' : 'Descarga la imagen.'}">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
-      if (!video && !v.conAdmin) {
+      if (e.tipo !== 'animar' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
         b.addEventListener('click', () => abrirEstudio(e));
@@ -355,11 +359,12 @@
     const mood = e.tipo === 'moodboard';
     $('visor-a').src = e.entrada; $('visor-a').alt = mood ? 'Moodboard' : 'Referencia';
     $('visor-a-txt').textContent = mood ? 'Moodboard' : 'Referencia';
-    const video = e.tipo === 'animar';
+    const video = e.tipo === 'animar' && e.movimiento !== 'poses';
     $('visor-b').hidden = video; $('visor-v').hidden = !video;
     if (video) { $('visor-v').src = e.salida; $('visor-v').muted = false; $('visor-v').play().catch(() => {}); }
     else { $('visor-b').src = e.salida; $('visor-v').removeAttribute('src'); }
-    $('visor-txt').textContent = video ? `${e.nombre} · ${NOMBRE_MOV[e.movimiento] || ''}` : `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
+    $('visor').classList.toggle('con-poses', e.movimiento === 'poses');
+    $('visor-txt').textContent = e.tipo === 'animar' ? `${e.nombre} · ${NOMBRE_MOV[e.movimiento] || ''}` : `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
     $('visor').hidden = false; $('visor-cerrar').focus();
     if (anima) G.from('#visor figure', { y: 30, rotation: (i) => (i ? 3 : -3), autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: 'back.out(1.5)' });
   }

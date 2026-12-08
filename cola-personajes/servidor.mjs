@@ -32,7 +32,8 @@ export const TIPOS = {
   animar: 'Animar una versión lista',
 };
 // Animación con títere de recortes (animacion/titere.py en la laptop): sin modelo de video, segundos por clip.
-export const MOVIMIENTOS = { lado: 'Corre de lado', frente: 'Corre de frente', hablar: 'Habla' };
+export const MOVIMIENTOS = { lado: 'Corre de lado', frente: 'Corre de frente', hablar: 'Habla', poses: 'Hoja de poses' };
+const POSES_POR_ALUMNO = 3;   // la hoja de poses sí usa Stable Diffusion (~65 s): se raciona
 export const VOCES = ['serena', 'vivian', 'uncle_fu', 'ryan'];
 const MAX_FRASE = 120;
 export const ESTILOS = ['anime', 'comic', 'acuarela', 'pixel', 'plastilina', 'neon', 'libro'];
@@ -121,7 +122,8 @@ function publico(e, pos) {
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: `archivos/entradas/${e.id}.${e.ext}`,
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
-    ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen } : {}),
+    ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
+      detalleOrigen: e.detalleOrigen || '' } : {}),
   };
 }
 
@@ -194,13 +196,15 @@ function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
   if (voz && !VOCES.includes(voz)) return json(res, 400, { error: 'Elige una voz.' });
   if (VETADAS.test(frase) || VETADAS.test(nombre)) return json(res, 400, { error: 'Esa frase no va en este taller. Prueba con otra.' });
   const ahora = Date.now();
-  const hechas = estado.encargos.filter((e) => e.cliente === cliente && e.clase === origen.clase && e.tipo === 'animar').length;
-  const tope = topes(req, cliente, origen.clase, hechas, ANIMACIONES_POR_ALUMNO, ahora);
+  const anims = estado.encargos.filter((e) => e.cliente === cliente && e.clase === origen.clase && e.tipo === 'animar');
+  if (movimiento === 'poses' && anims.filter((e) => e.movimiento === 'poses').length >= POSES_POR_ALUMNO)
+    return json(res, 429, { error: `Llegaste al tope de ${POSES_POR_ALUMNO} hojas de poses en esta clase.` });
+  const tope = topes(req, cliente, origen.clase, anims.length, ANIMACIONES_POR_ALUMNO, ahora);
   if (tope) return json(res, 429, { error: tope.replace('en esta clase', 'animaciones en esta clase') });
   const id = crypto.randomBytes(9).toString('base64url');
   fs.copyFileSync(path.join(DATOS, 'salidas', `${origen.id}.png`), path.join(DATOS, 'entradas', `${id}.png`));
   const e = { id, clase: origen.clase, nombre, cliente, tipo: 'animar', estilo: origen.estilo, cambio: '', detalle: MOVIMIENTOS[movimiento],
-    ext: 'png', movimiento, punto: { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 }, frase, voz, origen: origen.id,
+    ext: 'png', movimiento, detalleOrigen: origen.detalle || '', punto: { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 }, frase, voz, origen: origen.id,
     estado: 'en_cola', creado: ahora, tomado: 0 };
   estado.encargos.push(e);
   guardar();
@@ -276,8 +280,9 @@ async function trabajador(req, res, partes) {
   if (partes[1] === 'listo') {
     let buf;
     try { buf = await leerCuerpo(req, MAX_SALIDA); } catch (err) { return json(res, err.codigo || 400, { error: 'cuerpo' }); }
-    const ext = e.tipo === 'animar' ? (esMP4(buf) ? 'mp4' : '') : (tipoImagen(buf) === 'png' ? 'png' : '');
-    if (!ext) return json(res, 400, { error: e.tipo === 'animar' ? 'se espera MP4' : 'se espera PNG' });
+    const video = e.tipo === 'animar' && e.movimiento !== 'poses';
+    const ext = video ? (esMP4(buf) ? 'mp4' : '') : (tipoImagen(buf) === 'png' ? 'png' : '');
+    if (!ext) return json(res, 400, { error: video ? 'se espera MP4' : 'se espera PNG' });
     fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.${ext}`), buf);
     e.salidaExt = ext;
     const u = new URL(req.url, 'http://x');

@@ -275,13 +275,82 @@ def atender(precargar: bool = True) -> None:
 
 
 ANIMADOR = Path(__file__).resolve().parent / "animacion" / "titere.py"
+_control = None
+
+
+def controlnet():
+    """ControlNet OpenPose (fp16, 0,7 GB): se carga la primera vez que alguien pide una hoja de poses."""
+    global _control
+    if _control is None:
+        from diffusers import ControlNetModel
+        t0 = time.time()
+        _control = ControlNetModel.from_pretrained(snapshot("lllyasviel/control_v11p_sd15_openpose"), torch_dtype=TIPO_DATOS,
+                                                   variant="fp16", local_files_only=True).to(DISPOSITIVO)
+        print(f"  ControlNet OpenPose cargado en {time.time() - t0:.1f} s", flush=True)
+    return _control
+
+
+def recorte(img_bytes: bytes, punto: dict | None) -> Image.Image:
+    """El personaje tocado, solo sobre blanco (IS-Net en un proceso aparte: su pico de memoria no se queda aquí)."""
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = Path(d) / "entrada.png", Path(d) / "recorte.png"
+        src.write_bytes(img_bytes)
+        pt = punto or {}
+        r = subprocess.run([sys.executable, str(ANIMADOR), "recorte", str(src), str(dst), str(pt.get("x", 0.5)),
+                            str(pt.get("y", 0.4))], capture_output=True, text=True, timeout=90)
+        if r.returncode != 0 or not dst.exists():
+            raise RuntimeError("No encontré al personaje: " + ((r.stderr or "").strip().splitlines() or [""])[-1])
+        return Image.open(dst).convert("RGB")
+
+
+def hoja_de_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, peso: float = 0.6) -> Image.Image:
+    """Frente, tres cuartos, perfil y espalda en una sola imagen de 1024×512: ControlNet fija las cuatro poses e
+    IP-Adapter mete al personaje recortado. Al pintarse juntas, las cuatro vistas salen más parecidas entre sí."""
+    from diffusers import StableDiffusionControlNetPipeline
+    sys.path.insert(0, str(ANIMADOR.parent))
+    import hoja_poses
+    modelo, desc = ESTILOS[estilo]
+    c = tuberia(modelo).components
+    tub = StableDiffusionControlNetPipeline(vae=c["vae"], text_encoder=c["text_encoder"], tokenizer=c["tokenizer"],
+                                            unet=c["unet"], controlnet=controlnet(), scheduler=c["scheduler"],
+                                            safety_checker=None, feature_extractor=c["feature_extractor"],
+                                            image_encoder=c["image_encoder"], requires_safety_checker=False)
+    tub.set_progress_bar_config(disable=True)
+    tub.set_ip_adapter_scale(peso)
+    prompt = (f"{desc}, character turnaround reference sheet of {personaje_en or 'the same character'}, the same character "
+              "four times: front view, three-quarter view, side view, back view, full body, standing, plain white "
+              "background, consistent character design, masterpiece, best quality")
+    g = torch.Generator("cpu").manual_seed(semilla)
+    sal = tub(prompt=prompt, negative_prompt=NEGATIVO + ", different characters, inconsistent design, cropped, text, frame",
+              image=hoja_poses.hoja(), ip_adapter_image=personaje, width=hoja_poses.ANCHO, height=hoja_poses.ALTO,
+              guidance_scale=7.0, num_inference_steps=22, controlnet_conditioning_scale=0.9, generator=g).images[0]
+    if estilo == "pixel":
+        p = sal.resize((sal.width // 6, sal.height // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
+        sal = p.resize((sal.width, sal.height), Image.NEAREST)
+    print(f"  hoja de poses: {prompt} | IP-Adapter {peso} | semilla {semilla}", flush=True)
+    return sal
 TOPE_ANIMAR_S = 120
 
 
 def animar(s: requests.Session, e: dict, t0: float) -> None:
-    """Títere de recortes en un proceso aparte: CPU, ~3 GB de pico que se liberan al terminar, tope de 120 s."""
+    """Títere de recortes en un proceso aparte: CPU, ~3 GB de pico que se liberan al terminar, tope de 120 s.
+    La hoja de poses sí usa Stable Diffusion (en este proceso, con los modelos ya cargados)."""
     try:
         ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+        if e["movimiento"] == "poses":
+            det = traducir(e.get("detalleOrigen") or "")
+            semilla = random.randint(1, 2**31 - 1)
+            hoja = hoja_de_poses(recorte(ent.content, e.get("punto")), e["estilo"] if e["estilo"] in ESTILOS else "anime",
+                                 "" if det == VETO else det, semilla)
+            buf = io.BytesIO(); hoja.save(buf, "PNG", optimize=True)
+            seg = round(time.time() - t0, 1)
+            nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+            (COPIAS / f"{nombre}-{e['id']}-poses.png").write_bytes(buf.getvalue())
+            r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla}, data=buf.getvalue(),
+                       headers={"Content-Type": "image/png"}, timeout=60)
+            r.raise_for_status()
+            print(f"  hoja de poses lista en {seg} s", flush=True)
+            return
         with tempfile.TemporaryDirectory() as d:
             src, dst = Path(d) / "entrada.png", Path(d) / "salida.mp4"
             src.write_bytes(ent.content)
@@ -320,7 +389,15 @@ def prueba(ruta: str, estilo: str = "anime", cambio: str = "medio", tipo: str = 
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--prueba":
+    if len(sys.argv) > 2 and sys.argv[1] == "--prueba-poses":   # imagen x y estilo "detalle en español"
+        ruta, x, y, est = sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
+        t0 = time.time()
+        fig = recorte(Path(ruta).read_bytes(), {"x": x, "y": y})
+        for sem in (7, 21):
+            dest = Path(ruta).with_name(f"{Path(ruta).stem}-poses-{est}-{sem}.png")
+            hoja_de_poses(fig, est, traducir(sys.argv[6] if len(sys.argv) > 6 else ""), sem).save(dest)
+            print(f"{dest} en {time.time() - t0:.1f} s", flush=True); t0 = time.time()
+    elif len(sys.argv) > 2 and sys.argv[1] == "--prueba":
         prueba(*sys.argv[2:])
     else:
         atender(precargar="--ligero" not in sys.argv)
