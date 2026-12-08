@@ -5,40 +5,60 @@
   const CLASE = (qs.get('clase') || 'tpe-02').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'tpe-02';
   if (qs.get('vista') === 'galeria') document.body.classList.add('proyectar');
   const esInstructor = qs.has('instructor');
+  const G = window.gsap;
+  const anima = !!G && !(window.Bocetos && window.Bocetos.quieto);
+  const SVG = (id, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
+  // ---------- opciones ----------
+  const FUENTES = [
+    ['moodboard', 'Moodboard', 'mood', 'El collage de la sesión 1. La IA toma de él colores, texturas y luz; tu texto dice quién es el personaje.'],
+    ['dibujo', 'Dibujo', 'lapiz', 'Un dibujo de tu personaje. La IA parte de tus líneas y las transforma.'],
+  ];
   const TIPOS = [
-    ['estilo', 'Estilo de dibujo'], ['ropa', 'Ropa'], ['color', 'Colores'], ['escena', 'Ponerlo en un lugar'],
+    ['estilo', 'Estilo', 'pincel', 'Mismo personaje, otro acabado de dibujo.'],
+    ['ropa', 'Ropa', 'polo', 'Cámbiale la ropa; descríbela abajo.'],
+    ['color', 'Colores', 'paleta', 'Otra paleta; di cuáles colores abajo.'],
+    ['escena', 'Lugar', 'lugar', 'Ponlo en un lugar; descríbelo abajo.'],
   ];
   const ESTILOS = [
-    ['anime', 'Anime'], ['comic', 'Cómic'], ['acuarela', 'Acuarela'], ['libro', 'Libro infantil'],
-    ['plastilina', 'Plastilina 3D'], ['pixel', 'Pixel art'], ['neon', 'Neón'],
+    ['anime', 'Anime', '#3aa7e8', 'Líneas limpias y sombras planas (modelo ToonYou).'],
+    ['comic', 'Cómic', '#e8423a', 'Tinta negra gruesa, colores planos y trama de puntos.'],
+    ['acuarela', 'Acuarela', '#7fb7a4', 'Manchas suaves de color sobre papel con textura.'],
+    ['libro', 'Libro infantil', '#e9a23b', 'Ilustración de cuento: gouache y colores cálidos.'],
+    ['plastilina', 'Plastilina', '#c46bd1', 'Figura de plastilina en 3D, con luz de estudio.'],
+    ['pixel', 'Pixel art', '#4fbf5a', 'Sprite de videojuego de 16 bits, pocos colores.'],
+    ['neon', 'Neón', '#ff3fa4', 'Contornos que brillan sobre fondo oscuro.'],
   ];
-  const CAMBIOS = [
-    ['poco', 'Poco', 'Fuerza 0,45: respeta casi todo tu dibujo; cambia el acabado.'],
-    ['medio', 'Medio', 'Fuerza 0,60: conserva la forma y cambia bastante el estilo.'],
-    ['mucho', 'Mucho', 'Fuerza 0,75: el modelo inventa más; tu personaje puede cambiar.'],
-  ];
-  const DETALLE = {
-    estilo: ['Detalle (opcional)', 'Ej.: líneas gruesas, colores pastel'],
-    ropa: ['¿Qué ropa le pones?', 'Ej.: chaqueta de explorador verde y botas marrones'],
-    color: ['¿Qué colores?', 'Ej.: paleta de atardecer, naranja y morado'],
-    escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer'],
+  const CAMBIOS = {
+    moodboard: [['poco', 'Poco', 'Peso 0,35: manda tu texto; del moodboard toma sobre todo los colores.'],
+                ['medio', 'Medio', 'Peso 0,50: equilibrio entre tu texto y el ambiente del moodboard.'],
+                ['mucho', 'Mucho', 'Peso 0,70: manda el moodboard (texturas, luz, objetos); tu texto pesa menos.']],
+    dibujo: [['poco', 'Poco', 'Fuerza 0,45: respeta casi todo tu dibujo; cambia el acabado.'],
+             ['medio', 'Medio', 'Fuerza 0,60: conserva la forma y cambia bastante el estilo.'],
+             ['mucho', 'Mucho', 'Fuerza 0,75: la IA inventa más; tu personaje puede cambiar.']],
   };
-  const FUENTES = [['moodboard', 'Mi moodboard'], ['dibujo', 'Un dibujo de mi personaje']];
-  const CAMBIOS_MOOD = {
-    poco: 'Peso 0,35: manda tu descripción; del moodboard toma sobre todo los colores.',
-    medio: 'Peso 0,50: equilibrio entre tu descripción y el ambiente del moodboard.',
-    mucho: 'Peso 0,70: manda el moodboard (texturas, luz, objetos); tu descripción pesa menos.',
+  const TEXTO = {
+    moodboard: ['Tu personaje', 'Ej.: una lechuza que camina en dos patas, curiosa, con lentes de bronce y una bolsa de cartas',
+      'Qué es, qué forma tiene y qué lleva. Si es un animal, dilo primero. En español: la laptop lo traduce.'],
+    estilo: ['Detalle (opcional)', 'Ej.: líneas gruesas, colores pastel', 'En español: la laptop lo traduce.'],
+    ropa: ['¿Qué ropa le pones?', 'Ej.: chaqueta de explorador verde y botas marrones', 'En español: la laptop lo traduce.'],
+    color: ['¿Qué colores?', 'Ej.: paleta de atardecer, naranja y morado', 'En español: la laptop lo traduce.'],
+    escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer', 'En español: la laptop lo traduce.'],
   };
-  const NOMBRE_TIPO = Object.fromEntries([...TIPOS, ['moodboard', 'Desde el moodboard']]);
-  const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
-  const ESTADOS = { en_cola: 'En cola', procesando: 'Generando', listo: 'Listo', error: 'No salió', rechazado: 'Retirado' };
+  const NOMBRE_TIPO = { moodboard: 'Moodboard', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
+  const NOMBRE_ESTILO = Object.fromEntries(ESTILOS.map((e) => [e[0], e[1]]));
+  const ESTADOS = {
+    en_cola: ['En cola', 'reloj', 'Esperando su turno en la laptop.'],
+    procesando: ['Dibujando', 'lapiz', 'La laptop lo está generando ahora.'],
+    listo: ['Listo', 'check', 'Toca la imagen para verla en grande.'],
+    error: ['No salió', 'x', 'La laptop no pudo generarla. Envíalo otra vez.'],
+    rechazado: ['Retirado', 'x', 'El instructor lo retiró.'],
+  };
 
   const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio' };
   const tipoEfectivo = () => (sel.fuente === 'moodboard' ? 'moodboard' : sel.tipo);
-  let imagen = '';          // dataURL ya reducido
+  let imagen = '';
   let claveAdmin = '';
-  let ultimo = null;
 
   const almacen = {
     get(k, d) { try { return JSON.parse(localStorage.getItem('colaP.' + k)) ?? d; } catch { return d; } },
@@ -53,53 +73,88 @@
   $('nombre').value = almacen.get('nombre', '');
   $('nombre').addEventListener('input', () => almacen.set('nombre', $('nombre').value.trim()));
 
-  function opciones(cont, lista, clave, alCambiar) {
+  // ---------- globos de ayuda (tooltips como globos de cómic) ----------
+  const globo = $('globo');
+  let duenoGlobo = null;
+  function mostrarGlobo(el) {
+    const txt = el.dataset.tip;
+    if (!txt) return;
+    duenoGlobo = el;
+    globo.textContent = txt;
+    globo.hidden = false;
+    const r = el.getBoundingClientRect();
+    const g = globo.getBoundingClientRect();
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - 24), window.innerWidth - g.width - 8);
+    let y = r.top - g.height - 12;
+    const abajo = y < 6;
+    globo.classList.toggle('abajo', abajo);
+    if (abajo) y = r.bottom + 12;
+    globo.style.left = x + 'px'; globo.style.top = y + 'px';
+    globo.style.setProperty('--cola-x', Math.min(g.width - 24, Math.max(10, r.left + r.width / 2 - x - 6)) + 'px');
+    if (anima) G.fromTo(globo, { scale: 0.85, autoAlpha: 0, transformOrigin: abajo ? '20px 0%' : '20px 100%' }, { scale: 1, autoAlpha: 1, duration: 0.18, ease: 'back.out(2.4)' });
+  }
+  function ocultarGlobo(el) { if (!el || el === duenoGlobo) { globo.hidden = true; duenoGlobo = null; } }
+  document.addEventListener('pointerover', (e) => { const el = e.target.closest('[data-tip]'); if (el && el !== duenoGlobo) mostrarGlobo(el); });
+  document.addEventListener('pointerout', (e) => { const el = e.target.closest('[data-tip]'); if (el && !el.contains(e.relatedTarget)) ocultarGlobo(el); });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest('[data-tip]'); if (el) mostrarGlobo(el); });
+  document.addEventListener('focusout', (e) => { const el = e.target.closest('[data-tip]'); if (el) ocultarGlobo(el); });
+  window.addEventListener('scroll', () => ocultarGlobo(), { passive: true });
+
+  // ---------- controles ----------
+  function grupo(cont, lista, clave, pintarBoton, alCambiar) {
     cont.innerHTML = '';
-    for (const [valor, texto] of lista) {
+    for (const item of lista) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = texto;
-      b.setAttribute('aria-pressed', String(sel[clave] === valor));
+      pintarBoton(b, item);
+      b.setAttribute('aria-pressed', String(sel[clave] === item[0]));
       b.addEventListener('click', () => {
-        sel[clave] = valor;
+        sel[clave] = item[0];
         for (const x of cont.children) x.setAttribute('aria-pressed', String(x === b));
+        if (anima) G.fromTo(b, { scale: 0.9 }, { scale: 1, duration: 0.35, ease: 'elastic.out(1.2, 0.5)' });
         alCambiar && alCambiar();
       });
       cont.appendChild(b);
     }
   }
-  function ponerDetalle() {
-    const mood = sel.fuente === 'moodboard';
-    const [et, ej] = mood ? ['Describe a tu personaje (obligatorio)', 'Ej.: una lechuza que camina en dos patas, curiosa, con lentes de bronce y una bolsa de cartas']
-      : DETALLE[sel.tipo];
-    $('lbl-detalle').textContent = et;
-    $('detalle').placeholder = ej;
-    $('campo-tipo').hidden = mood;
-    $('lbl-subir').textContent = mood ? 'Tu moodboard de la sesión 1' : 'El dibujo o la hoja de tu personaje';
-    $('ayuda-subir').textContent = mood
-      ? 'El collage de referencias que armaste con la artista: colores, texturas, luz y objetos.'
-      : 'La foto de tu dibujo en papel también sirve: con buena luz y de frente.';
-    $('lbl-cambio').textContent = mood ? '¿Cuánto manda tu moodboard?' : '¿Cuánto se aleja de tu dibujo?';
-    $('ayuda-detalle').textContent = mood
-      ? 'Qué es, qué forma tiene y qué lleva. Si es un animal, dilo primero y cómo se para. En español: la laptop lo traduce.'
-      : 'Escríbelo en español: la laptop lo traduce para el modelo.';
-    ponerCambio();
-  }
-  function ponerCambio() {
-    $('ayuda-cambio').textContent = sel.fuente === 'moodboard' ? CAMBIOS_MOOD[sel.cambio] : CAMBIOS.find((c) => c[0] === sel.cambio)[2];
-  }
-  opciones($('op-fuente'), FUENTES, 'fuente', ponerDetalle);
-  opciones($('op-tipo'), TIPOS, 'tipo', ponerDetalle);
-  opciones($('op-estilo'), ESTILOS, 'estilo');
-  opciones($('op-cambio'), CAMBIOS.map((c) => [c[0], c[1]]), 'cambio', ponerCambio);
-  ponerDetalle();
-  ponerCambio();
+  const conIcono = (b, [, txt, ico, tip]) => { b.innerHTML = `${SVG(ico)}<span>${txt}</span>`; b.dataset.tip = tip; };
 
-  // Reduce la hoja a 1024 px por lado como máximo antes de enviarla (las fotos del celular pesan mucho).
+  function pintarFuente() {
+    const mood = sel.fuente === 'moodboard';
+    const [lbl, ej, ayuda] = TEXTO[mood ? 'moodboard' : sel.tipo];
+    $('lbl-paso2').textContent = lbl;
+    $('detalle').placeholder = ej;
+    $('ayuda-detalle').textContent = ayuda;
+    $('op-tipo').hidden = mood;
+    if (!imagen) $('lbl-subir').textContent = mood ? 'Sube tu moodboard' : 'Sube el dibujo de tu personaje';
+    $('ayuda-subir').textContent = imagen ? '' : mood ? 'El collage de la sesión 1: colores, texturas, luz y objetos.' : 'Una foto de frente y con buena luz también sirve.';
+    $('lbl-cambio-txt').textContent = mood ? '¿Cuánto manda tu moodboard?' : '¿Cuánto se aleja de tu dibujo?';
+    grupo($('op-cambio'), CAMBIOS[sel.fuente], 'cambio', (b, [, txt, tip]) => { b.textContent = txt; b.dataset.tip = tip; });
+    $('lbl-cambio').dataset.tip = mood
+      ? 'El peso dice cuánto copia la IA del moodboard frente a lo que escribiste.'
+      : 'La fuerza dice cuánto ruido se agrega a tu dibujo antes de redibujarlo: más fuerza, más cambio.';
+  }
+  grupo($('op-fuente'), FUENTES, 'fuente', conIcono, () => {
+    pintarFuente();
+    if (anima && sel.fuente === 'dibujo') G.from('#op-tipo button', { y: -6, autoAlpha: 0, duration: 0.25, stagger: 0.04 });
+  });
+  grupo($('op-tipo'), TIPOS, 'tipo', conIcono, pintarFuente);
+  grupo($('op-estilo'), ESTILOS, 'estilo', (b, [, txt, color, tip]) => {
+    b.innerHTML = `<span class="muestra" style="background:${color}"></span><span>${txt}</span>`; b.dataset.tip = tip;
+  });
+  pintarFuente();
+
+  const det = $('detalle');
+  det.addEventListener('input', () => {
+    const n = det.value.length;
+    $('contador').textContent = `${n}/160`;
+    $('contador').classList.toggle('lleno', n >= 150);
+  });
+  det.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviar(); });
+
+  // ---------- subir imagen (se reduce a 1024 px antes de enviar) ----------
   async function cargarImagen(archivo) {
-    if (!archivo || !/^image\/(png|jpeg|webp)$/.test(archivo.type)) {
-      return aviso('Sube una imagen PNG, JPG o WEBP.', 'mal');
-    }
+    if (!archivo || !/^image\/(png|jpeg|webp)$/.test(archivo.type)) return aviso('Sube una imagen PNG, JPG o WEBP.', 'mal');
     const url = URL.createObjectURL(archivo);
     try {
       const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
@@ -107,12 +162,16 @@
       const c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       const g = c.getContext('2d');
-      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);   // lo transparente pasa a blanco
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
       g.drawImage(img, 0, 0, c.width, c.height);
       imagen = c.toDataURL('image/jpeg', 0.92);
-      $('vista-previa').src = imagen; $('vista-previa').hidden = false;
-      $('txt-subir').textContent = 'Toca para cambiar la imagen';
+      const vp = $('vista-previa');
+      vp.src = imagen; vp.hidden = false;
+      $('zona-subir').classList.add('con-imagen');
+      $('lbl-subir').textContent = 'Cambiar imagen';
+      pintarFuente();
       aviso('', '');
+      if (anima) G.fromTo(vp, { rotation: -4, scale: 0.8, autoAlpha: 0 }, { rotation: 0, scale: 1, autoAlpha: 1, duration: 0.5, ease: 'back.out(1.8)' });
     } catch {
       aviso('No se pudo leer esa imagen. Prueba con otra.', 'mal');
     } finally { URL.revokeObjectURL(url); }
@@ -123,107 +182,185 @@
   zona.addEventListener('dragleave', () => zona.classList.remove('encima'));
   zona.addEventListener('drop', (e) => { e.preventDefault(); zona.classList.remove('encima'); cargarImagen(e.dataTransfer.files[0]); });
 
-  function aviso(txt, tipo) { const a = $('aviso'); a.textContent = txt; a.className = 'aviso ' + (tipo || ''); }
+  function aviso(txt, tipo) {
+    const a = $('aviso'); a.textContent = txt; a.className = 'aviso ' + (tipo || '');
+    if (anima && txt && tipo === 'mal') G.fromTo(a, { x: -5 }, { x: 0, duration: 0.4, ease: 'elastic.out(1.4, 0.3)' });
+  }
+
+  // Avioncito de papel que vuela del botón a «Tus versiones», en arco.
+  function volarAvion() {
+    if (!anima) return;
+    const b = $('enviar').getBoundingClientRect();
+    const d = $('mios').getBoundingClientRect();
+    const av = document.createElement('div');
+    av.className = 'avion'; av.innerHTML = SVG('avion', '');
+    document.body.appendChild(av);
+    const x0 = b.left + b.width / 2 - 15, y0 = b.top - 10, x1 = d.left + 40, y1 = d.top + 10;
+    const v = { t: 0 };
+    G.set(av, { left: 0, top: 0, x: x0, y: y0 });
+    G.timeline({ onComplete: () => av.remove() })
+      .to(v, { t: 1, duration: 0.9, ease: 'power1.inOut', onUpdate() {
+        const t = v.t;
+        G.set(av, { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 110, rotation: -25 + 45 * t });
+      } })
+      .to(av, { duration: 0.2, scale: 0.4, autoAlpha: 0 });
+  }
 
   async function enviar() {
     const nombre = $('nombre').value.trim();
-    if (!nombre) return aviso('Escribe tu nombre.', 'mal'), $('nombre').focus();
     if (!imagen) return aviso(sel.fuente === 'moodboard' ? 'Primero sube tu moodboard.' : 'Primero sube el dibujo de tu personaje.', 'mal');
-    if (sel.fuente === 'moodboard' && $('detalle').value.trim().length < 3) return aviso('Describe a tu personaje en una frase.', 'mal'), $('detalle').focus();
+    if (sel.fuente === 'moodboard' && det.value.trim().length < 3) { det.focus(); return aviso('Describe a tu personaje en una frase.', 'mal'); }
+    if (!nombre) { $('nombre').focus(); return aviso('Firma tu pedido con tu nombre.', 'mal'); }
     const btn = $('enviar');
     btn.disabled = true; aviso('Enviando…', '');
+    if (anima) G.fromTo(btn, { scaleX: 1.12, scaleY: 0.85 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1.2, 0.4)' });
     try {
       const r = await fetch('api/encargos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: tipoEfectivo(), estilo: sel.estilo, cambio: sel.cambio,
-          detalle: $('detalle').value.trim(), imagen }),
+          detalle: det.value.trim(), imagen }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
       misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
-      aviso(d.posicion > 1 ? `Listo: vas en el puesto ${d.posicion} de la cola.` : 'Listo: eres el siguiente.', 'ok');
+      if (window.innerWidth < 860) $('mios').scrollIntoView({ behavior: anima ? 'smooth' : 'auto', block: 'start' });
+      else volarAvion();
+      aviso(d.posicion > 1 ? `Enviado: vas en el puesto ${d.posicion}.` : 'Enviado: eres el siguiente.', 'ok');
       refrescar();
     } catch (e) { aviso(e.message, 'mal'); }
     finally { btn.disabled = false; }
   }
   $('enviar').addEventListener('click', enviar);
-  $('detalle').addEventListener('keydown', (e) => { if (e.key === 'Enter') enviar(); });
 
-  function tarjeta(e, conAdmin) {
-    const t = document.createElement('article');
-    t.className = 'tarjeta';
-    const par = document.createElement('button');
-    par.type = 'button'; par.className = 'par';
-    par.setAttribute('aria-label', `Ver en grande la variación de ${e.nombre}`);
-    const a = new Image(); a.src = e.entrada; a.alt = e.tipo === 'moodboard' ? 'Moodboard' : 'Hoja original'; a.loading = 'lazy';
-    par.appendChild(a);
-    if (e.salida) {
-      const b = new Image(); b.src = e.salida; b.alt = 'Variación generada'; b.loading = 'lazy';
-      par.appendChild(b);
-      par.addEventListener('click', () => abrirVisor(e));
+  // ---------- viñetas (se actualizan en su sitio, sin repintar todo) ----------
+  const vinetas = new Map();   // "m:id" o "g:id" -> { el, estado, posicion, lapiz, conAdmin }
+  function escapar(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function crearVineta(e, conAdmin) {
+    const el = document.createElement('article');
+    el.className = 'vineta';
+    el.style.rotate = ((parseInt(e.id.slice(-2), 36) % 5) - 2) * 0.4 + 'deg';
+    el.innerHTML = `
+      <button type="button" class="par" aria-label="Ver en grande la versión de ${escapar(e.nombre)}">
+        <div class="hueco"></div>
+        <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : 'Referencia'}" loading="lazy" src="${e.entrada}">
+      </button>
+      <div class="pie">
+        <span class="quien"></span>
+        <span class="que"></span>
+        <div class="fila"><span class="estado"></span><span class="acciones"></span></div>
+      </div>`;
+    el.querySelector('.quien').textContent = e.nombre;
+    const que = `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
+    el.querySelector('.que').textContent = que;
+    el.querySelector('.que').title = que;
+    el.querySelector('.par').addEventListener('click', () => { if (el._e && el._e.salida) abrirVisor(el._e); });
+    return { el, estado: '', posicion: 0, lapiz: null, conAdmin };
+  }
+  function actualizarVineta(v, e, celebrable) {
+    v.el._e = e;
+    if (v.estado === e.estado && !(e.estado === 'en_cola' && v.posicion !== e.posicion)) return;
+    const par = v.el.querySelector('.par');
+    if (v.lapiz) { v.lapiz.quitar(); v.lapiz = null; }
+    let slot = par.children[0];
+    if (e.estado === 'listo') {
+      const img = new Image(); img.className = 'resultado'; img.alt = 'Versión generada'; img.src = e.salida;
+      slot.replaceWith(img);
+      if (anima && celebrable && v.estado) celebrar(v.el, img);
     } else {
-      const h = document.createElement('div'); h.className = 'hueco';
-      h.innerHTML = e.estado === 'procesando' ? '<div><span class="girando"></span><br>Generando…</div>'
-        : e.estado === 'en_cola' ? `<div>Puesto ${e.posicion}</div>` : '<div>—</div>';
-      par.appendChild(h);
-      par.style.cursor = 'default';
+      if (slot.tagName === 'IMG') { const h = document.createElement('div'); h.className = 'hueco'; slot.replaceWith(h); slot = h; }
+      slot.innerHTML = e.estado === 'en_cola' ? `<span class="puesto">#${e.posicion}<small>en cola</small></span>` : '';
+      if (e.estado === 'procesando' && window.Bocetos) v.lapiz = window.Bocetos.lapiz(slot);
+      if (e.estado === 'error' || e.estado === 'rechazado') slot.innerHTML = `<span class="sello">${ESTADOS[e.estado][0]}</span>`;
     }
-    t.appendChild(par);
-    const pie = document.createElement('div'); pie.className = 'pie';
-    const quien = document.createElement('span'); quien.className = 'quien'; quien.textContent = e.nombre;
-    const que = document.createElement('span'); que.className = 'que';
-    que.textContent = `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
-    const et = document.createElement('span'); et.className = 'etiqueta ' + e.estado;
-    et.textContent = (ESTADOS[e.estado] || e.estado) + (e.estado === 'listo' && e.segundos ? ` · ${e.segundos} s` : '') + (e.nota ? ` · ${e.nota}` : '');
-    pie.append(quien, que, et);
-    const acc = document.createElement('div'); acc.className = 'acciones';
-    if (e.salida) {
-      const d = document.createElement('a'); d.href = e.salida; d.download = `personaje-${e.id}.png`; d.textContent = 'Descargar';
-      acc.appendChild(d);
-    }
-    if (conAdmin && claveAdmin) {
-      for (const [acc2, txt] of [['ocultar', 'Ocultar'], ['reintentar', 'Reintentar']]) {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
-        b.addEventListener('click', () => admin(`${acc2}/${e.id}`));
+    par.disabled = e.estado !== 'listo';
+    const [txt, ico, tip] = ESTADOS[e.estado] || [e.estado, 'reloj', ''];
+    const est = v.el.querySelector('.estado');
+    est.className = 'estado ' + e.estado;
+    est.innerHTML = `${SVG(ico)}${txt}${e.estado === 'listo' && e.segundos ? ` · ${Math.round(e.segundos)} s` : ''}`;
+    est.dataset.tip = e.nota ? `${tip} (${e.nota})` : tip;
+    const acc = v.el.querySelector('.acciones');
+    acc.innerHTML = '';
+    if (e.salida) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.png" data-tip="Descarga la imagen para animarla en la sesión 3.">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
+    if (v.conAdmin && claveAdmin) {
+      for (const [accion, ico2, tip2] of [['ocultar', 'ojo', 'Ocultar de la galería'], ['reintentar', 'reloj', 'Volver a ponerlo en la cola']]) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea';
+        b.innerHTML = `${SVG(ico2)}<span class="sr">${tip2}</span>`; b.dataset.tip = tip2;
+        b.addEventListener('click', () => admin(`${accion}/${e.id}`));
         acc.appendChild(b);
       }
     }
-    if (acc.children.length) pie.appendChild(acc);
-    t.appendChild(pie);
-    return t;
+    v.estado = e.estado; v.posicion = e.posicion;
+  }
+  // «¡Listo!»: estallido de cómic y la imagen que se descubre de izquierda a derecha.
+  function celebrar(el, img) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(ns, 'svg');
+    s.setAttribute('class', 'estallido'); s.setAttribute('viewBox', '0 0 92 70'); s.setAttribute('aria-hidden', 'true');
+    const pts = [];
+    for (let i = 0; i < 20; i++) { const r = i % 2 ? 22 : 36; const a = (i / 20) * Math.PI * 2; pts.push(`${(46 + Math.cos(a) * r * 1.25).toFixed(1)},${(35 + Math.sin(a) * r * 0.9).toFixed(1)}`); }
+    s.innerHTML = `<polygon points="${pts.join(' ')}"/><text x="46" y="41" text-anchor="middle">¡Listo!</text>`;
+    el.appendChild(s);
+    G.timeline({ onComplete: () => s.remove() })
+      .from(s, { scale: 0, rotation: -25, transformOrigin: '50% 50%', duration: 0.45, ease: 'back.out(3)' })
+      .fromTo(img, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: 'power2.out' }, 0)
+      .fromTo(el, { y: 0 }, { y: -6, duration: 0.12, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0)
+      .to(s, { autoAlpha: 0, scale: 0.6, duration: 0.3 }, 1.8);
+  }
+
+  let primeraVez = true;
+  function sincronizar(cont, lista, prefijo, conAdmin) {
+    const vivos = new Set();
+    const nuevas = [];
+    lista.forEach((e, i) => {
+      const k = prefijo + e.id; vivos.add(k);
+      let v = vinetas.get(k);
+      if (!v) { v = crearVineta(e, conAdmin); vinetas.set(k, v); nuevas.push(v.el); }
+      actualizarVineta(v, e, !primeraVez);
+      if (cont.children[i] !== v.el) cont.insertBefore(v.el, cont.children[i] || null);
+    });
+    for (const [k, v] of vinetas) if (k.startsWith(prefijo) && !vivos.has(k)) { if (v.lapiz) v.lapiz.quitar(); v.el.remove(); vinetas.delete(k); }
+    if (anima && nuevas.length) G.from(nuevas, { y: 18, autoAlpha: 0, duration: 0.45, stagger: 0.06, ease: 'back.out(1.6)' });
   }
 
   function abrirVisor(e) {
-    $('visor-a').src = e.entrada; $('visor-b').src = e.salida;
-    $('visor-a').alt = e.tipo === 'moodboard' ? 'Moodboard' : 'Hoja original';
-    $('visor-a').nextElementSibling.textContent = e.tipo === 'moodboard' ? 'Moodboard' : 'Original';
+    const mood = e.tipo === 'moodboard';
+    $('visor-a').src = e.entrada; $('visor-a').alt = mood ? 'Moodboard' : 'Referencia';
+    $('visor-a-txt').textContent = mood ? 'Moodboard' : 'Referencia';
+    $('visor-b').src = e.salida;
     $('visor-txt').textContent = `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
     $('visor').hidden = false; $('visor-cerrar').focus();
+    if (anima) G.from('#visor figure', { y: 30, rotation: (i) => (i ? 3 : -3), autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: 'back.out(1.5)' });
   }
-  $('visor-cerrar').addEventListener('click', () => { $('visor').hidden = true; });
-  $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) $('visor').hidden = true; });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') $('visor').hidden = true; });
+  const cerrarVisor = () => { $('visor').hidden = true; };
+  $('visor-cerrar').addEventListener('click', cerrarVisor);
+  $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); ocultarGlobo(); } });
 
+  // ---------- estado del servidor ----------
+  let ultimo = '';
   function pintar(d) {
-    const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador, d.pausado, !!claveAdmin]);
+    const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador.activo, d.pausado, !!claveAdmin]);
     if (firma === ultimo) return;
     ultimo = firma;
     const ct = $('chip-trab');
-    ct.className = 'chip ' + (d.trabajador.activo ? 'ok' : 'mal');
-    $('txt-trab').textContent = d.pausado ? 'Cola en pausa' : d.trabajador.activo ? 'Laptop del instructor conectada' : 'Laptop del instructor desconectada';
-    $('n-cola').textContent = d.cola;
+    ct.className = 'pildora ' + (d.pausado ? 'mal' : d.trabajador.activo ? 'ok' : 'mal');
+    $('txt-trab').textContent = d.pausado ? 'Cola en pausa' : d.trabajador.activo ? 'Laptop conectada' : 'Laptop desconectada';
+    const nc = $('n-cola');
+    if (nc.textContent !== String(d.cola)) {
+      nc.textContent = d.cola;
+      if (anima && !primeraVez) G.fromTo(nc, { y: -8, scale: 1.4 }, { y: 0, scale: 1, duration: 0.4, ease: 'bounce.out' });
+    }
     const mios = d.encargos.filter((e) => misIds.has(e.id)).reverse();
-    const cm = $('mios'); cm.innerHTML = '';
-    if (!mios.length) cm.innerHTML = '<p class="vacio">Aún no envías nada. Sube tu hoja y elige una variación.</p>';
-    for (const e of mios) cm.appendChild(tarjeta(e, false));
+    sincronizar($('mios'), mios, 'm:', false);
+    $('vacio-mios').hidden = mios.length > 0;
     const gal = d.encargos.filter((e) => e.estado === 'listo' || (claveAdmin && e.estado !== 'rechazado')).reverse();
-    const cg = $('galeria'); cg.innerHTML = '';
-    if (!gal.length) cg.innerHTML = '<p class="vacio">La galería se llena cuando salen las primeras imágenes.</p>';
-    for (const e of gal) cg.appendChild(tarjeta(e, true));
-    $('btn-pausa').textContent = d.pausado ? 'Abrir cola' : 'Pausar cola';
-    $('btn-pausa').dataset.pausado = d.pausado ? '1' : '';
+    sincronizar($('galeria'), gal, 'g:', true);
+    $('vacio-gal').hidden = gal.length > 0;
+    const bp = $('btn-pausa');
+    bp.innerHTML = d.pausado ? `${SVG('play')}<span>Abrir cola</span>` : `${SVG('pausa')}<span>Pausar cola</span>`;
+    bp.dataset.pausado = d.pausado ? '1' : '';
+    primeraVez = false;
   }
-
   async function refrescar() {
     try {
       const r = await fetch(`api/encargos?clase=${encodeURIComponent(CLASE)}`, { cache: 'no-store' });
@@ -231,32 +368,40 @@
     } catch {}
   }
 
+  // ---------- instructor ----------
   async function admin(ruta, cuerpo) {
     const r = await fetch('api/admin/' + ruta, {
       method: 'POST', headers: { Authorization: 'Bearer ' + claveAdmin, 'Content-Type': 'application/json' },
       body: JSON.stringify(cuerpo || {}),
     });
     if (!r.ok) { claveAdmin = ''; sessionStorage.removeItem('colaP.clave'); $('btn-pausa').hidden = true; }
-    ultimo = null; refrescar();
+    for (const [k, v] of vinetas) if (k.startsWith('g:')) v.estado = '';   // repinta las acciones de la galería
+    ultimo = ''; refrescar();
     return r.ok;
   }
-
   if (esInstructor) {
     $('barra-instructor').hidden = false;
     claveAdmin = sessionStorage.getItem('colaP.clave') || '';
+    const listo = () => { $('clave').hidden = true; $('btn-clave').hidden = true; $('btn-pausa').hidden = false; };
     const entrar = async () => {
       claveAdmin = $('clave').value.trim();
-      if (await admin('comprobar')) {
-        sessionStorage.setItem('colaP.clave', claveAdmin);
-        $('clave').value = ''; $('clave').hidden = true; $('btn-clave').hidden = true; $('btn-pausa').hidden = false;
-      } else { $('clave').value = ''; $('clave').placeholder = 'Clave incorrecta'; }
+      if (await admin('comprobar')) { sessionStorage.setItem('colaP.clave', claveAdmin); $('clave').value = ''; listo(); }
+      else { $('clave').value = ''; $('clave').placeholder = 'Clave incorrecta'; }
     };
     $('btn-clave').addEventListener('click', entrar);
     $('clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
     $('btn-pausa').addEventListener('click', () => admin('pausa', { pausado: !$('btn-pausa').dataset.pausado }));
-    if (claveAdmin) { $('clave').hidden = true; $('btn-clave').hidden = true; $('btn-pausa').hidden = false; }
+    if (claveAdmin) listo();
   }
 
+  // ---------- arranque ----------
+  if (window.Bocetos) window.Bocetos.papel();
+  if (anima) {
+    G.from('.cab > *', { y: -10, autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' });
+    G.from('.pedido .paso, .pedido .enviar', { x: -14, autoAlpha: 0, duration: 0.4, stagger: 0.07, delay: 0.1, ease: 'power2.out' });
+    G.from('.rotulo', { scaleX: 0, transformOrigin: 'left center', duration: 0.5, delay: 0.3, stagger: 0.1, ease: 'power3.out' });
+    G.from('.num', { scale: 0, rotation: -90, duration: 0.5, delay: 0.25, stagger: 0.08, ease: 'back.out(2)' });
+  }
   refrescar();
   setInterval(() => { if (!document.hidden) refrescar(); }, 3000);
 })();

@@ -4,96 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cola de personajes · JMD Learning</title>
+<link rel="preload" href="web/vendor/kalam-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web/cola.css">
 </head>
 <body>
+<!-- Iconos de trazo a mano (se usan con <use href="#i-…">) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M4.5 6.2c0-.8.6-1.4 1.4-1.4h12.3c.8 0 1.3.6 1.3 1.4v8.3H4.6z"/><path d="M2.4 17.3c6.4.5 12.8.4 19.2 0l-1.2 2H3.7z"/></symbol>
+    <symbol id="i-cola" viewBox="0 0 24 24"><path d="M4 6.3h11.8M4 11.9h15.6M4 17.6h8.3"/><circle cx="19.4" cy="6.3" r="1.2"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M12 3.6c4.8-.1 8.5 3.6 8.4 8.4-.1 4.6-3.8 8.4-8.4 8.4S3.5 16.7 3.6 12C3.7 7.3 7.3 3.7 12 3.6z"/><path d="M12 7.4v5l3.2 2"/></symbol>
+    <symbol id="i-mood" viewBox="0 0 24 24"><path d="M3.6 3.8h7.2v7.3H3.7zM13.3 3.6h7.1v4.8h-7zM13.2 10.8h7.2v9.6h-7.1zM3.7 13.4h7v7.1H3.6z"/></symbol>
+    <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M15.6 4.3l4.1 4.1L8.6 19.5l-5 .9.9-5z"/><path d="M13.4 6.6l4 4"/></symbol>
+    <symbol id="i-pincel" viewBox="0 0 24 24"><path d="M19.8 4.2c-3.4 2.1-7 5.6-9 8.6l1.6 1.5c3-2 6.4-5.7 7.4-10.1z"/><path d="M9.6 13.9c-2.2-.3-3.9 1.2-4 3.4-.1 1.3-.8 2.2-1.9 2.6 3.6 1.1 7.3-.6 7.5-4.4z"/></symbol>
+    <symbol id="i-polo" viewBox="0 0 24 24"><path d="M8.6 3.8 3.4 6.9l1.9 4 2.4-1v10.4h8.6V9.9l2.4 1 1.9-4-5.2-3.1c-.8 1.9-2.1 2.8-3.4 2.8s-2.6-.9-3.4-2.8z"/></symbol>
+    <symbol id="i-paleta" viewBox="0 0 24 24"><path d="M12.2 3.7c-5 0-8.7 3.6-8.6 8.2.1 4.7 3.9 8.4 8.6 8.4 1.5 0 2-1 1.6-2.2-.5-1.4.2-2.5 1.8-2.5h1.9c1.8 0 2.9-1.3 2.9-3.1-.1-5-3.6-8.8-8.2-8.8z"/><circle cx="8" cy="11.5" r="1"/><circle cx="11" cy="7.7" r="1"/><circle cx="15.4" cy="8.6" r="1"/></symbol>
+    <symbol id="i-lugar" viewBox="0 0 24 24"><path d="M12 20.6c-3.6-4.1-6.2-7.4-6.2-10.6 0-3.5 2.7-6.2 6.2-6.2s6.3 2.8 6.2 6.2c0 3.2-2.6 6.5-6.2 10.6z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M12 3.8v16.4M7.3 20.2h9.4M4 7.4c5.4-1.6 10.6-1.6 16 0"/><path d="M4.1 7.6 2 13c1.4 1.3 3.2 1.3 4.5 0zM19.9 7.6 17.6 13c1.4 1.3 3.1 1.3 4.4 0z"/></symbol>
+    <symbol id="i-firma" viewBox="0 0 24 24"><path d="M3.4 16.8c2.6-4.6 4.6-9.2 5.9-11.6.6 3.8-.4 8.6-2.1 11.8 2.6-2.9 4.6-4.6 5-3.6.5 1.1-.6 2.7.2 2.9 1.2.3 3.1-2.6 4.3-2.4.9.1.4 1.8 1.4 1.9 1 .1 1.8-.8 2.5-1.4"/><path d="M3.4 20.2h17.2"/></symbol>
+    <symbol id="i-avion" viewBox="0 0 24 24"><path d="M3.3 11.4 20.6 4l-4.1 16-5.2-5.1-3 3.2.3-5z"/><path d="M8.6 13.1 20.6 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.4 12.6c1.8 1.4 3.3 3.1 4.6 5 3-5.4 6.5-9.6 10.6-12.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5.4 5.6c4.4 4.1 8.8 8.6 13.2 13M18.4 5.4C13.9 9.6 9.6 14 5.6 18.6"/></symbol>
+    <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3.8v11.6M7.4 11.3l4.6 4.5 4.6-4.6M4.3 19.8h15.4"/></symbol>
+    <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.6 12.1c4.9-7.1 13.8-7.2 18.8 0-5 7-13.9 7-18.8 0z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.6 5v14M15.4 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8l12-7.5z"/></symbol>
+    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15.6V4.2M7.4 8.6 12 4l4.6 4.6M4.2 13.6v5.9h15.6v-5.9"/></symbol>
+  </defs>
+</svg>
+
+
 <header class="cab">
-  <div>
-    <p class="cab-sup">Taller de personajes · Sesión 2</p>
-    <h1>Tu personaje en un modelo de IA</h1>
+  <div class="cab-marca">
+    <span class="cab-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-lapiz"/></svg></span>
+    <div>
+      <h1>Cola de personajes</h1>
+      <p class="cab-sup">Taller de personajes · Sesión 2</p>
+    </div>
   </div>
   <div class="cab-estado" aria-live="polite">
-    <span class="chip" id="chip-trab"><span class="punto"></span><span id="txt-trab">Buscando la laptop…</span></span>
-    <span class="chip" id="chip-cola">En cola: <b id="n-cola">0</b></span>
+    <span class="pildora" id="chip-trab" data-tip="La laptop del instructor dibuja tus imágenes con IA local. Verde: está atendiendo.">
+      <svg class="ico"><use href="#i-laptop"/></svg><span id="txt-trab">Buscando la laptop…</span>
+    </span>
+    <span class="pildora" data-tip="Pedidos esperando su turno. Cada imagen tarda unos 30 segundos.">
+      <svg class="ico"><use href="#i-cola"/></svg><b id="n-cola">0</b><span class="sr">en cola</span>
+    </span>
   </div>
 </header>
 
-<main class="rejilla" id="vista-alumno">
-  <section class="panel" aria-labelledby="t-pedido">
-    <h2 id="t-pedido">1 · Tu pedido</h2>
+<main class="mesa" id="vista-alumno">
+  <section class="cuadro pedido" aria-labelledby="t-pedido">
+    <h2 id="t-pedido" class="sr">Tu pedido</h2>
 
-    <label class="campo">
-      <span>Tu nombre</span>
-      <input id="nombre" type="text" maxlength="40" autocomplete="nickname" placeholder="Como quieres salir en la galería">
-    </label>
-
-    <fieldset class="campo">
-      <legend>¿Qué subes?</legend>
-      <div class="opciones" id="op-fuente"></div>
-    </fieldset>
-
-    <div class="campo">
-      <span id="lbl-subir">Tu moodboard de la sesión 1</span>
-      <label class="subir" id="zona-subir">
+    <div class="paso">
+      <div class="paso-cab"><span class="num" aria-hidden="true">1</span><span class="paso-t">Tu referencia</span></div>
+      <div class="segmento" id="op-fuente" role="group" aria-label="¿Qué subes?"></div>
+      <label class="subir" id="zona-subir" data-tip="Arrastra aquí la imagen o haz clic. PNG, JPG o WEBP de hasta 5 MB.">
         <input id="archivo" type="file" accept="image/png,image/jpeg,image/webp">
         <img id="vista-previa" alt="" hidden>
-        <span id="txt-subir">Elige una imagen (o arrástrala aquí)</span>
+        <span class="subir-txt" id="txt-subir"><svg class="ico"><use href="#i-subir"/></svg><span id="lbl-subir">Sube tu moodboard</span></span>
       </label>
-      <small id="ayuda-subir"></small>
+      <p class="nota" id="ayuda-subir"></p>
     </div>
 
-    <fieldset class="campo" id="campo-tipo">
-      <legend>¿Qué quieres cambiar?</legend>
-      <div class="opciones" id="op-tipo"></div>
-    </fieldset>
+    <div class="paso">
+      <div class="paso-cab"><span class="num" aria-hidden="true">2</span><span class="paso-t" id="lbl-paso2">Tu personaje</span></div>
+      <div class="chips" id="op-tipo" role="group" aria-label="¿Qué quieres cambiar?" hidden></div>
+      <div class="area">
+        <textarea id="detalle" rows="3" maxlength="160" aria-labelledby="lbl-paso2" aria-describedby="ayuda-detalle"></textarea>
+        <span class="contador" id="contador" aria-hidden="true">0/160</span>
+      </div>
+      <p class="nota" id="ayuda-detalle"></p>
+    </div>
 
-    <fieldset class="campo">
-      <legend>Estilo</legend>
-      <div class="opciones" id="op-estilo"></div>
-    </fieldset>
+    <div class="paso">
+      <div class="paso-cab"><span class="num" aria-hidden="true">3</span><span class="paso-t">Estilo y peso</span></div>
+      <div class="chips estilos" id="op-estilo" role="group" aria-label="Estilo"></div>
+      <div class="peso">
+        <span class="peso-t" id="lbl-cambio" data-tip=""><svg class="ico"><use href="#i-balanza"/></svg><span id="lbl-cambio-txt">¿Cuánto manda tu moodboard?</span></span>
+        <div class="segmento chico" id="op-cambio" role="group" aria-labelledby="lbl-cambio-txt"></div>
+      </div>
+    </div>
 
-    <fieldset class="campo">
-      <legend id="lbl-cambio">¿Cuánto se aleja de tu dibujo?</legend>
-      <div class="opciones" id="op-cambio"></div>
-      <small id="ayuda-cambio"></small>
-    </fieldset>
-
-    <label class="campo">
-      <span id="lbl-detalle">Detalle (opcional)</span>
-      <input id="detalle" type="text" maxlength="160" placeholder="Ej.: con sombrero de paja y bufanda amarilla">
-      <small id="ayuda-detalle">Escríbelo en español: la laptop lo traduce para el modelo.</small>
-    </label>
-
-    <button class="btn-principal" id="enviar" type="button">Enviar a la cola</button>
+    <div class="enviar">
+      <label class="firma" data-tip="Tu nombre sale en la galería, como la firma de un dibujo.">
+        <svg class="ico"><use href="#i-firma"/></svg>
+        <input id="nombre" type="text" maxlength="40" autocomplete="nickname" placeholder="Tu firma" aria-label="Tu nombre">
+      </label>
+      <button class="btn-tinta" id="enviar" type="button"><svg class="ico"><use href="#i-avion"/></svg><span>Enviar</span></button>
+    </div>
     <p class="aviso" id="aviso" role="status"></p>
   </section>
 
-  <section class="panel" aria-labelledby="t-mios">
-    <h2 id="t-mios">2 · Tus variaciones</h2>
-    <div class="tarjetas" id="mios"><p class="vacio">Aún no envías nada. Sube tu hoja y elige una variación.</p></div>
+  <section class="mios" aria-labelledby="t-mios">
+    <h2 id="t-mios" class="rotulo">Tus versiones</h2>
+    <div class="tira" id="mios"></div>
+    <p class="vacio" id="vacio-mios">Sube tu referencia, describe a tu personaje y envíalo. Aquí aparece cada versión, una al lado de la otra.</p>
   </section>
 </main>
 
-<section class="panel galeria" aria-labelledby="t-gal">
+<section class="galeria" aria-labelledby="t-gal">
   <div class="gal-cab">
-    <h2 id="t-gal">Galería de la clase</h2>
+    <h2 id="t-gal" class="rotulo">Galería de la clase</h2>
     <div class="instructor" id="barra-instructor" hidden>
-      <input id="clave" type="password" placeholder="Clave del instructor" autocomplete="off">
-      <button type="button" id="btn-clave">Entrar</button>
-      <button type="button" id="btn-pausa" hidden>Pausar cola</button>
+      <input id="clave" type="password" placeholder="Clave del instructor" autocomplete="off" aria-label="Clave del instructor">
+      <button type="button" class="btn-linea" id="btn-clave">Entrar</button>
+      <button type="button" class="btn-linea" id="btn-pausa" hidden><svg class="ico"><use href="#i-pausa"/></svg><span>Pausar cola</span></button>
     </div>
   </div>
-  <div class="tarjetas grande" id="galeria"><p class="vacio">La galería se llena cuando salen las primeras imágenes.</p></div>
+  <div class="tira grande" id="galeria"></div>
+  <p class="vacio" id="vacio-gal">La galería se llena cuando salen las primeras imágenes.</p>
 </section>
 
-<div class="visor" id="visor" hidden>
-  <button type="button" class="visor-cerrar" id="visor-cerrar" aria-label="Cerrar">×</button>
+<div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Comparar referencia y resultado">
   <div class="visor-par">
-    <figure><img id="visor-a" alt="Hoja original"><figcaption>Original</figcaption></figure>
-    <figure><img id="visor-b" alt="Variación generada"><figcaption id="visor-txt">Variación</figcaption></figure>
+    <figure class="cuadro"><img id="visor-a" alt=""><figcaption id="visor-a-txt">Referencia</figcaption></figure>
+    <figure class="cuadro"><img id="visor-b" alt="Versión generada"><figcaption id="visor-txt">Versión</figcaption></figure>
   </div>
+  <button type="button" class="visor-cerrar btn-linea" id="visor-cerrar"><svg class="ico"><use href="#i-x"/></svg><span>Cerrar</span></button>
 </div>
 
+<div class="globo" id="globo" role="tooltip" hidden></div>
+
+<script src="web/vendor/gsap.min.js"></script>
+<script src="web/sin-sensores.js"></script>
+<script src="web/vendor/p5.min.js"></script>
+<script src="web/bocetos.js"></script>
 <script src="web/cola.js"></script>
 </body>
 </html>
