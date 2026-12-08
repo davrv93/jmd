@@ -1,0 +1,281 @@
+// Cola de personajes · Taller de personajes, sesión 2 (08-12-2026).
+// Los alumnos suben la hoja de su personaje y piden una variación; el trabajador que corre en la laptop del
+// instructor (trabajador.py, Stable Diffusion 1.5 img2img local) toma cada encargo, lo genera y devuelve la imagen.
+// Node sin dependencias. Datos en COLA_DATOS (encargos.json + entradas/ + salidas/).
+//   COLA_CLAVE_TRABAJADOR  clave del trabajador (Authorization: Bearer …)
+//   COLA_CLAVE             clave del instructor (ocultar, pausar)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.join(RAIZ, 'web');
+const DATOS = process.env.COLA_DATOS || path.join(RAIZ, 'datos');
+const PUERTO = Number(process.env.PORT || 18831);
+const CLAVE_TRAB = process.env.COLA_CLAVE_TRABAJADOR || '';
+const CLAVE_ADMIN = process.env.COLA_CLAVE || '';
+const MAX_IMAGEN = 5 * 1024 * 1024;       // hoja del alumno, ya decodificada
+const MAX_SALIDA = 8 * 1024 * 1024;       // PNG que devuelve el trabajador
+const ABANDONO_MS = 4 * 60 * 1000;        // un encargo «procesando» más de esto vuelve a la cola
+const ABIERTOS_POR_ALUMNO = 3;
+const TOTAL_POR_ALUMNO = 15;
+
+export const TIPOS = {
+  estilo: 'Cambiar el estilo de dibujo',
+  ropa: 'Cambiar la ropa',
+  color: 'Cambiar los colores',
+  escena: 'Ponerlo en un lugar',
+};
+export const ESTILOS = ['anime', 'comic', 'acuarela', 'pixel', 'plastilina', 'neon', 'libro'];
+export const CAMBIOS = { poco: 0.45, medio: 0.6, mucho: 0.75 };
+
+// Palabras que no se aceptan en el pedido (contenido del taller: sin sexual, sin terror ni violencia).
+const VETADAS = /\b(desnud\w*|sexy|sensual|bikini|lencer\w*|nsfw|porn\w*|er[oó]tic\w*|sangr\w*|gore|cad[aá]ver\w*|zombi\w*|terror\w*|demon\w*|diab[oó]lic\w*|arma\w*|pistola\w*|cuchill\w*|cerdo\w*|chancho\w*)\b/i;
+
+fs.mkdirSync(path.join(DATOS, 'entradas'), { recursive: true });
+fs.mkdirSync(path.join(DATOS, 'salidas'), { recursive: true });
+const ARCHIVO = path.join(DATOS, 'encargos.json');
+let estado = { encargos: [], pausado: false };
+try { estado = { ...estado, ...JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')) }; } catch {}
+let trabajadorVisto = 0;
+let trabajadorInfo = '';
+
+function guardar() {
+  const tmp = ARCHIVO + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(estado));
+  fs.renameSync(tmp, ARCHIVO);
+}
+
+function iguales(a, b) {
+  if (!a || !b) return false;
+  const x = crypto.createHash('sha256').update(a).digest();
+  const y = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+function portador(req) {
+  const h = req.headers.authorization || '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+}
+
+function json(res, codigo, cuerpo) {
+  const s = JSON.stringify(cuerpo);
+  res.writeHead(codigo, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(s);
+}
+
+function leerCuerpo(req, max) {
+  return new Promise((ok, mal) => {
+    const partes = [];
+    let n = 0;
+    req.on('data', (c) => {
+      n += c.length;
+      if (n > max) { mal(Object.assign(new Error('demasiado grande'), { codigo: 413 })); req.destroy(); return; }
+      partes.push(c);
+    });
+    req.on('end', () => ok(Buffer.concat(partes)));
+    req.on('error', mal);
+  });
+}
+
+function limpiarTexto(s, max) {
+  return String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function recuperarAbandonados(ahora) {
+  let cambio = false;
+  for (const e of estado.encargos) {
+    if (e.estado === 'procesando' && ahora - e.tomado > ABANDONO_MS) {
+      e.estado = 'en_cola'; e.tomado = 0; cambio = true;
+    }
+  }
+  if (cambio) guardar();
+}
+
+function posiciones() {
+  const pos = new Map();
+  let i = 0;
+  for (const e of estado.encargos) if (e.estado === 'en_cola') pos.set(e.id, ++i);
+  return pos;
+}
+
+function publico(e, pos) {
+  return {
+    id: e.id, clase: e.clase, nombre: e.nombre, tipo: e.tipo, estilo: e.estilo, cambio: e.cambio,
+    detalle: e.detalle, estado: e.estado, nota: e.nota || '', posicion: pos.get(e.id) || 0,
+    creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
+    entrada: `archivos/entradas/${e.id}.${e.ext}`,
+    salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.png` : '',
+  };
+}
+
+// Detecta el tipo real por la firma de los bytes, no por lo que diga el navegador.
+function tipoImagen(buf) {
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
+  return '';
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
+
+function servirArchivo(res, base, rel, cache) {
+  const p = path.normalize(path.join(base, rel));
+  if (!p.startsWith(base + path.sep)) { res.writeHead(404); res.end(); return; }
+  fs.stat(p, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream',
+      'Content-Length': st.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+    fs.createReadStream(p).pipe(res);
+  });
+}
+
+// Límite por IP para crear encargos: 40 por hora (un aula entera puede salir por la misma IP).
+const porIP = new Map();
+function permitidoIP(ip, ahora) {
+  const v = (porIP.get(ip) || []).filter((t) => ahora - t < 3600_000);
+  if (v.length >= 40) { porIP.set(ip, v); return false; }
+  v.push(ahora); porIP.set(ip, v); return true;
+}
+
+async function crear(req, res) {
+  if (estado.pausado) return json(res, 503, { error: 'La cola está en pausa. El instructor la abrirá en un momento.' });
+  let datos;
+  try { datos = JSON.parse((await leerCuerpo(req, MAX_IMAGEN * 1.4 + 4096)).toString('utf8')); }
+  catch (e) { return json(res, e.codigo || 400, { error: e.codigo === 413 ? 'La imagen pesa más de 5 MB.' : 'Pedido inválido.' }); }
+  const clase = limpiarTexto(datos.clase || 'tpe-02', 20).toLowerCase().replace(/[^a-z0-9-]/g, '') || 'tpe-02';
+  const nombre = limpiarTexto(datos.nombre, 40);
+  const cliente = limpiarTexto(datos.cliente, 40).replace(/[^a-zA-Z0-9-]/g, '');
+  const tipo = String(datos.tipo || '');
+  const estilo = String(datos.estilo || '');
+  const cambio = String(datos.cambio || 'medio');
+  const detalle = limpiarTexto(datos.detalle, 160);
+  if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
+  if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
+  if (!TIPOS[tipo]) return json(res, 400, { error: 'Elige qué quieres cambiar.' });
+  if (!ESTILOS.includes(estilo)) return json(res, 400, { error: 'Elige un estilo.' });
+  if (!CAMBIOS[cambio]) return json(res, 400, { error: 'Elige cuánto cambia.' });
+  if (VETADAS.test(detalle) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
+  const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(datos.imagen || ''));
+  if (!m) return json(res, 400, { error: 'Sube tu hoja como PNG, JPG o WEBP.' });
+  const buf = Buffer.from(m[2], 'base64');
+  const ext = tipoImagen(buf);
+  if (!ext) return json(res, 400, { error: 'El archivo no es una imagen PNG, JPG o WEBP.' });
+  if (buf.length > MAX_IMAGEN) return json(res, 413, { error: 'La imagen pesa más de 5 MB.' });
+  const ahora = Date.now();
+  const mios = estado.encargos.filter((e) => e.cliente === cliente && e.clase === clase);
+  if (mios.filter((e) => e.estado === 'en_cola' || e.estado === 'procesando').length >= ABIERTOS_POR_ALUMNO)
+    return json(res, 429, { error: `Ya tienes ${ABIERTOS_POR_ALUMNO} pedidos esperando. Espera a que salga uno.` });
+  if (mios.length >= TOTAL_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${TOTAL_POR_ALUMNO} pedidos de esta clase.` });
+  const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '');
+  if (!permitidoIP(ip, ahora)) return json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
+  const id = crypto.randomBytes(9).toString('base64url');
+  fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${ext}`), buf);
+  const e = { id, clase, nombre, cliente, tipo, estilo, cambio, detalle, ext, estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
+}
+
+function listar(req, res, url) {
+  recuperarAbandonados(Date.now());
+  const clase = (url.searchParams.get('clase') || 'tpe-02').toLowerCase();
+  const pos = posiciones();
+  const lista = estado.encargos.filter((e) => e.clase === clase && !e.oculto).slice(-300).map((e) => publico(e, pos));
+  json(res, 200, {
+    encargos: lista,
+    cola: [...pos.keys()].length,
+    pausado: estado.pausado,
+    trabajador: { activo: Date.now() - trabajadorVisto < 20_000, info: trabajadorInfo },
+  });
+}
+
+async function trabajador(req, res, partes) {
+  if (!CLAVE_TRAB || !iguales(portador(req), CLAVE_TRAB)) return json(res, 401, { error: 'clave' });
+  const ahora = Date.now();
+  trabajadorVisto = ahora;
+  if (partes[0] === 'tomar') {
+    trabajadorInfo = limpiarTexto(req.headers['x-trabajador'], 80);
+    recuperarAbandonados(ahora);
+    if (estado.pausado) return json(res, 200, { encargo: null });
+    const e = estado.encargos.find((x) => x.estado === 'en_cola' && !x.oculto);
+    if (!e) return json(res, 200, { encargo: null });
+    e.estado = 'procesando'; e.tomado = ahora; guardar();
+    return json(res, 200, { encargo: { ...publico(e, new Map()), cliente: undefined } });
+  }
+  const e = estado.encargos.find((x) => x.id === partes[0]);
+  if (!e) return json(res, 404, { error: 'no existe' });
+  if (partes[1] === 'listo') {
+    let buf;
+    try { buf = await leerCuerpo(req, MAX_SALIDA); } catch (err) { return json(res, err.codigo || 400, { error: 'cuerpo' }); }
+    if (tipoImagen(buf) !== 'png') return json(res, 400, { error: 'se espera PNG' });
+    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.png`), buf);
+    const u = new URL(req.url, 'http://x');
+    e.estado = 'listo'; e.listo = ahora;
+    e.segundos = Number(u.searchParams.get('seg')) || 0;
+    e.semilla = Number(u.searchParams.get('semilla')) || null;
+    e.nota = '';
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[1] === 'error') {
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8')); } catch {}
+    e.estado = 'error'; e.nota = limpiarTexto(d.nota, 200) || 'No se pudo generar.'; guardar();
+    return json(res, 200, { ok: true });
+  }
+  json(res, 404, { error: 'ruta' });
+}
+
+async function admin(req, res, partes) {
+  if (!CLAVE_ADMIN || !iguales(portador(req), CLAVE_ADMIN)) return json(res, 401, { error: 'Clave del instructor incorrecta.' });
+  if (partes[0] === 'pausa') {
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 1024)).toString('utf8')); } catch {}
+    estado.pausado = !!d.pausado; guardar();
+    return json(res, 200, { pausado: estado.pausado });
+  }
+  if (partes[0] === 'ocultar' && partes[1]) {
+    const e = estado.encargos.find((x) => x.id === partes[1]);
+    if (!e) return json(res, 404, { error: 'no existe' });
+    e.oculto = true;
+    if (e.estado === 'en_cola') e.estado = 'rechazado';
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[0] === 'reintentar' && partes[1]) {
+    const e = estado.encargos.find((x) => x.id === partes[1]);
+    if (!e) return json(res, 404, { error: 'no existe' });
+    e.estado = 'en_cola'; e.tomado = 0; e.nota = ''; guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[0] === 'comprobar') return json(res, 200, { ok: true });
+  json(res, 404, { error: 'ruta' });
+}
+
+export const servidor = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    const p = url.pathname;
+    if (req.method === 'GET' && (p === '/' || p === '/index.html')) return servirArchivo(res, WEB, 'index.html', 'no-cache');
+    if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache');
+    if (req.method === 'GET' && p.startsWith('/archivos/entradas/')) return servirArchivo(res, path.join(DATOS, 'entradas'), p.slice(19), 'private, max-age=86400');
+    if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400');
+    if (req.method === 'GET' && p === '/api/estado')
+      return json(res, 200, { ok: true, pausado: estado.pausado, cola: posiciones().size, trabajador: Date.now() - trabajadorVisto < 20_000 });
+    if (req.method === 'GET' && p === '/api/encargos') return listar(req, res, url);
+    if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
+    if (req.method === 'POST' && p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));
+    if (req.method === 'POST' && p.startsWith('/api/admin/')) return await admin(req, res, p.slice(11).split('/'));
+    res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('no encontrado');
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) json(res, 500, { error: 'Error del servidor.' });
+  }
+});
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  servidor.listen(PUERTO, () => console.log(`cola-personajes en :${PUERTO} · datos ${DATOS}`));
+}

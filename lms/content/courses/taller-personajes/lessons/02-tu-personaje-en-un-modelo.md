@@ -16,3 +16,5 @@ recording:
 **Martes 8 de diciembre, 8:30 p. m. – 9:30 p. m. (hora de Lima).** En vivo por Zoom.
 
 Llevas la hoja de tu personaje a un modelo de IA que corre en tu equipo y generas variaciones: poses, ropa y estilos.
+
+Tus pedidos van a la [cola de personajes](/cola-personajes/?clase=tpe-02): la laptop del instructor genera cada variación con Stable Diffusion 1.5 en local, sin suscripciones y sin que tu equipo tenga que ser potente.

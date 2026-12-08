@@ -1,0 +1,241 @@
+"""Trabajador de la cola de personajes: corre en la laptop del instructor (Mac con Apple Silicon, MPS).
+
+Toma los pedidos de https://jmd-learn.online/cola-personajes/, genera la variación con Stable Diffusion 1.5
+img2img (ToonYou beta6 para anime, DreamShaper 8 para el resto) y devuelve el PNG. Nada sale a la nube:
+el texto del alumno se traduce con Qwen local (Ollama) y la imagen se genera en esta máquina.
+
+Uso (con el entorno de ~/Downloads/animatediff-lightning):
+  ~/Downloads/animatediff-lightning/.venv/bin/python trabajador.py               # atiende la cola
+  ~/Downloads/animatediff-lightning/.venv/bin/python trabajador.py --prueba hoja.png anime medio estilo
+La clave va en ~/.cola-personajes.env (COLA_CLAVE_TRABAJADOR=…); nunca en el código.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import platform
+import random
+import re
+import sys
+import time
+from pathlib import Path
+
+import requests
+import torch
+from diffusers import DPMSolverMultistepScheduler, StableDiffusionImg2ImgPipeline, StableDiffusionPipeline
+from PIL import Image
+
+HF = Path(os.environ.get("COLA_HF", Path.home() / "Downloads/animatediff-lightning/hf/hub"))
+URL = os.environ.get("COLA_URL", "https://jmd-learn.online/cola-personajes/").rstrip("/") + "/"
+COPIAS = Path(os.environ.get("COLA_COPIAS", Path.home() / "Downloads/taller-personajes-s2"))
+OLLAMA = os.environ.get("COLA_OLLAMA", "http://127.0.0.1:11434")
+MODELO_TXT = os.environ.get("COLA_MODELO_TXT", "qwen2.5:3b")  # el de 14B llena la memoria y la Mac entra en swap
+DISPOSITIVO = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+TIPO_DATOS = torch.float32 if DISPOSITIVO == "cpu" else torch.float16
+
+ESTILOS = {
+    # estilo: (modelo, descripción en inglés)
+    "anime": ("toonyou", "anime style illustration, clean lineart, cel shading, vibrant colors"),
+    "comic": ("dreamshaper", "comic book illustration, bold black ink outlines, flat colors, halftone shading"),
+    "acuarela": ("dreamshaper", "watercolor painting, soft color washes, visible paper texture, delicate pencil lines"),
+    "libro": ("dreamshaper", "children's picture book illustration, soft gouache, warm friendly colors, storybook art"),
+    "plastilina": ("dreamshaper", "claymation character, plasticine clay figure, handmade, soft studio lighting, 3d"),
+    "pixel": ("dreamshaper", "pixel art, 16-bit video game sprite, limited color palette, crisp pixels"),
+    "neon": ("dreamshaper", "neon glow art, glowing outlines, synthwave colors, dark background"),
+}
+TIPOS = {
+    "estilo": "the same character, character design",
+    "ropa": "the same character wearing {d}",
+    "color": "the same character, new color palette: {d}",
+    "escena": "the same character standing in {d}, detailed background",
+}
+FUERZA = {"poco": 0.45, "medio": 0.60, "mucho": 0.75}
+EXTRA_FUERZA = {"estilo": 0.0, "color": 0.0, "ropa": 0.05, "escena": 0.07}
+NEGATIVO = ("photo, photorealistic, deformed, bad anatomy, extra limbs, extra fingers, mutated hands, blurry, "
+            "low quality, text, watermark, signature, nsfw, nude, gore, blood, weapon, earrings, jewelry")
+VETO = "BLOQUEAR"
+
+_tuberias: dict[str, StableDiffusionImg2ImgPipeline] = {}
+
+
+def snapshot(repo: str) -> Path:
+    base = HF / f"models--{repo.replace('/', '--')}" / "snapshots"
+    return next(base.iterdir())
+
+
+def tuberia(nombre: str) -> StableDiffusionImg2ImgPipeline:
+    if nombre in _tuberias:
+        return _tuberias[nombre]
+    t0 = time.time()
+    if nombre == "toonyou":
+        snap = snapshot("frankjoshua/toonyou_beta6")
+        base = StableDiffusionPipeline.from_single_file(
+            str(snap / "toonyou_beta6.safetensors"), config=str(snap), torch_dtype=TIPO_DATOS,
+            safety_checker=None, feature_extractor=None, local_files_only=True)
+        tub = StableDiffusionImg2ImgPipeline(**base.components)
+    else:
+        tub = StableDiffusionImg2ImgPipeline.from_pretrained(
+            snapshot("Lykon/dreamshaper-8"), torch_dtype=TIPO_DATOS, variant="fp16",
+            safety_checker=None, feature_extractor=None, local_files_only=True)
+    tub.scheduler = DPMSolverMultistepScheduler.from_config(
+        tub.scheduler.config, algorithm_type="dpmsolver++", solver_type="midpoint", use_karras_sigmas=True)
+    tub = tub.to(DISPOSITIVO)
+    tub.set_progress_bar_config(disable=True)
+    _tuberias[nombre] = tub
+    print(f"  modelo {nombre} cargado en {time.time() - t0:.1f} s", flush=True)
+    return tub
+
+
+VETADAS_EN = re.compile(r"\b(nude|naked|nsfw|sexy|lingerie|bikini|erotic|porn\w*|blood\w*|gore|corpse|zombie|horror|demon\w*|"
+                        r"gun|pistol|rifle|knife|weapon\w*|pig|pork)\b", re.I)
+
+
+def traducir(texto: str) -> str:
+    """Pasa el detalle del alumno a inglés con Qwen local (pocos ejemplos, sin chat). VETO si el pedido no va."""
+    texto = texto.strip()
+    if not texto:
+        return ""
+    prompt = ("Translate from Spanish to English. Output only the translation.\n"
+              "Spanish: con sombrero rojo y capa azul\nEnglish: with a red hat and a blue cape\n"
+              "Spanish: en un bosque de noche\nEnglish: in a forest at night\n"
+              f"Spanish: {texto}\nEnglish:")
+    try:
+        r = requests.post(f"{OLLAMA}/api/generate", timeout=60, json={
+            "model": MODELO_TXT, "prompt": prompt, "raw": True, "stream": False, "keep_alive": "60m",
+            "options": {"temperature": 0, "num_predict": 50, "stop": ["\n", "Spanish"]}})
+        r.raise_for_status()
+        sal = r.json().get("response", "").strip().strip('"')[:200]
+    except Exception as e:  # sin Ollama, el CLIP de SD entiende algo de español: mejor eso que nada
+        print(f"  (sin traducción: {e})", flush=True)
+        sal = texto
+    return VETO if VETADAS_EN.search(sal) else sal
+
+
+def fondo_con_ruido(img: Image.Image) -> Image.Image:
+    """Cambia el fondo blanco que toca los bordes por ruido de color, para que img2img pinte un lugar."""
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+    a = np.asarray(img).astype(np.int16)
+    blanco = Image.fromarray(((a.min(axis=2) > 225) * 255).astype("uint8")).copy()  # copy: si no, es de solo lectura
+    for xy in [(0, 0), (img.width - 1, 0), (0, img.height - 1), (img.width - 1, img.height - 1)]:
+        if blanco.getpixel(xy) == 255:
+            ImageDraw.floodfill(blanco, xy, 128)
+    fondo = np.asarray(blanco) == 128
+    rng = np.random.default_rng(0)
+    ruido = Image.fromarray(rng.integers(60, 200, (img.height // 16 + 1, img.width // 16 + 1, 3), dtype=np.uint8))
+    ruido = np.asarray(ruido.resize(img.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(6)))
+    sal = np.asarray(img).copy()
+    sal[fondo] = ruido[fondo]
+    return Image.fromarray(sal)
+
+
+def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
+    k = lado / max(img.size)
+    an, al = (max(256, int(round(v * k / 8)) * 8) for v in img.size)
+    return an, al
+
+
+def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: str, semilla: int) -> Image.Image:
+    modelo, desc = ESTILOS[estilo]
+    que = TIPOS[tipo].format(d=detalle_en or {"ropa": "a new outfit", "color": "harmonious colors",
+                                              "escena": "a colorful place"}.get(tipo, ""))
+    if tipo == "estilo" and detalle_en:
+        que += ", " + detalle_en
+    prompt = f"{desc}, {que}, masterpiece, best quality"
+    fuerza = min(0.82, FUERZA[cambio] + EXTRA_FUERZA[tipo])
+    if img.mode in ("RGBA", "LA", "P"):  # lo transparente pasa a blanco, no a negro
+        img = img.convert("RGBA")
+        fondo = Image.new("RGB", img.size, "white"); fondo.paste(img, mask=img.split()[3]); img = fondo
+    img = img.convert("RGB")
+    an, al = medida(img)
+    ini = img.resize((an, al), Image.LANCZOS)
+    if tipo == "escena":
+        ini = fondo_con_ruido(ini)
+    g = torch.Generator("cpu").manual_seed(semilla)
+    sal = tuberia(modelo)(prompt=prompt, negative_prompt=NEGATIVO, image=ini, strength=fuerza,
+                          guidance_scale=7.0, num_inference_steps=24, generator=g).images[0]
+    if estilo == "pixel":  # el SD 1.5 no hace píxeles nítidos: se fuerzan reduciendo y ampliando sin suavizar
+        p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
+        sal = p.resize((an, al), Image.NEAREST)
+    print(f"  prompt: {prompt} | fuerza {fuerza:.2f} | {an}x{al} | semilla {semilla}", flush=True)
+    return sal
+
+
+def clave() -> str:
+    v = os.environ.get("COLA_CLAVE_TRABAJADOR", "")
+    f = Path.home() / ".cola-personajes.env"
+    if not v and f.exists():
+        for linea in f.read_text().splitlines():
+            if linea.startswith("COLA_CLAVE_TRABAJADOR="):
+                v = linea.split("=", 1)[1].strip()
+    if not v:
+        sys.exit("Falta la clave: pon COLA_CLAVE_TRABAJADOR=… en ~/.cola-personajes.env")
+    return v
+
+
+def atender() -> None:
+    s = requests.Session()
+    s.headers["Authorization"] = "Bearer " + clave()
+    s.headers["X-Trabajador"] = f"{platform.node()} · {DISPOSITIVO}"
+    COPIAS.mkdir(parents=True, exist_ok=True)
+    print(f"Atendiendo {URL} con {DISPOSITIVO}. Copias en {COPIAS}. Ctrl+C para salir.", flush=True)
+    tuberia("toonyou"); tuberia("dreamshaper")  # se cargan antes de que llegue el primer pedido
+    t0 = time.time(); traducir("hola")          # deja a Qwen cargado en Ollama 
+    print(f"  traductor listo en {time.time() - t0:.1f} s", flush=True)
+    espera = 2.0
+    while True:
+        try:
+            r = s.post(URL + "api/trabajador/tomar", timeout=20)
+            if r.status_code == 401:
+                sys.exit("La clave del trabajador no coincide con la del servidor.")
+            r.raise_for_status()
+            e = r.json().get("encargo")
+        except requests.RequestException as err:
+            print(f"sin conexión ({err.__class__.__name__}); reintento en {espera:.0f} s", flush=True)
+            time.sleep(espera); espera = min(espera * 2, 30); continue
+        espera = 2.0
+        if not e:
+            time.sleep(2); continue
+        print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e['detalle']}»", flush=True)
+        t0 = time.time()
+        try:
+            det = traducir(e["detalle"])
+            if det == VETO:
+                s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
+                print("  vetado por el filtro", flush=True); continue
+            ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+            img = Image.open(io.BytesIO(ent.content))
+            semilla = random.randint(1, 2**31 - 1)
+            sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
+            buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
+            seg = round(time.time() - t0, 1)
+            nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+            (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
+            (COPIAS / f"{nombre}-{e['id']}-{e['estilo']}.png").write_bytes(buf.getvalue())
+            r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla},
+                       data=buf.getvalue(), headers={"Content-Type": "image/png"}, timeout=60)
+            r.raise_for_status()
+            print(f"  listo en {seg} s", flush=True)
+        except Exception as err:
+            print(f"  error: {err}", flush=True)
+            try:
+                s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "La laptop no pudo generarla. Reintenta."}, timeout=20)
+            except requests.RequestException:
+                pass
+
+
+def prueba(ruta: str, estilo: str = "anime", cambio: str = "medio", tipo: str = "estilo", detalle: str = "") -> None:
+    t0 = time.time()
+    img = Image.open(ruta)
+    sal = generar(img, tipo, estilo, cambio, traducir(detalle), 7)
+    dest = Path(ruta).with_name(f"{Path(ruta).stem}-{tipo}-{estilo}-{cambio}.png")
+    sal.save(dest)
+    print(f"{dest} en {time.time() - t0:.1f} s")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--prueba":
+        prueba(*sys.argv[2:])
+    else:
+        atender()
