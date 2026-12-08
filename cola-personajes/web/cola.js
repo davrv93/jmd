@@ -24,11 +24,18 @@
     color: ['¿Qué colores?', 'Ej.: paleta de atardecer, naranja y morado'],
     escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer'],
   };
-  const NOMBRE_TIPO = Object.fromEntries(TIPOS);
+  const FUENTES = [['moodboard', 'Mi moodboard'], ['dibujo', 'Un dibujo de mi personaje']];
+  const CAMBIOS_MOOD = {
+    poco: 'Peso 0,35: manda tu descripción; del moodboard toma sobre todo los colores.',
+    medio: 'Peso 0,50: equilibrio entre tu descripción y el ambiente del moodboard.',
+    mucho: 'Peso 0,70: manda el moodboard (texturas, luz, objetos); tu descripción pesa menos.',
+  };
+  const NOMBRE_TIPO = Object.fromEntries([...TIPOS, ['moodboard', 'Desde el moodboard']]);
   const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
   const ESTADOS = { en_cola: 'En cola', procesando: 'Generando', listo: 'Listo', error: 'No salió', rechazado: 'Retirado' };
 
-  const sel = { tipo: 'estilo', estilo: 'anime', cambio: 'medio' };
+  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio' };
+  const tipoEfectivo = () => (sel.fuente === 'moodboard' ? 'moodboard' : sel.tipo);
   let imagen = '';          // dataURL ya reducido
   let claveAdmin = '';
   let ultimo = null;
@@ -62,13 +69,26 @@
     }
   }
   function ponerDetalle() {
-    const [et, ej] = DETALLE[sel.tipo];
+    const mood = sel.fuente === 'moodboard';
+    const [et, ej] = mood ? ['Describe a tu personaje (obligatorio)', 'Ej.: una lechuza que camina en dos patas, curiosa, con lentes de bronce y una bolsa de cartas']
+      : DETALLE[sel.tipo];
     $('lbl-detalle').textContent = et;
     $('detalle').placeholder = ej;
+    $('campo-tipo').hidden = mood;
+    $('lbl-subir').textContent = mood ? 'Tu moodboard de la sesión 1' : 'El dibujo o la hoja de tu personaje';
+    $('ayuda-subir').textContent = mood
+      ? 'El collage de referencias que armaste con la artista: colores, texturas, luz y objetos.'
+      : 'La foto de tu dibujo en papel también sirve: con buena luz y de frente.';
+    $('lbl-cambio').textContent = mood ? '¿Cuánto manda tu moodboard?' : '¿Cuánto se aleja de tu dibujo?';
+    $('ayuda-detalle').textContent = mood
+      ? 'Qué es, qué forma tiene y qué lleva. Si es un animal, dilo primero y cómo se para. En español: la laptop lo traduce.'
+      : 'Escríbelo en español: la laptop lo traduce para el modelo.';
+    ponerCambio();
   }
   function ponerCambio() {
-    $('ayuda-cambio').textContent = CAMBIOS.find((c) => c[0] === sel.cambio)[2];
+    $('ayuda-cambio').textContent = sel.fuente === 'moodboard' ? CAMBIOS_MOOD[sel.cambio] : CAMBIOS.find((c) => c[0] === sel.cambio)[2];
   }
+  opciones($('op-fuente'), FUENTES, 'fuente', ponerDetalle);
   opciones($('op-tipo'), TIPOS, 'tipo', ponerDetalle);
   opciones($('op-estilo'), ESTILOS, 'estilo');
   opciones($('op-cambio'), CAMBIOS.map((c) => [c[0], c[1]]), 'cambio', ponerCambio);
@@ -108,13 +128,15 @@
   async function enviar() {
     const nombre = $('nombre').value.trim();
     if (!nombre) return aviso('Escribe tu nombre.', 'mal'), $('nombre').focus();
-    if (!imagen) return aviso('Primero sube la hoja de tu personaje.', 'mal');
+    if (!imagen) return aviso(sel.fuente === 'moodboard' ? 'Primero sube tu moodboard.' : 'Primero sube el dibujo de tu personaje.', 'mal');
+    if (sel.fuente === 'moodboard' && $('detalle').value.trim().length < 3) return aviso('Describe a tu personaje en una frase.', 'mal'), $('detalle').focus();
     const btn = $('enviar');
     btn.disabled = true; aviso('Enviando…', '');
     try {
       const r = await fetch('api/encargos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clase: CLASE, nombre, cliente, ...sel, detalle: $('detalle').value.trim(), imagen }),
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: tipoEfectivo(), estilo: sel.estilo, cambio: sel.cambio,
+          detalle: $('detalle').value.trim(), imagen }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
@@ -133,7 +155,7 @@
     const par = document.createElement('button');
     par.type = 'button'; par.className = 'par';
     par.setAttribute('aria-label', `Ver en grande la variación de ${e.nombre}`);
-    const a = new Image(); a.src = e.entrada; a.alt = 'Hoja original'; a.loading = 'lazy';
+    const a = new Image(); a.src = e.entrada; a.alt = e.tipo === 'moodboard' ? 'Moodboard' : 'Hoja original'; a.loading = 'lazy';
     par.appendChild(a);
     if (e.salida) {
       const b = new Image(); b.src = e.salida; b.alt = 'Variación generada'; b.loading = 'lazy';
@@ -173,6 +195,8 @@
 
   function abrirVisor(e) {
     $('visor-a').src = e.entrada; $('visor-b').src = e.salida;
+    $('visor-a').alt = e.tipo === 'moodboard' ? 'Moodboard' : 'Hoja original';
+    $('visor-a').nextElementSibling.textContent = e.tipo === 'moodboard' ? 'Moodboard' : 'Original';
     $('visor-txt').textContent = `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
     $('visor').hidden = false; $('visor-cerrar').focus();
   }

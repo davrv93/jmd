@@ -1,7 +1,7 @@
 """Trabajador de la cola de personajes: corre en la laptop del instructor (Mac con Apple Silicon, MPS).
 
-Toma los pedidos de https://jmd-learn.online/cola-personajes/, genera la variación con Stable Diffusion 1.5
-img2img (ToonYou beta6 para anime, DreamShaper 8 para el resto) y devuelve el PNG. Nada sale a la nube:
+Toma los pedidos de https://jmd-learn.online/cola-personajes/. Con moodboard crea el personaje con IP-Adapter
+(el moodboard como prompt de imagen); con dibujo hace la variación con Stable Diffusion 1.5 img2img (ToonYou beta6 para anime, DreamShaper 8 para el resto) y devuelve el PNG. Nada sale a la nube:
 el texto del alumno se traduce con Qwen local (Ollama) y la imagen se genera en esta máquina.
 
 Uso (con el entorno de ~/Downloads/animatediff-lightning):
@@ -45,18 +45,21 @@ ESTILOS = {
     "neon": ("dreamshaper", "neon glow art, glowing outlines, synthwave colors, dark background"),
 }
 TIPOS = {
+    "moodboard": "",
     "estilo": "the same character, character design",
     "ropa": "the same character wearing {d}",
     "color": "the same character, new color palette: {d}",
     "escena": "the same character standing in {d}, detailed background",
 }
 FUERZA = {"poco": 0.45, "medio": 0.60, "mucho": 0.75}
-EXTRA_FUERZA = {"estilo": 0.0, "color": 0.0, "ropa": 0.05, "escena": 0.07}
+EXTRA_FUERZA = {"moodboard": 0.0, "estilo": 0.0, "color": 0.0, "ropa": 0.05, "escena": 0.07}
 NEGATIVO = ("photo, photorealistic, deformed, bad anatomy, extra limbs, extra fingers, mutated hands, blurry, "
             "low quality, text, watermark, signature, nsfw, nude, gore, blood, weapon, earrings, jewelry")
 VETO = "BLOQUEAR"
 
 _tuberias: dict[str, StableDiffusionImg2ImgPipeline] = {}
+_texto_a_imagen: dict[str, StableDiffusionPipeline] = {}
+PESO_MOODBOARD = {"poco": 0.35, "medio": 0.5, "mucho": 0.7}
 
 
 def snapshot(repo: str) -> Path:
@@ -80,9 +83,21 @@ def tuberia(nombre: str) -> StableDiffusionImg2ImgPipeline:
             safety_checker=None, feature_extractor=None, local_files_only=True)
     tub.scheduler = DPMSolverMultistepScheduler.from_config(
         tub.scheduler.config, algorithm_type="dpmsolver++", solver_type="midpoint", use_karras_sigmas=True)
-    tub = tub.to(DISPOSITIVO)
+    # IP-Adapter: el moodboard entra como «prompt de imagen». El codificador de imagen (ViT-H, 1,2 GB) se carga una
+    # sola vez y lo comparten los dos modelos.
+    ip = snapshot("h94/IP-Adapter")
+    otra = next(iter(_tuberias.values()), None)
+    if otra is not None:
+        tub.register_modules(image_encoder=otra.image_encoder, feature_extractor=otra.feature_extractor)
+        tub.load_ip_adapter(str(ip), subfolder="models", weight_name="ip-adapter_sd15.safetensors",
+                            image_encoder_folder=None, local_files_only=True)
+    else:
+        tub.load_ip_adapter(str(ip), subfolder="models", weight_name="ip-adapter_sd15.safetensors",
+                            local_files_only=True)
+    tub = tub.to(DISPOSITIVO, TIPO_DATOS)
     tub.set_progress_bar_config(disable=True)
     _tuberias[nombre] = tub
+    _texto_a_imagen[nombre] = StableDiffusionPipeline(**tub.components)  # mismos pesos, sin memoria extra
     print(f"  modelo {nombre} cargado en {time.time() - t0:.1f} s", flush=True)
     return tub
 
@@ -136,7 +151,35 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
     return an, al
 
 
+def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: str, semilla: int) -> Image.Image:
+    """Crea el personaje desde cero con el texto del alumno; el moodboard aporta paleta, texturas y ambiente."""
+    modelo, desc = ESTILOS[estilo]
+    tuberia(modelo)
+    t2i = _texto_a_imagen[modelo]
+    peso = PESO_MOODBOARD[cambio]
+    t2i.set_ip_adapter_scale(peso)
+    prompt = (f"{desc}, full body character design of {personaje_en or 'an original character'}, single character, "
+              "standing, plain simple background, masterpiece, best quality")
+    g = torch.Generator("cpu").manual_seed(semilla)
+    sal = t2i(prompt=prompt, negative_prompt=NEGATIVO + ", collage, grid, multiple views, frame, border",
+              ip_adapter_image=img, width=512, height=640, guidance_scale=7.0, num_inference_steps=22,
+              generator=g).images[0]
+    print(f"  prompt: {prompt} | moodboard {peso:.2f} | semilla {semilla}", flush=True)
+    return sal
+
+
 def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: str, semilla: int) -> Image.Image:
+    if img.mode in ("RGBA", "LA", "P"):  # lo transparente pasa a blanco, no a negro
+        img = img.convert("RGBA")
+        fondo = Image.new("RGB", img.size, "white"); fondo.paste(img, mask=img.split()[3]); img = fondo
+    img = img.convert("RGB")
+    if tipo == "moodboard":
+        sal = desde_moodboard(img, estilo, cambio, detalle_en, semilla)
+        an, al = sal.size
+        if estilo == "pixel":
+            p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
+            sal = p.resize((an, al), Image.NEAREST)
+        return sal
     modelo, desc = ESTILOS[estilo]
     que = TIPOS[tipo].format(d=detalle_en or {"ropa": "a new outfit", "color": "harmonious colors",
                                               "escena": "a colorful place"}.get(tipo, ""))
@@ -144,17 +187,15 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
         que += ", " + detalle_en
     prompt = f"{desc}, {que}, masterpiece, best quality"
     fuerza = min(0.82, FUERZA[cambio] + EXTRA_FUERZA[tipo])
-    if img.mode in ("RGBA", "LA", "P"):  # lo transparente pasa a blanco, no a negro
-        img = img.convert("RGBA")
-        fondo = Image.new("RGB", img.size, "white"); fondo.paste(img, mask=img.split()[3]); img = fondo
-    img = img.convert("RGB")
     an, al = medida(img)
     ini = img.resize((an, al), Image.LANCZOS)
     if tipo == "escena":
         ini = fondo_con_ruido(ini)
     g = torch.Generator("cpu").manual_seed(semilla)
-    sal = tuberia(modelo)(prompt=prompt, negative_prompt=NEGATIVO, image=ini, strength=fuerza,
-                          guidance_scale=7.0, num_inference_steps=24, generator=g).images[0]
+    tub = tuberia(modelo)
+    tub.set_ip_adapter_scale(0.0)  # con dibujo no se usa el prompt de imagen (peso 0)
+    sal = tub(prompt=prompt, negative_prompt=NEGATIVO, image=ini, strength=fuerza, ip_adapter_image=ini,
+              guidance_scale=7.0, num_inference_steps=24, generator=g).images[0]
     if estilo == "pixel":  # el SD 1.5 no hace píxeles nítidos: se fuerzan reduciendo y ampliando sin suavizar
         p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((an, al), Image.NEAREST)

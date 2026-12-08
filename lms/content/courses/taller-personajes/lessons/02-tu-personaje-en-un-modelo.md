@@ -15,6 +15,6 @@ recording:
 
 **Martes 8 de diciembre, 8:30 p. m. – 9:30 p. m. (hora de Lima).** En vivo por Zoom.
 
-Llevas la hoja de tu personaje a un modelo de IA que corre en tu equipo y generas variaciones: poses, ropa y estilos.
+Llevas el moodboard de la sesión 1 a un modelo de IA: describes a tu personaje y el moodboard le da colores, texturas y ambiente. Luego comparas estilos y cuánto manda el moodboard.
 
-Tus pedidos van a la [cola de personajes](/cola-personajes/?clase=tpe-02): la laptop del instructor genera cada variación con Stable Diffusion 1.5 en local, sin suscripciones y sin que tu equipo tenga que ser potente.
+Tus pedidos van a la [cola de personajes](/cola-personajes/?clase=tpe-02): la laptop del instructor genera cada imagen con Stable Diffusion 1.5 e IP-Adapter en local, sin suscripciones y sin que tu equipo tenga que ser potente.

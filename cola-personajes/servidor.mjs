@@ -1,5 +1,5 @@
 // Cola de personajes · Taller de personajes, sesión 2 (08-12-2026).
-// Los alumnos suben la hoja de su personaje y piden una variación; el trabajador que corre en la laptop del
+// Los alumnos suben el moodboard de la sesión 1 (o un dibujo) y piden su personaje o una variación; el trabajador que corre en la laptop del
 // instructor (trabajador.py, Stable Diffusion 1.5 img2img local) toma cada encargo, lo genera y devuelve la imagen.
 // Node sin dependencias. Datos en COLA_DATOS (encargos.json + entradas/ + salidas/).
 //   COLA_CLAVE_TRABAJADOR  clave del trabajador (Authorization: Bearer …)
@@ -23,6 +23,7 @@ const ABIERTOS_POR_ALUMNO = 3;
 const TOTAL_POR_ALUMNO = 15;
 
 export const TIPOS = {
+  moodboard: 'Crear el personaje desde tu moodboard',
   estilo: 'Cambiar el estilo de dibujo',
   ropa: 'Cambiar la ropa',
   color: 'Cambiar los colores',
@@ -157,6 +158,7 @@ async function crear(req, res) {
   if (!TIPOS[tipo]) return json(res, 400, { error: 'Elige qué quieres cambiar.' });
   if (!ESTILOS.includes(estilo)) return json(res, 400, { error: 'Elige un estilo.' });
   if (!CAMBIOS[cambio]) return json(res, 400, { error: 'Elige cuánto cambia.' });
+  if (tipo === 'moodboard' && detalle.length < 3) return json(res, 400, { error: 'Describe a tu personaje en una frase.' });
   if (VETADAS.test(detalle) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
   const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(datos.imagen || ''));
   if (!m) return json(res, 400, { error: 'Sube tu hoja como PNG, JPG o WEBP.' });

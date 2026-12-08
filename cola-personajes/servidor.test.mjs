@@ -48,6 +48,11 @@ test('rechaza pedidos inválidos y vetados', async () => {
   assert.equal((await post('api/encargos', pedido({ imagen: 'data:image/png;base64,' + Buffer.from('hola').toString('base64') }))).status, 400);
 });
 
+test('moodboard exige describir al personaje', async () => {
+  assert.equal((await post('api/encargos', pedido({ tipo: 'moodboard', detalle: '', cliente: 'mood-cliente-1' }))).status, 400);
+  assert.equal((await post('api/encargos', pedido({ tipo: 'moodboard', detalle: 'una lechuza mensajera', cliente: 'mood-cliente-1' }))).status, 201);
+});
+
 test('tope de pedidos abiertos por alumno', async () => {
   const c = { cliente: 'otro-cliente-999' };
   for (let i = 0; i < 3; i++) assert.equal((await post('api/encargos', pedido(c))).status, 201);
