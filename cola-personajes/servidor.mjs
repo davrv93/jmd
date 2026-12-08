@@ -32,8 +32,11 @@ export const TIPOS = {
   animar: 'Animar una versión lista',
 };
 // Animación con títere de recortes (animacion/titere.py en la laptop): sin modelo de video, segundos por clip.
-export const MOVIMIENTOS = { lado: 'Corre de lado', frente: 'Corre de frente', hablar: 'Habla', poses: 'Hoja de poses' };
-const POSES_POR_ALUMNO = 3;   // la hoja de poses sí usa Stable Diffusion (~65 s): se raciona
+export const MOVIMIENTOS = { caminar: 'Camina', correr: 'Corre', saltar: 'Salta', saludar: 'Saluda', hablar: 'Habla',
+  poses: 'Hoja de poses', lado: 'Corre de lado', frente: 'Corre de frente' };
+// Con Stable Diffusion (60–100 s cada uno): hoja de poses y ciclos de 6 cuadros. Se racionan.
+const CON_IA = new Set(['poses', 'caminar', 'correr', 'saltar', 'saludar']);
+const CON_IA_POR_ALUMNO = 4;
 export const VOCES = ['serena', 'vivian', 'uncle_fu', 'ryan'];
 const MAX_FRASE = 120;
 export const ESTILOS = ['anime', 'comic', 'acuarela', 'pixel', 'plastilina', 'neon', 'libro'];
@@ -123,7 +126,7 @@ function publico(e, pos) {
     entrada: `archivos/entradas/${e.id}.${e.ext}`,
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
-      detalleOrigen: e.detalleOrigen || '' } : {}),
+      detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
   };
 }
 
@@ -197,8 +200,8 @@ function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
   if (VETADAS.test(frase) || VETADAS.test(nombre)) return json(res, 400, { error: 'Esa frase no va en este taller. Prueba con otra.' });
   const ahora = Date.now();
   const anims = estado.encargos.filter((e) => e.cliente === cliente && e.clase === origen.clase && e.tipo === 'animar');
-  if (movimiento === 'poses' && anims.filter((e) => e.movimiento === 'poses').length >= POSES_POR_ALUMNO)
-    return json(res, 429, { error: `Llegaste al tope de ${POSES_POR_ALUMNO} hojas de poses en esta clase.` });
+  if (CON_IA.has(movimiento) && anims.filter((e) => CON_IA.has(e.movimiento)).length >= CON_IA_POR_ALUMNO)
+    return json(res, 429, { error: `Llegaste al tope de ${CON_IA_POR_ALUMNO} animaciones con IA (ciclos y hojas de poses) en esta clase.` });
   const tope = topes(req, cliente, origen.clase, anims.length, ANIMACIONES_POR_ALUMNO, ahora);
   if (tope) return json(res, 429, { error: tope.replace('en esta clase', 'animaciones en esta clase') });
   const id = crypto.randomBytes(9).toString('base64url');
@@ -291,6 +294,14 @@ async function trabajador(req, res, partes) {
     e.semilla = Number(u.searchParams.get('semilla')) || null;
     e.nota = '';
     guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[1] === 'hoja') {   // la fila de cuadros de un ciclo, para descargarla como hoja de sprites
+    let buf;
+    try { buf = await leerCuerpo(req, MAX_SALIDA); } catch (err) { return json(res, err.codigo || 400, { error: 'cuerpo' }); }
+    if (e.tipo !== 'animar' || tipoImagen(buf) !== 'png') return json(res, 400, { error: 'se espera PNG de un ciclo' });
+    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}-hoja.png`), buf);
+    e.hoja = true; guardar();
     return json(res, 200, { ok: true });
   }
   if (partes[1] === 'error') {

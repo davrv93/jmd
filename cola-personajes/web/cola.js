@@ -46,13 +46,16 @@
     escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer', 'En español: la laptop lo traduce.'],
   };
   const NOMBRE_TIPO = { moodboard: 'Moodboard', animar: 'Animación', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
+  // [clave, nombre, icono, ayuda, qué tocar, grupo]
   const MOVIMIENTOS = [
-    ['lado', 'Corre de lado', 'correr', 'Corre hacia la derecha y el suelo pasa por debajo. Bucle de 4 segundos.', 'Toca a tu personaje'],
-    ['frente', 'Corre hacia ti', 'frente', 'Viene corriendo por un camino, rodilla a rodilla. Bucle de 4 segundos.', 'Toca a tu personaje'],
-    ['hablar', 'Habla', 'hablar', 'Dice tu frase con voz, la boca se abre con el volumen y sale un globo de cómic.', 'Toca su boca'],
-    ['poses', 'Hoja de poses', 'poses', 'Tu personaje de frente, tres cuartos, perfil y espalda en una sola hoja. Tarda cerca de un minuto. Máximo 3.', 'Toca a tu personaje'],
+    ['caminar', 'Camina', 'correr', 'Ciclo de 6 cuadros de perfil, dibujados por la IA uno por uno. Cerca de 1 minuto.', 'Toca a tu personaje'],
+    ['correr', 'Corre', 'correr', 'Ciclo de carrera de 6 cuadros de perfil, con los brazos bombeando. Cerca de 1 minuto y medio.', 'Toca a tu personaje'],
+    ['saltar', 'Salta', 'subir', 'Se agacha, salta y aterriza: 6 cuadros de frente. Cerca de 1 minuto y medio.', 'Toca a tu personaje'],
+    ['saludar', 'Saluda', 'mano', 'Saluda con la mano: 6 cuadros de frente. Cerca de 1 minuto y medio.', 'Toca a tu personaje'],
+    ['hablar', 'Habla', 'hablar', 'Dice tu frase con voz, la boca se abre con el volumen y sale un globo de cómic. Unos segundos.', 'Toca su boca'],
+    ['poses', 'Hoja de poses', 'poses', 'Frente, tres cuartos, perfil y espalda en una sola hoja. Cerca de 1 minuto.', 'Toca a tu personaje'],
   ];
-  const NOMBRE_MOV = Object.fromEntries(MOVIMIENTOS.map((m) => [m[0], m[1]]));
+  const NOMBRE_MOV = { lado: 'Corre de lado', frente: 'Corre hacia ti', ...Object.fromEntries(MOVIMIENTOS.map((m) => [m[0], m[1]])) };
   const VOCES = [
     ['serena', 'Cálida', 'Voz de mujer, cálida y suave.'],
     ['vivian', 'Joven', 'Voz de mujer, joven y brillante.'],
@@ -68,7 +71,7 @@
     rechazado: ['Retirado', 'x', 'El instructor lo retiró.'],
   };
 
-  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio', mov: 'lado', voz: 'serena' };
+  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio', mov: 'caminar', voz: 'serena' };
   const tipoEfectivo = () => (sel.fuente === 'moodboard' ? 'moodboard' : sel.tipo);
   let imagen = '';
   let claveAdmin = '';
@@ -250,13 +253,13 @@
   function escapar(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function crearVineta(e, conAdmin) {
     const el = document.createElement('article');
-    el.className = 'vineta';
+    el.className = 'vineta' + (['caminar', 'correr', 'saltar', 'saludar'].includes(e.movimiento) ? ' ciclo' : '');
     el.style.rotate = ((parseInt(e.id.slice(-2), 36) % 5) - 2) * 0.4 + 'deg';
     el.innerHTML = `
       <button type="button" class="par" aria-label="Ver en grande la versión de ${escapar(e.nombre)}">
         <div class="hueco"></div>
         <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : e.tipo === 'animar' ? 'Imagen animada' : 'Referencia'}" loading="lazy" src="${e.entrada}">
-        ${e.tipo === 'animar' ? `<span class="cinta">${SVG({ hablar: 'hablar', poses: 'poses' }[e.movimiento] || 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
+        ${e.tipo === 'animar' ? `<span class="cinta">${SVG({ hablar: 'hablar', poses: 'poses', saltar: 'subir', saludar: 'mano' }[e.movimiento] || 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
       </button>
       <div class="pie">
         <span class="quien"></span>
@@ -307,6 +310,7 @@
     if (e.salida) {
       const video = e.tipo === 'animar' && e.movimiento !== 'poses';
       acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.${video ? 'mp4' : 'png'}" data-tip="${video ? 'Descarga el video (MP4).' : 'Descarga la imagen.'}">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
+      if (e.hoja) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.hoja}" download="sprites-${e.id}.png" data-tip="Descarga los 6 cuadros en una fila (hoja de sprites) para usarlos en un juego o editor.">${SVG('mood')}<span class="sr">Hoja de sprites</span></a>`);
       if (e.tipo !== 'animar' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';

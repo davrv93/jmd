@@ -303,12 +303,11 @@ def recorte(img_bytes: bytes, punto: dict | None) -> Image.Image:
         return Image.open(dst).convert("RGB")
 
 
-def hoja_de_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, peso: float = 0.6) -> Image.Image:
-    """Frente, tres cuartos, perfil y espalda en una sola imagen de 1024×512: ControlNet fija las cuatro poses e
-    IP-Adapter mete al personaje recortado. Al pintarse juntas, las cuatro vistas salen más parecidas entre sí."""
+def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, esqueletos: Image.Image,
+              accion: str, peso: float = 0.6) -> Image.Image:
+    """Varias poses del mismo personaje en UNA imagen ancha: ControlNet OpenPose fija cada esqueleto e IP-Adapter mete
+    al personaje recortado. Al pintarse juntas, las figuras salen más parecidas entre sí."""
     from diffusers import StableDiffusionControlNetPipeline
-    sys.path.insert(0, str(ANIMADOR.parent))
-    import hoja_poses
     modelo, desc = ESTILOS[estilo]
     c = tuberia(modelo).components
     tub = StableDiffusionControlNetPipeline(vae=c["vae"], text_encoder=c["text_encoder"], tokenizer=c["tokenizer"],
@@ -317,18 +316,49 @@ def hoja_de_poses(personaje: Image.Image, estilo: str, personaje_en: str, semill
                                             image_encoder=c["image_encoder"], requires_safety_checker=False)
     tub.set_progress_bar_config(disable=True)
     tub.set_ip_adapter_scale(peso)
-    prompt = (f"{desc}, character turnaround reference sheet of {personaje_en or 'the same character'}, the same character "
-              "four times: front view, three-quarter view, side view, back view, full body, standing, plain white "
-              "background, consistent character design, masterpiece, best quality")
+    prompt = (f"{desc}, {accion}, {personaje_en or 'the same character'}, the same character repeated, full body, "
+              "plain white background, consistent character design, masterpiece, best quality")
     g = torch.Generator("cpu").manual_seed(semilla)
-    sal = tub(prompt=prompt, negative_prompt=NEGATIVO + ", different characters, inconsistent design, cropped, text, frame",
-              image=hoja_poses.hoja(), ip_adapter_image=personaje, width=hoja_poses.ANCHO, height=hoja_poses.ALTO,
-              guidance_scale=7.0, num_inference_steps=22, controlnet_conditioning_scale=0.9, generator=g).images[0]
+    sal = tub(prompt=prompt, negative_prompt=NEGATIVO + ", different characters, inconsistent design, twisted neck, "
+              "head turned backwards, flying objects, props, rock, stone, platform, pedestal, stand, cropped, text, frame", image=esqueletos, ip_adapter_image=personaje,
+              width=esqueletos.width, height=esqueletos.height, guidance_scale=7.0, num_inference_steps=22,
+              controlnet_conditioning_scale=1.0, generator=g).images[0]
     if estilo == "pixel":
         p = sal.resize((sal.width // 6, sal.height // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((sal.width, sal.height), Image.NEAREST)
-    print(f"  hoja de poses: {prompt} | IP-Adapter {peso} | semilla {semilla}", flush=True)
+    print(f"  {accion}: {prompt[:160]}… | IP-Adapter {peso} | semilla {semilla}", flush=True)
     return sal
+
+
+def _ciclos():
+    sys.path.insert(0, str(ANIMADOR.parent))
+    import ciclos
+    return ciclos
+
+
+def hoja_de_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int) -> Image.Image:
+    """Frente, tres cuartos, perfil y espalda (los de lado miran a la derecha, con pistas de dirección)."""
+    return con_poses(personaje, estilo, personaje_en, semilla, _ciclos().hoja_giro(),
+                     "character turnaround reference sheet, front view, three-quarter view facing right, "
+                     "side view facing right, back view")
+
+
+def ciclo(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, nombre: str) -> tuple[bytes, Image.Image]:
+    """Animación básica de 6 cuadros dibujados por la IA: devuelve el MP4 (cuadro grande + tira) y la fila de cuadros."""
+    cl = _ciclos()
+    fn, accion, fps = cl.CICLOS[nombre]
+    esq = cl.esqueletos(nombre)
+    hoja = con_poses(personaje, estilo, personaje_en, semilla, esq, f"animation sprite sheet, {accion}, six frames in a row")
+    n = esq.width // cl.CUADRO_W
+    fotos = cl.componer(hoja, n)
+    sys.path.insert(0, str(ANIMADOR.parent))
+    import titere
+    vueltas = max(2, round(4 * fps / n))                     # unos 4 s
+    with tempfile.TemporaryDirectory() as d:
+        dst = Path(d) / "ciclo.mp4"
+        titere.FPS = fps
+        titere.a_mp4(fotos * vueltas, dst)
+        return dst.read_bytes(), hoja
 TOPE_ANIMAR_S = 120
 
 
@@ -337,6 +367,23 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
     La hoja de poses sí usa Stable Diffusion (en este proceso, con los modelos ya cargados)."""
     try:
         ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+        if e["movimiento"] in ("caminar", "correr", "saltar", "saludar"):
+            det = traducir(e.get("detalleOrigen") or "")
+            semilla = random.randint(1, 2**31 - 1)
+            video, fila = ciclo(recorte(ent.content, e.get("punto")), e["estilo"] if e["estilo"] in ESTILOS else "anime",
+                                "" if det == VETO else det, semilla, e["movimiento"])
+            buf = io.BytesIO(); fila.save(buf, "PNG", optimize=True)
+            seg = round(time.time() - t0, 1)
+            nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+            (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}.mp4").write_bytes(video)
+            (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}-sprites.png").write_bytes(buf.getvalue())
+            s.post(URL + f"api/trabajador/{e['id']}/hoja", data=buf.getvalue(), headers={"Content-Type": "image/png"},
+                   timeout=60).raise_for_status()
+            r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla}, data=video,
+                       headers={"Content-Type": "video/mp4"}, timeout=60)
+            r.raise_for_status()
+            print(f"  ciclo {e['movimiento']} listo en {seg} s", flush=True)
+            return
         if e["movimiento"] == "poses":
             det = traducir(e.get("detalleOrigen") or "")
             semilla = random.randint(1, 2**31 - 1)
@@ -397,6 +444,16 @@ if __name__ == "__main__":
             dest = Path(ruta).with_name(f"{Path(ruta).stem}-poses-{est}-{sem}.png")
             hoja_de_poses(fig, est, traducir(sys.argv[6] if len(sys.argv) > 6 else ""), sem).save(dest)
             print(f"{dest} en {time.time() - t0:.1f} s", flush=True); t0 = time.time()
+    elif len(sys.argv) > 2 and sys.argv[1] == "--prueba-ciclo":   # imagen x y estilo ciclo,ciclo "detalle"
+        ruta, x, y, est = sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
+        fig = recorte(Path(ruta).read_bytes(), {"x": x, "y": y})
+        det = traducir(sys.argv[7] if len(sys.argv) > 7 else "")
+        for nom in sys.argv[6].split(","):
+            t0 = time.time()
+            video, hoja = ciclo(fig, est, det, 7, nom)
+            base = Path(ruta).with_name(f"{Path(ruta).stem}-{nom}-{est}")
+            base.with_suffix(".mp4").write_bytes(video); hoja.save(base.with_suffix(".png"))
+            print(f"{base}.mp4 en {time.time() - t0:.1f} s", flush=True)
     elif len(sys.argv) > 2 and sys.argv[1] == "--prueba":
         prueba(*sys.argv[2:])
     else:

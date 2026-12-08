@@ -76,7 +76,7 @@ test('animar: sólo versiones propias y listas, devuelve MP4 y lo sirve por troz
   assert.equal((await post('api/encargos', anim({ origen: e.id }))).status, 400);                  // no se anima una animación
 });
 
-test('hoja de poses: PNG y tope de 3 por alumno', async () => {
+test('hoja de poses y ciclos: PNG, hoja de sprites y tope de 4 con IA', async () => {
   const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
   const origen = l.encargos.find((e) => e.estado === 'listo' && e.tipo !== 'animar').id;
   const pedir = () => post('api/encargos', { clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'animar', origen,
@@ -94,6 +94,16 @@ test('hoja de poses: PNG y tope de 3 por alumno', async () => {
     assert.equal(x.id, e.id);
     await post(`api/trabajador/${x.id}/listo?seg=60`, PNG, auth);
   }
+  const c = await (await post('api/encargos', { clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'animar', origen,
+    movimiento: 'caminar', punto: { x: 0.5, y: 0.5 } })).json();
+  const tc = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo;
+  assert.equal(tc.id, c.id);
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(100, 1)]);
+  assert.equal((await post(`api/trabajador/${tc.id}/hoja`, PNG, auth)).status, 200);
+  assert.equal((await post(`api/trabajador/${tc.id}/listo?seg=70`, mp4, auth)).status, 200);
+  const cl = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((e) => e.id === c.id);
+  assert.match(cl.salida, /\.mp4$/);
+  assert.equal((await fetch(base + cl.hoja)).status, 200);
   r = await pedir();
   assert.equal(r.status, 429);
   const hecho = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((e) => e.id === t.id);

@@ -48,7 +48,7 @@ def dibujar(columnas: list[list], ancho: int = ANCHO, alto: int = ALTO) -> Image
     col = ancho / len(columnas)
     grosor = max(3, alto // 110)
     for i, pts in enumerate(columnas):
-        p = [(col * i + q[0] * col, caricatura(q[1]) * alto) if q else None for q in pts]
+        p = [(col * i + col / 2 + (q[0] - 0.5) * alto / 2, caricatura(q[1]) * alto) if q else None for q in pts]   # x en medidas de la altura: la figura no se deforma si la columna es más angosta
         for (a, b), c in zip(EXTREMIDADES, COLORES):
             if p[a] is None or p[b] is None:
                 continue
