@@ -41,6 +41,15 @@ test('flujo completo: crear, tomar, devolver, listar', async () => {
   assert.equal(l.trabajador.activo, true);
 });
 
+test('la laptop cuenta como conectada mientras genera', async () => {
+  const r = await post('api/encargos', pedido({ cliente: 'latido-cliente-1' }));
+  assert.equal(r.status, 201);
+  await post('api/trabajador/tomar', {}, { Authorization: 'Bearer trab-123' });
+  const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  assert.equal(l.trabajador.trabajando, true);
+  assert.equal(l.trabajador.activo, true);
+});
+
 test('rechaza pedidos inválidos y vetados', async () => {
   assert.equal((await post('api/encargos', pedido({ nombre: '' }))).status, 400);
   assert.equal((await post('api/encargos', pedido({ estilo: 'x' }))).status, 400);

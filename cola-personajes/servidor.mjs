@@ -94,6 +94,13 @@ function recuperarAbandonados(ahora) {
   if (cambio) guardar();
 }
 
+// La laptop no pregunta por pedidos mientras genera (30–60 s): un pedido «procesando» reciente también cuenta como
+// señal de vida. Si la laptop muere a mitad, el pedido vuelve a la cola a los 4 min y el indicador pasa a desconectada.
+function estadoTrabajador(ahora = Date.now()) {
+  const trabajando = estado.encargos.some((e) => e.estado === 'procesando' && ahora - e.tomado < ABANDONO_MS);
+  return { activo: trabajando || ahora - trabajadorVisto < 20_000, trabajando };
+}
+
 function posiciones() {
   const pos = new Map();
   let i = 0;
@@ -191,7 +198,7 @@ function listar(req, res, url) {
     encargos: lista,
     cola: [...pos.keys()].length,
     pausado: estado.pausado,
-    trabajador: { activo: Date.now() - trabajadorVisto < 20_000, info: trabajadorInfo },
+    trabajador: { ...estadoTrabajador(), info: trabajadorInfo },
   });
 }
 
@@ -267,7 +274,7 @@ export const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p.startsWith('/archivos/entradas/')) return servirArchivo(res, path.join(DATOS, 'entradas'), p.slice(19), 'private, max-age=86400');
     if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400');
     if (req.method === 'GET' && p === '/api/estado')
-      return json(res, 200, { ok: true, pausado: estado.pausado, cola: posiciones().size, trabajador: Date.now() - trabajadorVisto < 20_000 });
+      return json(res, 200, { ok: true, pausado: estado.pausado, cola: posiciones().size, trabajador: estadoTrabajador().activo });
     if (req.method === 'GET' && p === '/api/encargos') return listar(req, res, url);
     if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
     if (req.method === 'POST' && p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));

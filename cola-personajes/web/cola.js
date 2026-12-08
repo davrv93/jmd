@@ -339,12 +339,13 @@
   // ---------- estado del servidor ----------
   let ultimo = '';
   function pintar(d) {
-    const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador.activo, d.pausado, !!claveAdmin]);
+    const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador.activo, d.trabajador.trabajando, d.pausado, !!claveAdmin]);
     if (firma === ultimo) return;
     ultimo = firma;
     const ct = $('chip-trab');
     ct.className = 'pildora ' + (d.pausado ? 'mal' : d.trabajador.activo ? 'ok' : 'mal');
-    $('txt-trab').textContent = d.pausado ? 'Cola en pausa' : d.trabajador.activo ? 'Laptop conectada' : 'Laptop desconectada';
+    $('txt-trab').textContent = d.pausado ? 'Cola en pausa' : !d.trabajador.activo ? 'Laptop desconectada'
+      : d.trabajador.trabajando ? 'Laptop dibujando' : 'Laptop conectada';
     const nc = $('n-cola');
     if (nc.textContent !== String(d.cola)) {
       nc.textContent = d.cola;
