@@ -29,6 +29,9 @@
     <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.6 12.1c4.9-7.1 13.8-7.2 18.8 0-5 7-13.9 7-18.8 0z"/><circle cx="12" cy="12" r="2.8"/></symbol>
     <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.6 5v14M15.4 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8l12-7.5z"/></symbol>
+    <symbol id="i-correr" viewBox="0 0 24 24"><circle cx="14.6" cy="4.6" r="1.9"/><path d="M8.2 9.1c2.3-1.4 4.6-1.6 6.6-.6l-1.6 5 3 2.6-1 4.6M13.2 13.5l-3.4 2.3-4.6-.5M14.8 8.5l2 2.8 3.4.6"/><path d="M2.6 6.6h3.2M1.8 10.2h2.6"/></symbol>
+    <symbol id="i-frente" viewBox="0 0 24 24"><circle cx="12" cy="4.4" r="1.9"/><path d="M12 7.6v6.2M7 10.6c1.6-1.6 3.2-2.4 5-2.4s3.4.8 5 2.4M12 13.8l-3 2.4v4.2M12 13.8l2.6 3.4 2.6-.8"/><path d="M3 20.5 7 14M21 20.5l-4-6.5"/></symbol>
+    <symbol id="i-hablar" viewBox="0 0 24 24"><path d="M4 5.4c5.4-1.3 10.8-1.3 16 0 .7 3.4.6 6.6-.2 9.6-3.4.9-6.8 1.1-10.1.6L5.4 19.4l.6-4.2c-1.3-.3-1.9-.6-2.2-.9-.6-3.1-.5-6.1.2-8.9z"/><path d="M8.4 10.3h7.4"/></symbol>
     <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15.6V4.2M7.4 8.6 12 4l4.6 4.6M4.2 13.6v5.9h15.6v-5.9"/></symbol>
   </defs>
 </svg>
@@ -39,7 +42,7 @@
     <span class="cab-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-lapiz"/></svg></span>
     <div>
       <h1>Cola de personajes</h1>
-      <p class="cab-sup">Taller de personajes · Sesión 2</p>
+      <p class="cab-sup">Taller de personajes · Crea y anima</p>
     </div>
   </div>
   <div class="cab-estado" aria-live="polite">
@@ -119,9 +122,50 @@
 <div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Comparar referencia y resultado">
   <div class="visor-par">
     <figure class="cuadro"><img id="visor-a" alt=""><figcaption id="visor-a-txt">Referencia</figcaption></figure>
-    <figure class="cuadro"><img id="visor-b" alt="Versión generada"><figcaption id="visor-txt">Versión</figcaption></figure>
+    <figure class="cuadro"><img id="visor-b" alt="Versión generada"><video id="visor-v" controls loop playsinline hidden></video><figcaption id="visor-txt">Versión</figcaption></figure>
   </div>
   <button type="button" class="visor-cerrar btn-linea" id="visor-cerrar"><svg class="ico"><use href="#i-x"/></svg><span>Cerrar</span></button>
+</div>
+
+<div class="visor" id="estudio" hidden role="dialog" aria-modal="true" aria-labelledby="t-estudio">
+  <div class="cuadro estudio">
+    <div class="estudio-cab">
+      <h2 id="t-estudio" class="paso-t"><svg class="ico"><use href="#i-correr"/></svg> Anima tu personaje</h2>
+      <button type="button" class="btn-linea" id="estudio-cerrar"><svg class="ico"><use href="#i-x"/></svg><span>Cerrar</span></button>
+    </div>
+    <div class="estudio-cuerpo">
+      <div class="toque">
+        <div class="toque-caja" id="toque" data-tip="Toca encima de tu personaje. Si la imagen tiene varias figuras, se anima la que toques.">
+          <img id="estudio-img" alt="Tu versión: toca a tu personaje">
+          <span class="mira" id="mira" hidden aria-hidden="true"></span>
+        </div>
+        <p class="nota toque-txt" id="ayuda-toque"></p>
+      </div>
+      <div class="estudio-op">
+        <div class="paso">
+          <div class="paso-cab"><span class="num" aria-hidden="true">1</span><span class="paso-t">¿Qué hace?</span></div>
+          <div class="segmento" id="op-mov" role="group" aria-label="¿Qué hace tu personaje?"></div>
+        </div>
+        <div class="paso">
+          <div class="paso-cab"><span class="num" aria-hidden="true">2</span><span class="paso-t" id="lbl-toque">Tócalo en la imagen</span></div>
+          <p class="nota" id="ayuda-mov"></p>
+        </div>
+        <div class="paso" id="zona-habla" hidden>
+          <div class="paso-cab"><span class="num" aria-hidden="true">3</span><span class="paso-t" id="lbl-frase">¿Qué dice?</span></div>
+          <div class="area">
+            <textarea id="frase" rows="2" maxlength="120" aria-labelledby="lbl-frase" placeholder="Ej.: ¡Hola! Soy Lumi y llevo cartas por toda la ciudad."></textarea>
+            <span class="contador" id="contador-frase" aria-hidden="true">0/120</span>
+          </div>
+          <div class="chips" id="op-voz" role="group" aria-label="Voz"></div>
+        </div>
+        <div class="estudio-pie">
+          <p class="nota">Unos segundos por clip. Se dibuja en la laptop, sin internet.</p>
+          <button class="btn-tinta" id="animar-enviar" type="button"><svg class="ico"><use href="#i-avion"/></svg><span>Animar</span></button>
+        </div>
+        <p class="aviso" id="aviso-anim" role="status"></p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="globo" id="globo" role="tooltip" hidden></div>

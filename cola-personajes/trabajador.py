@@ -6,6 +6,7 @@ el texto del alumno se traduce con Qwen local (Ollama) y la imagen se genera en 
 
 Uso (con el entorno de ~/Downloads/animatediff-lightning):
   ~/Downloads/animatediff-lightning/.venv/bin/python trabajador.py               # atiende la cola
+  ~/Downloads/animatediff-lightning/.venv/bin/python trabajador.py --ligero      # sesión 3: sólo animar, ~0 GB en reposo
   ~/Downloads/animatediff-lightning/.venv/bin/python trabajador.py --prueba hoja.png anime medio estilo
 La clave va en ~/.cola-personajes.env (COLA_CLAVE_TRABAJADOR=…); nunca en el código.
 """
@@ -17,7 +18,9 @@ import os
 import platform
 import random
 import re
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -215,15 +218,18 @@ def clave() -> str:
     return v
 
 
-def atender() -> None:
+def atender(precargar: bool = True) -> None:
     s = requests.Session()
     s.headers["Authorization"] = "Bearer " + clave()
     s.headers["X-Trabajador"] = f"{platform.node()} · {DISPOSITIVO}"
     COPIAS.mkdir(parents=True, exist_ok=True)
     print(f"Atendiendo {URL} con {DISPOSITIVO}. Copias en {COPIAS}. Ctrl+C para salir.", flush=True)
-    tuberia("toonyou"); tuberia("dreamshaper")  # se cargan antes de que llegue el primer pedido
-    t0 = time.time(); traducir("hola")          # deja a Qwen cargado en Ollama 
-    print(f"  traductor listo en {time.time() - t0:.1f} s", flush=True)
+    if precargar:  # con --ligero no se cargan: sólo animaciones (CPU); un pedido de imagen los carga al llegar
+        tuberia("toonyou"); tuberia("dreamshaper")  # se cargan antes de que llegue el primer pedido
+        t0 = time.time(); traducir("hola")          # deja a Qwen cargado en Ollama
+        print(f"  traductor listo en {time.time() - t0:.1f} s", flush=True)
+    else:
+        print("  modo ligero: sin modelos de imagen en memoria hasta que llegue un pedido de imagen", flush=True)
     espera = 2.0
     while True:
         try:
@@ -240,6 +246,8 @@ def atender() -> None:
             time.sleep(2); continue
         print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e['detalle']}»", flush=True)
         t0 = time.time()
+        if e["tipo"] == "animar":
+            animar(s, e, t0); continue
         try:
             det = traducir(e["detalle"])
             if det == VETO:
@@ -266,6 +274,42 @@ def atender() -> None:
                 pass
 
 
+ANIMADOR = Path(__file__).resolve().parent / "animacion" / "titere.py"
+TOPE_ANIMAR_S = 120
+
+
+def animar(s: requests.Session, e: dict, t0: float) -> None:
+    """Títere de recortes en un proceso aparte: CPU, ~3 GB de pico que se liberan al terminar, tope de 120 s."""
+    try:
+        ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "entrada.png", Path(d) / "salida.mp4"
+            src.write_bytes(ent.content)
+            pt = e.get("punto") or {}
+            cmd = [sys.executable, str(ANIMADOR), str(src), e["movimiento"], str(dst),
+                   str(pt.get("x", 0.5)), str(pt.get("y", 0.4)), e.get("frase") or "", e.get("voz") or "serena"]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=TOPE_ANIMAR_S)
+            if r.returncode != 0 or not dst.exists():
+                raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1:] or "sin salida")
+            video = dst.read_bytes()
+        if len(video) > 8 * 1024 * 1024:
+            raise RuntimeError("el video pasa de 8 MB")
+        seg = round(time.time() - t0, 1)
+        nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+        (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}.mp4").write_bytes(video)
+        r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg}, data=video,
+                   headers={"Content-Type": "video/mp4"}, timeout=60)
+        r.raise_for_status()
+        print(f"  animación lista en {seg} s ({len(video) // 1024} KB)", flush=True)
+    except Exception as err:  # noqa: BLE001
+        nota = "No encontré al personaje: toca justo encima de él." if "personaje" in str(err) else "La laptop no pudo animarla. Reintenta."
+        print(f"  error al animar: {err}", flush=True)
+        try:
+            s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": nota}, timeout=20)
+        except requests.RequestException:
+            pass
+
+
 def prueba(ruta: str, estilo: str = "anime", cambio: str = "medio", tipo: str = "estilo", detalle: str = "") -> None:
     t0 = time.time()
     img = Image.open(ruta)
@@ -279,4 +323,4 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--prueba":
         prueba(*sys.argv[2:])
     else:
-        atender()
+        atender(precargar="--ligero" not in sys.argv)

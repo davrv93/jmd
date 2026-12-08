@@ -41,6 +41,41 @@ test('flujo completo: crear, tomar, devolver, listar', async () => {
   assert.equal(l.trabajador.activo, true);
 });
 
+test('animar: sólo versiones propias y listas, devuelve MP4 y lo sirve por trozos', async () => {
+  const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  const origen = l.encargos.find((e) => e.estado === 'listo').id;
+  const anim = (x = {}) => ({ clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'animar', origen,
+    movimiento: 'hablar', punto: { x: 0.5, y: 0.3 }, frase: '¡Hola! Soy Ana.', voz: 'serena', ...x });
+  assert.equal((await post('api/encargos', anim({ cliente: 'ajeno-cliente-77' }))).status, 400);   // no es suya
+  assert.equal((await post('api/encargos', anim({ origen: 'no-existe' }))).status, 400);
+  assert.equal((await post('api/encargos', anim({ movimiento: 'volar' }))).status, 400);
+  assert.equal((await post('api/encargos', anim({ punto: { x: 2, y: 0 } }))).status, 400);
+  assert.equal((await post('api/encargos', anim({ frase: '' }))).status, 400);
+  assert.equal((await post('api/encargos', anim({ frase: 'tengo un arma' }))).status, 400);
+  assert.equal((await post('api/encargos', anim({ voz: 'robot' }))).status, 400);
+  let r = await post('api/encargos', anim());
+  assert.equal(r.status, 201);
+  const e = await r.json();
+  assert.equal(e.movimiento, 'hablar');
+  r = await post('api/trabajador/tomar', {}, { Authorization: 'Bearer trab-123' });
+  const t = (await r.json()).encargo;
+  assert.equal(t.id, e.id);
+  assert.equal(t.frase, '¡Hola! Soy Ana.');
+  assert.equal((await fetch(base + t.entrada)).status, 200);                                       // la imagen de origen
+  const auth = { Authorization: 'Bearer trab-123' };
+  assert.equal((await post(`api/trabajador/${t.id}/listo?seg=3`, PNG, auth)).status, 400);         // espera MP4
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(200, 1)]);
+  assert.equal((await post(`api/trabajador/${t.id}/listo?seg=3`, mp4, auth)).status, 200);
+  const l2 = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  const hecho = l2.encargos.find((x) => x.id === e.id);
+  assert.match(hecho.salida, /\.mp4$/);
+  r = await fetch(base + hecho.salida, { headers: { Range: 'bytes=0-9' } });
+  assert.equal(r.status, 206);
+  assert.equal(r.headers.get('content-type'), 'video/mp4');
+  assert.equal((await r.arrayBuffer()).byteLength, 10);
+  assert.equal((await post('api/encargos', anim({ origen: e.id }))).status, 400);                  // no se anima una animación
+});
+
 test('la laptop cuenta como conectada mientras genera', async () => {
   const r = await post('api/encargos', pedido({ cliente: 'latido-cliente-1' }));
   assert.equal(r.status, 201);

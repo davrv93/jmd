@@ -45,7 +45,19 @@
     color: ['¿Qué colores?', 'Ej.: paleta de atardecer, naranja y morado', 'En español: la laptop lo traduce.'],
     escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer', 'En español: la laptop lo traduce.'],
   };
-  const NOMBRE_TIPO = { moodboard: 'Moodboard', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
+  const NOMBRE_TIPO = { moodboard: 'Moodboard', animar: 'Animación', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
+  const MOVIMIENTOS = [
+    ['lado', 'Corre de lado', 'correr', 'Corre hacia la derecha y el suelo pasa por debajo. Bucle de 4 segundos.', 'Toca a tu personaje'],
+    ['frente', 'Corre hacia ti', 'frente', 'Viene corriendo por un camino, rodilla a rodilla. Bucle de 4 segundos.', 'Toca a tu personaje'],
+    ['hablar', 'Habla', 'hablar', 'Dice tu frase con voz, la boca se abre con el volumen y sale un globo de cómic.', 'Toca su boca'],
+  ];
+  const NOMBRE_MOV = Object.fromEntries(MOVIMIENTOS.map((m) => [m[0], m[1]]));
+  const VOCES = [
+    ['serena', 'Cálida', 'Voz de mujer, cálida y suave.'],
+    ['vivian', 'Joven', 'Voz de mujer, joven y brillante.'],
+    ['uncle_fu', 'Grave', 'Voz de hombre, grave y madura.'],
+    ['ryan', 'Con energía', 'Voz de hombre, enérgica y con ritmo.'],
+  ];
   const NOMBRE_ESTILO = Object.fromEntries(ESTILOS.map((e) => [e[0], e[1]]));
   const ESTADOS = {
     en_cola: ['En cola', 'reloj', 'Esperando su turno en la laptop.'],
@@ -55,7 +67,7 @@
     rechazado: ['Retirado', 'x', 'El instructor lo retiró.'],
   };
 
-  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio' };
+  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio', mov: 'lado', voz: 'serena' };
   const tipoEfectivo = () => (sel.fuente === 'moodboard' ? 'moodboard' : sel.tipo);
   let imagen = '';
   let claveAdmin = '';
@@ -242,7 +254,8 @@
     el.innerHTML = `
       <button type="button" class="par" aria-label="Ver en grande la versión de ${escapar(e.nombre)}">
         <div class="hueco"></div>
-        <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : 'Referencia'}" loading="lazy" src="${e.entrada}">
+        <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : e.tipo === 'animar' ? 'Imagen animada' : 'Referencia'}" loading="lazy" src="${e.entrada}">
+        ${e.tipo === 'animar' ? `<span class="cinta">${SVG(e.movimiento === 'hablar' ? 'hablar' : 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
       </button>
       <div class="pie">
         <span class="quien"></span>
@@ -250,7 +263,9 @@
         <div class="fila"><span class="estado"></span><span class="acciones"></span></div>
       </div>`;
     el.querySelector('.quien').textContent = e.nombre;
-    const que = `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
+    const que = e.tipo === 'animar'
+      ? `Animación · ${NOMBRE_MOV[e.movimiento] || e.movimiento}` + (e.frase ? ` · «${e.frase}»` : '')
+      : `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
     el.querySelector('.que').textContent = que;
     el.querySelector('.que').title = que;
     el.querySelector('.par').addEventListener('click', () => { if (el._e && el._e.salida) abrirVisor(el._e); });
@@ -263,11 +278,16 @@
     if (v.lapiz) { v.lapiz.quitar(); v.lapiz = null; }
     let slot = par.children[0];
     if (e.estado === 'listo') {
-      const img = new Image(); img.className = 'resultado'; img.alt = 'Versión generada'; img.src = e.salida;
+      let img;
+      if (e.tipo === 'animar') {   // en bucle y sin sonido en la viñeta; con sonido en el visor
+        img = document.createElement('video');
+        Object.assign(img, { className: 'resultado', muted: true, loop: true, autoplay: true, playsInline: true, preload: 'metadata', src: e.salida });
+        img.setAttribute('aria-label', 'Animación generada');
+      } else { img = new Image(); img.className = 'resultado'; img.alt = 'Versión generada'; img.src = e.salida; }
       slot.replaceWith(img);
       if (anima && celebrable && v.estado) celebrar(v.el, img);
     } else {
-      if (slot.tagName === 'IMG') { const h = document.createElement('div'); h.className = 'hueco'; slot.replaceWith(h); slot = h; }
+      if (slot.tagName === 'IMG' || slot.tagName === 'VIDEO') { const h = document.createElement('div'); h.className = 'hueco'; slot.replaceWith(h); slot = h; }
       slot.innerHTML = e.estado === 'en_cola' ? `<span class="puesto">#${e.posicion}<small>en cola</small></span>` : '';
       if (e.estado === 'procesando' && window.Bocetos) v.lapiz = window.Bocetos.lapiz(slot);
       if (e.estado === 'error' || e.estado === 'rechazado') slot.innerHTML = `<span class="sello">${ESTADOS[e.estado][0]}</span>`;
@@ -280,7 +300,16 @@
     est.dataset.tip = e.nota ? `${tip} (${e.nota})` : tip;
     const acc = v.el.querySelector('.acciones');
     acc.innerHTML = '';
-    if (e.salida) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.png" data-tip="Descarga la imagen para animarla en la sesión 3.">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
+    if (e.salida) {
+      const video = e.tipo === 'animar';
+      acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.${video ? 'mp4' : 'png'}" data-tip="${video ? 'Descarga el video (MP4).' : 'Descarga la imagen.'}">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
+      if (!video && !v.conAdmin) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
+        b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
+        b.addEventListener('click', () => abrirEstudio(e));
+        acc.appendChild(b);
+      }
+    }
     if (v.conAdmin && claveAdmin) {
       for (const [accion, ico2, tip2] of [['ocultar', 'ojo', 'Ocultar de la galería'], ['reintentar', 'reloj', 'Volver a ponerlo en la cola']]) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea';
@@ -326,15 +355,76 @@
     const mood = e.tipo === 'moodboard';
     $('visor-a').src = e.entrada; $('visor-a').alt = mood ? 'Moodboard' : 'Referencia';
     $('visor-a-txt').textContent = mood ? 'Moodboard' : 'Referencia';
-    $('visor-b').src = e.salida;
-    $('visor-txt').textContent = `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
+    const video = e.tipo === 'animar';
+    $('visor-b').hidden = video; $('visor-v').hidden = !video;
+    if (video) { $('visor-v').src = e.salida; $('visor-v').muted = false; $('visor-v').play().catch(() => {}); }
+    else { $('visor-b').src = e.salida; $('visor-v').removeAttribute('src'); }
+    $('visor-txt').textContent = video ? `${e.nombre} · ${NOMBRE_MOV[e.movimiento] || ''}` : `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
     $('visor').hidden = false; $('visor-cerrar').focus();
     if (anima) G.from('#visor figure', { y: 30, rotation: (i) => (i ? 3 : -3), autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: 'back.out(1.5)' });
   }
-  const cerrarVisor = () => { $('visor').hidden = true; };
+  const cerrarVisor = () => { $('visor').hidden = true; $('visor-v').pause(); };
   $('visor-cerrar').addEventListener('click', cerrarVisor);
   $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); ocultarGlobo(); } });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); ocultarGlobo(); } });
+
+  // ---------- estudio de animación ----------
+  let origen = null, punto = null;
+  function pintarMov() {
+    const m = MOVIMIENTOS.find((x) => x[0] === sel.mov);
+    $('lbl-toque').textContent = m[4] + ' en la imagen';
+    $('ayuda-mov').textContent = m[3];
+    $('ayuda-toque').textContent = punto ? '¡Listo! Puedes tocar otra vez para corregir.' : m[4] + ' ↓';
+    $('zona-habla').hidden = sel.mov !== 'hablar';
+  }
+  grupo($('op-mov'), MOVIMIENTOS, 'mov', conIcono, pintarMov);
+  grupo($('op-voz'), VOCES, 'voz', (b, [, txt, tip]) => { b.innerHTML = `${SVG('hablar')}<span>${txt}</span>`; b.dataset.tip = tip; });
+  $('frase').addEventListener('input', () => {
+    const n = $('frase').value.length;
+    $('contador-frase').textContent = `${n}/120`; $('contador-frase').classList.toggle('lleno', n >= 110);
+  });
+  $('toque').addEventListener('click', (ev) => {
+    const r = $('estudio-img').getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    punto = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 };
+    const mira = $('mira');
+    $('aviso-anim').textContent = '';
+    mira.hidden = false; mira.style.left = x * 100 + '%'; mira.style.top = y * 100 + '%';
+    if (anima) G.fromTo(mira, { scale: 1.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.35, ease: 'back.out(2.5)' });
+    pintarMov();
+  });
+  function abrirEstudio(e) {
+    origen = e; punto = null;
+    $('estudio-img').src = e.salida; $('mira').hidden = true; $('aviso-anim').textContent = '';
+    pintarMov();
+    $('estudio').hidden = false; $('estudio-cerrar').focus();
+    if (anima) G.from('#estudio .estudio', { y: 24, rotation: -1.5, autoAlpha: 0, duration: 0.4, ease: 'back.out(1.6)' });
+  }
+  function cerrarEstudio() { $('estudio').hidden = true; }
+  $('estudio-cerrar').addEventListener('click', cerrarEstudio);
+  $('estudio').addEventListener('click', (ev) => { if (ev.target === $('estudio')) cerrarEstudio(); });
+  $('animar-enviar').addEventListener('click', async () => {
+    const av = $('aviso-anim');
+    const decir = (t, tipo) => { av.textContent = t; av.className = 'aviso ' + (tipo || ''); };
+    if (!punto) { if (anima) G.fromTo('#toque', { x: -6 }, { x: 0, duration: 0.45, ease: 'elastic.out(1.4, 0.3)' }); return decir(MOVIMIENTOS.find((x) => x[0] === sel.mov)[4] + ' en la imagen.', 'mal'); }
+    const frase = $('frase').value.trim();
+    if (sel.mov === 'hablar' && frase.length < 2) { $('frase').focus(); return decir('Escribe qué dice tu personaje.', 'mal'); }
+    const nombre = $('nombre').value.trim() || origen.nombre;
+    const btn = $('animar-enviar'); btn.disabled = true; decir('Enviando…');
+    try {
+      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'animar', origen: origen.id, movimiento: sel.mov, punto, frase, voz: sel.voz }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
+      misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
+      cerrarEstudio();
+      aviso(d.posicion > 1 ? `Animación enviada: vas en el puesto ${d.posicion}.` : 'Animación enviada: eres el siguiente.', 'ok');
+      $('mios').scrollIntoView({ behavior: anima ? 'smooth' : 'auto', block: 'start' });
+      refrescar();
+    } catch (err) { decir(err.message, 'mal'); }
+    finally { btn.disabled = false; }
+  });
 
   // ---------- estado del servidor ----------
   let ultimo = '';

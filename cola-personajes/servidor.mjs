@@ -1,4 +1,4 @@
-// Cola de personajes · Taller de personajes, sesión 2 (08-12-2026).
+// Cola de personajes · Taller de personajes, sesiones 2 y 3 (08-12-2026).
 // Los alumnos suben el moodboard de la sesión 1 (o un dibujo) y piden su personaje o una variación; el trabajador que corre en la laptop del
 // instructor (trabajador.py, Stable Diffusion 1.5 img2img local) toma cada encargo, lo genera y devuelve la imagen.
 // Node sin dependencias. Datos en COLA_DATOS (encargos.json + entradas/ + salidas/).
@@ -21,6 +21,7 @@ const MAX_SALIDA = 8 * 1024 * 1024;       // PNG que devuelve el trabajador
 const ABANDONO_MS = 4 * 60 * 1000;        // un encargo «procesando» más de esto vuelve a la cola
 const ABIERTOS_POR_ALUMNO = 3;
 const TOTAL_POR_ALUMNO = 15;
+const ANIMACIONES_POR_ALUMNO = 8;
 
 export const TIPOS = {
   moodboard: 'Crear el personaje desde tu moodboard',
@@ -28,7 +29,12 @@ export const TIPOS = {
   ropa: 'Cambiar la ropa',
   color: 'Cambiar los colores',
   escena: 'Ponerlo en un lugar',
+  animar: 'Animar una versión lista',
 };
+// Animación con títere de recortes (animacion/titere.py en la laptop): sin modelo de video, segundos por clip.
+export const MOVIMIENTOS = { lado: 'Corre de lado', frente: 'Corre de frente', hablar: 'Habla' };
+export const VOCES = ['serena', 'vivian', 'uncle_fu', 'ryan'];
+const MAX_FRASE = 120;
 export const ESTILOS = ['anime', 'comic', 'acuarela', 'pixel', 'plastilina', 'neon', 'libro'];
 export const CAMBIOS = { poco: 0.45, medio: 0.6, mucho: 0.75 };
 
@@ -114,7 +120,8 @@ function publico(e, pos) {
     detalle: e.detalle, estado: e.estado, nota: e.nota || '', posicion: pos.get(e.id) || 0,
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: `archivos/entradas/${e.id}.${e.ext}`,
-    salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.png` : '',
+    salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
+    ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen } : {}),
   };
 }
 
@@ -125,18 +132,31 @@ function tipoImagen(buf) {
   if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
   return '';
 }
+const esMP4 = (buf) => buf.length > 12 && buf.toString('ascii', 4, 8) === 'ftyp';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json',
-  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
 
-function servirArchivo(res, base, rel, cache) {
+// Con soporte de Range: Safari (iPhone) no reproduce un <video> si el servidor no responde 206 por trozos.
+function servirArchivo(res, base, rel, cache, req) {
   const p = path.normalize(path.join(base, rel));
   if (!p.startsWith(base + path.sep)) { res.writeHead(404); res.end(); return; }
   fs.stat(p, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream',
-      'Content-Length': st.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+    const cab = { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': cache,
+      'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes' };
+    const r = /^bytes=(\d*)-(\d*)$/.exec(req?.headers.range || '');
+    if (r && (r[1] || r[2])) {
+      let ini = r[1] ? Number(r[1]) : st.size - Number(r[2]);
+      let fin = r[1] && r[2] ? Math.min(Number(r[2]), st.size - 1) : st.size - 1;
+      if (ini < 0) ini = 0;
+      if (ini > fin || ini >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); res.end(); return; }
+      res.writeHead(206, { ...cab, 'Content-Length': fin - ini + 1, 'Content-Range': `bytes ${ini}-${fin}/${st.size}` });
+      fs.createReadStream(p, { start: ini, end: fin }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { ...cab, 'Content-Length': st.size });
     fs.createReadStream(p).pipe(res);
   });
 }
@@ -147,6 +167,44 @@ function permitidoIP(ip, ahora) {
   const v = (porIP.get(ip) || []).filter((t) => ahora - t < 3600_000);
   if (v.length >= 40) { porIP.set(ip, v); return false; }
   v.push(ahora); porIP.set(ip, v); return true;
+}
+
+// Límites comunes: pedidos abiertos (de cualquier tipo), tope de la clase y límite por IP.
+function topes(req, cliente, clase, hechos, maximo, ahora) {
+  const abiertos = estado.encargos.filter((e) => e.cliente === cliente && e.clase === clase &&
+    (e.estado === 'en_cola' || e.estado === 'procesando')).length;
+  if (abiertos >= ABIERTOS_POR_ALUMNO) return `Ya tienes ${ABIERTOS_POR_ALUMNO} pedidos esperando. Espera a que salga uno.`;
+  if (hechos >= maximo) return `Llegaste al tope de ${maximo} en esta clase.`;
+  const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '');
+  if (!permitidoIP(ip, ahora)) return 'Demasiados pedidos desde tu red. Espera unos minutos.';
+  return '';
+}
+
+// Anima una versión que ya salió: sólo las del mismo alumno, sin subir imagen (se copia la salida como entrada).
+function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
+  const origen = estado.encargos.find((e) => e.id === String(datos.origen || '') && e.cliente === cliente);
+  if (!origen || origen.estado !== 'listo' || origen.tipo === 'animar') return json(res, 400, { error: 'Elige una de tus versiones listas.' });
+  const movimiento = String(datos.movimiento || '');
+  if (!MOVIMIENTOS[movimiento]) return json(res, 400, { error: 'Elige cómo se mueve.' });
+  const x = Number(datos.punto?.x), y = Number(datos.punto?.y);
+  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return json(res, 400, { error: movimiento === 'hablar' ? 'Toca la boca de tu personaje.' : 'Toca a tu personaje.' });
+  const frase = movimiento === 'hablar' ? limpiarTexto(datos.frase, MAX_FRASE) : '';
+  const voz = movimiento === 'hablar' ? String(datos.voz || 'serena') : '';
+  if (movimiento === 'hablar' && frase.length < 2) return json(res, 400, { error: 'Escribe qué dice tu personaje.' });
+  if (voz && !VOCES.includes(voz)) return json(res, 400, { error: 'Elige una voz.' });
+  if (VETADAS.test(frase) || VETADAS.test(nombre)) return json(res, 400, { error: 'Esa frase no va en este taller. Prueba con otra.' });
+  const ahora = Date.now();
+  const hechas = estado.encargos.filter((e) => e.cliente === cliente && e.clase === origen.clase && e.tipo === 'animar').length;
+  const tope = topes(req, cliente, origen.clase, hechas, ANIMACIONES_POR_ALUMNO, ahora);
+  if (tope) return json(res, 429, { error: tope.replace('en esta clase', 'animaciones en esta clase') });
+  const id = crypto.randomBytes(9).toString('base64url');
+  fs.copyFileSync(path.join(DATOS, 'salidas', `${origen.id}.png`), path.join(DATOS, 'entradas', `${id}.png`));
+  const e = { id, clase: origen.clase, nombre, cliente, tipo: 'animar', estilo: origen.estilo, cambio: '', detalle: MOVIMIENTOS[movimiento],
+    ext: 'png', movimiento, punto: { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 }, frase, voz, origen: origen.id,
+    estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
 }
 
 async function crear(req, res) {
@@ -163,6 +221,7 @@ async function crear(req, res) {
   const detalle = limpiarTexto(datos.detalle, 160);
   if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
+  if (tipo === 'animar') return crearAnimacion(req, res, datos, { clase, nombre, cliente });
   if (!TIPOS[tipo]) return json(res, 400, { error: 'Elige qué quieres cambiar.' });
   if (!ESTILOS.includes(estilo)) return json(res, 400, { error: 'Elige un estilo.' });
   if (!CAMBIOS[cambio]) return json(res, 400, { error: 'Elige cuánto cambia.' });
@@ -175,12 +234,9 @@ async function crear(req, res) {
   if (!ext) return json(res, 400, { error: 'El archivo no es una imagen PNG, JPG o WEBP.' });
   if (buf.length > MAX_IMAGEN) return json(res, 413, { error: 'La imagen pesa más de 5 MB.' });
   const ahora = Date.now();
-  const mios = estado.encargos.filter((e) => e.cliente === cliente && e.clase === clase);
-  if (mios.filter((e) => e.estado === 'en_cola' || e.estado === 'procesando').length >= ABIERTOS_POR_ALUMNO)
-    return json(res, 429, { error: `Ya tienes ${ABIERTOS_POR_ALUMNO} pedidos esperando. Espera a que salga uno.` });
-  if (mios.length >= TOTAL_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${TOTAL_POR_ALUMNO} pedidos de esta clase.` });
-  const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '');
-  if (!permitidoIP(ip, ahora)) return json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
+  const mios = estado.encargos.filter((e) => e.cliente === cliente && e.clase === clase && e.tipo !== 'animar');
+  const tope = topes(req, cliente, clase, mios.length, TOTAL_POR_ALUMNO, ahora);
+  if (tope) return json(res, 429, { error: tope });
   const id = crypto.randomBytes(9).toString('base64url');
   fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${ext}`), buf);
   const e = { id, clase, nombre, cliente, tipo, estilo, cambio, detalle, ext, estado: 'en_cola', creado: ahora, tomado: 0 };
@@ -220,8 +276,10 @@ async function trabajador(req, res, partes) {
   if (partes[1] === 'listo') {
     let buf;
     try { buf = await leerCuerpo(req, MAX_SALIDA); } catch (err) { return json(res, err.codigo || 400, { error: 'cuerpo' }); }
-    if (tipoImagen(buf) !== 'png') return json(res, 400, { error: 'se espera PNG' });
-    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.png`), buf);
+    const ext = e.tipo === 'animar' ? (esMP4(buf) ? 'mp4' : '') : (tipoImagen(buf) === 'png' ? 'png' : '');
+    if (!ext) return json(res, 400, { error: e.tipo === 'animar' ? 'se espera MP4' : 'se espera PNG' });
+    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.${ext}`), buf);
+    e.salidaExt = ext;
     const u = new URL(req.url, 'http://x');
     e.estado = 'listo'; e.listo = ahora;
     e.segundos = Number(u.searchParams.get('seg')) || 0;
@@ -271,8 +329,8 @@ export const servidor = http.createServer(async (req, res) => {
     const p = url.pathname;
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return servirArchivo(res, WEB, 'index.html', 'no-cache');
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache');
-    if (req.method === 'GET' && p.startsWith('/archivos/entradas/')) return servirArchivo(res, path.join(DATOS, 'entradas'), p.slice(19), 'private, max-age=86400');
-    if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400');
+    if (req.method === 'GET' && p.startsWith('/archivos/entradas/')) return servirArchivo(res, path.join(DATOS, 'entradas'), p.slice(19), 'private, max-age=86400', req);
+    if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);
     if (req.method === 'GET' && p === '/api/estado')
       return json(res, 200, { ok: true, pausado: estado.pausado, cola: posiciones().size, trabajador: estadoTrabajador().activo });
     if (req.method === 'GET' && p === '/api/encargos') return listar(req, res, url);
