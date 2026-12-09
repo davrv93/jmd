@@ -71,7 +71,7 @@
     rechazado: ['Retirado', 'x', 'El instructor lo retiró.'],
   };
 
-  const sel = { fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio', mov: 'caminar', voz: 'serena' };
+  const sel = { intensidad: 'medio', fuente: 'moodboard', tipo: 'estilo', estilo: 'anime', cambio: 'medio', mov: 'caminar', voz: 'serena' };
   const tipoEfectivo = () => (sel.fuente === 'moodboard' ? 'moodboard' : sel.tipo);
   let imagen = '';
   let claveAdmin = '';
@@ -246,7 +246,10 @@
       const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn-linea btn-corregir';
       bc.innerHTML = `${SVG('lapiz')}<span>Corregir</span>`;
       bc.addEventListener('click', () => abrirCorrector(e));
-      par.appendChild(bc); l1.appendChild(par);
+      const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn-linea';
+      bp.innerHTML = `${SVG('prompt')}<span>Prompts</span>`; bp.dataset.tip = 'Prompts: el texto exacto de cada pieza.';
+      bp.addEventListener('click', () => abrirPrompts(e));
+      par.appendChild(bc); par.appendChild(bp); l1.appendChild(par);
     }
     if (enCurso((e) => e.tipo === 'tablero')) l1.insertAdjacentHTML('beforeend', '<p class="nota">Tu moodboard se está dibujando…</p>');
     const l2 = $('lista-2'); l2.innerHTML = '';
@@ -408,6 +411,10 @@
       bm.innerHTML = `${SVG('chispa')}<span class="sr">Cómo se hizo</span>`; bm.dataset.tip = 'Cómo se hizo: la traza técnica paso a paso.';
       bm.addEventListener('click', () => abrirMagia(e));
       acc.appendChild(bm);
+      const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn-linea';
+      bp.innerHTML = `${SVG('prompt')}<span class="sr">Prompts</span>`; bp.dataset.tip = 'Prompts: el texto exacto que recibió cada modelo.';
+      bp.addEventListener('click', () => abrirPrompts(e));
+      acc.appendChild(bp);
       if (e.hoja) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.hoja}" download="sprites-${e.id}.png" data-tip="Descarga los 6 cuadros en una fila (hoja de sprites) para usarlos en un juego o editor.">${SVG('mood')}<span class="sr">Hoja de sprites</span></a>`);
       if (e.tipo === 'tablero' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
@@ -483,7 +490,7 @@
   const cerrarVisor = () => { $('visor').hidden = true; $('visor-v').pause(); };
   $('visor-cerrar').addEventListener('click', cerrarVisor);
   $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); cerrarCorrector(); ocultarGlobo(); } });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); cerrarPrompts(); cerrarCorrector(); ocultarGlobo(); } });
 
   // ---------- corrector del moodboard ----------
   const PIEZAS = { mundo: 'Mundo', personaje: 'Habitantes', objetos: 'Objetos', material: 'Patrón', luz: 'Luz y color', forma: 'Stickers' };
@@ -590,13 +597,19 @@
       esperar();
     } catch (err) { avisoCorr(err.message, 'mal'); btn.disabled = false; }
   });
+  const INTENSIDADES = [['retoque', 'Retoque', 'Parte de la imagen actual y la cambia poco (img2img, fuerza 0,55). Ideal para quitar o agregar un detalle.'],
+    ['medio', 'Medio', 'Parte de la imagen actual y la cambia más (img2img, fuerza 0,65): conserva la composición.'],
+    ['rehacer', 'Rehacer', 'La vuelve a dibujar desde cero con DreamLite y la misma semilla: puede salir muy distinta.']];
+  const pintarIntensidad = () => { $('corr-intensidad-ayuda').textContent = INTENSIDADES.find((x) => x[0] === sel.intensidad)[2]; };
+  grupo($('corr-intensidad'), INTENSIDADES, 'intensidad', (b, [, txt, tip]) => { b.textContent = txt; b.dataset.tip = tip; }, pintarIntensidad);
+  pintarIntensidad();
   $('corr-enviar').addEventListener('click', async () => {
     if (!corr.analisis) return avisoCorr('Analiza el prompt primero.', 'mal');
     const nombre = $('nombre').value.trim() || corr.base.nombre;
     const btn = $('corr-enviar'); btn.disabled = true; avisoCorr('Enviando…');
     try {
       const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'tablero', analisis: corr.analisis }) });
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'tablero', analisis: corr.analisis, intensidad: sel.intensidad }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
       misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
@@ -656,6 +669,50 @@
     } catch { ol.innerHTML = '<li class="nota">No se pudo leer la traza.</li>'; }
   }
   const cerrarMagia = () => { $('magia').hidden = true; };
+
+  // ---------- prompts de cada generación (salen de la misma traza) ----------
+  const CAMPOS_PROMPT = [['entrada', 'Lo que escribiste'], ['salida', 'Traducción al inglés'], ['correccion', 'Tu corrección'],
+    ['antes', 'Prompt anterior'], ['prompt', 'Positivo'], ['negativo', 'Negativo']];
+  async function abrirPrompts(e) {
+    $('t-prompts-txt').textContent = `Prompts · ${e.nombre}`;
+    const lista = $('prompts-lista'); lista.innerHTML = '<p class="nota">Leyendo…</p>';
+    $('prompts').hidden = false; $('prompts-cerrar').focus();
+    if (anima) G.from('#prompts .magia', { y: 24, autoAlpha: 0, duration: 0.35, ease: 'back.out(1.6)' });
+    try {
+      const r = await fetch(`api/encargos/${encodeURIComponent(e.id)}/traza`, { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      const pasos = (d.pasos || []).filter((p) => p.det && (p.det.prompt || p.det.entrada));
+      lista.innerHTML = '';
+      if (!pasos.length) {
+        lista.innerHTML = `<p class="nota">${d.pasos?.length ? 'Este paso no usa prompts de texto (recorte, títere o video).' : 'Este pedido se hizo antes de que la laptop anotara sus prompts.'}</p>`;
+        return;
+      }
+      for (const p of pasos) {
+        const art = document.createElement('article'); art.className = 'prompt-paso';
+        const sem = p.det.semilla ? ` · semilla ${String(p.det.semilla).split(' ')[0]}` : '';
+        art.innerHTML = `<h3>${escapar(p.paso)}<small>${escapar((p.det.modelo || '').split(/[:(]/)[0].trim())}${escapar(sem)}</small></h3>`;
+        for (const [k, rot] of CAMPOS_PROMPT) {
+          if (!p.det[k]) continue;
+          const div = document.createElement('div'); div.className = 'prompt-campo' + (k === 'negativo' ? ' neg' : '');
+          div.innerHTML = `<b>${rot}</b><pre>${escapar(p.det[k])}</pre>`;
+          const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn-linea';
+          bc.innerHTML = `${SVG('copiar')}<span class="sr">Copiar</span>`; bc.dataset.tip = `Copiar ${rot.toLowerCase()}`;
+          bc.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(p.det[k]); bc.dataset.tip = 'Copiado'; bc.innerHTML = `${SVG('check')}<span class="sr">Copiado</span>`; }
+            catch { bc.dataset.tip = 'No se pudo copiar: selecciónalo a mano.'; }
+          });
+          div.appendChild(bc);
+          art.appendChild(div);
+        }
+        lista.appendChild(art);
+      }
+      if (anima) G.from('#prompts-lista > article', { y: 8, autoAlpha: 0, duration: 0.3, stagger: 0.04, ease: 'power2.out' });
+    } catch { lista.innerHTML = '<p class="nota">No se pudieron leer los prompts.</p>'; }
+  }
+  const cerrarPrompts = () => { $('prompts').hidden = true; };
+  $('prompts-cerrar').addEventListener('click', cerrarPrompts);
+  $('prompts').addEventListener('click', (ev) => { if (ev.target === $('prompts')) cerrarPrompts(); });
   $('btn-magia').addEventListener('click', () => abrirMagia(null));
   $('magia-cerrar').addEventListener('click', cerrarMagia);
   $('magia').addEventListener('click', (ev) => { if (ev.target === $('magia')) cerrarMagia(); });

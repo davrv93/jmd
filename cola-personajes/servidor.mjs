@@ -107,7 +107,10 @@ export function limpiarTraza(pasos) {
   return pasos.slice(0, 16).map((x) => {
     const det = {};
     if (x && typeof x.det === 'object' && x.det) {
-      for (const [k, v] of Object.entries(x.det).slice(0, 14)) det[limpiarTexto(k, 30)] = limpiarTexto(v, 420);
+      for (const [k, v] of Object.entries(x.det).slice(0, 14)) {
+        const kk = limpiarTexto(k, 30);
+        det[kk] = limpiarTexto(v, /prompt|negativo|antes/.test(kk) ? 900 : 420);   // los prompts se muestran enteros
+      }
     }
     const seg = Number(x?.seg);
     return { paso: limpiarTexto(x?.paso, 60), seg: Number.isFinite(seg) && seg >= 0 ? Math.round(seg * 100) / 100 : 0, det };
@@ -145,7 +148,7 @@ function publico(e, pos) {
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: e.ext ? `archivos/entradas/${e.id}.${e.ext}` : '',
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
-    ...(e.tipo === 'tablero' && e.base ? { base: e.base, pieza: e.pieza, correccion: e.correccion || '' } : {}),
+    ...(e.tipo === 'tablero' && e.base ? { base: e.base, pieza: e.pieza, correccion: e.correccion || '', intensidad: e.intensidad || 'rehacer' } : {}),
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
       detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
   };
@@ -263,10 +266,12 @@ function crearCorreccion(req, res, datos, { clase, nombre, cliente }) {
   const hechos = estado.encargos.filter((e) => e.cliente === cliente && e.clase === base.clase && e.tipo !== 'animar').length;
   const tope = topes(req, cliente, base.clase, hechos, TOTAL_POR_ALUMNO, ahora);
   if (tope) return json(res, 429, { error: tope });
+  const intensidad = ['retoque', 'medio', 'rehacer'].includes(datos.intensidad) ? datos.intensidad : 'medio';
   const id = crypto.randomBytes(9).toString('base64url');
   const r = a.resultado;
   const e = { id, clase: base.clase, nombre, cliente, tipo: 'tablero', estilo: '', cambio: '', detalle: base.detalle, ext: '',
     base: base.id, pieza: r.pieza, correccion: a.texto, promptPieza: r.prompt, negativoPieza: r.negativo,
+    intensidad, agregarPieza: r.agregar || '', evitarPieza: r.negativoExtra || '',
     estado: 'en_cola', creado: ahora, tomado: 0 };
   estado.encargos.push(e);
   analisis.delete(a.id);
@@ -377,7 +382,7 @@ async function trabajador(req, res, partes) {
     if (!e) return json(res, 200, { encargo: null });
     e.estado = 'procesando'; e.tomado = ahora; guardar();
     return json(res, 200, { encargo: { ...publico(e, new Map()), cliente: undefined,
-      ...(e.base ? { prompt: e.promptPieza, negativo: e.negativoPieza } : {}) } });
+      ...(e.base ? { prompt: e.promptPieza, negativo: e.negativoPieza, agregar: e.agregarPieza || '', evitar: e.evitarPieza || '' } : {}) } });
   }
   if (partes[0] === 'analisis') {
     const a = analisis.get(partes[1] || '');

@@ -227,4 +227,6 @@ test('corregir una pieza del moodboard: análisis con prioridad, prompt guardado
   do { t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo; } while (t && t.id !== c.id);
   assert.equal(t.prompt, 'a cute fox, cute mascot');                                             // el del análisis, no el del navegador
   assert.equal(t.negativo, 'photo, person');
+  assert.equal(t.intensidad, 'medio');                                                            // por omisión: img2img medio
+  assert.equal(t.agregar, 'a cute fox');
 });

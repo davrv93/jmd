@@ -343,9 +343,34 @@ def corregir_tablero(s, e: dict) -> tuple[Image.Image, int]:
     base = carpeta_tablero(s, e["base"])
     meta = json.loads((base / "meta.json").read_text())
     nombre_motor, pintar = _motor_tablero()
-    sal, info = mb.corregir(base, e["pieza"], e["prompt"], e["negativo"], PIEZAS_DIR / e["id"], pintar)
+    intensidad = e.get("intensidad") or "rehacer"
+    editar = None
+    p_traza = n_traza = None
+    if intensidad in FUERZA_RETOQUE:   # img2img sobre la pieza actual: conserva la composición
+        fuerza = FUERZA_RETOQUE[intensidad]
+        agregar, evitar = e.get("agregar") or "", e.get("evitar") or ""
+        # CLIP de SD 1.5 lee sólo 77 tokens: aquí lo nuevo va ADELANTE para que no se corte
+        base_p = e["prompt"][: -len(", " + agregar)] if agregar and e["prompt"].endswith(", " + agregar) else e["prompt"]
+        p_sd = f"{agregar}, {base_p}" if agregar else base_p
+        n_base = e["negativo"][: -len(", " + evitar)] if evitar and e["negativo"].endswith(", " + evitar) else e["negativo"]
+        n_sd = f"{evitar}, {n_base}" if evitar else n_base
+        p_traza, n_traza = p_sd, n_sd
+
+        def editar(img, prompt, negativo, semilla):
+            tub = tuberia("dreamshaper")
+            tub.set_ip_adapter_scale(0.0)
+            an, al = img.width // 8 * 8, img.height // 8 * 8
+            ini = img.resize((an, al), Image.LANCZOS)
+            g = torch.Generator("cpu").manual_seed(semilla)
+            # CFG algo más alto: el negativo es lo único que «borra» en img2img, y pesa en proporción a la guía
+            return tub(prompt=p_sd, negative_prompt=n_sd, image=ini, strength=fuerza, ip_adapter_image=ini,
+                       guidance_scale=8.5, num_inference_steps=24, generator=g).images[0]
+        nombre_motor = (f"{MODELOS_TXT['dreamshaper']} img2img (SDEdit) sobre la pieza actual, fuerza {fuerza}: "
+                        f"se re-ruidea hasta el paso {round(24 * fuerza)} de 24 y se limpia hacia el prompt nuevo")
+    sal, info = mb.corregir(base, e["pieza"], e["prompt"], e["negativo"], PIEZAS_DIR / e["id"], pintar, editar)
     trazar(f"Pieza «{info['pieza']}» corregida", t0, clave=info["clave"], modelo=nombre_motor,
-           correccion=e.get("correccion", ""), antes=info["antes"], prompt=info["despues"], negativo=info["negativo"],
+           correccion=e.get("correccion", ""), intensidad=intensidad, antes=info["antes"], prompt=p_traza or info["despues"],
+           negativo=n_traza or info["negativo"],
            semilla=f"{info['semilla']} (la misma: se conserva la composición y cambia lo pedido)",
            nitidez=f"{info['nitidez']} (varianza del laplaciano)")
     trazar("Montaje del collage", time.time(), reutilizadas="las otras 5 piezas, idénticas (guardadas en la laptop)",
@@ -353,6 +378,7 @@ def corregir_tablero(s, e: dict) -> tuple[Image.Image, int]:
     return sal, int(meta["semilla"])
 
 
+FUERZA_RETOQUE = {"retoque": 0.55, "medio": 0.65}   # «rehacer» no parte de la imagen: DreamLite con la misma semilla
 PALABRAS_PIEZA = [   # respaldo si el análisis no devuelve una pieza válida
     ("personaje", r"personaj|habitant|mascota|animal|criatura|ser |persona|niñ|cara|ojos"),
     ("objetos", r"objeto|cosa|herramient|accesori|flat lay"),
@@ -402,70 +428,130 @@ def analizar(s, a: dict) -> dict:
     if elegida and j.get("pieza") in piezas and j.get("pieza") != elegida:
         notas.append(f"El análisis habría elegido «{mb.POR_CLAVE[j['pieza']][1]}», pero se respeta tu elección.")
     original = piezas[pieza]["prompt"]
-    agregar = str(j.get("agregar") or "").strip().strip(".")[:160] or traduccion
+    texto_es = a["texto"].lower()
+    # ¿Pide quitar algo, agregar algo o las dos cosas? Decide si el prompt recibe frases nuevas.
+    quita = bool(re.search(r"no (es|son) necesari|no (lo |la |los |las )?quiero|qu[ií]t|elimin|borr|\bsac|retir|sobra|\bsin\b|no deber|no va|de m[aá]s", texto_es))
+    pide = bool(re.search(r"\bquiero\b|agreg|a[ñn]ad|\bpon|cambi|que sea|que tenga|\bm[aá]s\b|convierte|reemplaz", texto_es))
+    traduccion = traduccion.replace('"', "").replace("«", "").replace("»", "")
+    # Qué objeto quiere sacar, leído del español (la traducción de la frase entera varía: «take off your shirt»,
+    # «the cape is too big»). Cada objeto se traduce solo, así sale una palabra limpia.
+    objetos_es = []
+    art = r"(?:(?:el|la|los|las|un|una|unos|unas|ese|esa|esos|esas|su|sus|tu|tus)\s+)?(?:objetos?\s+)?"
+    obj = r"([a-záéíóúñü]{3,}(?:\s+(?:de|con)\s+[a-záéíóúñü]{3,})?)"
+    for rx in (r"(?:qu[ií]t\w*|elimin\w*|borr\w*|\bsac\w*|retir\w*|sobra\w*|no quiero|\bsin)\s+" + art + obj,
+               art + obj + r"\s+(?:no (?:es|son) necesari|sobra|est[aá]n? de m[aá]s|no va)"):
+        for m in re.findall(rx, texto_es):
+            if m not in objetos_es and m.split()[0] not in {"que", "nada", "eso", "esto", "todo", "favor", "objeto", "objetos"}:
+                objetos_es.append(m)
+    objetos_en = []
+    for o in objetos_es[:3]:
+        en = traducir(o)
+        if en == VETO:
+            continue
+        en = re.sub(r"^(?:the|a|an|your|my|his|her|its|their|some)\s+", "", en.lower().strip(' ."\'')).strip()
+        if en and len(en.split()) <= 3:
+            objetos_en.append(en)
+    palabras_trad = re.findall(r"[a-z]+", (traduccion + " " + " ".join(objetos_en)).lower())
+
+    def del_pedido(frase: str) -> bool:   # cada palabra de la frase aparece en el pedido traducido
+        ws = [w for w in re.findall(r"[a-z]+", frase.lower()) if len(w) > 2]
+        return bool(ws) and all(any(t.startswith(w[:4]) for t in palabras_trad) for w in ws)
+
     crudo = j.get("evitar") or ""
     crudo = ", ".join(map(str, crudo)) if isinstance(crudo, list) else str(crudo)
-    evitar, ya_estan, protegidas_vistas = [], [], []
-    for x in crudo.split(","):   # lo que el alumno NO quiere: corto y sin contradecir el estilo que sí está en el prompt
+    evitar, descartadas, protegidas_vistas = [], [], []
+    for x in crudo.split(","):
         x = x.strip().lower()
-        if x and len(x.split()) <= 3 and x not in original.lower() and x not in evitar:
-            evitar.append(x)
-        elif x and x in original.lower():
-            ya_estan.append(x)
-    # «parece una persona» / «looks like a girl»: lo que «parece» es justo lo que hay que evitar
-    for m in re.findall(r"(?:seems|looks|appears)(?: to be)? like (?:a |an )?([a-z]+(?: [a-z]+)?)", traduccion, re.I):
-        m = m.lower().strip()
-        if m not in evitar and m not in original.lower():
-            evitar.append(m)
-            notas.append(f"Dijiste que parece «{m}»: va al negativo para que no salga.")
+        if not x or len(x.split()) > 3 or x in evitar:
+            continue
+        (evitar if del_pedido(x) else descartadas).append(x)
+    # Lo que el alumno quiere sacar, leído directamente de su pedido traducido
+    relleno = {"object", "objects", "item", "thing", "the", "a", "an", "it", "this", "that", "which", "there", "one",
+               "your", "my", "his", "her", "its", "their", "some", "please"}
+    evitar += [o for o in objetos_en if o not in evitar]
+    for rx in (r"(?:the |a |an )?([a-z]+(?: [a-z]+)?) (?:is|are) not (?:necessary|needed)",
+               r"(?:remove|delete|take out|take off|get rid of|erase) (?:the |a |an )?([a-z]+(?: [a-z]+)?)",
+               r"\bwithout (?:the |a |an )?([a-z]+(?: [a-z]+)?)",
+               r"(?:seems|looks|appears)(?: to be)? like (?:a |an )?([a-z]+(?: [a-z]+)?)",
+               r"\bno (?:more )?([a-z]+)"):
+        for m in re.findall(rx, traduccion, re.I):
+            ws = [w for w in m.lower().split() if w not in relleno]
+            while ws and ws[-1] in {"and", "with", "or", "to", "from", "on", "in", "of", "please"}:
+                ws.pop()
+            m = " ".join(ws)
+            if m and m not in evitar and len(m) > 2:
+                evitar.append(m)
     evitar = evitar[:6]
-    # Las negaciones dentro del prompt nombran lo que no queremos: se pasan al negativo.
-    for m in re.findall(r"\b(?:no|without|not)\s+([a-z][a-z \-]{1,40})", agregar, re.I):
-        evitar.append(m.strip()); notas.append(f"«no {m.strip()}» pasa al prompt negativo: escrito en el positivo, se dibuja.")
-    agregar = re.sub(r"\b(?:no|without|not)\s+[a-z][a-z \-]{1,40}", "", agregar, flags=re.I).strip(" ,")
+    # agregar: sólo si pide algo nuevo, corto y sin reescribir el prompt entero
+    agregar = re.sub(r"\s+", " ", str(j.get("agregar") or "")).strip().strip(".")
+    if quita and not pide:
+        if agregar:
+            notas.append("Sólo pediste quitar: no se agrega nada al prompt (cualquier palabra nueva cambia la imagen).")
+        agregar = ""
+    else:
+        if not agregar:
+            m = re.search(r"(?:i want|i would like|make it|should be|add|put) (.+)", traduccion, re.I)
+            agregar = m.group(1).strip(" .") if m else ""
+        cont = [w for w in re.findall(r"[a-z]+", agregar.lower()) if len(w) > 3]
+        repetidas = [w for w in cont if w in original.lower()]
+        ajenas = [w for w in cont if not any(t.startswith(w[:4]) for t in palabras_trad)]
+        if cont and (len(repetidas) / len(cont) > 0.5 or len(ajenas) / len(cont) > 0.4):
+            notas.append("El análisis agregaba palabras que no pediste; se descartan: sólo se aplica tu cambio.")
+            m = re.search(r"(?:i want|i would like|make it|should be|add|put) (.+)", traduccion, re.I)
+            agregar = m.group(1).strip(" .") if m else ""
+        m = re.match(r"(?:the |a |an )?(.+?) (?:to be|to have|should be|is) (.+)$", agregar, re.I)
+        if m:                                   # «the cape to be red» → «red cape»: el prompt describe, no ordena
+            agregar = f"{m.group(2)} {m.group(1)}"
+        agregar = " ".join(agregar.split()[:10])
+    for m in re.findall(r"\b(?:no|without|not)\s+([a-z][a-z\-]{1,30})", agregar, re.I):
+        if m.lower() not in evitar:
+            evitar.append(m.lower())
+        notas.append(f"«no {m}» pasa al negativo: escrito en el positivo, se dibuja.")
+    agregar = re.sub(r"\b(?:no|without|not)\s+[a-z][a-z\-]{1,30}", "", agregar, flags=re.I).strip(" ,")
+    for x in evitar:          # lo que va al negativo no puede pedirse a la vez en el positivo
+        if re.search(r"\b" + re.escape(x) + r"\b", agregar, re.I):
+            agregar = re.sub(r"\s*\b" + re.escape(x) + r"\b", "", agregar, flags=re.I).strip(" ,")
+    # quitar del prompt: lo que propone Qwen + lo que el alumno quiere evitar, si está escrito en el prompt
     nuevo, quitadas = original, []
     quitar = j.get("quitar") or []
-    quitar = [x for x in quitar] if isinstance(quitar, list) else str(quitar).split(",")
-    for q in quitar[:6]:
-        q = str(q).strip()
-        if len(q) < 3:          # nada de letras sueltas
+    quitar = list(quitar) if isinstance(quitar, list) else str(quitar).split(",")
+    for q in [str(x).strip() for x in quitar[:6]] + evitar:
+        if len(q) < 3 or q.lower() in (x.lower() for x in quitadas):
+            continue
+        if not del_pedido(q):      # Qwen a veces propone quitar frases que el alumno no nombró
             continue
         if any(q.lower() in f or f in q.lower() for f in mb.protegidas(pieza)):
             protegidas_vistas.append(q)
             continue
-        if re.search(r"(?<![a-z])" + re.escape(q.lower()) + r"(?![a-z])", nuevo.lower()) and len(q) < 60:
-            nuevo = re.sub(r"(?<![A-Za-z])" + re.escape(q) + r"(?![A-Za-z])", "", nuevo, flags=re.I); quitadas.append(q)
-        elif q:
-            notas.append(f"«{q}» no estaba en el prompt: no se quita nada.")
-    nuevo = re.sub(r"\s*,\s*(,\s*)+", ", ", nuevo).strip(" ,")
-    if ya_estan:
-        notas.append(f"No van al negativo porque son parte del estilo que ya pide el prompt: {', '.join(ya_estan[:5])}.")
+        patron = r"(?<![A-Za-z])(?:(?:a|an|the)\s+)?" + re.escape(q) + r"(?![A-Za-z])(?:\s+and\b)?"
+        if re.search(patron, nuevo, re.I) and len(q) < 60:
+            nuevo = re.sub(patron, "", nuevo, flags=re.I); quitadas.append(q)
+    nuevo = re.sub(r"\b(?:and|with|a|an|the)\s*(?=[,.!]|$)", "", nuevo)       # restos: «with a,», «a cloak and»
+    nuevo = re.sub(r"\s+([,.!])", r"\1", re.sub(r"\s*,\s*(,\s*)+", ", ", nuevo))
+    nuevo = re.sub(r"\s{2,}", " ", nuevo).strip(" ,")
     if protegidas_vistas:
         notas.append(f"Se conservan porque arman el encuadre de la pieza: {', '.join(protegidas_vistas[:5])}.")
-    for x in evitar:          # lo que va al negativo no puede pedirse a la vez en el positivo
-        if re.search(r"\b" + re.escape(x) + r"\b", agregar, re.I):
-            agregar = re.sub(r"\s*\b" + re.escape(x) + r"\b", "", agregar, flags=re.I).strip(" ,")
-            notas.append(f"«{x}» estaba en lo que se agrega y también en lo que se evita: se deja solo en el negativo.")
     if agregar:
-        nuevo = f"{agregar}, {nuevo}"
-        notas.append("Lo nuevo va AL INICIO: los modelos dan más peso a las primeras palabras del prompt.")
+        nuevo = f"{nuevo}, {agregar}"
+        notas.append("Lo nuevo va AL FINAL: el codificador de texto lee de izquierda a derecha (atención causal); "
+                     "si el principio del prompt no cambia, la imagen cambia menos.")
     negativo = piezas[pieza]["negativo"] + (", " + ", ".join(evitar) if evitar else "")
     if VETADAS_EN.search(nuevo + " " + ", ".join(evitar)):
         raise ValueError("Ese pedido no va en este taller.")
     if not agregar and not quitadas and not evitar:
-        notas.append("El análisis no encontró qué cambiar: prueba describiendo lo que SÍ quieres ver.")
-    notas.append(f"Misma semilla ({piezas[pieza]['semilla']}): el encuadre se parece y cambia lo que pediste.")
+        notas.append("El análisis no encontró qué cambiar: prueba con «quita X» o «quiero Y».")
+    notas.append(f"Misma semilla ({piezas[pieza]['semilla']}). En «Retoque» y «Medio» además se parte de la imagen "
+                 "actual (img2img), así que la composición se conserva.")
     nombre = mb.POR_CLAVE[pieza][1]
     explicacion = (f"Corrijo «{nombre}» ({motivo})."
-                   + (f" Agrego: «{agregar}»." if agregar else "")
-                   + (f" Quito: «{'», «'.join(quitadas)}»." if quitadas else "")
+                   + (f" Agrego al final: «{agregar}»." if agregar else "")
+                   + (f" Quito del prompt: «{'», «'.join(quitadas)}»." if quitadas else "")
                    + (f" Evito: {', '.join(evitar)}." if evitar else ""))
     trazar("Análisis de la corrección", t0, modelo=f"{MODELO_TXT} en Ollama, salida JSON (format: json), temperature 0",
            pieza=nombre, agregar=agregar, quitar=", ".join(quitadas), evitar=", ".join(evitar))
     return {"pieza": pieza, "original": original, "prompt": nuevo, "negativo": negativo, "agregar": agregar,
             "quitar": quitadas, "negativoExtra": ", ".join(evitar), "notas": notas, "explicacion": explicacion,
             "traduccion": traduccion, "semilla": piezas[pieza]["semilla"], "motivo": motivo}
-
 
 def clave() -> str:
     v = os.environ.get("COLA_CLAVE_TRABAJADOR", "")
@@ -620,8 +706,9 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
     prompt = (f"{desc}, {accion}, {personaje_en or 'the same character'}, the same character repeated, full body, "
               "plain white background, consistent character design, masterpiece, best quality")
     g = torch.Generator("cpu").manual_seed(semilla)
-    sal = tub(prompt=prompt, negative_prompt=NEGATIVO + ", different characters, inconsistent design, twisted neck, "
-              "head turned backwards, flying objects, props, rock, stone, platform, pedestal, stand, cropped, text, frame", image=esqueletos, ip_adapter_image=personaje,
+    negativo = (NEGATIVO + ", different characters, inconsistent design, twisted neck, "
+                "head turned backwards, flying objects, props, rock, stone, platform, pedestal, stand, cropped, text, frame")
+    sal = tub(prompt=prompt, negative_prompt=negativo, image=esqueletos, ip_adapter_image=personaje,
               width=esqueletos.width, height=esqueletos.height, guidance_scale=7.0, num_inference_steps=22,
               controlnet_conditioning_scale=1.0, generator=g).images[0]
     if estilo == "pixel":
@@ -634,7 +721,8 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
            esqueletos=f"{esqueletos.width}×{esqueletos.height} px, todas las poses en una sola imagen: la autoatención "
                       "comparte rasgos entre figuras y así se parecen entre sí",
            ip_adapter=f"peso {peso}: tu personaje recortado entra como prompt de imagen", muestreador=MUESTREADOR,
-           pasos="22", cfg="7.0", resolucion=latente(esqueletos.width, esqueletos.height), prompt=prompt, semilla=semilla)
+           pasos="22", cfg="7.0", resolucion=latente(esqueletos.width, esqueletos.height), prompt=prompt, negativo=negativo,
+           semilla=semilla)
     return sal
 
 

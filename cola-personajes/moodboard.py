@@ -232,8 +232,9 @@ def generar(tema_en: str, tema_es: str, semilla: int, pintar: Callable | None = 
 
 
 def corregir(base: Path, clave: str, prompt: str, negativo: str, carpeta: Path | None = None,
-             pintar: Callable | None = None) -> tuple[Image.Image, dict]:
-    """Rehace UNA pieza con su misma semilla y el prompt corregido; las demás se reutilizan tal cual."""
+             pintar: Callable | None = None, editar: Callable | None = None) -> tuple[Image.Image, dict]:
+    """Rehace UNA pieza con su misma semilla y el prompt corregido; las demás se reutilizan tal cual.
+    Con `editar(img, prompt, negativo, semilla)` parte de la pieza actual (img2img) en vez de generarla de cero."""
     import json
     motor = dreamlite if pintar is None else pintar
     meta = json.loads((base / "meta.json").read_text())
@@ -241,7 +242,10 @@ def corregir(base: Path, clave: str, prompt: str, negativo: str, carpeta: Path |
     antes = meta["piezas"][clave]
     _, _, _, an, al, _ = POR_CLAVE[clave]
     t0 = time.time()
-    piezas[clave] = motor(prompt, antes["semilla"], an, al, negativo)
+    if editar:
+        piezas[clave] = editar(piezas[clave], prompt, negativo, antes["semilla"]).resize((an, al), Image.LANCZOS)
+    else:
+        piezas[clave] = motor(prompt, antes["semilla"], an, al, negativo)
     meta["piezas"][clave] = {"prompt": prompt, "negativo": negativo, "semilla": antes["semilla"]}
     if carpeta:
         guardar(carpeta, piezas, meta)
