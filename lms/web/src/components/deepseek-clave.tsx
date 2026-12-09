@@ -20,6 +20,7 @@ interface St {
   error: string;
   saved: string;
   quitar: boolean; // segundo clic de «Quitar clave»
+  prov: boolean; // cambiando el proveedor
 }
 
 export const DeepseekClave = component$(() => {
@@ -36,6 +37,7 @@ export const DeepseekClave = component$(() => {
     error: "",
     saved: "",
     quitar: false,
+    prov: false,
   });
 
   const aplicar = $((c: DeepSeekSistema) => {
@@ -109,7 +111,29 @@ export const DeepseekClave = component$(() => {
     }
   });
 
+  // Proveedor del relé: DeepSeek o la cola de Claude (cada mensaje de dsh es un encargo que el instructor aprueba).
+  const ponerProveedor = $(async (p: "deepseek" | "cola") => {
+    if (!st.cfg || st.cfg.proveedor === p) return;
+    st.prov = true;
+    st.error = "";
+    st.saved = "";
+    try {
+      const r = await api.ponerProveedorIA(p);
+      st.cfg = { ...st.cfg, proveedor: r.proveedor, cola_lista: r.cola_lista };
+      st.saved =
+        r.proveedor === "cola"
+          ? "Listo: dsh de los grupos marcados ahora le pide a tu cola de Claude. Abre el trabajador en tu laptop para aprobar los encargos."
+          : "Listo: dsh vuelve a usar DeepSeek con la clave de abajo.";
+      setTimeout(() => (st.saved = ""), 8000);
+    } catch (e) {
+      if (!requireLogin(e)) st.error = errMsg(e);
+    } finally {
+      st.prov = false;
+    }
+  });
+
   const c = st.cfg;
+  const cola = c?.proveedor === "cola";
   const puesta = !!c?.clave_puesta;
   const r = st.test;
   const tono = !r ? "" : r.ok ? (r.disponible === false ? "warn" : "ok") : "bad";
@@ -122,7 +146,11 @@ export const DeepseekClave = component$(() => {
         <span class="studio-right">
           <span class={`studio-state ${st.loaded ? (puesta ? "ok" : "warn") : ""}`} role="status">
             <Icon name={st.loaded ? (puesta ? "plug" : "plugOff") : "loader"} size={13} />
-            {st.loaded ? (puesta ? `Activa en ${c!.grupos.length} ${c!.grupos.length === 1 ? "grupo" : "grupos"}` : "Sin clave") : "Cargando"}
+            {st.loaded
+              ? puesta
+                ? `${cola ? "Cola de Claude" : "DeepSeek"} · ${c!.grupos.length} ${c!.grupos.length === 1 ? "grupo" : "grupos"}`
+                : "Sin clave"
+              : "Cargando"}
           </span>
           <Help title="Cómo funciona">
             <p>
@@ -157,6 +185,32 @@ export const DeepseekClave = component$(() => {
 
       {st.loaded && c && c.disponible && (
         <form class="ia-form" preventdefault:submit onSubmit$={guardar} aria-busy={st.saving}>
+          <fieldset class="ds-proveedor" aria-busy={st.prov}>
+            <legend>Quién responde en dsh</legend>
+            <label class="ds-grupo">
+              <input type="radio" name="ds-prov" checked={!cola} disabled={st.prov} onChange$={() => ponerProveedor("deepseek")} />
+              <span>
+                <b>DeepSeek</b>
+                <small>Con la clave de abajo. Responde al instante.</small>
+              </span>
+            </label>
+            <label class="ds-grupo">
+              <input type="radio" name="ds-prov" checked={cola} disabled={st.prov || !c.cola_lista} onChange$={() => ponerProveedor("cola")} />
+              <span>
+                <b>Cola de Claude · tu laptop</b>
+                <small>
+                  {c.cola_lista
+                    ? "Cada mensaje de un alumno es un encargo: tú lo apruebas, Claude Code lo ejecuta y tú lo auditas. Los archivos llegan a su proyecto."
+                    : "No disponible: falta configurar la cola en el servidor."}
+                </small>
+              </span>
+            </label>
+            {cola && (
+              <div class="hint">
+                Trabajador en tu laptop: <code>node ~/Documents/jmd/cola-claude/trabajador.mjs</code>. Los grupos de abajo siguen eligiendo quién puede usarlo.
+              </div>
+            )}
+          </fieldset>
           <div class="ia-fields">
             <div>
               <label for="ds-clave">Clave de DeepSeek</label>

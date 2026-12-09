@@ -31,6 +31,7 @@ const (
 	keyIADeepSeekGrupos = "ia.deepseek.grupos"
 	keyIADeepSeekPor    = "ia.deepseek.por"
 	keyIADeepSeekFecha  = "ia.deepseek.fecha"
+	keyIAProveedor      = "ia.proveedor" // "deepseek" (o vacío) | "cola"
 	iaSaldoTope         = 8 * time.Second
 )
 
@@ -84,6 +85,12 @@ func (s *Server) CargarClaveSistema(ctx context.Context) {
 		return
 	}
 	s.IA.PonerSistema(cfg.Clave, cfg.Grupos)
+	if prov, err := s.DB.Setting(ctx, keyIAProveedor); err == nil {
+		s.IA.PonerProveedor(prov)
+	}
+	if s.IA.Proveedor() == IAProveedorCola {
+		slog.Info("relé de IA: proveedor = cola de Claude", "cola_lista", s.IA.ColaLista())
+	}
 	if cfg.Clave != "" {
 		slog.Info("relé de IA: clave del sistema activa", "grupos", strings.Join(cfg.Grupos, ","))
 	}
@@ -128,7 +135,46 @@ func (s *Server) iaSistemaVista(cfg iaSistema) map[string]any {
 		"fecha":        cfg.Fecha,
 		"entorno":      entorno,
 		"cohortes":     s.cohortesDelCatalogo(),
+		"proveedor":    s.iaProveedor(),
+		"cola_lista":   s.IA != nil && s.IA.ColaLista(),
 	}
+}
+
+func (s *Server) iaProveedor() string {
+	if s.IA == nil {
+		return IAProveedorDeepSeek
+	}
+	return s.IA.Proveedor()
+}
+
+// adminIAProveedorPut: PUT /api/v1/admin/ia/proveedor {proveedor: "deepseek" | "cola"}. En caliente, sin reiniciar.
+// Afecta a los grupos que ya usan la clave de la clase: los alumnos con clave propia siguen yendo a DeepSeek.
+func (s *Server) adminIAProveedorPut(w http.ResponseWriter, r *http.Request, p *Principal) {
+	if s.IA == nil {
+		writeErr(w, 503, "sin_rele", "Este servidor no tiene el relé de IA (falta la semilla del aula).")
+		return
+	}
+	var in struct {
+		Proveedor string `json:"proveedor"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if in.Proveedor != IAProveedorCola && in.Proveedor != IAProveedorDeepSeek {
+		writeErr(w, 400, "proveedor_invalido", "El proveedor es «deepseek» o «cola».")
+		return
+	}
+	if in.Proveedor == IAProveedorCola && !s.IA.ColaLista() {
+		writeErr(w, 409, "cola_sin_configurar", "La cola de Claude no está configurada en este servidor (falta <datos>/cola-clave).")
+		return
+	}
+	if err := s.DB.SetSetting(r.Context(), keyIAProveedor, in.Proveedor); err != nil {
+		internal(w, err)
+		return
+	}
+	s.IA.PonerProveedor(in.Proveedor)
+	slog.Info("relé de IA: proveedor cambiado", "por", p.Email, "proveedor", in.Proveedor)
+	writeJSON(w, 200, map[string]any{"proveedor": s.IA.Proveedor(), "cola_lista": s.IA.ColaLista()})
 }
 
 // adminIADeepSeekGet: GET /api/v1/admin/ia/deepseek.

@@ -60,12 +60,18 @@ type IAConfig struct {
 	Archivo string
 	// Transport hacia DeepSeek; nil = uno propio que respeta HTTPS_PROXY.
 	Transport http.RoundTripper
+	// Cola de Claude (laptop del instructor, ~/Documents/jmd/cola-claude): raíz de su Messages API y la clave
+	// compartida con ella. Con el proveedor «cola», cada mensaje de dsh es un encargo que el instructor aprueba,
+	// ejecuta con Claude Code y audita; la clave de DeepSeek no sale hacia allá.
+	Cola      string
+	ColaClave string
 
 	once      sync.Once
 	uso       *iaUso
 	mu        sync.RWMutex
 	sistema   string   // clave del sistema (panel del instructor, guardada en la base); manda sobre Claves
 	sisGrupos []string // grupos que usan la clave del sistema
+	proveedor string   // "" o "deepseek" = DeepSeek; "cola" = la cola de Claude (panel del instructor)
 	inicios   sync.Map // sub → iaInicio (caché corta de Aula.Inicio)
 	transport http.RoundTripper
 }
@@ -135,6 +141,38 @@ func (c *IAConfig) PonerSistema(clave string, grupos []string) {
 	c.sistema = clave
 	c.sisGrupos = append([]string(nil), grupos...)
 }
+
+// Proveedores del relé.
+const (
+	IAProveedorDeepSeek = "deepseek"
+	IAProveedorCola     = "cola"
+)
+
+// PonerProveedor cambia en caliente a dónde reenvía el relé. Un valor desconocido vuelve a DeepSeek.
+func (c *IAConfig) PonerProveedor(p string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if p != IAProveedorCola {
+		p = IAProveedorDeepSeek
+	}
+	c.proveedor = p
+}
+
+// Proveedor: el proveedor elegido ("deepseek" por defecto).
+func (c *IAConfig) Proveedor() string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.proveedor == IAProveedorCola {
+		return IAProveedorCola
+	}
+	return IAProveedorDeepSeek
+}
+
+// ColaLista: la cola está configurada (URL y clave compartida).
+func (c *IAConfig) ColaLista() bool { return c != nil && c.Cola != "" && c.ColaClave != "" }
+
+// usaCola: el relé reenvía a la cola (elegida en el panel y configurada).
+func (c *IAConfig) usaCola() bool { return c.ColaLista() && c.Proveedor() == IAProveedorCola }
 
 func (c *IAConfig) iniciar() {
 	c.once.Do(func() {
@@ -502,7 +540,12 @@ func (s *Server) iaRele(w http.ResponseWriter, r *http.Request) {
 	}()
 	tocarAula(sub) // usar el agente cuenta como actividad: el aula no se apaga a mitad de una tarea
 
-	up, err := url.Parse(c.upstream())
+	cola := c.usaCola()
+	destino := c.upstream()
+	if cola {
+		destino, clave = strings.TrimRight(c.Cola, "/"), c.ColaClave
+	}
+	up, err := url.Parse(destino)
 	if err != nil {
 		estado = 502
 		iaError(w, 502, "api_error", "upstream", "El relé está mal configurado (LMS_IA_UPSTREAM).")
@@ -548,6 +591,10 @@ func (s *Server) iaRele(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			h.Set("X-Api-Key", clave)
+			if cola { // la cola necesita saber de quién es el encargo
+				h.Set("X-Cola-Sub", sub)
+				h.Set("X-Cola-Alumno", url.PathEscape(u.Name))
+			}
 			pr.Out.Header = h
 		},
 		Transport:     c.transport,
@@ -585,6 +632,11 @@ func (s *Server) iaRele(w http.ResponseWriter, r *http.Request) {
 				estado = 499
 			default:
 				estado = 502
+				if cola {
+					slog.Warn("ia: la cola de Claude no responde", "aula", nombre, "err", err)
+					iaError(w, 502, "api_error", "cola_no_responde", "El relé de la clase no pudo llegar a la cola de Claude del instructor. Prueba otra vez en un momento.")
+					break
+				}
 				slog.Warn("ia: DeepSeek no responde", "aula", nombre, "err", err)
 				iaError(w, 502, "api_error", "deepseek_no_responde", "El relé de la clase no pudo llegar a DeepSeek. Prueba otra vez en un momento.")
 			}

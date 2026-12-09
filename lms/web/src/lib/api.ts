@@ -310,6 +310,8 @@ export interface DeepSeekSistema {
   entorno: string[];
   cohortes: { id: string; cursos: string[] }[];
   saldo?: DeepSeekSaldo;
+  proveedor?: "deepseek" | "cola";
+  cola_lista?: boolean;
 }
 export interface CertConfig {
   emisor: string;
@@ -755,6 +757,8 @@ export const api = {
   deepseekSistema: () => req<DeepSeekSistema>("GET", "/api/v1/admin/ia/deepseek"),
   guardarDeepseekSistema: (b: { clave?: string; grupos: string[] }) => req<DeepSeekSistema>("PUT", "/api/v1/admin/ia/deepseek", b),
   probarDeepseekSistema: (clave?: string) => req<DeepSeekSaldo>("POST", "/api/v1/admin/ia/deepseek/probar", { clave: clave ?? "" }),
+  ponerProveedorIA: (proveedor: "deepseek" | "cola") =>
+    req<{ proveedor: "deepseek" | "cola"; cola_lista: boolean }>("PUT", "/api/v1/admin/ia/proveedor", { proveedor }),
   quitarDeepseekSistema: () => req<DeepSeekSistema>("DELETE", "/api/v1/admin/ia/deepseek", {}),
   dshVer: (sub: string) => req<{ url: string }>("POST", `/api/v1/dsh/ver/${encodeURIComponent(sub)}`, {}),
   liveAccesos: (lesson: string) => req<{ vence: string; curso: string; alumnos: AccesoAlumno[] }>("GET", `/api/v1/live/${encodeURIComponent(lesson)}/accesos`),

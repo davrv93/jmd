@@ -291,6 +291,7 @@ func iaDesdeEntorno(dataDir, publicURL string) *httpapi.IAConfig {
 		Upstream: strings.TrimSpace(os.Getenv("LMS_IA_UPSTREAM")), URLAula: strings.TrimSpace(os.Getenv("LMS_IA_URL_AULA")),
 		TopePeticiones: enteroEntorno("LMS_IA_TOPE_PETICIONES"), TopeTokens: int64(enteroEntorno("LMS_IA_TOPE_TOKENS")),
 		Simultaneas: enteroEntorno("LMS_IA_SIMULTANEAS"),
+		Cola:        colaURL(publicURL), ColaClave: colaClave(dataDir),
 	}
 	gs := make([]string, 0, len(claves))
 	for g := range claves {
@@ -379,4 +380,29 @@ func listaEntorno(k string) []string {
 		}
 	}
 	return out
+}
+
+// colaURL: la Messages API de la cola de Claude (LMS_IA_COLA; por defecto <LMS_PUBLIC_URL>/cola-claude/anthropic).
+func colaURL(publicURL string) string {
+	if v := strings.TrimSpace(os.Getenv("LMS_IA_COLA")); v != "" {
+		return v
+	}
+	if publicURL == "" {
+		return ""
+	}
+	return strings.TrimRight(publicURL, "/") + "/cola-claude/anthropic"
+}
+
+// colaClave: la clave compartida con la cola de Claude (LMS_IA_COLA_CLAVE o el archivo <datos>/cola-clave). Vacía =
+// la opción «cola» del panel queda deshabilitada.
+func colaClave(dataDir string) string {
+	if v := strings.TrimSpace(os.Getenv("LMS_IA_COLA_CLAVE")); v != "" {
+		_ = os.Unsetenv("LMS_IA_COLA_CLAVE")
+		return v
+	}
+	b, err := os.ReadFile(filepath.Join(dataDir, "cola-clave"))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
 }

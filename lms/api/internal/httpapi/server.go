@@ -409,6 +409,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /api/v1/admin/ia/deepseek", s.authed(s.admin(s.adminIADeepSeekPut)))
 	mux.Handle("POST /api/v1/admin/ia/deepseek/probar", s.authed(s.admin(s.adminIADeepSeekProbar)))
 	mux.Handle("DELETE /api/v1/admin/ia/deepseek", s.authed(s.admin(s.adminIADeepSeekBorrar)))
+	mux.Handle("PUT /api/v1/admin/ia/proveedor", s.authed(s.admin(s.adminIAProveedorPut)))
 	// Certificados verificables e insignias Open Badges 3.0 (ver certificados.go y badges.go).
 	mux.Handle("GET /api/v1/admin/certificados/config", s.authed(s.admin(s.adminCertConfigGet)))
 	mux.Handle("PUT /api/v1/admin/certificados/config", s.authed(s.admin(s.adminCertConfigPut)))
