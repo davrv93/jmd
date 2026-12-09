@@ -148,6 +148,8 @@ function publico(e, pos) {
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: e.ext ? `archivos/entradas/${e.id}.${e.ext}` : '',
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
+    ...(e.estado === 'procesando' && e.progreso ? { progreso: { fase: e.progreso.fase, hecho: e.progreso.hecho, total: e.progreso.total } } : {}),
+    ...(e.retoque ? { retoque: e.retoque, base: e.base } : {}),
     ...(e.tipo === 'tablero' && e.base ? { base: e.base, pieza: e.pieza, correccion: e.correccion || '', intensidad: e.intensidad || 'rehacer' } : {}),
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
       detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
@@ -233,6 +235,35 @@ function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
   const e = { id, clase: origen.clase, nombre, cliente, tipo: 'animar', estilo: origen.estilo, cambio: '', detalle: MOVIMIENTOS[movimiento],
     ext: 'png', movimiento, detalleOrigen: origen.detalle || '', punto: { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 }, frase, voz, origen: origen.id,
     estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
+}
+
+// Retoque por instrucción («quítale el sombrero», «capa violeta») de un personaje o una hoja de poses ya listos.
+// La laptop edita la imagen con FLUX.2 klein: conserva el diseño y cambia sólo lo pedido. Sale como versión nueva.
+function crearRetoque(req, res, datos, { nombre, cliente }) {
+  const base = estado.encargos.find((e) => e.id === String(datos.base || '') && e.cliente === cliente && e.estado === 'listo');
+  const esHoja = !!base && base.tipo === 'animar' && base.movimiento === 'poses';
+  if (!base || base.tipo === 'tablero' || (base.tipo === 'animar' && !esHoja) || (base.salidaExt || 'png') !== 'png')
+    return json(res, 400, { error: 'Elige uno de tus personajes o una hoja de poses lista.' });
+  const texto = limpiarTexto(datos.texto, 160);
+  if (texto.length < 3) return json(res, 400, { error: 'Cuenta qué quieres cambiar.' });
+  if (VETADAS.test(texto) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
+  const ahora = Date.now();
+  const mios = estado.encargos.filter((e) => e.cliente === cliente && e.clase === base.clase);
+  const tope = esHoja
+    ? topes(req, cliente, base.clase, mios.filter((e) => e.tipo === 'animar').length, ANIMACIONES_POR_ALUMNO, ahora)
+    : topes(req, cliente, base.clase, mios.filter((e) => e.tipo !== 'animar').length, TOTAL_POR_ALUMNO, ahora);
+  if (tope) return json(res, 429, { error: tope });
+  const id = crypto.randomBytes(9).toString('base64url');
+  fs.copyFileSync(path.join(DATOS, 'salidas', `${base.id}.png`), path.join(DATOS, 'entradas', `${id}.png`));
+  const comun = { id, clase: base.clase, nombre, cliente, estilo: base.estilo, ext: 'png', retoque: texto, base: base.id,
+    estado: 'en_cola', creado: ahora, tomado: 0 };
+  const e = esHoja
+    ? { ...comun, tipo: 'animar', cambio: '', detalle: MOVIMIENTOS.poses, movimiento: 'poses', detalleOrigen: base.detalleOrigen || '',
+        punto: base.punto, frase: '', voz: '', origen: base.origen }
+    : { ...comun, tipo: base.tipo, cambio: base.cambio, detalle: base.detalle };
   estado.encargos.push(e);
   guardar();
   json(res, 201, publico(e, posiciones()));
@@ -329,6 +360,7 @@ async function crear(req, res) {
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
   if (tipo === 'animar') return crearAnimacion(req, res, datos, { clase, nombre, cliente });
   if (tipo === 'tablero') return crearTablero(req, res, datos, { clase, nombre, cliente });
+  if (tipo === 'retoque') return crearRetoque(req, res, datos, { clase, nombre, cliente });
   if (!TIPOS[tipo]) return json(res, 400, { error: 'Elige qué quieres cambiar.' });
   if (!ESTILOS.includes(estilo)) return json(res, 400, { error: 'Elige un estilo.' });
   if (!CAMBIOS[cambio]) return json(res, 400, { error: 'Elige cuánto cambia.' });
@@ -405,7 +437,7 @@ async function trabajador(req, res, partes) {
     fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.${ext}`), buf);
     e.salidaExt = ext;
     const u = new URL(req.url, 'http://x');
-    e.estado = 'listo'; e.listo = ahora;
+    e.estado = 'listo'; e.listo = ahora; delete e.progreso;
     e.segundos = Number(u.searchParams.get('seg')) || 0;
     e.semilla = Number(u.searchParams.get('semilla')) || null;
     e.nota = '';
@@ -420,6 +452,15 @@ async function trabajador(req, res, partes) {
     e.hoja = true; guardar();
     return json(res, 200, { ok: true });
   }
+  if (partes[1] === 'progreso') {   // en qué va la laptop; además sirve de latido para que no vuelva a la cola
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 2048)).toString('utf8')); } catch { return json(res, 400, { error: 'json' }); }
+    if (e.estado !== 'procesando') return json(res, 409, { error: 'no está en proceso' });
+    const n = (v) => (Number.isInteger(v) && v >= 0 && v <= 10_000 ? v : null);
+    e.progreso = { fase: limpiarTexto(d.fase, 80), hecho: n(d.hecho), total: n(d.total), t: ahora };
+    e.tomado = ahora;
+    return json(res, 200, { ok: true });
+  }
   if (partes[1] === 'traza') {   // qué hizo la laptop, paso a paso: modelo, prompt, pesos, tiempos
     let d = {};
     try { d = JSON.parse((await leerCuerpo(req, 32_768)).toString('utf8')); } catch { return json(res, 400, { error: 'json' }); }
@@ -430,7 +471,7 @@ async function trabajador(req, res, partes) {
   if (partes[1] === 'error') {
     let d = {};
     try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8')); } catch {}
-    e.estado = 'error'; e.nota = limpiarTexto(d.nota, 200) || 'No se pudo generar.'; guardar();
+    e.estado = 'error'; e.nota = limpiarTexto(d.nota, 200) || 'No se pudo generar.'; delete e.progreso; guardar();
     return json(res, 200, { ok: true });
   }
   json(res, 404, { error: 'ruta' });

@@ -209,7 +209,7 @@ def guardar(carpeta: Path, piezas: dict[str, Image.Image], meta: dict) -> None:
 
 
 def generar(tema_en: str, tema_es: str, semilla: int, pintar: Callable | None = None,
-            carpeta: Path | None = None) -> tuple[Image.Image, list[dict]]:
+            carpeta: Path | None = None, avance: Callable | None = None) -> tuple[Image.Image, list[dict]]:
     """Devuelve el tablero y la traza de cada pieza. `pintar(prompt, semilla, ancho, alto, negativo)` sustituye a
     DreamLite. Si hay `carpeta`, guarda las piezas y sus prompts para poder corregir una sola después."""
     motor = dreamlite if pintar is None else pintar
@@ -217,6 +217,8 @@ def generar(tema_en: str, tema_es: str, semilla: int, pintar: Callable | None = 
     tema = tema_en or "an imaginary world"
     for i, (clave, rotulo, plantilla, an, al, _) in enumerate(PIEZAS):
         t0 = time.time()
+        if avance:
+            avance(i, len(PIEZAS), rotulo)
         prompt = plantilla.format(t=tema, e=ESTILO, p=PINTURA)
         neg = negativo_de(clave)
         piezas[clave] = motor(prompt, semilla + i, an, al, neg)

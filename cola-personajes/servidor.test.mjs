@@ -230,3 +230,32 @@ test('corregir una pieza del moodboard: análisis con prioridad, prompt guardado
   assert.equal(t.intensidad, 'medio');                                                            // por omisión: img2img medio
   assert.equal(t.agregar, 'a cute fox');
 });
+
+test('retoque de un personaje listo y progreso de la laptop', async () => {
+  const auth = { Authorization: 'Bearer trab-123' };
+  const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  const mio = l.encargos.find((e) => e.estado === 'listo' && e.tipo !== 'animar' && e.tipo !== 'tablero' && /\.png$/.test(e.salida));
+  const ret = (x = {}) => ({ clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'retoque', base: mio.id,
+    texto: 'quítale el sombrero', ...x });
+  assert.equal((await post('api/encargos', ret({ cliente: 'ajeno-cliente-77' }))).status, 400);   // no es suyo
+  assert.equal((await post('api/encargos', ret({ texto: 'x' }))).status, 400);
+  assert.equal((await post('api/encargos', ret({ texto: 'ponle un arma' }))).status, 400);
+  let r = await post('api/encargos', ret());
+  assert.equal(r.status, 201);
+  const e = await r.json();
+  assert.equal(e.retoque, 'quítale el sombrero');
+  assert.equal(e.base, mio.id);
+  assert.equal(e.tipo, mio.tipo);                                                               // sale como personaje
+  let t;
+  do { t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo; } while (t && t.id !== e.id);
+  assert.equal(t.retoque, 'quítale el sombrero');
+  assert.equal((await fetch(base + t.entrada)).status, 200);                                      // copia de la imagen base
+  assert.equal((await post(`api/trabajador/${t.id}/progreso`, { fase: 'FLUX.2 klein', hecho: 2, total: 4 }, auth)).status, 200);
+  let x = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((y) => y.id === e.id);
+  assert.deepEqual(x.progreso, { fase: 'FLUX.2 klein', hecho: 2, total: 4 });
+  assert.equal((await post(`api/trabajador/${t.id}/listo?seg=9`, PNG, auth)).status, 200);
+  x = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((y) => y.id === e.id);
+  assert.equal(x.estado, 'listo');
+  assert.equal(x.progreso, undefined);
+  assert.equal((await post(`api/trabajador/${t.id}/progreso`, { fase: 'tarde' }, auth)).status, 409);
+});

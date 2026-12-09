@@ -256,7 +256,14 @@
     l2.hidden = !tableros.length;
     for (const e of tableros) l2.appendChild(ficha(e, e.id === moodElegido ? 'Elegido' : 'Usar', usarMoodboard, e.id === moodElegido));
     const l3 = $('lista-3'); l3.innerHTML = '';
-    for (const e of personajes) l3.appendChild(ficha(e, 'Animar', abrirEstudio, false));
+    for (const e of personajes) {
+      const par = document.createElement('div'); par.className = 'ficha-par';
+      par.appendChild(ficha(e, 'Animar', abrirEstudio, false));
+      const bm = document.createElement('button'); bm.type = 'button'; bm.className = 'btn-linea';
+      bm.innerHTML = `${SVG('lapiz')}<span>Modificar</span>`; bm.dataset.tip = 'Cambia un detalle y conserva lo demás (FLUX.2 klein).';
+      bm.addEventListener('click', () => abrirRetoque(e));
+      par.appendChild(bm); l3.appendChild(par);
+    }
     $('vacio-3').hidden = personajes.length > 0;
     $('vacio-3').textContent = enCurso((e) => e.tipo !== 'tablero' && e.tipo !== 'animar')
       ? 'Tu personaje se está dibujando. Aparece aquí en cuanto esté listo.'
@@ -360,6 +367,7 @@
         <span class="quien"></span>
         <span class="que"></span>
         <div class="fila"><span class="estado"></span><span class="acciones"></span></div>
+        <div class="avance" hidden><span class="avance-txt"></span><span class="avance-pct"></span><span class="avance-barra"><i></i></span></div>
       </div>`;
     el.querySelector('.quien').textContent = e.nombre;
     const que = e.tipo === 'animar'
@@ -367,13 +375,35 @@
       : e.tipo === 'tablero' && e.base ? `Moodboard · corrige ${PIEZAS[e.pieza] || e.pieza} · «${e.correccion}»`
       : e.tipo === 'tablero' ? `Moodboard · «${e.detalle}»`
       : `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
-    el.querySelector('.que').textContent = que;
-    el.querySelector('.que').title = que;
+    const queTotal = e.retoque ? `${e.tipo === 'animar' ? 'Hoja de poses' : NOMBRE_TIPO[e.tipo] || e.tipo} · modifica: «${e.retoque}»` : que;
+    el.querySelector('.que').textContent = queTotal;
+    el.querySelector('.que').title = queTotal;
     el.querySelector('.par').addEventListener('click', () => { if (el._e && el._e.salida) abrirVisor(el._e); });
     return { el, estado: '', posicion: 0, lapiz: null, conAdmin };
   }
+  // Avance en vivo del pedido que la laptop está haciendo: fase, imagen y paso de difusión.
+  function textoAvance(p) {
+    if (!p) return ['La laptop está trabajando…', null];
+    const pct = p.total ? Math.min(100, Math.round((p.hecho || 0) / p.total * 100)) : null;
+    return [p.fase || 'Trabajando…', pct];
+  }
+  function pintarBarra(barra, pct) {
+    barra.classList.toggle('sin-dato', pct === null);
+    barra.querySelector('i').style.setProperty('--p', (pct ?? 0) + '%');
+  }
+  function pintarAvance(el, e) {
+    const av = el.querySelector('.avance');
+    if (!av) return;
+    av.hidden = e.estado !== 'procesando';
+    if (av.hidden) return;
+    const [fase, pct] = textoAvance(e.progreso);
+    av.querySelector('.avance-txt').textContent = fase;
+    av.querySelector('.avance-pct').textContent = pct === null ? '' : pct + ' %';
+    pintarBarra(av.querySelector('.avance-barra'), pct);
+  }
   function actualizarVineta(v, e, celebrable) {
     v.el._e = e;
+    pintarAvance(v.el, e);
     if (v.estado === e.estado && !(e.estado === 'en_cola' && v.posicion !== e.posicion)) return;
     const par = v.el.querySelector('.par');
     if (v.lapiz) { v.lapiz.quitar(); v.lapiz = null; }
@@ -429,6 +459,13 @@
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
         b.addEventListener('click', () => abrirEstudio(e));
+        acc.appendChild(b);
+      }
+      if (!v.conAdmin && misIds.has(e.id) && e.tipo !== 'tablero' && (e.tipo !== 'animar' || e.movimiento === 'poses')) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea';
+        b.innerHTML = `${SVG('lapiz')}<span class="sr">Modificar</span>`;
+        b.dataset.tip = e.tipo === 'animar' ? 'Modifica la hoja de poses: «capa violeta», «sin sombrero»…' : 'Modifica tu personaje: «capa violeta», «que sonría»…';
+        b.addEventListener('click', () => abrirRetoque(e));
         acc.appendChild(b);
       }
     }
@@ -490,7 +527,7 @@
   const cerrarVisor = () => { $('visor').hidden = true; $('visor-v').pause(); };
   $('visor-cerrar').addEventListener('click', cerrarVisor);
   $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); cerrarPrompts(); cerrarCorrector(); ocultarGlobo(); } });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); cerrarPrompts(); cerrarRetoque(); cerrarCorrector(); ocultarGlobo(); } });
 
   // ---------- corrector del moodboard ----------
   const PIEZAS = { mundo: 'Mundo', personaje: 'Habitantes', objetos: 'Objetos', material: 'Patrón', luz: 'Luz y color', forma: 'Stickers' };
@@ -670,6 +707,50 @@
   }
   const cerrarMagia = () => { $('magia').hidden = true; };
 
+  // ---------- modificar un personaje o su hoja de poses (FLUX.2 klein en la laptop) ----------
+  const EJ_RETOQUE = { personaje: ['cambia la capa a violeta', 'quítale el sombrero', 'que sonría', 'ponle botas rojas'],
+    hoja: ['cambia la capa a violeta', 'quítale el sombrero', 'ponle una bufanda roja'] };
+  let retoqueBase = null;
+  function abrirRetoque(e) {
+    retoqueBase = e;
+    const hoja = e.tipo === 'animar';
+    $('t-retoque-txt').textContent = hoja ? 'Modifica tu hoja de poses' : 'Modifica tu personaje';
+    $('retoque').querySelector('.retoque').classList.toggle('ancha', hoja);
+    $('retoque-img').src = e.salida;
+    $('retoque-texto').value = '';
+    $('aviso-retoque').textContent = ''; $('aviso-retoque').className = 'aviso';
+    const ej = $('retoque-ej'); ej.innerHTML = '';
+    for (const t of EJ_RETOQUE[hoja ? 'hoja' : 'personaje']) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', () => { $('retoque-texto').value = t; $('retoque-texto').focus(); });
+      ej.appendChild(b);
+    }
+    $('retoque').hidden = false; $('retoque-texto').focus();
+    if (anima) G.from('#retoque .retoque', { y: 24, autoAlpha: 0, duration: 0.35, ease: 'back.out(1.6)' });
+  }
+  const cerrarRetoque = () => { $('retoque').hidden = true; };
+  $('retoque-cerrar').addEventListener('click', cerrarRetoque);
+  $('retoque').addEventListener('click', (ev) => { if (ev.target === $('retoque')) cerrarRetoque(); });
+  $('retoque-enviar').addEventListener('click', async () => {
+    const texto = $('retoque-texto').value.trim();
+    const av = $('aviso-retoque');
+    if (texto.length < 3) { av.textContent = 'Escribe qué le cambias.'; av.className = 'aviso mal'; return; }
+    const btn = $('retoque-enviar'); btn.disabled = true; av.textContent = 'Enviando…'; av.className = 'aviso';
+    try {
+      const nombre = $('nombre').value.trim() || retoqueBase.nombre;
+      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'retoque', base: retoqueBase.id, texto }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
+      misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
+      cerrarRetoque();
+      const msg = `Modificación enviada${d.posicion > 1 ? `: vas en el puesto ${d.posicion}` : ''}. Sale como una versión nueva.`;
+      irA(3); const a3 = $('aviso-3'); a3.textContent = msg; a3.className = 'aviso ok';
+      refrescar();
+    } catch (err) { av.textContent = err.message; av.className = 'aviso mal'; }
+    finally { btn.disabled = false; }
+  });
+
   // ---------- prompts de cada generación (salen de la misma traza) ----------
   const CAMPOS_PROMPT = [['entrada', 'Lo que escribiste'], ['salida', 'Traducción al inglés'], ['correccion', 'Tu corrección'],
     ['antes', 'Prompt anterior'], ['prompt', 'Positivo'], ['negativo', 'Negativo']];
@@ -777,8 +858,30 @@
 
   // ---------- estado del servidor ----------
   let ultimo = '';
+  function pintarColaActiva(d) {
+    const caja = $('cola-activa');
+    const act = d.encargos.find((e) => e.estado === 'procesando');
+    const espera = d.encargos.filter((e) => e.estado === 'en_cola').sort((a, b) => a.posicion - b.posicion);
+    caja.hidden = !act && !espera.length;
+    if (caja.hidden) return;
+    const que = (e) => e.retoque ? 'modifica' : e.tipo === 'animar' ? (NOMBRE_MOV[e.movimiento] || 'animación').toLowerCase()
+      : e.tipo === 'tablero' ? 'moodboard' : 'personaje';
+    let html = '';
+    if (act) {
+      const [fase, pct] = textoAvance(act.progreso);
+      html += `<div class="ahora">${SVG('laptop')}<span><b>Ahora:</b> ${escapar(act.nombre)} · ${escapar(que(act))} · ${escapar(fase)}</span>
+        <span class="avance-barra"><i></i></span><b>${pct === null ? '' : pct + ' %'}</b></div>`;
+    }
+    if (espera.length) {
+      const nombres = espera.slice(0, 5).map((e) => `${escapar(e.nombre)} (${escapar(que(e))})`).join(', ');
+      html += `<span class="siguen"><b>Siguen ${espera.length}:</b> ${nombres}${espera.length > 5 ? '…' : ''}</span>`;
+    }
+    caja.innerHTML = html;
+    if (act) pintarBarra(caja.querySelector('.avance-barra'), textoAvance(act.progreso)[1]);
+  }
   function pintar(d) {
-    ultimosDatos = d; pintarListas(d);
+    ultimosDatos = d; pintarListas(d); pintarColaActiva(d);
+    for (const v of vinetas.values()) { const e = d.encargos.find((x) => x.id === v.el._e?.id); if (e) pintarAvance(v.el, e); }
     const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador.activo, d.trabajador.trabajando, d.pausado, !!claveAdmin]);
     if (firma === ultimo) return;
     ultimo = firma;

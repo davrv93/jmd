@@ -183,6 +183,208 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
     return an, al
 
 
+# ---------- progreso en vivo y memoria ----------
+PROGRESO = {"s": None, "id": "", "t": 0.0}
+
+
+def progreso(fase: str, hecho: int | None = None, total: int | None = None, forzar: bool = False) -> None:
+    """Le cuenta al servidor en qué va la laptop (y de paso es un latido: el pedido no vuelve a la cola)."""
+    s, id_ = PROGRESO["s"], PROGRESO["id"]
+    ahora = time.time()
+    if not s or not id_ or (not forzar and ahora - PROGRESO["t"] < 0.8):
+        return
+    PROGRESO["t"] = ahora
+    try:
+        s.post(URL + f"api/trabajador/{id_}/progreso", json={"fase": fase, "hecho": hecho, "total": total}, timeout=5)
+    except requests.RequestException:
+        pass
+
+
+def paso_sd(fase: str, total: int):
+    """callback_on_step_end de diffusers: avisa el paso de la UNet."""
+    def cb(pipe, i, t, kw):  # noqa: ANN001
+        progreso(fase, i + 1, total)
+        return kw
+    return cb
+
+
+def liberar() -> None:
+    """Devuelve al sistema la caché de Metal que deja cada pedido (una hoja de poses la llevaba a 19 GB)."""
+    import gc
+    gc.collect()
+    if DISPOSITIVO == "mps":
+        torch.mps.empty_cache()
+
+
+# ---------- FLUX.2 klein 4B (mflux/MLX) en un proceso aparte ----------
+KLEIN_PY = Path.home() / ".local/share/uv/tools/mflux/bin/python"
+KLEIN_SCRIPT = Path(__file__).resolve().parent / "klein.py"
+KLEIN_MODELO = Path.home() / "Downloads/paisajes500/flux2-klein-4b-mflux-q4"
+KLEIN_TXT = ("FLUX.2 klein 4B (transformador de flujo rectificado, MLX en Metal, Q4, 4 pasos destilados), "
+             "en un proceso aparte que carga el modelo una vez por pedido y suelta sus ~4,3 GB al terminar")
+KLEIN_ESTILO = {
+    "anime": "Anime style illustration with clean lineart and cel shading",
+    "comic": "Comic book illustration with bold black ink outlines and flat colors",
+    "acuarela": "Watercolor painting with soft color washes and visible paper texture",
+    "libro": "Children's picture book illustration in soft gouache, warm friendly colors",
+    "plastilina": "Clay stop-motion style: a handmade plasticine figure under soft studio light",
+    "pixel": "Pixel art video game character sprite with a limited color palette",
+    "neon": "Neon glow art with glowing outlines and synthwave colors",
+}
+
+
+def klein_disponible() -> bool:
+    return os.environ.get("COLA_SIN_KLEIN") != "1" and KLEIN_PY.exists() and KLEIN_MODELO.exists()
+
+
+def klein(trabajos: list[dict], fase: str) -> list[Image.Image]:
+    """Cada trabajo: imagenes (PIL, de referencia), prompt, semilla, ancho, alto. Devuelve las imágenes en orden.
+    Lee el avance del proceso (CARGADO / PASO / LISTO) y lo reenvía al servidor como progreso."""
+    import threading
+    n = len(trabajos)
+    with tempfile.TemporaryDirectory() as d:
+        lote = []
+        for k, t in enumerate(trabajos):
+            rutas = []
+            for j, im in enumerate(t["imagenes"]):
+                r = Path(d) / f"ref{k}-{j}.png"; im.convert("RGB").save(r); rutas.append(str(r))
+            lote.append({"imagenes": rutas, "prompt": t["prompt"], "semilla": int(t["semilla"]), "ancho": int(t["ancho"]),
+                         "alto": int(t["alto"]), "salida": str(Path(d) / f"salida{k}.png")})
+        (Path(d) / "lote.json").write_text(json.dumps(lote))
+        progreso(f"{fase} · cargando el modelo", 0, n * 4, forzar=True)
+        p = subprocess.Popen([str(KLEIN_PY), str(KLEIN_SCRIPT), str(Path(d) / "lote.json")],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        cola: list[str] = []
+
+        def leer() -> None:
+            resto = b""
+            for trozo in iter(lambda: p.stdout.read1(512), b""):
+                partes = re.split(rb"[\r\n]", resto + trozo)
+                resto = partes.pop()
+                for linea in partes:
+                    txt = linea.decode("utf-8", "replace")
+                    m = re.search(r"PASO (\d+) (\d+) (\d+) (\d+)", txt)
+                    if m:
+                        i, nn, k, pasos = map(int, m.groups())
+                        progreso(f"{fase}" + (f" · imagen {i} de {nn}" if nn > 1 else ""), (i - 1) * pasos + k, nn * pasos)
+                    elif txt.strip():
+                        cola.append(txt[-300:])
+
+        hilo = threading.Thread(target=leer, daemon=True); hilo.start()
+        try:
+            p.wait(timeout=60 + 70 * n)
+        except subprocess.TimeoutExpired:
+            p.kill(); raise RuntimeError(f"FLUX.2 klein pasó de {60 + 70 * n} s")
+        hilo.join(timeout=5)
+        if p.returncode != 0:
+            raise RuntimeError("FLUX.2 klein falló: " + " | ".join([c for c in cola if "Error" in c or "error" in c][-2:] or cola[-2:]))
+        return [Image.open(t["salida"]).convert("RGB").copy() for t in lote]
+
+
+def sobre_blanco(img: Image.Image, an: int = 512, al: int = 640, alto_figura: float = 0.86) -> Image.Image:
+    """Recorta lo que no es blanco y lo centra en un lienzo blanco de an×al (pies cerca del borde de abajo)."""
+    g = img.convert("L").point(lambda v: 255 if v < 245 else 0)
+    caja = g.getbbox() or (0, 0, img.width, img.height)
+    fig = img.crop(caja)
+    k = min(al * alto_figura / fig.height, an * 0.9 / fig.width)
+    fig = fig.resize((max(1, round(fig.width * k)), max(1, round(fig.height * k))), Image.LANCZOS)
+    lienzo = Image.new("RGB", (an, al), "white")
+    lienzo.paste(fig, ((an - fig.width) // 2, al - fig.height - round(al * 0.05)))
+    return lienzo
+
+
+def personaje_klein(moodboard: Image.Image, estilo: str, cambio: str, personaje_en: str, semilla: int) -> Image.Image:
+    t0 = time.time()
+    cuanto = {"poco": "loosely inspired by", "medio": "inspired by", "mucho": "closely based on"}.get(cambio, "inspired by")
+    fondo = "plain dark background" if estilo == "neon" else "plain white background"
+    prompt = (f"Draw ONE original character: {personaje_en or 'an original character'}. Its color palette, materials, textures "
+              f"and mood are {cuanto} the reference moodboard. {KLEIN_ESTILO.get(estilo, KLEIN_ESTILO['anime'])}. "
+              f"Full body, standing, front view, centered, {fondo}. A single character, not a collage, no text, no frame.")
+    sal = klein([{"imagenes": [moodboard], "prompt": prompt, "semilla": semilla, "ancho": 512, "alto": 640}],
+                "Personaje con FLUX.2 klein")[0]
+    print(f"  klein: {prompt[:150]}… | semilla {semilla}", flush=True)
+    trazar("Moodboard como referencia (FLUX.2 klein)", t0, modelo=KLEIN_TXT,
+           referencia="el moodboard entra como imagen de referencia: el VAE lo codifica y sus tokens se concatenan a la "
+                      "secuencia del transformador (atención conjunta texto-imagen), sin adaptadores",
+           pasos="4", guia="1.0 (modelo destilado: sin CFG ni negativo)", resolucion="512×640 (latente 64×80 con parches 2×2)",
+           prompt=prompt, semilla=semilla)
+    return sal
+
+
+VISTAS = [("Frente", ""), ("Tres cuartos", "three-quarter view, body turned 45 degrees to the right"),
+          ("Perfil", "side view in profile, facing right"), ("Espalda", "back view, seen from behind")]
+
+
+def hoja_klein(personaje: Image.Image, estilo: str, semilla: int) -> Image.Image:
+    """Hoja de poses POR PARTES: el frente es tu personaje; cada otra vista es una edición aparte de klein.
+    Nunca hay una imagen gigante en memoria (la versión con ControlNet llevaba el proceso a 19 GB)."""
+    import moodboard as mb
+    from PIL import ImageDraw
+    t0 = time.time()
+    frente = sobre_blanco(personaje)
+    plantilla = ("Show this exact same character in a {vista}. Same design, same outfit, same colors, same proportions "
+                 f"and same art style ({KLEIN_ESTILO.get(estilo, KLEIN_ESTILO['anime']).split(':')[0].lower()}). "
+                 "Full body, standing, centered, plain white background.")
+    trabajos = [{"imagenes": [frente], "prompt": plantilla.format(vista=v), "semilla": semilla, "ancho": 512, "alto": 640}
+                for _, v in VISTAS[1:]]
+    vistas = [frente] + klein(trabajos, "Hoja de poses por partes")
+    progreso("Armando la hoja", forzar=True)
+    cw, ch, pie = 384, 480, 40
+    hoja = Image.new("RGB", (cw * len(vistas), ch + pie), "white")
+    dib = ImageDraw.Draw(hoja)
+    fuente = mb._fuente(24)
+    for k, (v, (rot, _)) in enumerate(zip(vistas, VISTAS)):
+        hoja.paste(sobre_blanco(v, cw, ch, 0.9), (k * cw, 0))
+        ancho = dib.textlength(rot, font=fuente)
+        dib.text((k * cw + (cw - ancho) / 2, ch + 6), rot, fill=(60, 60, 70), font=fuente)
+    trazar("Hoja de poses por partes (FLUX.2 klein)", t0, modelo=KLEIN_TXT,
+           partes="el frente es tu personaje centrado sobre blanco; tres cuarto, perfil y espalda son tres ediciones "
+                  "con tu personaje como referencia, una tras otra, con el modelo cargado una sola vez",
+           vistas=", ".join(v for _, v in VISTAS[1:]), prompt=plantilla, semilla=semilla,
+           hoja=f"{hoja.width}×{hoja.height} px, celdas de {cw}×{ch}")
+    return hoja
+
+
+def retocar(s: requests.Session, e: dict, t0: float) -> None:
+    """Edita por instrucción un personaje o una hoja de poses ya listos: cambia sólo lo pedido."""
+    ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+    img = Image.open(io.BytesIO(ent.content)).convert("RGB")
+    progreso("Traduciendo tu pedido", forzar=True)
+    en = traducir(e["retoque"])
+    if en == VETO:
+        s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
+        return
+    hoja = e["tipo"] == "animar"
+    conserva = ("the same four views of the same character, same layout, same art style, same colors, same white background"
+                if hoja else "the same character design, same pose, same art style, same colors, same background")
+    prompt = f"{en[:1].upper()}{en[1:].rstrip('.')}. Keep everything else exactly the same: {conserva}."
+    semilla = random.randint(1, 2**31 - 1)
+    w, h = img.size
+    k = min(1.0, 1024 / max(w, h))
+    an, al = max(256, round(w * k / 16) * 16), max(256, round(h * k / 16) * 16)
+    t1 = time.time()
+    sal = klein([{"imagenes": [img], "prompt": prompt, "semilla": semilla, "ancho": an, "alto": al}],
+                "Retoque con FLUX.2 klein")[0].resize((w, h), Image.LANCZOS)
+    if e.get("estilo") == "pixel" and not hoja:
+        p = sal.resize((w // 6, h // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
+        sal = p.resize((w, h), Image.NEAREST)
+    trazar("Retoque por instrucción (FLUX.2 klein)", t1, modelo=KLEIN_TXT, correccion=e["retoque"], entrada=e["retoque"],
+           salida=en, referencia="tu imagen entra como referencia; klein la redibuja siguiendo la instrucción y conserva "
+                                 "lo demás (edición sin máscara)", prompt=prompt, semilla=semilla, resolucion=f"{an}×{al}")
+    t_png = time.time()
+    buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
+    seg = round(time.time() - t0, 1)
+    nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+    (COPIAS / f"{nombre}-{e['id']}-retoque.png").write_bytes(buf.getvalue())
+    trazar("Codificar PNG y entregar", t_png, formato=f"PNG {sal.width}×{sal.height}, {len(buf.getvalue()) // 1024} KB",
+           total=f"{seg} s en la laptop")
+    enviar_traza(s, e["id"])
+    r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla}, data=buf.getvalue(),
+               headers={"Content-Type": "image/png"}, timeout=60)
+    r.raise_for_status()
+    print(f"  retoque listo en {seg} s", flush=True)
+
+
 PIEZAS_DIR = COPIAS / "piezas"
 
 
@@ -204,7 +406,9 @@ def tablero(tema_en: str, tema_es: str, semilla: int, id_: str = "") -> Image.Im
             return t2i(prompt=prompt, negative_prompt=neg, ip_adapter_image=blanco, width=an, height=al,
                        guidance_scale=7.0, num_inference_steps=20, generator=g).images[0]
         motor = f"{MODELOS_TXT['dreamshaper']}, {MUESTREADOR}, 20 pasos, CFG 7"
-    sal, piezas = mb.generar(tema_en, tema_es, semilla, pintar, PIEZAS_DIR / id_ if id_ else None)
+    sal, piezas = mb.generar(tema_en, tema_es, semilla, pintar, PIEZAS_DIR / id_ if id_ else None,
+                             lambda i, n, rot: progreso(f"Moodboard · pieza «{rot}»", i, n, forzar=True))
+    progreso("Montando el collage", 6, 6, forzar=True)
     for x in piezas:
         det = {"clave": x["clave"], "modelo": motor, "prompt": x["prompt"], "negativo": x["negativo"],
                "semilla": str(x["semilla"]), "nitidez": f"{x['nitidez']} (varianza del laplaciano)"}
@@ -222,7 +426,13 @@ def tablero(tema_en: str, tema_es: str, semilla: int, id_: str = "") -> Image.Im
 
 
 def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: str, semilla: int) -> Image.Image:
-    """Crea el personaje desde cero con el texto del alumno; el moodboard aporta paleta, texturas y ambiente."""
+    """Crea el personaje desde cero con el texto del alumno; el moodboard aporta paleta, texturas y ambiente.
+    Con FLUX.2 klein si está en la laptop; si falla, Stable Diffusion + IP-Adapter como antes."""
+    if klein_disponible():
+        try:
+            return personaje_klein(img, estilo, cambio, personaje_en, semilla)
+        except Exception as err:  # noqa: BLE001
+            print(f"  klein no pudo ({err}); sigo con Stable Diffusion", flush=True)
     modelo, desc = ESTILOS[estilo]
     tuberia(modelo)
     t0 = time.time()
@@ -234,7 +444,7 @@ def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: st
     g = torch.Generator("cpu").manual_seed(semilla)
     sal = t2i(prompt=prompt, negative_prompt=NEGATIVO + ", collage, grid, multiple views, frame, border",
               ip_adapter_image=img, width=512, height=640, guidance_scale=7.0, num_inference_steps=22,
-              generator=g).images[0]
+              generator=g, callback_on_step_end=paso_sd("Personaje con Stable Diffusion", 22)).images[0]
     print(f"  prompt: {prompt} | moodboard {peso:.2f} | semilla {semilla}", flush=True)
     trazar("Texto + moodboard a imagen (IP-Adapter)", t0, modelo=MODELOS_TXT[modelo], red=UNET, muestreador=MUESTREADOR,
            pasos="22", cfg="7.0", resolucion=latente(512, 640),
@@ -274,7 +484,8 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
     t0 = time.time()
     tub.set_ip_adapter_scale(0.0)  # con dibujo no se usa el prompt de imagen (peso 0)
     sal = tub(prompt=prompt, negative_prompt=NEGATIVO, image=ini, strength=fuerza, ip_adapter_image=ini,
-              guidance_scale=7.0, num_inference_steps=24, generator=g).images[0]
+              guidance_scale=7.0, num_inference_steps=24, generator=g,
+              callback_on_step_end=paso_sd("Redibujando con Stable Diffusion", int(24 * fuerza))).images[0]
     if estilo == "pixel":  # el SD 1.5 no hace píxeles nítidos: se fuerzan reduciendo y ampliando sin suavizar
         p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((an, al), Image.NEAREST)
@@ -607,52 +818,73 @@ def atender(precargar: bool = True) -> None:
             continue
         if not e:
             time.sleep(2); continue
-        print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e['detalle']}»", flush=True)
+        print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e.get('retoque') or e['detalle']}»", flush=True)
         t0 = time.time()
         TRAZA.clear()
-        if e["tipo"] == "animar":
-            animar(s, e, t0); continue
+        PROGRESO.update(s=s, id=e["id"], t=0.0)
+        progreso("Empezando", forzar=True)
         try:
-            if e["tipo"] == "tablero" and e.get("base"):   # corrige una pieza de un moodboard, con la misma semilla
-                ent = None
-                sal, semilla = corregir_tablero(s, e)
-                det = ""
-            else:
-                det = traducir(e["detalle"])
-            if det == VETO:
-                s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
-                print("  vetado por el filtro", flush=True); continue
-            if e["tipo"] == "tablero" and e.get("base"):
-                pass
-            elif e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
-                semilla = random.randint(1, 2**31 - 1)
-                ent = None
-                sal = tablero(det, e["detalle"], semilla, e["id"])
-            else:
-                semilla = random.randint(1, 2**31 - 1)
-                ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
-                img = Image.open(io.BytesIO(ent.content))
-                sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
-            t_png = time.time()
-            buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
-            seg = round(time.time() - t0, 1)
-            nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
-            if ent is not None:
-                (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
-            (COPIAS / f"{nombre}-{e['id']}-{e['estilo'] or e['tipo']}.png").write_bytes(buf.getvalue())
-            trazar("Codificar PNG y entregar", t_png, vae="el VAE decodifica el latente a píxeles", formato=f"PNG {sal.width}×{sal.height}, "
-                   f"{len(buf.getvalue()) // 1024} KB", total=f"{seg} s en la laptop")
-            enviar_traza(s, e["id"])
-            r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla},
-                       data=buf.getvalue(), headers={"Content-Type": "image/png"}, timeout=60)
-            r.raise_for_status()
-            print(f"  listo en {seg} s", flush=True)
-        except Exception as err:
-            print(f"  error: {err}", flush=True)
-            try:
-                s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "La laptop no pudo generarla. Reintenta."}, timeout=20)
-            except requests.RequestException:
-                pass
+            if e.get("retoque"):
+                try:
+                    retocar(s, e, t0)
+                except Exception as err:  # noqa: BLE001
+                    print(f"  error en el retoque: {err}", flush=True)
+                    try:
+                        s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "La laptop no pudo retocarla. Reintenta."}, timeout=20)
+                    except requests.RequestException:
+                        pass
+                continue
+            if e["tipo"] == "animar":
+                animar(s, e, t0); continue
+            generar_encargo(s, e, t0)
+        finally:
+            PROGRESO.update(id="")
+            liberar()
+
+
+def generar_encargo(s: requests.Session, e: dict, t0: float) -> None:
+    """Imagen fija: moodboard (paso 1), su corrección o un personaje (paso 2)."""
+    try:
+        if e["tipo"] == "tablero" and e.get("base"):   # corrige una pieza de un moodboard, con la misma semilla
+            ent = None
+            sal, semilla = corregir_tablero(s, e)
+            det = ""
+        else:
+            det = traducir(e["detalle"])
+        if det == VETO:
+            s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
+            print("  vetado por el filtro", flush=True); return
+        if e["tipo"] == "tablero" and e.get("base"):
+            pass
+        elif e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
+            semilla = random.randint(1, 2**31 - 1)
+            ent = None
+            sal = tablero(det, e["detalle"], semilla, e["id"])
+        else:
+            semilla = random.randint(1, 2**31 - 1)
+            ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+            img = Image.open(io.BytesIO(ent.content))
+            sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
+        t_png = time.time()
+        buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
+        seg = round(time.time() - t0, 1)
+        nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
+        if ent is not None:
+            (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
+        (COPIAS / f"{nombre}-{e['id']}-{e['estilo'] or e['tipo']}.png").write_bytes(buf.getvalue())
+        trazar("Codificar PNG y entregar", t_png, vae="el VAE decodifica el latente a píxeles", formato=f"PNG {sal.width}×{sal.height}, "
+               f"{len(buf.getvalue()) // 1024} KB", total=f"{seg} s en la laptop")
+        enviar_traza(s, e["id"])
+        r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla},
+                   data=buf.getvalue(), headers={"Content-Type": "image/png"}, timeout=60)
+        r.raise_for_status()
+        print(f"  listo en {seg} s", flush=True)
+    except Exception as err:
+        print(f"  error: {err}", flush=True)
+        try:
+            s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "La laptop no pudo generarla. Reintenta."}, timeout=20)
+        except requests.RequestException:
+            pass
 
 
 ANIMADOR = Path(__file__).resolve().parent / "animacion" / "titere.py"
@@ -702,6 +934,7 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
                                             safety_checker=None, feature_extractor=c["feature_extractor"],
                                             image_encoder=c["image_encoder"], requires_safety_checker=False)
     tub.set_progress_bar_config(disable=True)
+    tub.enable_attention_slicing()   # por partes: la imagen ancha con todas las poses llevaba el proceso a 19 GB
     tub.set_ip_adapter_scale(peso)
     prompt = (f"{desc}, {accion}, {personaje_en or 'the same character'}, the same character repeated, full body, "
               "plain white background, consistent character design, masterpiece, best quality")
@@ -710,7 +943,8 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
                 "head turned backwards, flying objects, props, rock, stone, platform, pedestal, stand, cropped, text, frame")
     sal = tub(prompt=prompt, negative_prompt=negativo, image=esqueletos, ip_adapter_image=personaje,
               width=esqueletos.width, height=esqueletos.height, guidance_scale=7.0, num_inference_steps=22,
-              controlnet_conditioning_scale=1.0, generator=g).images[0]
+              controlnet_conditioning_scale=1.0, generator=g,
+              callback_on_step_end=paso_sd("Poses con ControlNet", 22)).images[0]
     if estilo == "pixel":
         p = sal.resize((sal.width // 6, sal.height // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((sal.width, sal.height), Image.NEAREST)
@@ -734,6 +968,11 @@ def _ciclos():
 
 def hoja_de_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int) -> Image.Image:
     """Frente, tres cuartos, perfil y espalda (los de lado miran a la derecha, con pistas de dirección)."""
+    if klein_disponible():
+        try:
+            return hoja_klein(personaje, estilo, semilla)
+        except Exception as err:  # noqa: BLE001
+            print(f"  klein no pudo ({err}); sigo con ControlNet", flush=True)
     return con_poses(personaje, estilo, personaje_en, semilla, _ciclos().hoja_giro(),
                      "character turnaround reference sheet, front view, three-quarter view facing right, "
                      "side view facing right, back view")
@@ -777,6 +1016,7 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
     try:
         ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
         if e["movimiento"] in ("caminar", "correr", "saltar", "saludar"):
+            progreso("Recortando y dibujando el ciclo", forzar=True)
             det = traducir(e.get("detalleOrigen") or "")
             semilla = random.randint(1, 2**31 - 1)
             video, fila = ciclo(recorte(ent.content, e.get("punto")), e["estilo"] if e["estilo"] in ESTILOS else "anime",
@@ -795,6 +1035,7 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
             print(f"  ciclo {e['movimiento']} listo en {seg} s", flush=True)
             return
         if e["movimiento"] == "poses":
+            progreso("Recortando a tu personaje", forzar=True)
             det = traducir(e.get("detalleOrigen") or "")
             semilla = random.randint(1, 2**31 - 1)
             hoja = hoja_de_poses(recorte(ent.content, e.get("punto")), e["estilo"] if e["estilo"] in ESTILOS else "anime",
@@ -816,6 +1057,7 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
             cmd = [sys.executable, str(ANIMADOR), str(src), e["movimiento"], str(dst),
                    str(pt.get("x", 0.5)), str(pt.get("y", 0.4)), e.get("frase") or "", e.get("voz") or "serena"]
             t1 = time.time()
+            progreso("Animando el títere (CPU)", forzar=True)
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=TOPE_ANIMAR_S)
             if r.returncode != 0 or not dst.exists():
                 raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1:] or "sin salida")
