@@ -65,7 +65,7 @@ https://docs.fcc.gov/public/attachments/FCC-24-104A1.pdf
 
 ## Producto comprobado (09-12-2026)
 
-- Laboratorio de voz en `github.com/davrv93/pandora`, `addons/laboratorio-voz/`. Release pública `voz-v1.0.0` (06-12-2026) con `.dmg`/`.zip` (Mac arm64), `.exe` (Windows x64) y `.AppImage` (Linux x86_64).
+- Laboratorio de voz en `github.com/davrv93/pandora`, `addons/laboratorio-voz/`. Release pública `voz-v1.0.1` (09-12-2026) con `.dmg`/`.zip` (Mac arm64), `.exe` (Windows x64) y `.AppImage` (Linux x86_64).
 - Textos de la maqueta copiados de `ui.html` en main: «Tu muestra de voz», «Habla 10 a 15 s, en el idioma del texto, en un lugar sin eco.», «Grabar · hasta 25 s», «Tus tomas», «Revisa que el texto de cada toma diga exactamente lo que se oye.», casilla de permiso, «Generar audio», «Descargar WAV».
-- **Ojo:** `voz-v1.0.0` se etiquetó antes del commit `c34ef40` (Clonar rediseñado con tomas transcritas y tope de 25 s). Si no se publica `voz-v1.0.1`, la pantalla de Clonar del instalador no coincide con la maqueta.
+- `voz-v1.0.1` incluye `c34ef40` (Clonar rediseñado con tomas transcritas y tope de 25 s) y `f69f78d` (Cantar con voz entrenada): la pantalla de Clonar del instalador coincide con la maqueta.
 - Mac Intel: no hay instalador; la ruta PyTorch desde el código no está probada.

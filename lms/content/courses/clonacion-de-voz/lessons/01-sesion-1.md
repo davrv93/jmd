@@ -10,7 +10,7 @@ objectives:
   - {id: cdv-01-o3, title: "Grabar una muestra limpia de 10 a 15 s, clonar tu voz y generar tu primer audio"}
   - {id: cdv-01-o4, title: "Aplicar las reglas de consentimiento: solo tu voz, o una con permiso"}
 materials:
-  - {id: cdv-01-instaladores, title: "Instaladores del Laboratorio de voz v1.0.0 · Mac (chip Apple), Windows y Linux", kind: link, url: https://github.com/davrv93/pandora/releases/tag/voz-v1.0.0, objective_ids: [cdv-01-o2]}
+  - {id: cdv-01-instaladores, title: "Instaladores del Laboratorio de voz v1.0.1 · Mac (chip Apple), Windows y Linux", kind: link, url: https://github.com/davrv93/pandora/releases/tag/voz-v1.0.1, objective_ids: [cdv-01-o2]}
   - {id: cdv-01-codigo, title: "Código fuente del Laboratorio de voz (addons/laboratorio-voz)", kind: link, url: https://github.com/davrv93/pandora/tree/main/addons/laboratorio-voz, objective_ids: [cdv-01-o2]}
   - {id: cdv-01-guia, title: "Guía de instalación · instalador por sistema y ruta desde el código fuente", kind: file, file: materials/instalar-laboratorio-de-voz.md, objective_ids: [cdv-01-o2]}
 recording:

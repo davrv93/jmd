@@ -4,13 +4,13 @@ Sesión 1 · Taller de clonación de voz y texto a voz · JMD Learning
 
 ## Ruta recomendada: el instalador
 
-Entra a https://github.com/davrv93/pandora/releases/tag/voz-v1.0.0 y baja el archivo de tu sistema.
+Entra a https://github.com/davrv93/pandora/releases/tag/voz-v1.0.1 y baja el archivo de tu sistema.
 
 | Sistema | Archivo | Cómo abrirlo |
 |---|---|---|
-| macOS con chip Apple (M1 o posterior) | `laboratorio-voz-1.0.0-mac-arm64.dmg` | Arrastra la app a Aplicaciones. Al abrirla, si sale un aviso, ve a Configuración del Sistema → Privacidad y seguridad → «Abrir igualmente». |
-| Windows 10/11 de 64 bits | `laboratorio-voz-1.0.0-windows-x64.exe` | Ábrelo. Si sale «Windows protegió su PC»: «Más información» → «Ejecutar de todos modos». |
-| Linux de 64 bits | `laboratorio-voz-1.0.0-linux-x86_64.AppImage` | `chmod +x laboratorio-voz-1.0.0-linux-x86_64.AppImage` y luego `./laboratorio-voz-1.0.0-linux-x86_64.AppImage`. Si pide `libfuse.so.2`: `sudo apt install libfuse2` (Ubuntu 24.04: `libfuse2t64`). |
+| macOS con chip Apple (M1 o posterior) | `laboratorio-voz-1.0.1-mac-arm64.dmg` | Arrastra la app a Aplicaciones. Al abrirla, si sale un aviso, ve a Configuración del Sistema → Privacidad y seguridad → «Abrir igualmente». |
+| Windows 10/11 de 64 bits | `laboratorio-voz-1.0.1-windows-x64.exe` | Ábrelo. Si sale «Windows protegió su PC»: «Más información» → «Ejecutar de todos modos». |
+| Linux de 64 bits | `laboratorio-voz-1.0.1-linux-x86_64.AppImage` | `chmod +x laboratorio-voz-1.0.1-linux-x86_64.AppImage` y luego `./laboratorio-voz-1.0.1-linux-x86_64.AppImage`. Si pide `libfuse.so.2`: `sudo apt install libfuse2` (Ubuntu 24.04: `libfuse2t64`). |
 
 En una Mac con chip Apple también puedes instalarlo con una sola línea en Terminal, sin avisos:
 
