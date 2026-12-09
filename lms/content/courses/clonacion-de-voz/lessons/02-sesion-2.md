@@ -26,7 +26,7 @@ Hoy entrenas la entonación de tu voz clonada. En «Clonar mi voz» el modelo co
 - **Calentamiento (8 min):** la misma frase con cuatro ánimos, el énfasis que cambia el sentido, las pausas y el ritmo.
 - **Tomas por ánimo (12 min):** lecturas de 10 a 15 s para grabar tu voz neutra, alegre, seria, en susurro, de relato y de cuento.
 - **Narra fútbol (10 min):** previa, jugada y ¡gol!, por escenas.
-- **Narra una historia (8 min):** narrador, suspenso en susurro y final alegre.
+- **Narra una historia (8 min):** narrador sereno, un momento de calma en voz bajita y final alegre.
 - **Lectura antifonal (8 min):** el Salmo 136 a dos voces que se responden.
 - **Voces listas, «Describir voz» y demo de canción (6 min).**
 - **Cierre (5 min):** entrega del certificado de participación y **sorteo de OpenCode Go** entre los inscritos.
