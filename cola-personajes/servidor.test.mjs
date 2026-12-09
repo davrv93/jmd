@@ -46,7 +46,7 @@ test('animar: sólo versiones propias y listas, devuelve MP4 y lo sirve por troz
   const origen = l.encargos.find((e) => e.estado === 'listo').id;
   const anim = (x = {}) => ({ clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'animar', origen,
     movimiento: 'hablar', punto: { x: 0.5, y: 0.3 }, frase: '¡Hola! Soy Ana.', voz: 'serena', ...x });
-  assert.equal((await post('api/encargos', anim({ cliente: 'ajeno-cliente-77' }))).status, 400);   // no es suya
+  assert.equal((await post('api/encargos', anim({ clase: 'otra-clase', cliente: 'ajeno-cliente-77' }))).status, 400);   // otra clase
   assert.equal((await post('api/encargos', anim({ origen: 'no-existe' }))).status, 400);
   assert.equal((await post('api/encargos', anim({ movimiento: 'volar' }))).status, 400);
   assert.equal((await post('api/encargos', anim({ punto: { x: 2, y: 0 } }))).status, 400);
@@ -258,4 +258,16 @@ test('retoque de un personaje listo y progreso de la laptop', async () => {
   assert.equal(x.estado, 'listo');
   assert.equal(x.progreso, undefined);
   assert.equal((await post(`api/trabajador/${t.id}/progreso`, { fase: 'tarde' }, auth)).status, 409);
+});
+
+test('galería: otro alumno anima un personaje listo de la clase, pero no uno oculto', async () => {
+  const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
+  const ajenos = l.encargos.filter((e) => e.estado === 'listo' && e.tipo !== 'animar' && e.tipo !== 'tablero');
+  const pide = (origen) => post('api/encargos', { clase: 'tpe-02', nombre: 'Beto', cliente: 'galeria-cliente-9', tipo: 'animar',
+    origen, movimiento: 'caminar', punto: { x: 0.5, y: 0.5 } });
+  const r = await pide(ajenos[0].id);
+  assert.equal(r.status, 201);
+  assert.equal((await r.json()).origen, ajenos[0].id);
+  assert.equal((await post(`api/admin/ocultar/${ajenos[0].id}`, {}, { Authorization: 'Bearer adm-456' })).status, 200);
+  assert.equal((await pide(ajenos[0].id)).status, 400);
 });

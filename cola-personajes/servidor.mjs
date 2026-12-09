@@ -211,9 +211,11 @@ function topes(req, cliente, clase, hechos, maximo, ahora) {
   return '';
 }
 
-// Anima una versión que ya salió: sólo las del mismo alumno, sin subir imagen (se copia la salida como entrada).
+// Anima una versión que ya salió, sin subir imagen (se copia la salida como entrada): una propia o una de la galería
+// de la clase (lista y no oculta por el instructor). Los topes cuentan para quien pide la animación.
 function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
-  const origen = estado.encargos.find((e) => e.id === String(datos.origen || '') && e.cliente === cliente);
+  const origen = estado.encargos.find((e) => e.id === String(datos.origen || '') &&
+    (e.cliente === cliente || (!e.oculto && e.clase === clase)));
   if (!origen || origen.estado !== 'listo' || origen.tipo === 'animar' || origen.tipo === 'tablero') return json(res, 400, { error: 'Elige una de tus versiones listas.' });
   const movimiento = String(datos.movimiento || '');
   if (!MOVIMIENTOS[movimiento]) return json(res, 400, { error: 'Elige cómo se mueve.' });

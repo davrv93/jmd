@@ -219,6 +219,18 @@
       det.focus();
     } catch { aviso('No se pudo traer ese moodboard. Intenta otra vez.', 'mal'); }
   }
+  // «Mi versión»: un personaje de la galería entra al paso 2 como dibujo de partida.
+  async function usarComoDibujo(e) {
+    if (sel.fuente !== 'dibujo') $('op-fuente').children[1].click();
+    irA(2);
+    try {
+      const r = await fetch(e.salida); if (!r.ok) throw new Error();
+      const b = await r.blob();
+      await cargarImagen(new File([b], 'personaje.png', { type: b.type || 'image/png' }));
+      aviso(`Partes del personaje de ${e.nombre}. Elige qué cambiar, el estilo y cuánto se aleja.`, 'ok');
+      det.focus();
+    } catch { aviso('No se pudo traer ese personaje. Intenta otra vez.', 'mal'); }
+  }
   function ficha(e, txt, alElegir, elegido) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ficha' + (elegido ? ' elegida' : '');
@@ -460,6 +472,22 @@
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
         b.addEventListener('click', () => abrirEstudio(e));
         acc.appendChild(b);
+      }
+      if (v.conAdmin && e.tipo === 'tablero') {          // galería: cualquiera puede partir del moodboard de otro
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
+        b.innerHTML = `${SVG('mood')}<span>Crear</span>`;
+        b.dataset.tip = 'Hacer personaje: crea el tuyo con este moodboard como referencia (paso 2).';
+        b.addEventListener('click', () => usarMoodboard(e));
+        acc.appendChild(b);
+      } else if (v.conAdmin && e.tipo !== 'animar') {     // galería: animar o hacer tu versión de un personaje
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
+        b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Anima este personaje: camina, corre, habla o su hoja de poses.';
+        b.addEventListener('click', () => abrirEstudio(e));
+        acc.appendChild(b);
+        const bv = document.createElement('button'); bv.type = 'button'; bv.className = 'btn-linea';
+        bv.innerHTML = `${SVG('lapiz')}<span class="sr">Mi versión</span>`; bv.dataset.tip = 'Mi versión: parte de este personaje como dibujo y crea el tuyo (paso 2).';
+        bv.addEventListener('click', () => usarComoDibujo(e));
+        acc.appendChild(bv);
       }
       if (!v.conAdmin && misIds.has(e.id) && e.tipo !== 'tablero' && (e.tipo !== 'animar' || e.movimiento === 'poses')) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea';
