@@ -45,7 +45,7 @@
     color: ['¿Qué colores?', 'Ej.: paleta de atardecer, naranja y morado', 'En español: la laptop lo traduce.'],
     escena: ['¿Dónde está?', 'Ej.: en un mercado de Lima al amanecer', 'En español: la laptop lo traduce.'],
   };
-  const NOMBRE_TIPO = { moodboard: 'Moodboard', animar: 'Animación', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
+  const NOMBRE_TIPO = { moodboard: 'Personaje', tablero: 'Moodboard', animar: 'Animación', ...Object.fromEntries(TIPOS.map((t) => [t[0], t[1]])) };
   // [clave, nombre, icono, ayuda, qué tocar, grupo]
   const MOVIMIENTOS = [
     ['caminar', 'Camina', 'correr', 'Ciclo de 6 cuadros de perfil, dibujados por la IA uno por uno. Cerca de 1 minuto.', 'Toca a tu personaje'],
@@ -168,6 +168,91 @@
   });
   det.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviar(); });
 
+  // ---------- asistente de 3 pasos ----------
+  let pasoActual = 1;
+  function irA(n, foco) {
+    pasoActual = n; almacen.set('paso', n);
+    for (const i of [1, 2, 3]) {
+      $('tab-' + i).setAttribute('aria-selected', String(i === n));
+      $('panel-' + i).hidden = i !== n;
+    }
+    if (anima) G.from('#panel-' + n + ' > *', { y: 10, autoAlpha: 0, duration: 0.3, stagger: 0.04, ease: 'power2.out' });
+    if (foco) $('tab-' + n).focus();
+  }
+  for (const i of [1, 2, 3]) $('tab-' + i).addEventListener('click', () => irA(i));
+  $('pasos').addEventListener('keydown', (ev) => {
+    const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { ev.preventDefault(); irA(((pasoActual - 1 + d + 3) % 3) + 1, true); }
+  });
+  $('saltar-2').addEventListener('click', () => irA(2));
+  $('tema').addEventListener('input', () => {
+    const n = $('tema').value.length;
+    $('contador-tema').textContent = `${n}/160`; $('contador-tema').classList.toggle('lleno', n >= 150);
+  });
+  const aviso1 = (t, tipo) => { const a = $('aviso-1'); a.textContent = t; a.className = 'aviso ' + (tipo || ''); };
+  $('enviar-tablero').addEventListener('click', async () => {
+    const nombre = $('nombre').value.trim(), tema = $('tema').value.trim();
+    if (tema.length < 3) { $('tema').focus(); return aviso1('Escribe de qué trata tu mundo.', 'mal'); }
+    if (!nombre) { $('nombre').focus(); return aviso1('Firma con tu nombre arriba.', 'mal'); }
+    const btn = $('enviar-tablero'); btn.disabled = true; aviso1('Enviando…');
+    try {
+      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'tablero', detalle: tema }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
+      misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
+      aviso1(d.posicion > 1 ? `Enviado: vas en el puesto ${d.posicion}. Cuando salga, aparece aquí abajo.` : 'Enviado: eres el siguiente. Cuando salga, aparece aquí abajo.', 'ok');
+      refrescar();
+    } catch (e) { aviso1(e.message, 'mal'); }
+    finally { btn.disabled = false; }
+  });
+  let moodElegido = '';
+  async function usarMoodboard(e) {
+    if (sel.fuente !== 'moodboard') $('op-fuente').children[0].click();
+    irA(2);
+    try {
+      const r = await fetch(e.salida); if (!r.ok) throw new Error();
+      const b = await r.blob();
+      await cargarImagen(new File([b], 'moodboard.png', { type: b.type || 'image/png' }));
+      moodElegido = e.id; ultimoListas = ''; pintarListas(ultimosDatos);
+      aviso('Moodboard listo. Ahora describe a tu personaje.', 'ok');
+      det.focus();
+    } catch { aviso('No se pudo traer ese moodboard. Intenta otra vez.', 'mal'); }
+  }
+  function ficha(e, txt, alElegir, elegido) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ficha' + (elegido ? ' elegida' : '');
+    b.innerHTML = `<img alt="" loading="lazy" src="${e.salida}"><span>${SVG(elegido ? 'check' : 'avion')}${txt}</span>`;
+    b.dataset.tip = e.detalle ? `«${e.detalle}»` : '';
+    b.addEventListener('click', () => alElegir(e));
+    return b;
+  }
+  let ultimoListas = '', ultimosDatos = null;
+  function pintarListas(d) {
+    if (!d) return;
+    const mios = d.encargos.filter((e) => misIds.has(e.id)).reverse();
+    const tableros = mios.filter((e) => e.tipo === 'tablero' && e.estado === 'listo');
+    const personajes = mios.filter((e) => e.estado === 'listo' && e.tipo !== 'tablero' && e.tipo !== 'animar');
+    const enCurso = (f) => mios.some((e) => f(e) && (e.estado === 'en_cola' || e.estado === 'procesando'));
+    const firma = JSON.stringify([tableros.map((e) => e.id), personajes.map((e) => e.id), moodElegido,
+      enCurso((e) => e.tipo === 'tablero'), enCurso((e) => e.tipo !== 'tablero' && e.tipo !== 'animar')]);
+    if (firma === ultimoListas) return;
+    ultimoListas = firma;
+    const l1 = $('lista-1'); l1.innerHTML = '';
+    if (tableros.length) l1.insertAdjacentHTML('beforeend', '<p class="rotulo-chico">Tus moodboards · toca uno para usarlo</p>');
+    for (const e of tableros) l1.appendChild(ficha(e, 'Usar en el paso 2', usarMoodboard, e.id === moodElegido));
+    if (enCurso((e) => e.tipo === 'tablero')) l1.insertAdjacentHTML('beforeend', '<p class="nota">Tu moodboard se está dibujando…</p>');
+    const l2 = $('lista-2'); l2.innerHTML = '';
+    l2.hidden = !tableros.length;
+    for (const e of tableros) l2.appendChild(ficha(e, e.id === moodElegido ? 'Elegido' : 'Usar', usarMoodboard, e.id === moodElegido));
+    const l3 = $('lista-3'); l3.innerHTML = '';
+    for (const e of personajes) l3.appendChild(ficha(e, 'Animar', abrirEstudio, false));
+    $('vacio-3').hidden = personajes.length > 0;
+    $('vacio-3').textContent = enCurso((e) => e.tipo !== 'tablero' && e.tipo !== 'animar')
+      ? 'Tu personaje se está dibujando. Aparece aquí en cuanto esté listo.'
+      : 'Aún no tienes personajes listos. Créalo en el paso 2: tarda unos 30 segundos.';
+  }
+
   // ---------- subir imagen (se reduce a 1024 px antes de enviar) ----------
   async function cargarImagen(archivo) {
     if (!archivo || !/^image\/(png|jpeg|webp)$/.test(archivo.type)) return aviso('Sube una imagen PNG, JPG o WEBP.', 'mal');
@@ -192,7 +277,7 @@
       aviso('No se pudo leer esa imagen. Prueba con otra.', 'mal');
     } finally { URL.revokeObjectURL(url); }
   }
-  $('archivo').addEventListener('change', (e) => cargarImagen(e.target.files[0]));
+  $('archivo').addEventListener('change', (e) => { moodElegido = ''; cargarImagen(e.target.files[0]); });
   const zona = $('zona-subir');
   zona.addEventListener('dragover', (e) => { e.preventDefault(); zona.classList.add('encima'); });
   zona.addEventListener('dragleave', () => zona.classList.remove('encima'));
@@ -258,7 +343,7 @@
     el.innerHTML = `
       <button type="button" class="par" aria-label="Ver en grande la versión de ${escapar(e.nombre)}">
         <div class="hueco"></div>
-        <img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : e.tipo === 'animar' ? 'Imagen animada' : 'Referencia'}" loading="lazy" src="${e.entrada}">
+        ${e.entrada ? `<img class="ref" alt="${e.tipo === 'moodboard' ? 'Moodboard' : e.tipo === 'animar' ? 'Imagen animada' : 'Referencia'}" loading="lazy" src="${e.entrada}">` : ''}
         ${e.tipo === 'animar' ? `<span class="cinta">${SVG({ hablar: 'hablar', poses: 'poses', saltar: 'subir', saludar: 'mano' }[e.movimiento] || 'correr')}${NOMBRE_MOV[e.movimiento] || ''}</span>` : ''}
       </button>
       <div class="pie">
@@ -269,6 +354,7 @@
     el.querySelector('.quien').textContent = e.nombre;
     const que = e.tipo === 'animar'
       ? `Animación · ${NOMBRE_MOV[e.movimiento] || e.movimiento}` + (e.frase ? ` · «${e.frase}»` : '')
+      : e.tipo === 'tablero' ? `Moodboard · «${e.detalle}»`
       : `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
     el.querySelector('.que').textContent = que;
     el.querySelector('.que').title = que;
@@ -311,7 +397,12 @@
       const video = e.tipo === 'animar' && e.movimiento !== 'poses';
       acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.${video ? 'mp4' : 'png'}" data-tip="${video ? 'Descarga el video (MP4).' : 'Descarga la imagen.'}">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
       if (e.hoja) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.hoja}" download="sprites-${e.id}.png" data-tip="Descarga los 6 cuadros en una fila (hoja de sprites) para usarlos en un juego o editor.">${SVG('mood')}<span class="sr">Hoja de sprites</span></a>`);
-      if (e.tipo !== 'animar' && !v.conAdmin) {
+      if (e.tipo === 'tablero' && !v.conAdmin) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
+        b.innerHTML = `${SVG('avion')}<span>Usar</span>`; b.dataset.tip = 'Úsalo como referencia para crear tu personaje (paso 2).';
+        b.addEventListener('click', () => usarMoodboard(e));
+        acc.appendChild(b);
+      } else if (e.tipo !== 'animar' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
         b.addEventListener('click', () => abrirEstudio(e));
@@ -361,6 +452,7 @@
 
   function abrirVisor(e) {
     const mood = e.tipo === 'moodboard';
+    $('visor-a').closest('figure').hidden = !e.entrada;
     $('visor-a').src = e.entrada; $('visor-a').alt = mood ? 'Moodboard' : 'Referencia';
     $('visor-a-txt').textContent = mood ? 'Moodboard' : 'Referencia';
     const video = e.tipo === 'animar' && e.movimiento !== 'poses';
@@ -368,7 +460,7 @@
     if (video) { $('visor-v').src = e.salida; $('visor-v').muted = false; $('visor-v').play().catch(() => {}); }
     else { $('visor-b').src = e.salida; $('visor-v').removeAttribute('src'); }
     $('visor').classList.toggle('con-poses', e.movimiento === 'poses');
-    $('visor-txt').textContent = e.tipo === 'animar' ? `${e.nombre} · ${NOMBRE_MOV[e.movimiento] || ''}` : `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
+    $('visor-txt').textContent = e.tipo === 'tablero' ? `${e.nombre} · Moodboard` : e.tipo === 'animar' ? `${e.nombre} · ${NOMBRE_MOV[e.movimiento] || ''}` : `${e.nombre} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}`;
     $('visor').hidden = false; $('visor-cerrar').focus();
     if (anima) G.from('#visor figure', { y: 30, rotation: (i) => (i ? 3 : -3), autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: 'back.out(1.5)' });
   }
@@ -438,6 +530,7 @@
   // ---------- estado del servidor ----------
   let ultimo = '';
   function pintar(d) {
+    ultimosDatos = d; pintarListas(d);
     const firma = JSON.stringify([d.encargos.map((e) => [e.id, e.estado, e.posicion]), d.trabajador.activo, d.trabajador.trabajando, d.pausado, !!claveAdmin]);
     if (firma === ultimo) return;
     ultimo = firma;
@@ -502,6 +595,7 @@
     G.from('.rotulo', { scaleX: 0, transformOrigin: 'left center', duration: 0.5, delay: 0.3, stagger: 0.1, ease: 'power3.out' });
     G.from('.num', { scale: 0, rotation: -90, duration: 0.5, delay: 0.25, stagger: 0.08, ease: 'back.out(2)' });
   }
+  irA(Math.min(3, Math.max(1, Number(almacen.get('paso', 1)) || 1)));
   refrescar();
   setInterval(() => { if (!document.hidden) refrescar(); }, 3000);
 })();

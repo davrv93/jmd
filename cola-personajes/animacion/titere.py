@@ -419,6 +419,115 @@ def animar(img: Image.Image, movimiento: str, punto: tuple[float, float] | None,
         return (tmp / "sal.mp4").read_bytes()
 
 
+# ───────────────────────────── ciclos en escena ─────────────────────────────
+
+ESCENA = {   # avance del suelo por cuadro (px), líneas de velocidad, si el personaje despega del suelo
+    "caminar": (30, False, False),
+    "correr": (58, True, False),
+    "saltar": (0, False, True),
+    "saludar": (0, False, False),
+}
+
+
+def _figura(cuadro: Image.Image) -> np.ndarray:
+    """Recorta la figura de un cuadro de la fila (la pieza más grande, con sus huecos rellenos). RGBA float 0..1."""
+    w, h = cuadro.size
+    lado = max(w, h)
+    cuad = Image.new("RGB", (lado, lado), "white")
+    ox, oy = (lado - w) // 2, (lado - h) // 2
+    cuad.paste(cuadro.convert("RGB"), (ox, oy))          # IS-Net pide un cuadrado: sin estirar la figura
+    p = probabilidad(cuad)[oy:oy + h, ox:ox + w]
+    m = (p > 0.5).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if n < 2:
+        raise ValueError("cuadro vacío")
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    fig = (lab == k).astype(np.uint8)
+    for j in range(1, n):   # piezas sueltas grandes cerca del cuerpo (una mano, la cola) también cuentan
+        if j != k and st[j, cv2.CC_STAT_AREA] > 0.08 * st[k, cv2.CC_STAT_AREA]:
+            fig |= (lab == j).astype(np.uint8)
+    inv = (1 - fig).copy()
+    cv2.floodFill(inv, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 2)
+    fig[inv == 1] = 1
+    alfa = np.clip((p - 0.3) / 0.4, 0, 1) * cv2.dilate(fig, np.ones((3, 3), np.uint8))
+    rgb = np.asarray(cuadro.convert("RGB"), np.float32) / 255
+    return np.dstack([rgb, alfa]).astype(np.float32)
+
+
+def _igualar_color(figs: list[np.ndarray], fuerza: float = 0.7) -> None:
+    """La IA cambia un poco el tono de cuadro a cuadro y eso parpadea: lleva media y desvío de cada uno a la mediana."""
+    stats = []
+    for f in figs:
+        sel = f[..., 3] > 0.6
+        px = f[..., :3][sel] if sel.any() else f[..., :3].reshape(-1, 3)
+        stats.append((px.mean(0), px.std(0) + 1e-4))
+    mu = np.median([s[0] for s in stats], axis=0); sd = np.median([s[1] for s in stats], axis=0)
+    for f, (m, d) in zip(figs, stats):
+        nuevo = (f[..., :3] - m) * (sd / d) + mu
+        f[..., :3] = np.clip(f[..., :3] * (1 - fuerza) + nuevo * fuerza, 0, 1)
+
+
+def ciclo_en_escena(hoja: Image.Image, n: int, nombre: str) -> list[np.ndarray]:
+    """Cada cuadro de la fila se recorta y se pone en escena: suelo con rayas que avanzan (camina/corre), sombra que se
+    achica al saltar, misma escala para todos y el cuerpo centrado (sin el temblor de posición de la IA). Abajo, la
+    tira con los cuadros originales y el que suena marcado."""
+    global PAPEL_IMG
+    if PAPEL_IMG is None:
+        PAPEL_IMG = papel()
+    paso, rayas, despega = ESCENA.get(nombre, (0, False, False))
+    w = hoja.width // n
+    crudos = [hoja.crop((i * w, 0, (i + 1) * w, hoja.height)) for i in range(n)]
+    figs = [_figura(c) for c in crudos]
+    _igualar_color(figs)
+    cajas = [cv2.boundingRect((f[..., 3] > 0.5).astype(np.uint8)) for f in figs]
+    pie = [y + bh for (_, y, _, bh) in cajas]                  # pie más bajo de cada cuadro, en la fila original
+    alto_fig = float(np.median([bh for (_, _, _, bh) in cajas]))
+    suelo = 492
+    k = min(430 / max(alto_fig, 1), 2.6)                       # misma escala para todos los cuadros
+    th_h = 84; th_w = th_h * w // hoja.height
+    sep = (ANCHO - n * th_w) // (n + 1)
+    tiras = [c.resize((th_w, th_h), Image.LANCZOS) for c in crudos]
+    salida = []
+    for i, f in enumerate(figs):
+        x, y, bw, bh = cajas[i]
+        a = f[..., 3]
+        arriba = a[: y + int(bh * 0.55)]                       # centra por cabeza y torso: las piernas se mueven
+        xs = np.nonzero(arriba.sum(0) > 0.5)[0]
+        cx = float((arriba.sum(0) * np.arange(a.shape[1])).sum() / max(arriba.sum(), 1e-6)) if xs.size else x + bw / 2
+        alza = (max(pie) - pie[i]) * k if despega else 0.0
+        alza = max(0.0, min(alza, suelo - bh * k - 12))          # la cabeza no se sale por arriba
+        im = Image.fromarray((PAPEL_IMG * 255).astype(np.uint8))
+        d = ImageDraw.Draw(im)
+        if rayas:
+            rng = np.random.default_rng(11)
+            for j in range(7):
+                yy = int(rng.uniform(0.12, 0.62) * ALTO); largo = int(rng.uniform(60, 170)); x0 = rng.uniform(0, 768)
+                xx = (x0 - paso * 1.6 * i) % 768 - 128
+                d.line((xx, yy, xx + largo, yy), fill=ACENTO if j % 3 == 0 else TINTA, width=2)
+        d.line((0, suelo, ANCHO, suelo), fill=TINTA, width=3)
+        desp = paso * i
+        for q in range(10):
+            xx = (q * 96 - desp) % (96 * 8) - 96
+            d.line((xx, suelo + 13, xx + 30, suelo + 13), fill=TINTA, width=3)
+            d.line((xx + 46, suelo + 27, xx + 60, suelo + 27), fill=TINTA, width=2)
+        lienzo = np.asarray(im, np.float32) / 255
+        ancho_s = bw * k * (0.42 if not despega else 0.5) * (1 - min(alza / 260, 0.6))
+        sombra(lienzo, ANCHO / 2, suelo + 2, ancho_s, 7, 0.22 * (1 - min(alza / 200, 0.7)))
+        capa = f.copy(); capa[..., :3] *= capa[..., 3:4]        # premultiplicada, como pide colocar()
+        colocar(lienzo, capa, (cx, float(pie[i])), (ANCHO / 2, suelo + 3 - alza), 0.0, k, k)
+        out = Image.fromarray((np.clip(lienzo, 0, 1) * 255).astype(np.uint8))
+        d = ImageDraw.Draw(out)
+        d.rectangle((0, 536, ANCHO, ALTO), fill=(236, 229, 216))
+        for j, t in enumerate(tiras):
+            tx = sep + j * (th_w + sep)
+            out.paste(t, (tx, 548))
+            d.rectangle((tx - 2, 546, tx + th_w + 1, 548 + th_h + 1), outline=ACENTO if j == i else TINTA,
+                        width=4 if j == i else 1)
+        salida.append(np.asarray(out))
+    return salida
+
+
 def recorte_en_blanco(img: Image.Image, punto: tuple[float, float] | None, lado: int = 512) -> Image.Image:
     """El personaje tocado, solo, centrado sobre blanco: así entra limpio al IP-Adapter de la hoja de poses."""
     rgba, _ = recortar(img, punto)
@@ -432,6 +541,14 @@ def recorte_en_blanco(img: Image.Image, punto: tuple[float, float] | None, lado:
 
 if __name__ == "__main__":
     import sys
+    if sys.argv[1] == "ciclo":     # python titere.py ciclo fila.png n nombre fps vueltas salida.mp4
+        _, _, fila, n, nombre, fps, vueltas, sal = sys.argv
+        t0 = time.time()
+        FPS = int(fps)
+        cuadros = ciclo_en_escena(Image.open(fila), int(n), nombre)
+        a_mp4(cuadros * int(vueltas), Path(sal))
+        print(f"{sal} en {time.time() - t0:.1f} s")
+        sys.exit(0)
     if sys.argv[1] == "recorte":   # python titere.py recorte imagen.png salida.png x y
         pt = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else None
         recorte_en_blanco(Image.open(sys.argv[2]), pt).save(sys.argv[3])

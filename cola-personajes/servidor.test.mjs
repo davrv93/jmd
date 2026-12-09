@@ -110,6 +110,23 @@ test('hoja de poses y ciclos: PNG, hoja de sprites y tope de 4 con IA', async ()
   assert.match(hecho.salida, /\.png$/);
 });
 
+test('asistente paso 1: moodboard desde un texto, sin imagen', async () => {
+  const pedir = (x = {}) => post('api/encargos', { clase: 'tpe-02', nombre: 'Leo', cliente: 'tablero-cliente-1', tipo: 'tablero',
+    detalle: 'mercado nocturno de Lima, faroles, papel kraft, verde bosque', ...x });
+  assert.equal((await pedir({ detalle: '' })).status, 400);
+  assert.equal((await pedir({ detalle: 'un mundo de terror' })).status, 400);
+  const e = await (await pedir()).json();
+  assert.equal(e.entrada, '');
+  const auth = { Authorization: 'Bearer trab-123' };
+  const t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo;
+  assert.equal(t.id, e.id);
+  assert.equal(t.tipo, 'tablero');
+  assert.equal((await post(`api/trabajador/${t.id}/listo?seg=30`, PNG, auth)).status, 200);
+  const r = await post('api/encargos', { clase: 'tpe-02', nombre: 'Leo', cliente: 'tablero-cliente-1', tipo: 'animar', origen: e.id,
+    movimiento: 'hablar', punto: { x: 0.5, y: 0.5 }, frase: 'hola a todos' });
+  assert.equal(r.status, 400);                                                                   // un moodboard no se anima
+});
+
 test('la laptop cuenta como conectada mientras genera', async () => {
   const r = await post('api/encargos', pedido({ cliente: 'latido-cliente-1' }));
   assert.equal(r.status, 201);

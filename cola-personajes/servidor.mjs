@@ -30,6 +30,7 @@ export const TIPOS = {
   color: 'Cambiar los colores',
   escena: 'Ponerlo en un lugar',
   animar: 'Animar una versión lista',
+  tablero: 'Generar un moodboard desde un texto',
 };
 // Animación con títere de recortes (animacion/titere.py en la laptop): sin modelo de video, segundos por clip.
 export const MOVIMIENTOS = { caminar: 'Camina', correr: 'Corre', saltar: 'Salta', saludar: 'Saluda', hablar: 'Habla',
@@ -123,7 +124,7 @@ function publico(e, pos) {
     id: e.id, clase: e.clase, nombre: e.nombre, tipo: e.tipo, estilo: e.estilo, cambio: e.cambio,
     detalle: e.detalle, estado: e.estado, nota: e.nota || '', posicion: pos.get(e.id) || 0,
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
-    entrada: `archivos/entradas/${e.id}.${e.ext}`,
+    entrada: e.ext ? `archivos/entradas/${e.id}.${e.ext}` : '',
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
       detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
@@ -188,7 +189,7 @@ function topes(req, cliente, clase, hechos, maximo, ahora) {
 // Anima una versión que ya salió: sólo las del mismo alumno, sin subir imagen (se copia la salida como entrada).
 function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
   const origen = estado.encargos.find((e) => e.id === String(datos.origen || '') && e.cliente === cliente);
-  if (!origen || origen.estado !== 'listo' || origen.tipo === 'animar') return json(res, 400, { error: 'Elige una de tus versiones listas.' });
+  if (!origen || origen.estado !== 'listo' || origen.tipo === 'animar' || origen.tipo === 'tablero') return json(res, 400, { error: 'Elige una de tus versiones listas.' });
   const movimiento = String(datos.movimiento || '');
   if (!MOVIMIENTOS[movimiento]) return json(res, 400, { error: 'Elige cómo se mueve.' });
   const x = Number(datos.punto?.x), y = Number(datos.punto?.y);
@@ -214,6 +215,22 @@ function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
   json(res, 201, publico(e, posiciones()));
 }
 
+// Paso 1 del asistente: el moodboard se genera desde un texto (sin subir imagen).
+function crearTablero(req, res, datos, { clase, nombre, cliente }) {
+  const detalle = limpiarTexto(datos.detalle, 160);
+  if (detalle.length < 3) return json(res, 400, { error: 'Cuenta de qué trata tu mundo: lugar, colores, texturas, objetos.' });
+  if (VETADAS.test(detalle) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
+  const ahora = Date.now();
+  const hechos = estado.encargos.filter((e) => e.cliente === cliente && e.clase === clase && e.tipo !== 'animar').length;
+  const tope = topes(req, cliente, clase, hechos, TOTAL_POR_ALUMNO, ahora);
+  if (tope) return json(res, 429, { error: tope });
+  const id = crypto.randomBytes(9).toString('base64url');
+  const e = { id, clase, nombre, cliente, tipo: 'tablero', estilo: '', cambio: '', detalle, ext: '', estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
+}
+
 async function crear(req, res) {
   if (estado.pausado) return json(res, 503, { error: 'La cola está en pausa. El instructor la abrirá en un momento.' });
   let datos;
@@ -229,6 +246,7 @@ async function crear(req, res) {
   if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
   if (tipo === 'animar') return crearAnimacion(req, res, datos, { clase, nombre, cliente });
+  if (tipo === 'tablero') return crearTablero(req, res, datos, { clase, nombre, cliente });
   if (!TIPOS[tipo]) return json(res, 400, { error: 'Elige qué quieres cambiar.' });
   if (!ESTILOS.includes(estilo)) return json(res, 400, { error: 'Elige un estilo.' });
   if (!CAMBIOS[cambio]) return json(res, 400, { error: 'Elige cuánto cambia.' });

@@ -154,6 +154,23 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
     return an, al
 
 
+def tablero(tema_en: str, semilla: int) -> Image.Image:
+    """Moodboard desde un texto (paso 1 del asistente): collage de fotos, texturas, objetos y muestras de color.
+    DreamShaper sin prompt de imagen (el IP-Adapter cargado va con peso 0 y una imagen en blanco)."""
+    tuberia("dreamshaper")
+    t2i = _texto_a_imagen["dreamshaper"]
+    t2i.set_ip_adapter_scale(0.0)
+    prompt = (f"a mood board collage about {tema_en or 'an imaginary world'}, grid of reference photos, color palette "
+              "swatches, fabric and material textures, objects, landscape, concept art references, flat lay, "
+              "high quality, detailed")
+    g = torch.Generator("cpu").manual_seed(semilla)
+    sal = t2i(prompt=prompt, negative_prompt=NEGATIVO + ", text, letters, watermark, people, person, face",
+              ip_adapter_image=Image.new("RGB", (224, 224), "white"), width=768, height=576, guidance_scale=7.0,
+              num_inference_steps=22, generator=g).images[0]
+    print(f"  moodboard: {prompt} | semilla {semilla}", flush=True)
+    return sal
+
+
 def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: str, semilla: int) -> Image.Image:
     """Crea el personaje desde cero con el texto del alumno; el moodboard aporta paleta, texturas y ambiente."""
     modelo, desc = ESTILOS[estilo]
@@ -253,15 +270,20 @@ def atender(precargar: bool = True) -> None:
             if det == VETO:
                 s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
                 print("  vetado por el filtro", flush=True); continue
-            ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
-            img = Image.open(io.BytesIO(ent.content))
             semilla = random.randint(1, 2**31 - 1)
-            sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
+            if e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
+                ent = None
+                sal = tablero(det, semilla)
+            else:
+                ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
+                img = Image.open(io.BytesIO(ent.content))
+                sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
             buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
             seg = round(time.time() - t0, 1)
             nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
-            (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
-            (COPIAS / f"{nombre}-{e['id']}-{e['estilo']}.png").write_bytes(buf.getvalue())
+            if ent is not None:
+                (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
+            (COPIAS / f"{nombre}-{e['id']}-{e['estilo'] or e['tipo']}.png").write_bytes(buf.getvalue())
             r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla},
                        data=buf.getvalue(), headers={"Content-Type": "image/png"}, timeout=60)
             r.raise_for_status()
@@ -350,14 +372,19 @@ def ciclo(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, 
     esq = cl.esqueletos(nombre)
     hoja = con_poses(personaje, estilo, personaje_en, semilla, esq, f"animation sprite sheet, {accion}, six frames in a row")
     n = esq.width // cl.CUADRO_W
-    fotos = cl.componer(hoja, n)
-    sys.path.insert(0, str(ANIMADOR.parent))
-    import titere
     vueltas = max(2, round(4 * fps / n))                     # unos 4 s
     with tempfile.TemporaryDirectory() as d:
-        dst = Path(d) / "ciclo.mp4"
-        titere.FPS = fps
-        titere.a_mp4(fotos * vueltas, dst)
+        fila, dst = Path(d) / "fila.png", Path(d) / "ciclo.mp4"
+        hoja.save(fila)
+        # recorte de cada cuadro y puesta en escena en un proceso aparte: el pico de IS-Net se libera al terminar
+        r = subprocess.run([sys.executable, str(ANIMADOR), "ciclo", str(fila), str(n), nombre, str(fps), str(vueltas),
+                            str(dst)], capture_output=True, text=True, timeout=TOPE_ANIMAR_S)
+        if r.returncode != 0 or not dst.exists():
+            print(f"  escena falló, va la tira simple: {(r.stderr or '').strip()[-300:]}", flush=True)
+            sys.path.insert(0, str(ANIMADOR.parent))
+            import titere
+            titere.FPS = fps
+            titere.a_mp4(cl.componer(hoja, n) * vueltas, dst)
         return dst.read_bytes(), hoja
 TOPE_ANIMAR_S = 120
 
