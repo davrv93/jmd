@@ -6,26 +6,93 @@
 <meta name="vt2-estacion" content="Clona">
 <title>Graba 10 a 15 s y clona tu voz</title>
 <!-- Lámina VT2 (skill vt2). El HTML trae el ESTADO FINAL del momento (lo que se ve sin GSAP); preparar() y los
-     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: navegador. -->
+     fromTo de los pasos lo devuelven al inicio solo cuando GSAP está. Panel: navegador.
+     La maqueta copia la pantalla real «Clonar mi voz» de voz-v1.0.1 (ui.html del Laboratorio de voz): una sola
+     columna. Como no cabe entera, va en dos vistas: arriba (muestra, tomas, permiso) y abajo (texto, generar,
+     resultado), igual que al bajar en la app. Sin GSAP las dos vistas se ven una debajo de la otra. -->
 <link rel="stylesheet" href="../../comun/vt2.css">
 <style>
-  .vt-navegador .vt-pantalla { display: flex; flex-direction: column; }
-  .n-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34%; gap: 1.6cqw; padding: 1.4cqw 2cqw; }
-  .n-lado { background: var(--app-s1); border: 1px solid var(--app-line); border-radius: 1.2cqw; padding: 1.4cqw; display: grid; gap: .8cqw; align-content: start; }
+  /* Colores de la app real (ui.css, tema claro) */
+  .vt-navegador .vt-pantalla {
+    --lv-fondo: #F6F4FB; --lv-lienzo: #FFFFFF; --lv-bruma: #ECE8F7; --lv-tinta: #24162F; --lv-suave: #5E5878;
+    --lv-violeta: #5A43D1; --lv-tenue: rgb(90 67 209 / .1); --lv-linea: #DDD7EE; --lv-borde: #8C85A8; --lv-rojo: #B3243F; --lv-oro: #F5BD55;
+    background: var(--lv-fondo); color: var(--lv-tinta); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .n-capas { position: absolute; inset: 0; overflow-y: auto; font-size: .94em; }
+  html.vt-anim .n-capas { overflow: hidden; display: grid; }
+  html.vt-anim .n-capa { grid-area: 1 / 1; min-height: 0; }
+  .n-capa { padding: 1cqw 0 1cqw; }
+  .n-cab, .n-tarjeta { width: 62cqw; margin: 0 auto; }
+  .n-cab { display: flex; align-items: center; gap: 1.2cqw; margin-bottom: .8cqw; }
+  .n-logo { width: 3.6cqw; height: 3.6cqw; border-radius: .9cqw; background: var(--lv-lienzo); display: grid; place-items: center; box-shadow: 0 1px 3px rgb(36 22 47 / .12); position: relative; }
+  .n-logo::before { content: ""; position: absolute; top: .5cqw; left: 1cqw; right: 1cqw; height: .18cqw; background: var(--lv-oro); border-radius: 1px; }
+  .n-logo svg { width: 1.8cqw; height: 1.8cqw; }
+  .n-titulo { flex: 1; display: grid; }
+  .n-titulo b { font-size: 1.15em; font-weight: 700; }
+  .n-titulo small { color: var(--lv-suave); font-size: .82em; display: flex; align-items: center; gap: .5cqw; }
+  .n-titulo small::before { content: ""; width: .7cqw; height: .7cqw; border-radius: 50%; background: #1F7A55; }
+  .n-idioma { display: flex; background: var(--lv-bruma); border-radius: 99px; padding: .35cqw; font-size: .85em; font-weight: 600; }
+  .n-idioma span { padding: .35cqw 1.1cqw; border-radius: 99px; color: var(--lv-suave); }
+  .n-idioma span.on { background: var(--lv-lienzo); color: var(--lv-tinta); }
+  .n-tarjeta { background: var(--lv-lienzo); border: 1px solid var(--lv-linea); border-radius: 2cqw; padding: 1.3cqw 1.6cqw; display: grid; gap: .85cqw; box-shadow: 0 24px 48px -28px rgb(90 67 209 / .28); }
+  .n-modos { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--lv-bruma); border-radius: 1.2cqw; padding: .45cqw; }
+  .n-modos span { display: grid; justify-items: center; padding: .55cqw .3cqw; border-radius: .9cqw; }
+  .n-modos b { font-size: .92em; font-weight: 650; color: var(--lv-suave); white-space: nowrap; }
+  .n-modos small { font-size: .74em; color: var(--lv-suave); white-space: nowrap; }
+  .n-modos span.on { background: var(--lv-lienzo); box-shadow: 0 1px 3px rgb(36 22 47 / .1); }
+  .n-modos span.on b { color: var(--lv-tinta); }
+  .n-rotulo { display: flex; align-items: center; gap: .8cqw; font-weight: 650; }
+  .n-rotulo i { font-style: normal; width: 1.8cqw; height: 1.8cqw; border-radius: .5cqw; background: var(--lv-tenue); color: var(--lv-violeta); display: grid; place-items: center; font-size: .8em; }
+  .n-nota { color: var(--lv-suave); font-size: .82em; margin: -.6cqw 0 0; }
+  .n-bloque { display: grid; gap: .7cqw; }
+  .n-apuntador { border: 1px solid var(--lv-linea); background: var(--lv-fondo); border-radius: 1.2cqw; padding: .8cqw 1.1cqw; display: grid; gap: .6cqw; }
+  .n-fila { display: flex; align-items: center; gap: .6cqw; flex-wrap: wrap; }
+  .n-chip { padding: .35cqw 1cqw; border-radius: 99px; background: var(--lv-lienzo); border: 1px solid transparent; font-size: .85em; font-weight: 500; }
+  .n-chip.on { border-color: var(--lv-violeta); color: var(--lv-violeta); background: var(--lv-tenue); }
+  .n-chip.gris { background: var(--lv-bruma); }
+  .n-chip.otro { color: var(--lv-suave); border-color: var(--lv-linea); }
+  .n-enlace { margin-left: auto; color: var(--lv-violeta); font-weight: 600; font-size: .82em; text-decoration: underline; text-underline-offset: .2em; }
+  .n-frase { font-size: 1.05em; line-height: 1.35; font-weight: 500; }
+  .n-grabadora { display: flex; align-items: center; gap: 1.2cqw; }
+  .n-grabar { display: inline-flex; align-items: center; gap: .7cqw; padding: .6cqw 1.4cqw; border-radius: 99px; border: 1px solid var(--lv-linea); background: var(--lv-lienzo); font-weight: 600; box-shadow: 0 1px 2px rgb(36 22 47 / .06); }
+  .n-grabar::before { content: ""; width: 1cqw; height: 1cqw; border-radius: 50%; background: var(--lv-rojo); }
+  .n-crono { margin-left: auto; color: var(--lv-suave); font-size: .85em; }
+  .n-subir { color: var(--lv-violeta); font-weight: 600; font-size: .9em; }
+  .n-toma { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: .8cqw; align-items: center; border: 1px solid var(--lv-linea); border-radius: 1cqw; padding: .7cqw .9cqw; }
+  .n-toma .play { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--lv-bruma); display: grid; place-items: center; }
+  .n-toma .play svg { width: .9cqw; height: .9cqw; fill: var(--lv-violeta); }
+  .n-toma .animo { padding: .25cqw .8cqw; border: 1px solid var(--lv-linea); border-radius: .6cqw; font-size: .82em; }
+  .n-toma .dur { color: var(--lv-suave); font-size: .82em; grid-column: 4; }
+  .n-toma .quitar { color: var(--lv-suave); font-size: .9em; }
+  .n-toma .texto { grid-column: 1 / -1; border: 1px solid var(--lv-linea); border-radius: .7cqw; padding: .5cqw .8cqw; font-size: .88em; background: var(--lv-fondo); }
+  .n-permiso { display: flex; align-items: center; gap: .9cqw; font-size: .9em; }
+  .n-caja { position: relative; width: 1.7cqw; height: 1.7cqw; border-radius: .45cqw; border: 1.5px solid var(--lv-borde); flex: none; }
+  .n-caja .tic { position: absolute; inset: -1.5px; border-radius: .45cqw; background: var(--lv-violeta); display: grid; place-items: center; }
+  .n-caja .tic svg { width: 1.1cqw; height: 1.1cqw; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .n-vista { display: flex; background: var(--lv-bruma); border-radius: 99px; padding: .3cqw; font-size: .82em; font-weight: 600; margin-left: auto; }
+  .n-vista span { padding: .3cqw 1cqw; border-radius: 99px; color: var(--lv-suave); }
+  .n-vista span.on { background: var(--lv-lienzo); color: var(--lv-tinta); }
+  .n-texto { border: 1px solid var(--lv-linea); border-radius: 1.2cqw; background: var(--lv-fondo); padding: 1cqw 1.2cqw; min-height: 5.6cqw; line-height: 1.45; }
+  .n-cuenta { margin-left: auto; color: var(--lv-suave); font-size: .82em; }
+  .n-arpa { display: flex; align-items: center; gap: .8cqw; font-size: .9em; }
+  .n-riel { width: 2.8cqw; height: 1.6cqw; border-radius: 99px; background: var(--lv-bruma); border: 1px solid var(--lv-borde); position: relative; }
+  .n-riel::after { content: ""; position: absolute; top: .2cqw; left: .25cqw; width: 1.05cqw; height: 1.05cqw; border-radius: 50%; background: var(--lv-borde); }
+  .n-generar { margin-left: auto; padding: .9cqw 2.2cqw; border-radius: 99px; background: var(--lv-violeta); color: #fff; font-weight: 650; box-shadow: 0 6px 16px -8px rgb(90 67 209 / .6); }
+  .n-atajo { text-align: right; color: var(--lv-suave); font-size: .78em; margin-top: -.5cqw; }
+  .n-atajo kbd { font: inherit; border: 1px solid var(--lv-linea); border-radius: .3cqw; padding: 0 .35cqw; background: var(--lv-fondo); }
+  .n-resultado { display: grid; gap: .8cqw; }
+  .n-repro { display: flex; align-items: center; gap: 1cqw; background: var(--lv-bruma); border-radius: 1.2cqw; padding: .6cqw 1.1cqw .6cqw .6cqw; }
+  .n-repro .play { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: var(--lv-violeta); display: grid; place-items: center; }
+  .n-repro .play svg { width: 1.1cqw; height: 1.1cqw; fill: #fff; margin-left: .15cqw; }
+  .n-repro .onda { flex: 1; height: 2.6cqw; }
+  .n-repro .onda path { fill: none; stroke: var(--lv-violeta); stroke-width: 2; stroke-linecap: round; }
+  .n-repro .t { color: var(--lv-suave); font-size: .85em; font-variant-numeric: tabular-nums; }
+  .n-acciones { display: flex; align-items: center; gap: 1cqw; }
+  .n-dato { color: var(--lv-suave); font-size: .85em; }
+  .n-descargar { margin-left: auto; padding: .5cqw 1.3cqw; border-radius: 99px; border: 1px solid var(--lv-linea); font-weight: 600; font-size: .9em; }
+  .n-corte { opacity: .45; }
   .vt-ancla { position: relative; }
   .vt-ancla > .vt-marca { left: 0; top: 0; }
-  .n-col { display: grid; gap: .9cqw; align-content: start; min-width: 0; }
-  .n-caja { background: var(--app-s1); border: 1px solid var(--app-line); border-radius: 1cqw; padding: 1.1cqw 1.3cqw; display: grid; gap: .6cqw; }
-  .n-caja b { font-size: 1.05em; }
-  .n-frase { font-size: 1.05em; padding: .8cqw 1.1cqw; background: var(--app-s2); border-radius: .7cqw; }
-  .n-botones { display: flex; gap: .8cqw; flex-wrap: wrap; align-items: center; }
-  .n-sec { padding: .55cqw 1.3cqw; border-radius: 99px; border: 1px solid var(--app-line); font-weight: 600; color: var(--app-fg); }
-  .n-toma { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .9cqw; align-items: center; padding: .7cqw 1cqw; border: 1px solid var(--app-line); border-radius: .7cqw; }
-  .n-onda { width: 9cqw; height: 2.6cqw; }
-  .n-onda path { fill: none; stroke: var(--app-marca); stroke-width: 2; stroke-linecap: round; }
-  .n-check { display: flex; gap: .8cqw; align-items: center; font-weight: 600; }
-  .n-check i { width: 1.7cqw; height: 1.7cqw; border-radius: .35cqw; background: var(--app-ok); color: #fff; display: grid; place-items: center; font-style: normal; font-size: .9em; }
-  .n-txt { min-height: 5cqw; align-items: flex-start; font-family: inherit; }
 </style>
 </head>
 <body>
@@ -46,35 +113,57 @@
   </header>
 
   <div class="vt-cuerpo">
-    <figure class="vt-fig" aria-label="Maqueta del Laboratorio de voz en el modo Clonar mi voz: la caja Tu muestra de voz con la frase a leer y el botón Grabar; la lista Tus tomas con una toma de 12,4 segundos y su texto; la casilla de permiso marcada; a la derecha, el texto a decir, el botón Generar audio, el aviso Listo y Descargar WAV.">
+    <figure class="vt-fig" aria-label="Maqueta del Laboratorio de voz en la pestaña Clonar mi voz. Arriba: los ánimos Neutra, Alegre, Seria y Susurro, la frase para leer, el botón Grabar hasta 25 segundos y Subir audio; luego Tus tomas con una toma de 12,4 segundos y su texto, y la casilla de permiso marcada. Abajo: Qué quieres que diga, con Una toma o Por escenas, el texto, las plantillas Bienvenida, Anuncio y Cuento, Intro de arpa y el botón Generar audio; al final el reproductor con 5,8 segundos de audio y Descargar WAV.">
       <div class="vt-panel vt-navegador">
         <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="url">127.0.0.1:18820<b>/</b></span></div>
         <div class="vt-pantalla">
-          <div class="app-cab">
-            <span class="app-logo">Laboratorio de voz<small>Clonar mi voz · Con tu grabación</small></span>
-            <span class="app-chips"><span class="app-chip">Describir voz</span><span class="app-chip on">Clonar mi voz</span><span class="app-chip">Voces listas</span><span class="app-chip">Cantar</span></span>
-          </div>
-          <div class="n-cuerpo">
-            <div class="n-col">
-              <div class="n-caja">
-                <b>Tu muestra de voz</b>
-                <span class="app-muted">Habla 10 a 15 s, en el idioma del texto, en un lugar sin eco.</span>
-                <span class="n-frase">«Hola, soy Ana. Hoy estoy grabando mi voz con calma, en un cuarto callado, para escucharla después en mi computadora.»</span>
-                <span class="n-botones"><span class="n-sec">Cambiar frase</span><span class="app-btn vt-ancla" id="bGrabar">Grabar · hasta 25 s<span class="vt-marca" id="m1">1</span></span></span>
+          <div class="n-capas">
+            <!-- Vista de arriba -->
+            <div class="n-capa" id="capaA">
+              <div class="n-cab">
+                <span class="n-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#5A43D1" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 9v6M16 5v14M20 10v4"/></svg></span>
+                <span class="n-titulo"><b>Laboratorio de voz</b><small>Listo en esta Mac</small></span>
+                <span class="n-idioma"><span class="on">Español</span><span>English</span></span>
               </div>
-              <div class="n-caja vt-ancla" id="tomas">
-                <b>Tus tomas</b>
-                <span class="app-muted">Revisa que el texto de cada toma diga exactamente lo que se oye.</span>
-                <span class="n-toma" id="toma"><svg class="n-onda" viewBox="0 0 90 26" aria-hidden="true"><path d="M2 13 l5 -6 l5 12 l5 -16 l5 18 l5 -10 l5 8 l5 -14 l5 16 l5 -6 l5 6 l5 -10 l5 12 l5 -8 l5 4 l5 -2"/></svg><span>«Hola, soy Ana. Hoy estoy grabando mi voz…»</span><span class="app-etq hay">12,4 s</span></span>
-                <span class="n-check vt-ancla" id="consent"><i>✓</i>Es mi voz, o su dueño me dio permiso para clonarla.<span class="vt-marca" id="m2">2</span></span>
+              <div class="n-tarjeta">
+                <div class="n-modos">
+                  <span><b>Describir voz</b><small>Inventa una voz</small></span>
+                  <span class="on"><b>Clonar mi voz</b><small>Con tu grabación</small></span>
+                  <span><b>Voces listas</b><small>9 voces</small></span>
+                  <span><b>Cantar</b><small>Tu canción, su voz</small></span>
+                </div>
+                <div class="n-bloque">
+                  <span class="n-rotulo"><i>1</i>Tu muestra de voz</span>
+                  <p class="n-nota">Habla 10 a 15 s, en el idioma del texto, en un lugar sin eco.</p>
+                  <div class="n-apuntador">
+                    <div class="n-fila"><span class="n-chip on">Neutra</span><span class="n-chip">Alegre</span><span class="n-chip">Seria</span><span class="n-chip">Susurro</span><span class="n-chip otro">Otro ánimo</span><span class="n-enlace">Cambiar frase</span></div>
+                    <p class="n-frase">Hoy quiero contarte algo sencillo: cada voz tiene su ritmo, su calor y su manera de sonreír. Esta es la mía.</p>
+                  </div>
+                  <div class="n-grabadora"><span class="n-grabar vt-ancla" id="bGrabar">Grabar<span class="vt-marca" id="m1">1</span></span><span class="n-crono">hasta 25 s</span><span class="n-subir">⤒ Subir audio</span></div>
+                </div>
+                <div class="n-bloque vt-ancla" id="bTomas">
+                  <span class="n-rotulo"><i>2</i>Tus tomas</span>
+                  <p class="n-nota">Revisa que el texto de cada toma diga exactamente lo que se oye.</p>
+                  <div class="n-toma"><span class="play"><svg viewBox="0 0 14 16"><path d="M2.5 1.8v12.4c0 .6.6.9 1.1.6l9.6-6.2c.5-.3.5-.9 0-1.2L3.6 1.2c-.5-.3-1.1 0-1.1.6z"/></svg></span><span class="animo">Neutra</span><span class="dur">12,4 s</span><span class="quitar" aria-hidden="true">✕</span><span class="texto">Hoy quiero contarte algo sencillo: cada voz tiene su ritmo, su calor y su manera de sonreír. Esta es la mía.</span></div>
+                </div>
+                <label class="n-permiso vt-ancla" id="permiso"><span class="n-caja"><span class="tic" id="tic"><svg viewBox="0 0 12 10"><path d="M1.5 5.5 4.5 8.5 10.5 1.5"/></svg></span></span>Es mi voz, o su dueño me dio permiso para clonarla.<span class="vt-marca" id="m2">2</span></label>
               </div>
             </div>
-            <div class="n-lado">
-              <b>Texto</b>
-              <span class="app-campo n-txt">Este audio lo generó mi computadora con mi propia voz, en el taller de JMD Learning.</span>
-              <span class="app-btn vt-ancla" id="bGenerar">Generar audio<span class="vt-marca" id="m3">3</span></span>
-              <span class="app-ok" id="resultado">Listo · 5,8 s de audio</span>
-              <span class="n-sec vt-ancla" id="bDescargar">Descargar WAV<span class="vt-marca" id="m4">4</span></span>
+
+            <!-- Vista de abajo (la misma tarjeta, más abajo) -->
+            <div class="n-capa" id="capaB">
+              <div class="n-tarjeta">
+                <label class="n-permiso n-corte"><span class="n-caja"><span class="tic"><svg viewBox="0 0 12 10"><path d="M1.5 5.5 4.5 8.5 10.5 1.5"/></svg></span></span>Es mi voz, o su dueño me dio permiso para clonarla.</label>
+                <div class="n-fila"><span class="n-rotulo">Qué quieres que diga</span><span class="n-vista"><span class="on">Una toma</span><span>Por escenas</span></span></div>
+                <div class="n-texto">Hola, soy Ana. Este audio lo generó mi computadora con mi propia voz.</div>
+                <div class="n-fila"><span class="n-chip gris">Bienvenida</span><span class="n-chip gris">Anuncio</span><span class="n-chip gris">Cuento</span><span class="n-cuenta">71 / 800</span></div>
+                <div class="n-fila"><span class="n-arpa"><span class="n-riel"></span>Intro de arpa</span><span class="n-generar vt-ancla" id="bGenerar">Generar audio<span class="vt-marca" id="m3">3</span></span></div>
+                <p class="n-atajo"><kbd>⌘</kbd> <kbd>Enter</kbd> también genera</p>
+                <div class="n-resultado" id="resultado">
+                  <div class="n-repro"><span class="play"><svg viewBox="0 0 14 16"><path d="M2.5 1.8v12.4c0 .6.6.9 1.1.6l9.6-6.2c.5-.3.5-.9 0-1.2L3.6 1.2c-.5-.3-1.1 0-1.1.6z"/></svg></span><svg class="onda" viewBox="0 0 200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13 l6 -7 l6 13 l6 -16 l6 18 l6 -10 l6 8 l6 -14 l6 16 l6 -6 l6 6 l6 -10 l6 12 l6 -8 l6 4 l6 -9 l6 13 l6 -15 l6 17 l6 -8 l6 6 l6 -11 l6 12 l6 -5 l6 3 l6 -7 l6 9 l6 -4 l6 2 l6 -1 l6 0 l6 0"/></svg><span class="t">0:05</span></div>
+                  <div class="n-acciones"><span class="n-dato">5,8 s de audio</span><span class="n-descargar vt-ancla" id="bDescargar">⤓ Descargar WAV<span class="vt-marca" id="m4">4</span></span></div>
+                </div>
+              </div>
             </div>
           </div>
           <!-- Cursor, onda y foco: solo con animación. Van al final de .vt-pantalla. -->
@@ -83,7 +172,7 @@
           <span class="vt-onda solo-anim" aria-hidden="true"></span>
         </div>
       </div>
-      <figcaption>Maqueta: los textos de botones y avisos son los del Laboratorio de voz (rama main); la frase, la toma y las duraciones son de ejemplo.</figcaption>
+      <figcaption>Maqueta de la pantalla real «Clonar mi voz» del instalador voz-v1.0.1. La app es una sola columna: arriba grabas, más abajo escribes y generas. La frase, la toma y las duraciones son de ejemplo.</figcaption>
     </figure>
 
     <aside class="vt-lado">
@@ -92,9 +181,9 @@
       <section class="vt-pasos" aria-live="polite">
         <h2 class="vt-oculto">Pasos</h2>
         <ol>
-          <li><b>Prepara el lugar y graba</b><p>Cuarto callado, sin ventilador ni televisor, micrófono a un palmo de la boca. Pulsa «Grabar» y lee la frase con tu forma natural de hablar, de 10 a 15 s.</p><p class="aparte">Un clóset con ropa apaga el eco. Evita el baño y la cocina: el eco también se clona.</p></li>
-          <li><b>Revisa la toma y el permiso</b><p>Escucha la toma y corrige su texto hasta que diga exactamente lo que se oye. Marca la casilla de permiso: sin ella no se genera.</p></li>
-          <li><b>Escribe tu texto y genera</b><p>Escribe una o dos oraciones en el mismo idioma de tu muestra y pulsa «Generar audio». La primera vez tarda más porque carga el modelo.</p></li>
+          <li><b>Prepara el lugar y graba</b><p>Cuarto callado, sin ventilador ni televisor, micrófono a un palmo de la boca. Elige el ánimo («Neutra» para empezar), pulsa «Grabar» y lee la frase con tu forma natural de hablar, de 10 a 15 s.</p><p class="aparte">Un clóset con ropa apaga el eco. Evita el baño y la cocina: el eco también se clona. Si ya tienes un audio tuyo, usa «Subir audio».</p></li>
+          <li><b>Revisa la toma y el permiso</b><p>Aparece «Tus tomas». Escucha la toma y corrige su texto hasta que diga exactamente lo que se oye. Marca la casilla de permiso: sin ella no se genera.</p></li>
+          <li><b>Baja, escribe y genera</b><p>Más abajo, en «Qué quieres que diga», deja «Una toma», escribe una o dos oraciones en el mismo idioma de tu muestra y pulsa «Generar audio» (o ⌘/Ctrl + Enter). La primera vez tarda más porque carga el modelo.</p></li>
           <li><b>Escucha y descarga</b><p>Si suena arrastrado o cambia una palabra, genera otra vez: cada toma sale distinta. Cuando te guste, «Descargar WAV».</p><p class="aparte">Si suena con acento extranjero, graba una muestra más clara y más larga (hasta 15 s).</p></li>
         </ol>
       </section>
@@ -115,7 +204,7 @@
       <button type="button" class="vt-btn" id="todo">Ver todo</button>
       <span class="vt-tecla">← → o espacio · N notas</span>
     </div>
-    <p class="vt-fuente">Maqueta del modo «Clonar mi voz» · textos de ui.html del Laboratorio de voz (rama main)</p>
+    <p class="vt-fuente">Maqueta de «Clonar mi voz» · Laboratorio de voz voz-v1.0.1 (ui.html)</p>
   </footer>
 
   <!-- Notas del instructor: ocultas. Se abren con la tecla N o con ?notas=1. -->
@@ -123,8 +212,10 @@
     <h2>Notas del instructor</h2>
     <ul>
       <li>22 min. Haz tú la primera toma en vivo con tu voz, en pantalla compartida, antes de soltarlos.</li>
+      <li>«Tus tomas» solo aparece después de grabar o subir un audio. Si alguien no la ve, todavía no terminó de grabar.</li>
       <li>Prueba en el chat: duración del audio y «me reconozco / no me reconozco». Pide a 2 o 3 que compartan audio en Zoom (activar «Compartir sonido»).</li>
       <li>Micrófono en silencio: revisar permiso del navegador o del sistema para el micrófono (en Windows, Configuración → Privacidad → Micrófono).</li>
+      <li>La cabecera dice «Listo en esta Mac» también en Windows y Linux: es el texto de la app, no un error de instalación.</li>
       <li>Acento raro: el clon de 0.6B tiende a sonar a inglés en español. Si su equipo aguanta, el modelo 1.7B Base clona mejor; si no, una muestra más limpia y de 12–15 s ayuda.</li>
       <li>Con CPU (Windows/Linux sin NVIDIA) cada audio tarda bastante más: que generen frases cortas.</li>
     </ul>
@@ -135,12 +226,17 @@
 <script>
 (function () {
   VT2.escena([
-    function (tl) { VT2.clic(tl, "#bGrabar"); VT2.aparecer(tl, ["#m1", "#toma"], "+=.2"); },
-    function (tl) { VT2.foco(tl, "#tomas"); VT2.clic(tl, "#consent"); VT2.aparecer(tl, "#m2", "<.1"); },
-    function (tl) { VT2.clic(tl, "#bGenerar"); VT2.aparecer(tl, "#m3", "<.1"); VT2.aparecer(tl, "#resultado", "+=.6"); },
+    function (tl) { VT2.clic(tl, "#bGrabar"); VT2.aparecer(tl, ["#m1", "#bTomas"], "+=.2"); },
+    function (tl) { VT2.foco(tl, "#bTomas"); VT2.clic(tl, "#permiso", { ancla: [.03, .5] }); VT2.aparecer(tl, ["#tic", "#m2"], "<.1"); },
+    function (tl) {
+      tl.to(".vt-foco", { autoAlpha: 0, duration: .2 });
+      tl.to("#capaA", { autoAlpha: 0, y: -40, duration: .45, ease: "power2.in" }, "<");
+      tl.fromTo("#capaB", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .5, ease: "power2.out" }, ">-.1");
+      VT2.clic(tl, "#bGenerar"); VT2.aparecer(tl, "#m3", "<.1"); VT2.aparecer(tl, "#resultado", "+=.6");
+    },
     function (tl) { VT2.clic(tl, "#bDescargar"); VT2.aparecer(tl, "#m4", "<.1"); VT2.soltarCursor(tl, "+=.3"); }
   ], {
-    preparar: function () { gsap.set(".vt-cursor", { autoAlpha: 0, left: "30%", top: "90%" }); },
+    preparar: function () { gsap.set(".vt-cursor", { autoAlpha: 0, left: "30%", top: "90%" }); gsap.set("#capaB", { autoAlpha: 0 }); },
     textoFin: "Listo"
   });
 })();
