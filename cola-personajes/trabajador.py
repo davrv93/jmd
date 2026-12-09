@@ -185,6 +185,7 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
 
 # ---------- progreso en vivo y memoria ----------
 PROGRESO = {"s": None, "id": "", "t": 0.0}
+PERSONAJE_ES = {"t": ""}   # el texto del alumno en español, para detectar si pidió un animal
 
 
 def progreso(fase: str, hecho: int | None = None, total: int | None = None, forzar: bool = False) -> None:
@@ -297,7 +298,8 @@ def personaje_klein(moodboard: Image.Image, estilo: str, cambio: str, personaje_
     t0 = time.time()
     cuanto = {"poco": "loosely inspired by", "medio": "inspired by", "mucho": "closely based on"}.get(cambio, "inspired by")
     fondo = "plain dark background" if estilo == "neon" else "plain white background"
-    prompt = (f"Draw ONE original character: {personaje_en or 'an original character'}. Its color palette, materials, textures "
+    prompt = (f"Draw ONE original character: {personaje_en or 'an original character'}.{frase_animal(PERSONAJE_ES.get('t', ''))} "
+              f"Its color palette, materials, textures "
               f"and mood are {cuanto} the reference moodboard. {KLEIN_ESTILO.get(estilo, KLEIN_ESTILO['anime'])}. "
               f"Full body, standing, front view, centered, {fondo}. A single character, not a collage, no text, no frame.")
     sal = klein([{"imagenes": [moodboard], "prompt": prompt, "semilla": semilla, "ancho": 512, "alto": 640}],
@@ -313,6 +315,67 @@ def personaje_klein(moodboard: Image.Image, estilo: str, cambio: str, personaje_
 
 VISTAS = [("Frente", ""), ("Tres cuartos", "three-quarter view, body turned 45 degrees to the right"),
           ("Perfil", "side view in profile, facing right"), ("Espalda", "back view, seen from behind")]
+
+
+# Si el alumno pide un animal, se dice explícito: «Cat Black Knight» a secas sale como persona con orejas de gato.
+ANIMALES = {"gat": "cat", "michi": "cat", "perr": "dog", "zorr": "fox", "conej": "rabbit", "oso": "bear", "osit": "bear",
+            "panda": "panda", "lob": "wolf", "búho": "owl", "buho": "owl", "lechuz": "owl", "ratón": "mouse", "raton": "mouse",
+            "pato": "duck", "patit": "duck", "pollit": "chick", "gallin": "hen", "tigre": "tiger", "león": "lion", "leon": "lion",
+            "elefant": "elephant", "jirafa": "giraffe", "mono": "monkey", "monit": "monkey", "rana": "frog", "sapo": "toad",
+            "tortug": "turtle", "pingüin": "penguin", "pinguin": "penguin", "dragón": "dragon", "dragon": "dragon",
+            "dinosauri": "dinosaur", "ardill": "squirrel", "caball": "horse", "vaca": "cow", "oveja": "sheep", "llama": "llama",
+            "alpaca": "alpaca", "cuy": "guinea pig", "colibrí": "hummingbird", "colibri": "hummingbird", "cóndor": "condor",
+            "condor": "condor", "loro": "parrot", "pájaro": "bird", "pajaro": "bird", "ave ": "bird", "pez": "fish",
+            "tiburón": "shark", "tiburon": "shark", "pulpo": "octopus", "ballena": "whale", "delfín": "dolphin", "koala": "koala",
+            "mapache": "raccoon", "erizo": "hedgehog", "murciélag": "bat", "abeja": "bee", "mariquit": "ladybug"}
+
+
+def animal_de(texto_es: str) -> str:
+    t = " " + texto_es.lower() + " "
+    for raiz, en in ANIMALES.items():
+        if re.search(r"(?<![a-záéíóúñ])" + re.escape(raiz.strip()), t):
+            if raiz == "caball" and re.search(r"caballer", t):   # «caballero» no es caballo
+                continue
+            if raiz == "llama" and re.search(r"llamas? de fuego|llamarad", t):
+                continue
+            return en
+    return ""
+
+
+def frase_animal(texto_es: str) -> str:
+    a = animal_de(texto_es)
+    return (f" The character is an animal: an anthropomorphic {a} with a {a} head, {a} face and {a} body"
+            f"{'' if a in ('frog', 'toad', 'turtle', 'fish', 'shark', 'octopus', 'whale', 'dolphin', 'duck', 'chick', 'hen', 'bird', 'parrot', 'owl', 'penguin', 'condor', 'hummingbird', 'dinosaur', 'dragon', 'bee', 'ladybug') else ' covered in fur'}"
+            f", standing upright like a cartoon character. Not a human, no human face." if a else "")
+
+
+KLEIN_CAMBIO = {"poco": "Keep the same character design, face, outfit and pose; only change what is asked.",
+                "medio": "Keep the pose and composition; the design may change where asked.",
+                "mucho": "Keep only the pose and composition; reinterpret the design freely to match the description."}
+
+
+def dibujo_klein(img: Image.Image, tipo: str, estilo: str, cambio: str, det: str, semilla: int, det_es: str = "") -> Image.Image:
+    """Personaje desde un dibujo o una imagen: klein lo edita por instrucción (entiende «que sea un gato»,
+    cosa que img2img no logra: conserva la silueta de partida)."""
+    t0 = time.time()
+    arte = KLEIN_ESTILO.get(estilo, KLEIN_ESTILO["anime"])
+    que = {
+        "estilo": (f"Turn this character into: {det}. Art style: {arte}." if det else f"Redraw this character in this style: {arte}."),
+        "ropa": f"Change the character's outfit to: {det or 'a new outfit'}. Art style: {arte}.",
+        "color": f"Recolor the character with this palette: {det or 'harmonious new colors'}. Art style: {arte}.",
+        "escena": f"Place this same character in: {det or 'a colorful place'}, with a detailed background. Art style: {arte}.",
+    }.get(tipo, f"Redraw this character. Art style: {arte}.")
+    animal = frase_animal(det_es) if tipo == "estilo" else ""
+    prompt = f"{que}{animal} {KLEIN_CAMBIO.get(cambio, KLEIN_CAMBIO['medio'])} Full body, a single character, no text."
+    an, al = (max(256, round(v / 16) * 16) for v in medida(img, 768))
+    sal = klein([{"imagenes": [img], "prompt": prompt, "semilla": semilla, "ancho": an, "alto": al}],
+                "Redibujando con FLUX.2 klein")[0]
+    print(f"  klein: {prompt[:160]}… | semilla {semilla}", flush=True)
+    trazar("Edición por instrucción (FLUX.2 klein)", t0, modelo=KLEIN_TXT,
+           referencia="tu imagen entra como referencia (tokens del VAE en la misma secuencia que el texto); klein la "
+                      "redibuja siguiendo la instrucción, sin máscara ni fuerza de ruido",
+           pasos="4", guia="1.0 (destilado: sin CFG ni negativo)", resolucion=f"{an}×{al}", prompt=prompt, semilla=semilla)
+    return sal
 
 
 def hoja_klein(personaje: Image.Image, estilo: str, semilla: int) -> Image.Image:
@@ -468,6 +531,17 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
             sal = p.resize((an, al), Image.NEAREST)
             trazar("Pixelado", time.time(), metodo="reducir 1/6 con vecino más cercano, cuantizar a 32 colores, ampliar sin suavizar")
         return sal
+    if klein_disponible():
+        try:
+            sal = dibujo_klein(img, tipo, estilo, cambio, detalle_en, semilla, PERSONAJE_ES["t"])
+            if estilo == "pixel":
+                an, al = sal.size
+                p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
+                sal = p.resize((an, al), Image.NEAREST)
+                trazar("Pixelado", time.time(), metodo="reducir 1/6 con vecino más cercano, cuantizar a 32 colores, ampliar sin suavizar")
+            return sal
+        except Exception as err:  # noqa: BLE001
+            print(f"  klein no pudo ({err}); sigo con Stable Diffusion", flush=True)
     modelo, desc = ESTILOS[estilo]
     que = TIPOS[tipo].format(d=detalle_en or {"ropa": "a new outfit", "color": "harmonious colors",
                                               "escena": "a colorful place"}.get(tipo, ""))
@@ -864,6 +938,7 @@ def generar_encargo(s: requests.Session, e: dict, t0: float) -> None:
             semilla = random.randint(1, 2**31 - 1)
             ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
             img = Image.open(io.BytesIO(ent.content))
+            PERSONAJE_ES["t"] = e["detalle"]
             sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
         t_png = time.time()
         buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
