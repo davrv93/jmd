@@ -59,6 +59,28 @@ EXTRA_FUERZA = {"moodboard": 0.0, "estilo": 0.0, "color": 0.0, "ropa": 0.05, "es
 NEGATIVO = ("photo, photorealistic, deformed, bad anatomy, extra limbs, extra fingers, mutated hands, blurry, "
             "low quality, text, watermark, signature, nsfw, nude, gore, blood, weapon, earrings, jewelry")
 VETO = "BLOQUEAR"
+MODELOS_TXT = {"toonyou": "ToonYou beta6 (afinado de Stable Diffusion 1.5)", "dreamshaper": "DreamShaper 8 (afinado de Stable Diffusion 1.5)"}
+MUESTREADOR = "DPM-Solver++ 2M, sigmas Karras"
+UNET = "UNet 860 M parámetros, espacio latente 4 canales a 1/8 de la resolución"
+
+# Traza del encargo en curso: cada paso con su tiempo y sus parámetros. Se manda al servidor antes del resultado y la
+# web la muestra en «Cómo se hizo».
+TRAZA: list[dict] = []
+
+
+def trazar(paso: str, desde: float, **det) -> None:
+    TRAZA.append({"paso": paso, "seg": round(time.time() - desde, 2), "det": {k: str(v) for k, v in det.items()}})
+
+
+def latente(an: int, al: int) -> str:
+    return f"{an}×{al} px → latente 4×{al // 8}×{an // 8}"
+
+
+def enviar_traza(s, id_: str) -> None:
+    try:
+        s.post(URL + f"api/trabajador/{id_}/traza", json={"pasos": TRAZA}, timeout=20)
+    except Exception:  # noqa: BLE001 — la traza es un extra: si falla, el resultado igual se entrega
+        pass
 
 _tuberias: dict[str, StableDiffusionImg2ImgPipeline] = {}
 _texto_a_imagen: dict[str, StableDiffusionPipeline] = {}
@@ -114,6 +136,7 @@ def traducir(texto: str) -> str:
     texto = texto.strip()
     if not texto:
         return ""
+    t0 = time.time()
     prompt = ("Translate from Spanish to English. Output only the translation.\n"
               "Spanish: con sombrero rojo y capa azul\nEnglish: with a red hat and a blue cape\n"
               "Spanish: en un bosque de noche\nEnglish: in a forest at night\n"
@@ -127,7 +150,12 @@ def traducir(texto: str) -> str:
     except Exception as e:  # sin Ollama, el CLIP de SD entiende algo de español: mejor eso que nada
         print(f"  (sin traducción: {e})", flush=True)
         sal = texto
-    return VETO if VETADAS_EN.search(sal) else sal
+    vetado = bool(VETADAS_EN.search(sal))
+    trazar("Traducción español → inglés", t0, modelo=f"{MODELO_TXT} en Ollama (local, cuantizado Q4)",
+           tecnica="few-shot sin plantilla de chat (raw), temperature 0, máx. 50 tokens, corta en salto de línea",
+           por_que="el codificador de texto CLIP ViT-L/14 de SD 1.5 se entrenó con textos en inglés",
+           entrada=texto, salida=sal, filtro="vetado por lista negra en inglés" if vetado else "pasa el filtro de palabras")
+    return VETO if vetado else sal
 
 
 def fondo_con_ruido(img: Image.Image) -> Image.Image:
@@ -158,6 +186,7 @@ def tablero(tema_en: str, semilla: int) -> Image.Image:
     """Moodboard desde un texto (paso 1 del asistente): collage de fotos, texturas, objetos y muestras de color.
     DreamShaper sin prompt de imagen (el IP-Adapter cargado va con peso 0 y una imagen en blanco)."""
     tuberia("dreamshaper")
+    t0 = time.time()
     t2i = _texto_a_imagen["dreamshaper"]
     t2i.set_ip_adapter_scale(0.0)
     prompt = (f"a mood board collage about {tema_en or 'an imaginary world'}, grid of reference photos, color palette "
@@ -168,6 +197,11 @@ def tablero(tema_en: str, semilla: int) -> Image.Image:
               ip_adapter_image=Image.new("RGB", (224, 224), "white"), width=768, height=576, guidance_scale=7.0,
               num_inference_steps=22, generator=g).images[0]
     print(f"  moodboard: {prompt} | semilla {semilla}", flush=True)
+    trazar("Texto a imagen (difusión latente)", t0, modelo=MODELOS_TXT["dreamshaper"], red=UNET, muestreador=MUESTREADOR,
+           pasos="22 pasos de quitar ruido", cfg="guía sin clasificador 7.0 (prompt vs. negativo)",
+           resolucion=latente(768, 576), ip_adapter="peso 0: aquí manda sólo el texto",
+           prompt=prompt, negativo=NEGATIVO + ", text, letters, watermark, people, person, face",
+           semilla=f"{semilla} (ruido inicial reproducible)", dispositivo=f"{DISPOSITIVO} en float16")
     return sal
 
 
@@ -175,6 +209,7 @@ def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: st
     """Crea el personaje desde cero con el texto del alumno; el moodboard aporta paleta, texturas y ambiente."""
     modelo, desc = ESTILOS[estilo]
     tuberia(modelo)
+    t0 = time.time()
     t2i = _texto_a_imagen[modelo]
     peso = PESO_MOODBOARD[cambio]
     t2i.set_ip_adapter_scale(peso)
@@ -185,6 +220,12 @@ def desde_moodboard(img: Image.Image, estilo: str, cambio: str, personaje_en: st
               ip_adapter_image=img, width=512, height=640, guidance_scale=7.0, num_inference_steps=22,
               generator=g).images[0]
     print(f"  prompt: {prompt} | moodboard {peso:.2f} | semilla {semilla}", flush=True)
+    trazar("Texto + moodboard a imagen (IP-Adapter)", t0, modelo=MODELOS_TXT[modelo], red=UNET, muestreador=MUESTREADOR,
+           pasos="22", cfg="7.0", resolucion=latente(512, 640),
+           ip_adapter=f"peso {peso}: el moodboard pasa por CLIP ViT-H/14 (codificador de imagen, 632 M) y sus "
+                      "embeddings entran por una atención cruzada aparte (decoupled cross-attention), sumada a la del texto",
+           prompt=prompt, negativo=NEGATIVO + ", collage, grid, multiple views, frame, border",
+           semilla=semilla, dispositivo=f"{DISPOSITIVO} en float16")
     return sal
 
 
@@ -199,6 +240,7 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
         if estilo == "pixel":
             p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
             sal = p.resize((an, al), Image.NEAREST)
+            trazar("Pixelado", time.time(), metodo="reducir 1/6 con vecino más cercano, cuantizar a 32 colores, ampliar sin suavizar")
         return sal
     modelo, desc = ESTILOS[estilo]
     que = TIPOS[tipo].format(d=detalle_en or {"ropa": "a new outfit", "color": "harmonious colors",
@@ -213,6 +255,7 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
         ini = fondo_con_ruido(ini)
     g = torch.Generator("cpu").manual_seed(semilla)
     tub = tuberia(modelo)
+    t0 = time.time()
     tub.set_ip_adapter_scale(0.0)  # con dibujo no se usa el prompt de imagen (peso 0)
     sal = tub(prompt=prompt, negative_prompt=NEGATIVO, image=ini, strength=fuerza, ip_adapter_image=ini,
               guidance_scale=7.0, num_inference_steps=24, generator=g).images[0]
@@ -220,6 +263,13 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
         p = sal.resize((an // 6, al // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((an, al), Image.NEAREST)
     print(f"  prompt: {prompt} | fuerza {fuerza:.2f} | {an}x{al} | semilla {semilla}", flush=True)
+    trazar("Imagen a imagen (SDEdit)", t0, modelo=MODELOS_TXT[modelo], red=UNET, muestreador=MUESTREADOR,
+           fuerza=f"{fuerza:.2f}: el VAE codifica tu dibujo, se le suma ruido hasta el paso {round(24 * fuerza)} de 24 "
+                  "y la UNet lo quita guiada por el texto",
+           cfg="7.0", resolucion=latente(an, al), fondo="ruido de color en el fondo blanco" if tipo == "escena" else "tal cual",
+           prompt=prompt, negativo=NEGATIVO, semilla=semilla, dispositivo=f"{DISPOSITIVO} en float16")
+    if estilo == "pixel":
+        trazar("Pixelado", time.time(), metodo="reducir 1/6 con vecino más cercano, cuantizar a 32 colores, ampliar sin suavizar")
     return sal
 
 
@@ -263,6 +313,7 @@ def atender(precargar: bool = True) -> None:
             time.sleep(2); continue
         print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e['detalle']}»", flush=True)
         t0 = time.time()
+        TRAZA.clear()
         if e["tipo"] == "animar":
             animar(s, e, t0); continue
         try:
@@ -278,12 +329,16 @@ def atender(precargar: bool = True) -> None:
                 ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
                 img = Image.open(io.BytesIO(ent.content))
                 sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)
+            t_png = time.time()
             buf = io.BytesIO(); sal.save(buf, "PNG", optimize=True)
             seg = round(time.time() - t0, 1)
             nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
             if ent is not None:
                 (COPIAS / f"{nombre}-{e['id']}-entrada.png").write_bytes(ent.content)
             (COPIAS / f"{nombre}-{e['id']}-{e['estilo'] or e['tipo']}.png").write_bytes(buf.getvalue())
+            trazar("Codificar PNG y entregar", t_png, vae="el VAE decodifica el latente a píxeles", formato=f"PNG {sal.width}×{sal.height}, "
+                   f"{len(buf.getvalue()) // 1024} KB", total=f"{seg} s en la laptop")
+            enviar_traza(s, e["id"])
             r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla},
                        data=buf.getvalue(), headers={"Content-Type": "image/png"}, timeout=60)
             r.raise_for_status()
@@ -314,6 +369,7 @@ def controlnet():
 
 def recorte(img_bytes: bytes, punto: dict | None) -> Image.Image:
     """El personaje tocado, solo sobre blanco (IS-Net en un proceso aparte: su pico de memoria no se queda aquí)."""
+    t0 = time.time()
     with tempfile.TemporaryDirectory() as d:
         src, dst = Path(d) / "entrada.png", Path(d) / "recorte.png"
         src.write_bytes(img_bytes)
@@ -322,6 +378,10 @@ def recorte(img_bytes: bytes, punto: dict | None) -> Image.Image:
                             str(pt.get("y", 0.4))], capture_output=True, text=True, timeout=90)
         if r.returncode != 0 or not dst.exists():
             raise RuntimeError("No encontré al personaje: " + ((r.stderr or "").strip().splitlines() or [""])[-1])
+        trazar("Recorte del personaje", t0, modelo="IS-Net general-use (ONNX Runtime en CPU, entrada 1024×1024)",
+               metodo="mapa de probabilidad > 0,5, cierre morfológico, componente conexa que contiene tu toque "
+                      "(si falla, se vuelve a segmentar una ventana del 60 % alrededor), huecos rellenos con flood fill",
+               toque=f"x {pt.get('x', 0.5)}, y {pt.get('y', 0.4)}", proceso="subproceso aparte: su memoria se libera al terminar")
         return Image.open(dst).convert("RGB")
 
 
@@ -330,6 +390,7 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
     """Varias poses del mismo personaje en UNA imagen ancha: ControlNet OpenPose fija cada esqueleto e IP-Adapter mete
     al personaje recortado. Al pintarse juntas, las figuras salen más parecidas entre sí."""
     from diffusers import StableDiffusionControlNetPipeline
+    t0 = time.time()
     modelo, desc = ESTILOS[estilo]
     c = tuberia(modelo).components
     tub = StableDiffusionControlNetPipeline(vae=c["vae"], text_encoder=c["text_encoder"], tokenizer=c["tokenizer"],
@@ -349,6 +410,13 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
         p = sal.resize((sal.width // 6, sal.height // 6), Image.NEAREST).quantize(colors=32).convert("RGB")
         sal = p.resize((sal.width, sal.height), Image.NEAREST)
     print(f"  {accion}: {prompt[:160]}… | IP-Adapter {peso} | semilla {semilla}", flush=True)
+    trazar("Poses con ControlNet + IP-Adapter", t0, modelo=MODELOS_TXT[modelo],
+           controlnet="control_v11p_sd15_openpose: copia entrenable del codificador de la UNet que recibe los esqueletos "
+                      "COCO-18 dibujados y suma sus residuos a la UNet (escala 1.0)",
+           esqueletos=f"{esqueletos.width}×{esqueletos.height} px, todas las poses en una sola imagen: la autoatención "
+                      "comparte rasgos entre figuras y así se parecen entre sí",
+           ip_adapter=f"peso {peso}: tu personaje recortado entra como prompt de imagen", muestreador=MUESTREADOR,
+           pasos="22", cfg="7.0", resolucion=latente(esqueletos.width, esqueletos.height), prompt=prompt, semilla=semilla)
     return sal
 
 
@@ -373,6 +441,7 @@ def ciclo(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, 
     hoja = con_poses(personaje, estilo, personaje_en, semilla, esq, f"animation sprite sheet, {accion}, six frames in a row")
     n = esq.width // cl.CUADRO_W
     vueltas = max(2, round(4 * fps / n))                     # unos 4 s
+    t0 = time.time()
     with tempfile.TemporaryDirectory() as d:
         fila, dst = Path(d) / "fila.png", Path(d) / "ciclo.mp4"
         hoja.save(fila)
@@ -385,6 +454,13 @@ def ciclo(personaje: Image.Image, estilo: str, personaje_en: str, semilla: int, 
             import titere
             titere.FPS = fps
             titere.a_mp4(cl.componer(hoja, n) * vueltas, dst)
+        trazar("Puesta en escena y video", t0, cuadros=f"{n} cuadros de {cl.CUADRO_W}×{cl.CUADRO_H} cortados de la fila",
+               recorte="IS-Net en cada cuadro (rellenado a cuadrado para no deformar)",
+               estabilizar="misma escala para todos (mediana de alturas), centrado por el centroide de cabeza y torso, "
+                           "pie apoyado en el suelo; al saltar se conserva la altura relativa",
+               color="media y desvío por canal de cada cuadro llevados a la mediana (70 %): menos parpadeo",
+               escena="papel, suelo con rayas que avanzan, sombra que se achica con la altura, contorno de tinta",
+               video=f"H.264 512×640 a {fps} cuadros por segundo, {vueltas} vueltas, ffmpeg libx264 CRF 24")
         return dst.read_bytes(), hoja
 TOPE_ANIMAR_S = 120
 
@@ -404,6 +480,7 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
             nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
             (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}.mp4").write_bytes(video)
             (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}-sprites.png").write_bytes(buf.getvalue())
+            enviar_traza(s, e["id"])
             s.post(URL + f"api/trabajador/{e['id']}/hoja", data=buf.getvalue(), headers={"Content-Type": "image/png"},
                    timeout=60).raise_for_status()
             r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla}, data=video,
@@ -420,6 +497,7 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
             seg = round(time.time() - t0, 1)
             nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
             (COPIAS / f"{nombre}-{e['id']}-poses.png").write_bytes(buf.getvalue())
+            enviar_traza(s, e["id"])
             r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg, "semilla": semilla}, data=buf.getvalue(),
                        headers={"Content-Type": "image/png"}, timeout=60)
             r.raise_for_status()
@@ -431,15 +509,27 @@ def animar(s: requests.Session, e: dict, t0: float) -> None:
             pt = e.get("punto") or {}
             cmd = [sys.executable, str(ANIMADOR), str(src), e["movimiento"], str(dst),
                    str(pt.get("x", 0.5)), str(pt.get("y", 0.4)), e.get("frase") or "", e.get("voz") or "serena"]
+            t1 = time.time()
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=TOPE_ANIMAR_S)
             if r.returncode != 0 or not dst.exists():
                 raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1:] or "sin salida")
             video = dst.read_bytes()
+            recorte_ = (f"IS-Net general-use (ONNX Runtime en CPU); tu toque en x {pt.get('x', 0.5)}, y {pt.get('y', 0.4)} "
+                        "elige la figura")
+            if e["movimiento"] == "hablar":
+                trazar("Títere que habla (CPU, proceso aparte)", t1, recorte=recorte_, voz=f"síntesis de voz «{e.get('voz') or 'serena'}» (laboratorio de voz local o voz del sistema)",
+                       boca="energía RMS del audio por cuadro, en 4 niveles; abre la mandíbula con un campo de desplazamiento (cv2.remap) bajo tu toque",
+                       globo="globo de cómic que escribe la frase al ritmo del audio",
+                       video="H.264 512×640 a 24 cuadros por segundo + audio AAC 96 kbps")
+            else:
+                trazar("Títere de recortes (CPU, proceso aparte)", t1, recorte=recorte_, piernas="campo de desplazamiento suave (cv2.remap) en la mitad de abajo",
+                       cuerpo="rebote, inclinación y estirar/aplastar", video="H.264 512×640 a 24 cuadros por segundo")
         if len(video) > 8 * 1024 * 1024:
             raise RuntimeError("el video pasa de 8 MB")
         seg = round(time.time() - t0, 1)
         nombre = "".join(c if c.isalnum() else "-" for c in e["nombre"])[:30]
         (COPIAS / f"{nombre}-{e['id']}-{e['movimiento']}.mp4").write_bytes(video)
+        enviar_traza(s, e["id"])
         r = s.post(URL + f"api/trabajador/{e['id']}/listo", params={"seg": seg}, data=video,
                    headers={"Content-Type": "video/mp4"}, timeout=60)
         r.raise_for_status()

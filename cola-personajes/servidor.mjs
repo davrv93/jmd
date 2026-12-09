@@ -95,6 +95,18 @@ function limpiarTexto(s, max) {
   return String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
+export function limpiarTraza(pasos) {
+  if (!Array.isArray(pasos)) return [];
+  return pasos.slice(0, 16).map((x) => {
+    const det = {};
+    if (x && typeof x.det === 'object' && x.det) {
+      for (const [k, v] of Object.entries(x.det).slice(0, 14)) det[limpiarTexto(k, 30)] = limpiarTexto(v, 420);
+    }
+    const seg = Number(x?.seg);
+    return { paso: limpiarTexto(x?.paso, 60), seg: Number.isFinite(seg) && seg >= 0 ? Math.round(seg * 100) / 100 : 0, det };
+  }).filter((x) => x.paso);
+}
+
 function recuperarAbandonados(ahora) {
   let cambio = false;
   for (const e of estado.encargos) {
@@ -322,6 +334,13 @@ async function trabajador(req, res, partes) {
     e.hoja = true; guardar();
     return json(res, 200, { ok: true });
   }
+  if (partes[1] === 'traza') {   // qué hizo la laptop, paso a paso: modelo, prompt, pesos, tiempos
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 32_768)).toString('utf8')); } catch { return json(res, 400, { error: 'json' }); }
+    e.traza = limpiarTraza(d.pasos);
+    guardar();
+    return json(res, 200, { ok: true, pasos: e.traza.length });
+  }
   if (partes[1] === 'error') {
     let d = {};
     try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8')); } catch {}
@@ -368,6 +387,13 @@ export const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/estado')
       return json(res, 200, { ok: true, pausado: estado.pausado, cola: posiciones().size, trabajador: estadoTrabajador().activo });
     if (req.method === 'GET' && p === '/api/encargos') return listar(req, res, url);
+    const mt = req.method === 'GET' && p.match(/^\/api\/encargos\/([A-Za-z0-9_-]{6,20})\/traza$/);
+    if (mt) {
+      const e = estado.encargos.find((x) => x.id === mt[1] && !x.oculto);
+      if (!e) return json(res, 404, { error: 'No existe.' });
+      return json(res, 200, { id: e.id, tipo: e.tipo, estado: e.estado, creado: e.creado, tomado: e.tomado || 0, listo: e.listo || 0,
+        segundos: e.segundos || 0, semilla: e.semilla ?? null, pasos: e.traza || [] });
+    }
     if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
     if (req.method === 'POST' && p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));
     if (req.method === 'POST' && p.startsWith('/api/admin/')) return await admin(req, res, p.slice(11).split('/'));

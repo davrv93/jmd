@@ -170,3 +170,25 @@ test('no sirve archivos fuera de su carpeta', async () => {
   assert.equal((await fetch(base + 'archivos/entradas/..%2F..%2Fencargos.json')).status, 404);
   assert.equal((await fetch(base + 'web/..%2Fservidor.mjs')).status, 404);
 });
+
+test('traza: la laptop cuenta cómo lo hizo y cualquiera la lee sin datos del alumno', async () => {
+  const e = await (await post('api/encargos', pedido({ cliente: 'traza-cliente-1' }))).json();
+  const auth = { Authorization: 'Bearer trab-123' };
+  let t;
+  do { t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo; } while (t && t.id !== e.id);
+  assert.equal(t.id, e.id);
+  assert.equal((await post(`api/trabajador/${t.id}/traza`, { pasos: 'nada' })).status, 401);    // sin clave, no
+  const pasos = [{ paso: 'Traducción', seg: 1.234, det: { modelo: 'qwen2.5:3b', salida: '<b>with a scarf</b>' } },
+    ...Array.from({ length: 30 }, (_, i) => ({ paso: 'p' + i, seg: -1, det: {} })), { seg: 2 }];
+  const r = await (await post(`api/trabajador/${t.id}/traza`, { pasos }, auth)).json();
+  assert.equal(r.pasos, 16);                                                                     // tope de pasos
+  await post(`api/trabajador/${t.id}/listo?seg=30&semilla=7`, PNG, auth);
+  const d = await (await fetch(base + `api/encargos/${e.id}/traza`)).json();
+  assert.equal(d.pasos[0].seg, 1.23);
+  assert.equal(d.pasos[0].det.salida, 'b with a scarf /b');                                      // sin etiquetas
+  assert.equal(d.pasos[1].seg, 0);
+  assert.equal(d.semilla, 7);
+  assert.ok(d.tomado >= d.creado && d.listo >= d.tomado);
+  assert.equal(d.cliente, undefined);
+  assert.equal((await fetch(base + 'api/encargos/nooo-existe/traza')).status, 404);
+});

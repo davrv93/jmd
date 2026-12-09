@@ -396,6 +396,10 @@
     if (e.salida) {
       const video = e.tipo === 'animar' && e.movimiento !== 'poses';
       acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.salida}" download="personaje-${e.id}.${video ? 'mp4' : 'png'}" data-tip="${video ? 'Descarga el video (MP4).' : 'Descarga la imagen.'}">${SVG('bajar')}<span class="sr">Descargar</span></a>`);
+      const bm = document.createElement('button'); bm.type = 'button'; bm.className = 'btn-linea';
+      bm.innerHTML = `${SVG('chispa')}<span class="sr">Cómo se hizo</span>`; bm.dataset.tip = 'Cómo se hizo: la traza técnica paso a paso.';
+      bm.addEventListener('click', () => abrirMagia(e));
+      acc.appendChild(bm);
       if (e.hoja) acc.insertAdjacentHTML('beforeend', `<a class="btn-linea" href="${e.hoja}" download="sprites-${e.id}.png" data-tip="Descarga los 6 cuadros en una fila (hoja de sprites) para usarlos en un juego o editor.">${SVG('mood')}<span class="sr">Hoja de sprites</span></a>`);
       if (e.tipo === 'tablero' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
@@ -467,7 +471,58 @@
   const cerrarVisor = () => { $('visor').hidden = true; $('visor-v').pause(); };
   $('visor-cerrar').addEventListener('click', cerrarVisor);
   $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); ocultarGlobo(); } });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); ocultarGlobo(); } });
+
+  // ---------- cómo se hizo: traza técnica ----------
+  const ETIQUETAS = { modelo: 'Modelo', red: 'Red', muestreador: 'Muestreador', pasos: 'Pasos', cfg: 'CFG', resolucion: 'Resolución',
+    ip_adapter: 'IP-Adapter', prompt: 'Prompt', negativo: 'Prompt negativo', semilla: 'Semilla', dispositivo: 'Dispositivo',
+    tecnica: 'Técnica', por_que: 'Por qué', entrada: 'Entrada', salida: 'Salida', filtro: 'Filtro', fuerza: 'Fuerza',
+    controlnet: 'ControlNet', esqueletos: 'Esqueletos', metodo: 'Método', toque: 'Tu toque', proceso: 'Proceso', cuadros: 'Cuadros',
+    recorte: 'Recorte', estabilizar: 'Estabilizar', color: 'Color', escena: 'Escena', video: 'Video', vae: 'VAE', formato: 'Formato',
+    total: 'Total', voz: 'Voz', boca: 'Boca', globo: 'Globo', piernas: 'Piernas', cuerpo: 'Cuerpo', fondo: 'Fondo' };
+  const hora = (ms) => new Date(ms).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  async function abrirMagia(e) {
+    const sec = $('magia-traza');
+    sec.hidden = !e;
+    $('t-magia-txt').textContent = e ? `Cómo se hizo · ${e.nombre}` : 'Cómo funciona';
+    $('magia').hidden = false; $('magia-cerrar').focus();
+    $('magia').querySelector('.magia-cuerpo').scrollTop = 0;
+    if (anima) G.from('#magia .magia', { y: 24, autoAlpha: 0, duration: 0.35, ease: 'back.out(1.6)' });
+    if (!e) return;
+    const ol = $('traza'); ol.innerHTML = '<li class="nota">Leyendo la traza…</li>';
+    $('magia-res').innerHTML = '';
+    try {
+      const r = await fetch(`api/encargos/${encodeURIComponent(e.id)}/traza`, { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      const espera = d.tomado && d.creado ? Math.max(0, (d.tomado - d.creado) / 1000) : 0;
+      $('magia-res').innerHTML = `
+        <span><b>${escapar(NOMBRE_TIPO[d.tipo] || d.tipo)}</b>${e.movimiento ? ' · ' + escapar(NOMBRE_MOV[e.movimiento] || e.movimiento) : ''}</span>
+        <span>Pedido ${hora(d.creado)}</span>
+        <span>En cola ${espera.toFixed(1)} s</span>
+        <span>En la laptop ${Number(d.segundos || 0).toFixed(1)} s</span>
+        ${d.semilla ? `<span>Semilla <code>${d.semilla}</code></span>` : ''}`;
+      ol.innerHTML = '';
+      const pasos = [{ paso: 'Cola FIFO en el servidor', seg: espera, det: { detalle: `id ${d.id}; la laptop lo tomó a las ${d.tomado ? hora(d.tomado) : '—'}` } }, ...d.pasos];
+      if (!d.pasos.length) pasos.push({ paso: 'Sin traza', seg: 0, det: { detalle: 'Este pedido se hizo antes de que la laptop anotara sus pasos.' } });
+      const max = Math.max(...pasos.map((p) => p.seg), 0.1);
+      pasos.forEach((p, i) => {
+        const li = document.createElement('li');
+        const filas = Object.entries(p.det || {}).map(([k, v]) =>
+          `<dt>${escapar(ETIQUETAS[k] || k.replace(/_/g, ' '))}</dt><dd${/prompt|negativo/.test(k) ? ' class="mono"' : ''}>${escapar(v)}</dd>`).join('');
+        li.innerHTML = `<details${i > 0 && i <= 3 ? ' open' : ''}>
+          <summary><span class="t-paso">${escapar(p.paso)}</span><span class="t-seg">${Number(p.seg).toFixed(p.seg < 10 ? 2 : 1)} s</span>
+          <span class="t-barra" style="--w:${Math.max(2, (p.seg / max) * 100)}%"></span></summary>
+          <dl>${filas}</dl></details>`;
+        ol.appendChild(li);
+      });
+      if (anima) G.from('#traza > li', { x: -10, autoAlpha: 0, duration: 0.3, stagger: 0.05, ease: 'power2.out' });
+    } catch { ol.innerHTML = '<li class="nota">No se pudo leer la traza.</li>'; }
+  }
+  const cerrarMagia = () => { $('magia').hidden = true; };
+  $('btn-magia').addEventListener('click', () => abrirMagia(null));
+  $('magia-cerrar').addEventListener('click', cerrarMagia);
+  $('magia').addEventListener('click', (ev) => { if (ev.target === $('magia')) cerrarMagia(); });
 
   // ---------- estudio de animación ----------
   let origen = null, punto = null;

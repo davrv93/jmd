@@ -34,6 +34,7 @@
     <symbol id="i-hablar" viewBox="0 0 24 24"><path d="M4 5.4c5.4-1.3 10.8-1.3 16 0 .7 3.4.6 6.6-.2 9.6-3.4.9-6.8 1.1-10.1.6L5.4 19.4l.6-4.2c-1.3-.3-1.9-.6-2.2-.9-.6-3.1-.5-6.1.2-8.9z"/><path d="M8.4 10.3h7.4"/></symbol>
     <symbol id="i-poses" viewBox="0 0 24 24"><circle cx="5" cy="5.4" r="1.7"/><path d="M5 7.4v6.4M2.6 9.6h4.8M5 13.8l-1.6 5M5 13.8l1.6 5"/><circle cx="12" cy="5.4" r="1.7"/><path d="M12 7.4v6.4M10.4 9.8l3.2-.2M12 13.8l-1 5M12 13.8l1.4 5"/><path d="M19 3.7c1.1 0 1.8.8 1.8 1.7s-.7 1.7-1.8 1.7M19 7.4v6.4M17.3 9.6h3.4M19 13.8l-1.6 5M19 13.8l1.6 5"/></symbol>
     <symbol id="i-mano" viewBox="0 0 24 24"><path d="M8.2 12.6V5.4c0-.9.6-1.5 1.4-1.5s1.4.6 1.4 1.5v5.4V4.2c0-.9.6-1.5 1.4-1.5s1.4.6 1.4 1.5v6.6V5.6c0-.9.6-1.5 1.4-1.5s1.3.6 1.3 1.5v8.2c0 4-2.6 6.6-6.2 6.6-2.5 0-4-1.2-5.4-3.4L4 13.2c-.6-.9-.3-1.9.5-2.3.8-.4 1.6 0 2.2.8z"/><path d="M19.6 3.6c.9.8 1.4 1.8 1.6 3M2.8 4.6c.4-1 1-1.8 1.9-2.4"/></symbol>
+    <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M12 3.2c.6 4.4 2.2 6.4 6.4 7.2-4.2.9-5.8 2.8-6.4 7.4-.7-4.6-2.3-6.5-6.4-7.4 4.1-.8 5.7-2.8 6.4-7.2z"/><path d="M19 15.6c.2 1.5.8 2.2 2.2 2.5-1.4.3-2 1-2.2 2.6-.3-1.6-.9-2.3-2.3-2.6 1.4-.3 2-1 2.3-2.5z"/></symbol>
     <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15.6V4.2M7.4 8.6 12 4l4.6 4.6M4.2 13.6v5.9h15.6v-5.9"/></symbol>
   </defs>
 </svg>
@@ -48,6 +49,9 @@
     </div>
   </div>
   <div class="cab-estado" aria-live="polite">
+    <button type="button" class="pildora btn-magia" id="btn-magia" data-tip="El flujo técnico completo: cola, laptop, modelos y cada paso, con sus tecnicismos.">
+      <svg class="ico"><use href="#i-chispa"/></svg><span>Cómo funciona</span>
+    </button>
     <span class="pildora" id="chip-trab" data-tip="La laptop del instructor dibuja tus imágenes con IA local. Verde: está atendiendo.">
       <svg class="ico"><use href="#i-laptop"/></svg><span id="txt-trab">Buscando la laptop…</span>
     </span>
@@ -203,6 +207,44 @@
         </div>
         <p class="aviso" id="aviso-anim" role="status"></p>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="visor" id="magia" hidden role="dialog" aria-modal="true" aria-labelledby="t-magia">
+  <div class="cuadro magia">
+    <div class="estudio-cab">
+      <h2 id="t-magia" class="paso-t"><svg class="ico"><use href="#i-chispa"/></svg> <span id="t-magia-txt">Cómo funciona</span></h2>
+      <button type="button" class="btn-linea" id="magia-cerrar"><svg class="ico"><use href="#i-x"/></svg><span>Cerrar</span></button>
+    </div>
+    <div class="magia-cuerpo">
+      <section id="magia-traza" hidden>
+        <div class="magia-res" id="magia-res"></div>
+        <ol class="traza" id="traza"></ol>
+      </section>
+      <section class="flujo" aria-label="Flujo técnico">
+        <h3 class="rotulo-chico">El flujo, de punta a punta</h3>
+        <ol class="flujo-pasos">
+          <li><b>Navegador</b><span>Reduce tu imagen a 1024 px en un <code>canvas</code> y la manda como data URL (JPEG 0,92) con <code>POST /api/encargos</code>. Tu identidad es un id aleatorio de 96 bits en <code>localStorage</code>: sin cuentas.</span></li>
+          <li><b>Servidor (Node, sin dependencias)</b><span>Valida tipo real por los bytes mágicos (PNG, JPEG, WEBP, MP4 <code>ftyp</code>), aplica topes por alumno, por clase y por IP, veta palabras y guarda el pedido en una cola FIFO persistida en disco (escritura atómica). Corre en Docker con 256 MB.</span></li>
+          <li><b>Laptop del instructor</b><span>Un trabajador en Python pregunta cada 2 s con <code>POST /api/trabajador/tomar</code> (Bearer). Así la laptop no necesita IP pública: ella sale a buscar trabajo. Si se cae a mitad, el pedido vuelve a la cola.</span></li>
+          <li><b>Modelos locales</b><span>Stable Diffusion 1.5 en la GPU de la Mac (Metal/MPS, float16), un solo modelo pesado a la vez. Traductor Qwen 2.5 3B en Ollama. Recorte IS-Net y video ffmpeg en procesos aparte para que su memoria se libere.</span></li>
+          <li><b>Entrega</b><span>El resultado sube con <code>/listo</code>; tu navegador lo ve en su sondeo cada 3 s y lo pinta sin recargar. Los videos se sirven con <code>Range</code> (HTTP 206) para que Safari los reproduzca.</span></li>
+        </ol>
+        <h3 class="rotulo-chico">La magia, con sus nombres</h3>
+        <dl class="glosario">
+          <dt>Difusión latente</dt><dd>La imagen no se pinta en píxeles: un VAE la comprime 8× a un «latente» de 4 canales. La UNet parte de ruido puro y en cada paso predice qué ruido quitar. Al final el VAE la descomprime.</dd>
+          <dt>CLIP y el prompt</dt><dd>Tu texto (traducido al inglés) se vuelve 77 tokens y luego vectores con el codificador de texto CLIP. La UNet los mira con atención cruzada en cada paso.</dd>
+          <dt>CFG (guía sin clasificador)</dt><dd>En cada paso se predice dos veces, con el prompt y con el negativo, y se empuja el resultado 7 veces en la dirección del prompt.</dd>
+          <dt>Semilla</dt><dd>Fija el ruido inicial. Misma semilla y mismos parámetros dan la misma imagen: por eso la guardamos.</dd>
+          <dt>Muestreador</dt><dd>DPM-Solver++ resuelve la ecuación de la difusión en 22 a 24 pasos en vez de 1000.</dd>
+          <dt>IP-Adapter</dt><dd>Usa una imagen como prompt: CLIP ViT-H la codifica y sus vectores entran por una atención cruzada propia. El peso decide cuánto manda tu moodboard frente al texto.</dd>
+          <dt>Imagen a imagen (SDEdit)</dt><dd>Tu dibujo se codifica, se le agrega ruido según la fuerza y la UNet lo limpia hacia el texto: poca fuerza conserva tus líneas, mucha las reinventa.</dd>
+          <dt>ControlNet OpenPose</dt><dd>Una copia de la mitad codificadora de la UNet lee esqueletos de 18 puntos y empuja la pose. Todas las poses van en una sola imagen ancha para que la autoatención mantenga el mismo personaje.</dd>
+          <dt>IS-Net</dt><dd>Red de segmentación que da, para cada píxel, la probabilidad de ser «la figura». Nos quedamos con la pieza que contiene tu toque.</dd>
+          <dt>Ciclo de animación</dt><dd>6 cuadros clave a 8–10 cuadros por segundo, en bucle. Cada cuadro se recorta, se escala igual, se centra y se iguala de color para que no tiemble ni parpadee.</dd>
+        </dl>
+      </section>
     </div>
   </div>
 </div>
