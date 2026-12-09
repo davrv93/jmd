@@ -182,26 +182,35 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
     return an, al
 
 
-def tablero(tema_en: str, semilla: int) -> Image.Image:
-    """Moodboard desde un texto (paso 1 del asistente): collage de fotos, texturas, objetos y muestras de color.
-    DreamShaper sin prompt de imagen (el IP-Adapter cargado va con peso 0 y una imagen en blanco)."""
-    tuberia("dreamshaper")
+def tablero(tema_en: str, tema_es: str, semilla: int) -> Image.Image:
+    """Moodboard desde un texto (paso 1 del asistente): seis piezas con un mismo estilo animado, no realista (mundo,
+    habitantes, objetos, patrón, luz, stickers), montadas como collage con paleta. Ver moodboard.py."""
+    import moodboard as mb
     t0 = time.time()
-    t2i = _texto_a_imagen["dreamshaper"]
-    t2i.set_ip_adapter_scale(0.0)
-    prompt = (f"a mood board collage about {tema_en or 'an imaginary world'}, grid of reference photos, color palette "
-              "swatches, fabric and material textures, objects, landscape, concept art references, flat lay, "
-              "high quality, detailed")
-    g = torch.Generator("cpu").manual_seed(semilla)
-    sal = t2i(prompt=prompt, negative_prompt=NEGATIVO + ", text, letters, watermark, people, person, face",
-              ip_adapter_image=Image.new("RGB", (224, 224), "white"), width=768, height=576, guidance_scale=7.0,
-              num_inference_steps=22, generator=g).images[0]
-    print(f"  moodboard: {prompt} | semilla {semilla}", flush=True)
-    trazar("Texto a imagen (difusión latente)", t0, modelo=MODELOS_TXT["dreamshaper"], red=UNET, muestreador=MUESTREADOR,
-           pasos="22 pasos de quitar ruido", cfg="guía sin clasificador 7.0 (prompt vs. negativo)",
-           resolucion=latente(768, 576), ip_adapter="peso 0: aquí manda sólo el texto",
-           prompt=prompt, negativo=NEGATIVO + ", text, letters, watermark, people, person, face",
-           semilla=f"{semilla} (ruido inicial reproducible)", dispositivo=f"{DISPOSITIVO} en float16")
+    if mb.disponible():
+        motor, pintar = "DreamLite-mobile (MFLUX/MLX, Q4, 4 pasos, proceso aparte)", None
+    else:
+        tuberia("dreamshaper")
+        t2i = _texto_a_imagen["dreamshaper"]
+        t2i.set_ip_adapter_scale(0.0)
+        blanco = Image.new("RGB", (224, 224), "white")
+
+        def pintar(prompt: str, sem: int, an: int, al: int) -> Image.Image:
+            g = torch.Generator("cpu").manual_seed(sem)
+            return t2i(prompt=prompt, negative_prompt=mb.NEGATIVO, ip_adapter_image=blanco, width=an, height=al,
+                       guidance_scale=7.0, num_inference_steps=20, generator=g).images[0]
+        motor = f"{MODELOS_TXT['dreamshaper']}, {MUESTREADOR}, 20 pasos, CFG 7"
+    sal, piezas = mb.generar(tema_en, tema_es, semilla, pintar)
+    for x in piezas:
+        TRAZA.append({"paso": f"Pieza «{x['pieza']}»", "seg": x["seg"],
+                      "det": {"modelo": motor, "prompt": x["prompt"], "negativo": mb.NEGATIVO, "semilla": str(x["semilla"])}})
+    trazar("Montaje del collage", t0, metodo="cada pieza se recorta a su marco, se gira ±2,6°, lleva borde, cinta y sombra; "
+           "se pegan de atrás hacia adelante sobre papel con grano",
+           paleta="k-means en espacio Lab sobre todas las piezas; se eligen 6 colores frecuentes y distintos entre sí "
+                  "(cantidad × distancia al más cercano ya elegido)",
+           por_que="pedirle «un collage» a un modelo da paneles confusos y retratos realistas; piezas sueltas con un estilo "
+                   "común y el montaje en código dan un tablero coherente")
+    print(f"  moodboard de {len(piezas)} piezas · {motor} · semilla {semilla}", flush=True)
     return sal
 
 
@@ -324,7 +333,7 @@ def atender(precargar: bool = True) -> None:
             semilla = random.randint(1, 2**31 - 1)
             if e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
                 ent = None
-                sal = tablero(det, semilla)
+                sal = tablero(det, e["detalle"], semilla)
             else:
                 ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
                 img = Image.open(io.BytesIO(ent.content))
