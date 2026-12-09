@@ -40,6 +40,10 @@ const CON_IA = new Set(['poses', 'caminar', 'correr', 'saltar', 'saludar']);
 const CON_IA_POR_ALUMNO = 4;
 export const VOCES = ['serena', 'vivian', 'uncle_fu', 'ryan'];
 const MAX_FRASE = 120;
+// Piezas del collage del paso 1 (moodboard.py): la corrección rehace una sola, con la misma semilla.
+export const PIEZAS = { mundo: 'Mundo', personaje: 'Habitantes', objetos: 'Objetos', material: 'Patrón', luz: 'Luz y color', forma: 'Stickers' };
+const ANALISIS_POR_ALUMNO = 30;
+const ANALISIS_VIDA_MS = 10 * 60_000;
 export const ESTILOS = ['anime', 'comic', 'acuarela', 'pixel', 'plastilina', 'neon', 'libro'];
 export const CAMBIOS = { poco: 0.45, medio: 0.6, mucho: 0.75 };
 
@@ -53,6 +57,9 @@ let estado = { encargos: [], pausado: false };
 try { estado = { ...estado, ...JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')) }; } catch {}
 let trabajadorVisto = 0;
 let trabajadorInfo = '';
+// Análisis de una corrección: en memoria (no hace falta sobrevivir a un reinicio) y con prioridad en la laptop.
+const analisis = new Map();
+const analisisPorAlumno = new Map();
 
 function guardar() {
   const tmp = ARCHIVO + '.tmp';
@@ -138,6 +145,7 @@ function publico(e, pos) {
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: e.ext ? `archivos/entradas/${e.id}.${e.ext}` : '',
     salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
+    ...(e.tipo === 'tablero' && e.base ? { base: e.base, pieza: e.pieza, correccion: e.correccion || '' } : {}),
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
       detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
   };
@@ -229,6 +237,7 @@ function crearAnimacion(req, res, datos, { clase, nombre, cliente }) {
 
 // Paso 1 del asistente: el moodboard se genera desde un texto (sin subir imagen).
 function crearTablero(req, res, datos, { clase, nombre, cliente }) {
+  if (datos.analisis) return crearCorreccion(req, res, datos, { clase, nombre, cliente });
   const detalle = limpiarTexto(datos.detalle, 160);
   if (detalle.length < 3) return json(res, 400, { error: 'Cuenta de qué trata tu mundo: lugar, colores, texturas, objetos.' });
   if (VETADAS.test(detalle) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
@@ -241,6 +250,62 @@ function crearTablero(req, res, datos, { clase, nombre, cliente }) {
   estado.encargos.push(e);
   guardar();
   json(res, 201, publico(e, posiciones()));
+}
+
+// Corrige UNA pieza de un moodboard ya listo, con el prompt que el alumno vio en el análisis (guardado aquí, no el
+// que mande el navegador) y la misma semilla. Las otras cinco piezas se reutilizan tal cual.
+function crearCorreccion(req, res, datos, { clase, nombre, cliente }) {
+  const a = analisis.get(String(datos.analisis || ''));
+  if (!a || a.cliente !== cliente || a.estado !== 'listo') return json(res, 400, { error: 'Analiza la corrección antes de enviarla.' });
+  const base = estado.encargos.find((e) => e.id === a.base && e.cliente === cliente && e.tipo === 'tablero' && e.estado === 'listo');
+  if (!base) return json(res, 400, { error: 'Elige uno de tus moodboards listos.' });
+  const ahora = Date.now();
+  const hechos = estado.encargos.filter((e) => e.cliente === cliente && e.clase === base.clase && e.tipo !== 'animar').length;
+  const tope = topes(req, cliente, base.clase, hechos, TOTAL_POR_ALUMNO, ahora);
+  if (tope) return json(res, 429, { error: tope });
+  const id = crypto.randomBytes(9).toString('base64url');
+  const r = a.resultado;
+  const e = { id, clase: base.clase, nombre, cliente, tipo: 'tablero', estilo: '', cambio: '', detalle: base.detalle, ext: '',
+    base: base.id, pieza: r.pieza, correccion: a.texto, promptPieza: r.prompt, negativoPieza: r.negativo,
+    estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  analisis.delete(a.id);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
+}
+
+// El alumno dice qué no le gusta; la laptop (Qwen local) elige la pieza y propone el prompt nuevo. Se consulta con GET.
+async function crearAnalisis(req, res) {
+  let d;
+  try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8')); } catch { return json(res, 400, { error: 'Pedido inválido.' }); }
+  const cliente = limpiarTexto(d.cliente, 40).replace(/[^a-zA-Z0-9-]/g, '');
+  const texto = limpiarTexto(d.texto, 160);
+  const pieza = d.pieza ? String(d.pieza) : '';
+  const base = estado.encargos.find((e) => e.id === String(d.base || '') && e.cliente === cliente && e.tipo === 'tablero' && e.estado === 'listo');
+  if (cliente.length < 8 || !base) return json(res, 400, { error: 'Elige uno de tus moodboards listos.' });
+  if (pieza && !PIEZAS[pieza]) return json(res, 400, { error: 'Esa pieza no existe.' });
+  if (texto.length < 3) return json(res, 400, { error: 'Cuenta qué quieres cambiar.' });
+  if (VETADAS.test(texto)) return json(res, 400, { error: 'Ese pedido no va en este taller. Prueba con otra idea.' });
+  const ahora = Date.now();
+  for (const [k, v] of analisis) if (ahora - v.creado > ANALISIS_VIDA_MS) analisis.delete(k);
+  const n = analisisPorAlumno.get(cliente) || 0;
+  if (n >= ANALISIS_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${ANALISIS_POR_ALUMNO} análisis.` });
+  if ([...analisis.values()].some((v) => v.cliente === cliente && v.estado !== 'listo' && v.estado !== 'error'))
+    return json(res, 429, { error: 'Ya hay un análisis tuyo en curso.' });
+  analisisPorAlumno.set(cliente, n + 1);
+  const id = crypto.randomBytes(9).toString('base64url');
+  analisis.set(id, { id, cliente, base: base.id, pieza, texto, estado: 'en_cola', creado: ahora, resultado: null, nota: '' });
+  json(res, 201, { id, estado: 'en_cola' });
+}
+
+function limpiarAnalisis(r, pedida) {
+  const pieza = PIEZAS[pedida] ? pedida : PIEZAS[r?.pieza] ? r.pieza : '';
+  if (!pieza) return null;
+  const lista = (x) => (Array.isArray(x) ? x : []).slice(0, 8).map((t) => limpiarTexto(t, 80)).filter(Boolean);
+  return { pieza, original: limpiarTexto(r.original, 700), prompt: limpiarTexto(r.prompt, 700), negativo: limpiarTexto(r.negativo, 500),
+    agregar: limpiarTexto(r.agregar, 200), quitar: lista(r.quitar), negativoExtra: limpiarTexto(r.negativoExtra, 200),
+    notas: lista(r.notas), explicacion: limpiarTexto(r.explicacion, 300), traduccion: limpiarTexto(r.traduccion, 200),
+    semilla: Number.isFinite(Number(r.semilla)) ? Number(r.semilla) : null, motivo: limpiarTexto(r.motivo, 200) };
 }
 
 async function crear(req, res) {
@@ -303,10 +368,26 @@ async function trabajador(req, res, partes) {
     trabajadorInfo = limpiarTexto(req.headers['x-trabajador'], 80);
     recuperarAbandonados(ahora);
     if (estado.pausado) return json(res, 200, { encargo: null });
+    const a = [...analisis.values()].find((x) => x.estado === 'en_cola' || (x.estado === 'procesando' && ahora - x.tomado > 60_000));
+    if (a) {   // los análisis tardan menos de un segundo: pasan antes que las imágenes
+      a.estado = 'procesando'; a.tomado = ahora;
+      return json(res, 200, { encargo: null, analisis: { id: a.id, base: a.base, pieza: a.pieza, texto: a.texto } });
+    }
     const e = estado.encargos.find((x) => x.estado === 'en_cola' && !x.oculto);
     if (!e) return json(res, 200, { encargo: null });
     e.estado = 'procesando'; e.tomado = ahora; guardar();
-    return json(res, 200, { encargo: { ...publico(e, new Map()), cliente: undefined } });
+    return json(res, 200, { encargo: { ...publico(e, new Map()), cliente: undefined,
+      ...(e.base ? { prompt: e.promptPieza, negativo: e.negativoPieza } : {}) } });
+  }
+  if (partes[0] === 'analisis') {
+    const a = analisis.get(partes[1] || '');
+    if (!a) return json(res, 404, { error: 'no existe' });
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 16_384)).toString('utf8')); } catch { return json(res, 400, { error: 'json' }); }
+    const r = d.error ? null : limpiarAnalisis(d, a.pieza);
+    if (!r) { a.estado = 'error'; a.nota = limpiarTexto(d.error, 200) || 'No se pudo analizar.'; return json(res, 200, { ok: true }); }
+    a.estado = 'listo'; a.resultado = r;
+    return json(res, 200, { ok: true });
   }
   const e = estado.encargos.find((x) => x.id === partes[0]);
   if (!e) return json(res, 404, { error: 'no existe' });
@@ -395,6 +476,13 @@ export const servidor = http.createServer(async (req, res) => {
         segundos: e.segundos || 0, semilla: e.semilla ?? null, pasos: e.traza || [] });
     }
     if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
+    if (req.method === 'POST' && p === '/api/analisis') return await crearAnalisis(req, res);
+    const ma = req.method === 'GET' && p.match(/^\/api\/analisis\/([A-Za-z0-9_-]{6,20})$/);
+    if (ma) {
+      const a = analisis.get(ma[1]);
+      if (!a || a.cliente !== url.searchParams.get('cliente')) return json(res, 404, { error: 'No existe.' });
+      return json(res, 200, { id: a.id, estado: a.estado, nota: a.nota, resultado: a.resultado });
+    }
     if (req.method === 'POST' && p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));
     if (req.method === 'POST' && p.startsWith('/api/admin/')) return await admin(req, res, p.slice(11).split('/'));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('no encontrado');

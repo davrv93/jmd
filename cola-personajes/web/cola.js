@@ -240,7 +240,14 @@
     ultimoListas = firma;
     const l1 = $('lista-1'); l1.innerHTML = '';
     if (tableros.length) l1.insertAdjacentHTML('beforeend', '<p class="rotulo-chico">Tus moodboards · toca uno para usarlo</p>');
-    for (const e of tableros) l1.appendChild(ficha(e, 'Usar en el paso 2', usarMoodboard, e.id === moodElegido));
+    for (const e of tableros) {
+      const par = document.createElement('div'); par.className = 'ficha-par';
+      par.appendChild(ficha(e, 'Usar en el paso 2', usarMoodboard, e.id === moodElegido));
+      const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn-linea btn-corregir';
+      bc.innerHTML = `${SVG('lapiz')}<span>Corregir</span>`;
+      bc.addEventListener('click', () => abrirCorrector(e));
+      par.appendChild(bc); l1.appendChild(par);
+    }
     if (enCurso((e) => e.tipo === 'tablero')) l1.insertAdjacentHTML('beforeend', '<p class="nota">Tu moodboard se está dibujando…</p>');
     const l2 = $('lista-2'); l2.innerHTML = '';
     l2.hidden = !tableros.length;
@@ -354,6 +361,7 @@
     el.querySelector('.quien').textContent = e.nombre;
     const que = e.tipo === 'animar'
       ? `Animación · ${NOMBRE_MOV[e.movimiento] || e.movimiento}` + (e.frase ? ` · «${e.frase}»` : '')
+      : e.tipo === 'tablero' && e.base ? `Moodboard · corrige ${PIEZAS[e.pieza] || e.pieza} · «${e.correccion}»`
       : e.tipo === 'tablero' ? `Moodboard · «${e.detalle}»`
       : `${NOMBRE_TIPO[e.tipo] || e.tipo} · ${NOMBRE_ESTILO[e.estilo] || e.estilo} · ${e.cambio}` + (e.detalle ? ` · «${e.detalle}»` : '');
     el.querySelector('.que').textContent = que;
@@ -406,6 +414,10 @@
         b.innerHTML = `${SVG('avion')}<span>Usar</span>`; b.dataset.tip = 'Úsalo como referencia para crear tu personaje (paso 2).';
         b.addEventListener('click', () => usarMoodboard(e));
         acc.appendChild(b);
+        const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn-linea';
+        bc.innerHTML = `${SVG('lapiz')}<span class="sr">Corregir</span>`; bc.dataset.tip = 'Corrige una pieza del collage con la misma semilla.';
+        bc.addEventListener('click', () => abrirCorrector(e));
+        acc.appendChild(bc);
       } else if (e.tipo !== 'animar' && !v.conAdmin) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-linea btn-animar';
         b.innerHTML = `${SVG('correr')}<span>Animar</span>`; b.dataset.tip = 'Haz que corra o que hable.';
@@ -471,7 +483,129 @@
   const cerrarVisor = () => { $('visor').hidden = true; $('visor-v').pause(); };
   $('visor-cerrar').addEventListener('click', cerrarVisor);
   $('visor').addEventListener('click', (ev) => { if (ev.target === $('visor')) cerrarVisor(); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); ocultarGlobo(); } });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarVisor(); cerrarEstudio(); cerrarMagia(); cerrarCorrector(); ocultarGlobo(); } });
+
+  // ---------- corrector del moodboard ----------
+  const PIEZAS = { mundo: 'Mundo', personaje: 'Habitantes', objetos: 'Objetos', material: 'Patrón', luz: 'Luz y color', forma: 'Stickers' };
+  // Mismos rectángulos que moodboard.py (LAYOUT), en píxeles del tablero de 1024×768, en orden de pegado.
+  const LAYOUT = [['luz', 26, 484, 380, 222], ['mundo', 22, 80, 470, 352], ['objetos', 760, 22, 226, 226],
+    ['personaje', 512, 60, 224, 280], ['forma', 688, 300, 200, 200], ['material', 438, 392, 230, 230]];
+  const corr = { base: null, pieza: '', info: {}, analisis: '', sondeo: 0 };
+  const avisoCorr = (t, tipo) => { const a = $('aviso-corr'); a.textContent = t; a.className = 'aviso ' + (tipo || ''); };
+  function pintarZonas(resaltada) {
+    const svg = $('corr-zonas'); svg.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    for (const [k, x, y, w, h] of LAYOUT) {
+      const g = document.createElementNS(ns, 'g');
+      const inf = corr.info[k] || {};
+      g.setAttribute('class', 'zona' + (inf.alerta ? ' alerta' : '') + (k === corr.pieza ? ' elegida' : '') + (k === resaltada ? ' sugerida' : ''));
+      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `${PIEZAS[k]}${inf.alerta ? ' (salió borrosa)' : ''}`);
+      g.innerHTML = `<rect x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 40}" rx="6"/>` +
+        `<text x="${x + 6}" y="${y + 26}">${PIEZAS[k]}${inf.alerta ? ' · ¿borrosa?' : ''}</text>`;
+      const elegir = () => elegirPieza(k);
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(); } });
+      svg.appendChild(g);
+    }
+  }
+  function pintarChipsPiezas() {
+    const c = $('corr-piezas'); c.innerHTML = '';
+    for (const [k, txt] of [['', 'Que elija el asistente'], ...Object.entries(PIEZAS)]) {
+      const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = `<span>${txt}</span>${corr.info[k]?.alerta ? ' <b class="punto-alerta" aria-label="borrosa">!</b>' : ''}`;
+      b.setAttribute('aria-pressed', String(corr.pieza === k));
+      b.addEventListener('click', () => elegirPieza(k));
+      c.appendChild(b);
+    }
+  }
+  function elegirPieza(k) {
+    corr.pieza = k; corr.analisis = ''; $('corr-analisis').hidden = true; avisoCorr('');
+    pintarZonas(); pintarChipsPiezas();
+    const inf = corr.info[k];
+    $('corr-actual').hidden = !inf;
+    if (inf) $('corr-actual').innerHTML = `<b>Prompt actual de «${PIEZAS[k]}»</b> · semilla ${escapar(inf.semilla)}<br><code>${escapar(inf.prompt)}</code>`;
+  }
+  async function abrirCorrector(e) {
+    corr.base = e; corr.pieza = ''; corr.info = {}; corr.analisis = '';
+    $('corr-img').src = e.salida; $('corr-texto').value = ''; $('contador-corr').textContent = '0/160';
+    $('corr-analisis').hidden = true; $('corr-actual').hidden = true; avisoCorr('');
+    $('corr-asistente').textContent = 'Revisando las piezas…';
+    $('corrector').hidden = false; $('corr-cerrar').focus();
+    if (anima) G.from('#corrector .corrector', { y: 24, autoAlpha: 0, duration: 0.35, ease: 'back.out(1.6)' });
+    pintarZonas(); pintarChipsPiezas();
+    try {
+      const d = await (await fetch(`api/encargos/${encodeURIComponent(e.id)}/traza`, { cache: 'no-store' })).json();
+      for (const p of d.pasos || []) if (p.det && PIEZAS[p.det.clave]) corr.info[p.det.clave] = p.det;
+    } catch {}
+    const n = Object.keys(corr.info).length;
+    const malas = Object.entries(corr.info).filter(([, v]) => v.alerta).map(([k]) => k);
+    $('corr-analizar').disabled = n < 6;
+    if (n < 6) $('corr-asistente').textContent = 'Este moodboard es de antes de las piezas: genera uno nuevo en el paso 1 para corregirlo por partes.';
+    else if (malas.length) {
+      $('corr-asistente').innerHTML = `${SVG('chispa')} Te sugiero corregir <b>${malas.map((k) => PIEZAS[k]).join('</b> y <b>')}</b>: salió con menos de la mitad de nitidez que las demás. Tócala y di qué quieres ver.`;
+      elegirPieza(malas[0]);
+    } else $('corr-asistente').innerHTML = `${SVG('chispa')} Las 6 piezas salieron nítidas. Toca la que no te convenza, o escribe qué cambiar y dejo que el asistente la elija.`;
+    pintarZonas(); pintarChipsPiezas();
+  }
+  const cerrarCorrector = () => { $('corrector').hidden = true; clearTimeout(corr.sondeo); };
+  $('corr-cerrar').addEventListener('click', cerrarCorrector);
+  $('corrector').addEventListener('click', (ev) => { if (ev.target === $('corrector')) cerrarCorrector(); });
+  $('corr-texto').addEventListener('input', () => {
+    const n = $('corr-texto').value.length;
+    $('contador-corr').textContent = `${n}/160`; corr.analisis = ''; $('corr-analisis').hidden = true;
+  });
+  function mostrarAnalisis(r) {
+    corr.pieza = r.pieza;
+    $('corr-asistente').innerHTML = `${SVG('chispa')} Corrijo <b>${escapar(PIEZAS[r.pieza])}</b>: ${escapar(r.motivo)}. Las otras 5 piezas quedan idénticas.`;
+    pintarZonas(r.pieza); pintarChipsPiezas();
+    $('corr-expl').textContent = r.explicacion;
+    const resto = r.agregar && r.prompt.startsWith(r.agregar) ? r.prompt.slice(r.agregar.length) : r.prompt;
+    $('corr-nuevo').innerHTML = (r.agregar && r.prompt.startsWith(r.agregar) ? `<ins>${escapar(r.agregar)}</ins>` : '') + escapar(resto);
+    $('corr-quita').innerHTML = r.quitar.length ? r.quitar.map((q) => `<del>${escapar(q)}</del>`).join(' ') : '—';
+    $('corr-neg').innerHTML = r.negativoExtra ? `… <ins>${escapar(r.negativoExtra)}</ins>` : '— (sin cambios)';
+    $('corr-semilla').textContent = r.semilla != null ? `${r.semilla} (la misma)` : '—';
+    $('corr-notas').innerHTML = (r.traduccion ? [`Tu pedido en inglés: «${r.traduccion}»`] : []).concat(r.notas).map((t) => `<li>${escapar(t)}</li>`).join('');
+    $('corr-analisis').hidden = false;
+    if (anima) G.from('#corr-analisis > *', { y: 8, autoAlpha: 0, duration: 0.3, stagger: 0.05 });
+  }
+  $('corr-analizar').addEventListener('click', async () => {
+    const texto = $('corr-texto').value.trim();
+    if (texto.length < 3) { $('corr-texto').focus(); return avisoCorr('Cuenta qué quieres cambiar.', 'mal'); }
+    const btn = $('corr-analizar'); btn.disabled = true; avisoCorr('La laptop está analizando tu pedido…');
+    try {
+      const r = await fetch('api/analisis', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cliente, base: corr.base.id, pieza: corr.pieza, texto }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'No se pudo analizar.');
+      const id = d.id, t0 = Date.now();
+      const esperar = async () => {
+        const x = await (await fetch(`api/analisis/${id}?cliente=${encodeURIComponent(cliente)}`, { cache: 'no-store' })).json().catch(() => ({}));
+        if (x.estado === 'listo') { corr.analisis = id; avisoCorr(''); mostrarAnalisis(x.resultado); btn.disabled = false; return; }
+        if (x.estado === 'error' || !x.estado) { avisoCorr(x.nota || 'No se pudo analizar.', 'mal'); btn.disabled = false; return; }
+        if (Date.now() - t0 > 180_000) { avisoCorr('La laptop está ocupada. Intenta en un momento.', 'mal'); btn.disabled = false; return; }
+        if (Date.now() - t0 > 6000) avisoCorr('La laptop termina un dibujo y luego analiza el tuyo…');
+        corr.sondeo = setTimeout(esperar, 1000);
+      };
+      esperar();
+    } catch (err) { avisoCorr(err.message, 'mal'); btn.disabled = false; }
+  });
+  $('corr-enviar').addEventListener('click', async () => {
+    if (!corr.analisis) return avisoCorr('Analiza el prompt primero.', 'mal');
+    const nombre = $('nombre').value.trim() || corr.base.nombre;
+    const btn = $('corr-enviar'); btn.disabled = true; avisoCorr('Enviando…');
+    try {
+      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clase: CLASE, nombre, cliente, tipo: 'tablero', analisis: corr.analisis }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
+      misIds.add(d.id); almacen.set('mios.' + CLASE, [...misIds]);
+      cerrarCorrector(); irA(1);
+      aviso1(`Corrección enviada${d.posicion > 1 ? `: vas en el puesto ${d.posicion}` : ''}. Sale como un moodboard nuevo, aquí abajo.`, 'ok');
+      refrescar();
+    } catch (err) { avisoCorr(err.message, 'mal'); }
+    finally { btn.disabled = false; }
+  });
 
   // ---------- cómo se hizo: traza técnica ----------
   const ETIQUETAS = { modelo: 'Modelo', red: 'Red', muestreador: 'Muestreador', pasos: 'Pasos', cfg: 'CFG', resolucion: 'Resolución',
@@ -479,7 +613,9 @@
     tecnica: 'Técnica', por_que: 'Por qué', entrada: 'Entrada', salida: 'Salida', filtro: 'Filtro', fuerza: 'Fuerza',
     controlnet: 'ControlNet', esqueletos: 'Esqueletos', metodo: 'Método', toque: 'Tu toque', proceso: 'Proceso', cuadros: 'Cuadros',
     recorte: 'Recorte', estabilizar: 'Estabilizar', color: 'Color', escena: 'Escena', video: 'Video', vae: 'VAE', formato: 'Formato',
-    total: 'Total', voz: 'Voz', boca: 'Boca', globo: 'Globo', piernas: 'Piernas', cuerpo: 'Cuerpo', fondo: 'Fondo' };
+    total: 'Total', clave: 'Pieza', nitidez: 'Nitidez', alerta: 'Alerta', antes: 'Prompt anterior', correccion: 'Tu corrección',
+    agregar: 'Agrega', quitar: 'Quita', evitar: 'Evita', pieza: 'Pieza', tema: 'Tema', semilla_tablero: 'Semilla del tablero',
+    reutilizadas: 'Reutilizadas', paleta: 'Paleta', voz: 'Voz', boca: 'Boca', globo: 'Globo', piernas: 'Piernas', cuerpo: 'Cuerpo', fondo: 'Fondo' };
   const hora = (ms) => new Date(ms).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   async function abrirMagia(e) {
     const sec = $('magia-traza');

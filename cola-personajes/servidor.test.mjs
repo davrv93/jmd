@@ -192,3 +192,39 @@ test('traza: la laptop cuenta cómo lo hizo y cualquiera la lee sin datos del al
   assert.equal(d.cliente, undefined);
   assert.equal((await fetch(base + 'api/encargos/nooo-existe/traza')).status, 404);
 });
+
+test('corregir una pieza del moodboard: análisis con prioridad, prompt guardado en el servidor', async () => {
+  const cli = 'corrector-cliente-1';
+  const auth = { Authorization: 'Bearer trab-123' };
+  const tab = await (await post('api/encargos', { clase: 'tpe-02', nombre: 'Rosa', cliente: cli, tipo: 'tablero', detalle: 'un bosque mágico' })).json();
+  let t;
+  do { t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo; } while (t && t.id !== tab.id);
+  await post(`api/trabajador/${tab.id}/listo?seg=25&semilla=99`, PNG, auth);
+  const analizar = (x = {}) => post('api/analisis', { cliente: cli, base: tab.id, texto: 'que el habitante sea un zorro, no una persona', ...x });
+  assert.equal((await analizar({ cliente: 'otro-cliente-9' })).status, 400);                     // sólo tu moodboard
+  assert.equal((await analizar({ pieza: 'cielo' })).status, 400);
+  assert.equal((await analizar({ texto: 'un mundo de terror' })).status, 400);
+  const sinAnalisis = await post('api/encargos', { clase: 'tpe-02', nombre: 'Rosa', cliente: cli, tipo: 'tablero', analisis: 'inventado1' });
+  assert.equal(sinAnalisis.status, 400);
+  const a = await (await analizar()).json();
+  assert.equal((await analizar()).status, 429);                                                  // uno a la vez
+  // hay un encargo en cola, pero el análisis pasa primero
+  await post('api/encargos', pedido({ cliente: 'relleno-cliente-1' }));
+  const tm = await (await post('api/trabajador/tomar', {}, auth)).json();
+  assert.equal(tm.encargo, null);
+  assert.equal(tm.analisis.id, a.id);
+  assert.equal(tm.analisis.texto, 'que el habitante sea un zorro, no una persona');
+  await post(`api/trabajador/analisis/${a.id}`, { pieza: 'personaje', original: 'cute mascot', prompt: 'a cute fox, cute mascot',
+    negativo: 'photo, person', agregar: 'a cute fox', quitar: [], semilla: 100, explicacion: 'Cambio el habitante por un zorro.' }, auth);
+  const leido = await (await fetch(base + `api/analisis/${a.id}?cliente=${cli}`)).json();
+  assert.equal(leido.estado, 'listo');
+  assert.equal(leido.resultado.pieza, 'personaje');
+  assert.equal((await fetch(base + `api/analisis/${a.id}?cliente=otro-cliente-9`)).status, 404);
+  const c = await (await post('api/encargos', { clase: 'tpe-02', nombre: 'Rosa', cliente: cli, tipo: 'tablero', analisis: a.id, prompt: 'otro prompt' })).json();
+  assert.equal(c.base, tab.id);
+  assert.equal(c.pieza, 'personaje');
+  assert.equal(c.prompt, undefined);                                                             // el prompt no es público
+  do { t = (await (await post('api/trabajador/tomar', {}, auth)).json()).encargo; } while (t && t.id !== c.id);
+  assert.equal(t.prompt, 'a cute fox, cute mascot');                                             // el del análisis, no el del navegador
+  assert.equal(t.negativo, 'photo, person');
+});

@@ -140,6 +140,7 @@ def traducir(texto: str) -> str:
     prompt = ("Translate from Spanish to English. Output only the translation.\n"
               "Spanish: con sombrero rojo y capa azul\nEnglish: with a red hat and a blue cape\n"
               "Spanish: en un bosque de noche\nEnglish: in a forest at night\n"
+              "Spanish: un zorrito y un gatito con bufanda\nEnglish: a little fox and a little cat with a scarf\n"
               f"Spanish: {texto}\nEnglish:")
     try:
         r = requests.post(f"{OLLAMA}/api/generate", timeout=60, json={
@@ -182,7 +183,10 @@ def medida(img: Image.Image, lado: int = 768) -> tuple[int, int]:
     return an, al
 
 
-def tablero(tema_en: str, tema_es: str, semilla: int) -> Image.Image:
+PIEZAS_DIR = COPIAS / "piezas"
+
+
+def tablero(tema_en: str, tema_es: str, semilla: int, id_: str = "") -> Image.Image:
     """Moodboard desde un texto (paso 1 del asistente): seis piezas con un mismo estilo animado, no realista (mundo,
     habitantes, objetos, patrón, luz, stickers), montadas como collage con paleta. Ver moodboard.py."""
     import moodboard as mb
@@ -195,21 +199,24 @@ def tablero(tema_en: str, tema_es: str, semilla: int) -> Image.Image:
         t2i.set_ip_adapter_scale(0.0)
         blanco = Image.new("RGB", (224, 224), "white")
 
-        def pintar(prompt: str, sem: int, an: int, al: int) -> Image.Image:
+        def pintar(prompt: str, sem: int, an: int, al: int, neg: str = mb.NEGATIVO) -> Image.Image:
             g = torch.Generator("cpu").manual_seed(sem)
-            return t2i(prompt=prompt, negative_prompt=mb.NEGATIVO, ip_adapter_image=blanco, width=an, height=al,
+            return t2i(prompt=prompt, negative_prompt=neg, ip_adapter_image=blanco, width=an, height=al,
                        guidance_scale=7.0, num_inference_steps=20, generator=g).images[0]
         motor = f"{MODELOS_TXT['dreamshaper']}, {MUESTREADOR}, 20 pasos, CFG 7"
-    sal, piezas = mb.generar(tema_en, tema_es, semilla, pintar)
+    sal, piezas = mb.generar(tema_en, tema_es, semilla, pintar, PIEZAS_DIR / id_ if id_ else None)
     for x in piezas:
-        TRAZA.append({"paso": f"Pieza «{x['pieza']}»", "seg": x["seg"],
-                      "det": {"modelo": motor, "prompt": x["prompt"], "negativo": mb.NEGATIVO, "semilla": str(x["semilla"])}})
+        det = {"clave": x["clave"], "modelo": motor, "prompt": x["prompt"], "negativo": x["negativo"],
+               "semilla": str(x["semilla"]), "nitidez": f"{x['nitidez']} (varianza del laplaciano)"}
+        if x["alerta"]:
+            det["alerta"] = "borrosa: menos de la mitad de nitidez que la mediana del tablero; conviene corregirla"
+        TRAZA.append({"paso": f"Pieza «{x['pieza']}»", "seg": x["seg"], "det": det})
     trazar("Montaje del collage", t0, metodo="cada pieza se recorta a su marco, se gira ±2,6°, lleva borde, cinta y sombra; "
            "se pegan de atrás hacia adelante sobre papel con grano",
            paleta="k-means en espacio Lab sobre todas las piezas; se eligen 6 colores frecuentes y distintos entre sí "
                   "(cantidad × distancia al más cercano ya elegido)",
            por_que="pedirle «un collage» a un modelo da paneles confusos y retratos realistas; piezas sueltas con un estilo "
-                   "común y el montaje en código dan un tablero coherente")
+                   "común y el montaje en código dan un tablero coherente", tema=tema_es, semilla_tablero=semilla)
     print(f"  moodboard de {len(piezas)} piezas · {motor} · semilla {semilla}", flush=True)
     return sal
 
@@ -282,6 +289,184 @@ def generar(img: Image.Image, tipo: str, estilo: str, cambio: str, detalle_en: s
     return sal
 
 
+def _motor_tablero():
+    """(nombre, pintar) para las piezas: DreamLite si está; si no, DreamShaper."""
+    import moodboard as mb
+    if mb.disponible():
+        return "DreamLite-mobile (MFLUX/MLX, Q4, 4 pasos, proceso aparte)", None
+    tuberia("dreamshaper")
+    t2i = _texto_a_imagen["dreamshaper"]
+    t2i.set_ip_adapter_scale(0.0)
+    blanco = Image.new("RGB", (224, 224), "white")
+
+    def pintar(prompt, sem, an, al, neg=mb.NEGATIVO):
+        g = torch.Generator("cpu").manual_seed(sem)
+        return t2i(prompt=prompt, negative_prompt=neg, ip_adapter_image=blanco, width=an, height=al,
+                   guidance_scale=7.0, num_inference_steps=20, generator=g).images[0]
+    return f"{MODELOS_TXT['dreamshaper']}, 20 pasos", pintar
+
+
+def carpeta_tablero(s, base: str) -> Path:
+    """Piezas guardadas de un moodboard. Si no están en esta laptop, se rehacen con sus prompts y semillas de la traza
+    (misma semilla y mismo prompt = misma imagen)."""
+    import json
+    import moodboard as mb
+    d = PIEZAS_DIR / base
+    if (d / "meta.json").exists():
+        return d
+    tr = s.get(URL + f"api/encargos/{base}/traza", timeout=20).json()
+    meta = {"tema_es": "", "semilla": tr.get("semilla") or 1, "piezas": {}}
+    for p in tr.get("pasos", []):
+        det = p.get("det", {})
+        if det.get("clave") in mb.POR_CLAVE:
+            meta["piezas"][det["clave"]] = {"prompt": det["prompt"], "negativo": det.get("negativo") or mb.NEGATIVO,
+                                            "semilla": int(det["semilla"])}
+        if p.get("paso") == "Montaje del collage":
+            meta["tema_es"] = det.get("tema", "")
+            meta["semilla"] = int(det.get("semilla_tablero") or meta["semilla"])
+    if set(meta["piezas"]) != set(mb.POR_CLAVE):
+        raise ValueError("Este moodboard es anterior a las piezas: genera uno nuevo para corregirlo por partes.")
+    _, pintar = _motor_tablero()
+    motor = mb.dreamlite if pintar is None else pintar
+    piezas = {}
+    for k, v in meta["piezas"].items():
+        _, _, _, an, al, _ = mb.POR_CLAVE[k]
+        piezas[k] = motor(v["prompt"], v["semilla"], an, al, v["negativo"])
+    mb.guardar(d, piezas, meta)
+    return d
+
+
+def corregir_tablero(s, e: dict) -> tuple[Image.Image, int]:
+    import json
+    import moodboard as mb
+    t0 = time.time()
+    base = carpeta_tablero(s, e["base"])
+    meta = json.loads((base / "meta.json").read_text())
+    nombre_motor, pintar = _motor_tablero()
+    sal, info = mb.corregir(base, e["pieza"], e["prompt"], e["negativo"], PIEZAS_DIR / e["id"], pintar)
+    trazar(f"Pieza «{info['pieza']}» corregida", t0, clave=info["clave"], modelo=nombre_motor,
+           correccion=e.get("correccion", ""), antes=info["antes"], prompt=info["despues"], negativo=info["negativo"],
+           semilla=f"{info['semilla']} (la misma: se conserva la composición y cambia lo pedido)",
+           nitidez=f"{info['nitidez']} (varianza del laplaciano)")
+    trazar("Montaje del collage", time.time(), reutilizadas="las otras 5 piezas, idénticas (guardadas en la laptop)",
+           paleta="se recalcula con la pieza nueva", tema=meta["tema_es"], semilla_tablero=meta["semilla"])
+    return sal, int(meta["semilla"])
+
+
+PALABRAS_PIEZA = [   # respaldo si el análisis no devuelve una pieza válida
+    ("personaje", r"personaj|habitant|mascota|animal|criatura|ser |persona|niñ|cara|ojos"),
+    ("objetos", r"objeto|cosa|herramient|accesori|flat lay"),
+    ("material", r"patr[oó]n|tela|tejid|textil|textura|estampad"),
+    ("forma", r"sticker|[ií]cono|pegatina|forma"),
+    ("luz", r"\bluz|ilumin|ambiente|atardecer|noche|oscur|brill"),
+    ("mundo", r"mundo|paisaje|lugar|fondo|escenario|bosque|ciudad|castillo|cielo"),
+]
+
+
+def analizar(s, a: dict) -> dict:
+    """La queja del alumno (español) + los prompts de las 6 piezas → pieza a corregir y prompt nuevo, con notas de
+    ingeniería de prompts. Qwen 2.5 3B propone en JSON; las reglas de abajo lo validan y lo arman."""
+    import json
+    import moodboard as mb
+    t0 = time.time()
+    base = carpeta_tablero(s, a["base"])
+    meta = json.loads((base / "meta.json").read_text())
+    piezas = meta["piezas"]
+    lista = "\n".join(f'- {k} ({mb.POR_CLAVE[k][1]}): {v["prompt"][:220]}' for k, v in piezas.items())
+    elegida = a.get("pieza") or ""
+    traduccion = traducir(a["texto"])
+    if traduccion == VETO:
+        raise ValueError("Ese pedido no va en este taller.")
+    pedido = ("You are a prompt engineer for an image model. A mood board has 6 pieces, each with its prompt:\n"
+              f"{lista}\n\nThe student asked for this change: \"{traduccion}\"\n"
+              + (f"The student chose the piece: {elegida}.\n" if elegida else "")
+              + 'Answer only JSON with keys: "pieza" (one key from the list), "agregar" (short English phrase, max 15 words, describing what the student WANTS to see, '
+              'positive wording only), "quitar" (list of words or short phrases copied exactly from that piece prompt '
+              'that contradict the student), "evitar" (comma separated English things the student does NOT want).')
+    try:
+        r = requests.post(f"{OLLAMA}/api/generate", timeout=60, json={
+            "model": MODELO_TXT, "prompt": pedido, "stream": False, "format": "json", "keep_alive": "60m",
+            "options": {"temperature": 0, "num_predict": 220}})
+        r.raise_for_status()
+        j = json.loads(r.json().get("response", "{}"))
+    except Exception as err:  # noqa: BLE001
+        print(f"  análisis sin Qwen: {err}", flush=True)
+        j = {}
+    notas = []
+    pieza = elegida or str(j.get("pieza", ""))
+    motivo = "la elegiste tú" if elegida else "la sugirió el análisis"
+    if pieza not in piezas:
+        texto = a["texto"].lower()
+        pieza = next((k for k, rx in PALABRAS_PIEZA if re.search(rx, texto)), "mundo")
+        motivo = "por las palabras de tu pedido"
+    if elegida and j.get("pieza") in piezas and j.get("pieza") != elegida:
+        notas.append(f"El análisis habría elegido «{mb.POR_CLAVE[j['pieza']][1]}», pero se respeta tu elección.")
+    original = piezas[pieza]["prompt"]
+    agregar = str(j.get("agregar") or "").strip().strip(".")[:160] or traduccion
+    crudo = j.get("evitar") or ""
+    crudo = ", ".join(map(str, crudo)) if isinstance(crudo, list) else str(crudo)
+    evitar, ya_estan, protegidas_vistas = [], [], []
+    for x in crudo.split(","):   # lo que el alumno NO quiere: corto y sin contradecir el estilo que sí está en el prompt
+        x = x.strip().lower()
+        if x and len(x.split()) <= 3 and x not in original.lower() and x not in evitar:
+            evitar.append(x)
+        elif x and x in original.lower():
+            ya_estan.append(x)
+    # «parece una persona» / «looks like a girl»: lo que «parece» es justo lo que hay que evitar
+    for m in re.findall(r"(?:seems|looks|appears)(?: to be)? like (?:a |an )?([a-z]+(?: [a-z]+)?)", traduccion, re.I):
+        m = m.lower().strip()
+        if m not in evitar and m not in original.lower():
+            evitar.append(m)
+            notas.append(f"Dijiste que parece «{m}»: va al negativo para que no salga.")
+    evitar = evitar[:6]
+    # Las negaciones dentro del prompt nombran lo que no queremos: se pasan al negativo.
+    for m in re.findall(r"\b(?:no|without|not)\s+([a-z][a-z \-]{1,40})", agregar, re.I):
+        evitar.append(m.strip()); notas.append(f"«no {m.strip()}» pasa al prompt negativo: escrito en el positivo, se dibuja.")
+    agregar = re.sub(r"\b(?:no|without|not)\s+[a-z][a-z \-]{1,40}", "", agregar, flags=re.I).strip(" ,")
+    nuevo, quitadas = original, []
+    quitar = j.get("quitar") or []
+    quitar = [x for x in quitar] if isinstance(quitar, list) else str(quitar).split(",")
+    for q in quitar[:6]:
+        q = str(q).strip()
+        if len(q) < 3:          # nada de letras sueltas
+            continue
+        if any(q.lower() in f or f in q.lower() for f in mb.protegidas(pieza)):
+            protegidas_vistas.append(q)
+            continue
+        if re.search(r"(?<![a-z])" + re.escape(q.lower()) + r"(?![a-z])", nuevo.lower()) and len(q) < 60:
+            nuevo = re.sub(r"(?<![A-Za-z])" + re.escape(q) + r"(?![A-Za-z])", "", nuevo, flags=re.I); quitadas.append(q)
+        elif q:
+            notas.append(f"«{q}» no estaba en el prompt: no se quita nada.")
+    nuevo = re.sub(r"\s*,\s*(,\s*)+", ", ", nuevo).strip(" ,")
+    if ya_estan:
+        notas.append(f"No van al negativo porque son parte del estilo que ya pide el prompt: {', '.join(ya_estan[:5])}.")
+    if protegidas_vistas:
+        notas.append(f"Se conservan porque arman el encuadre de la pieza: {', '.join(protegidas_vistas[:5])}.")
+    for x in evitar:          # lo que va al negativo no puede pedirse a la vez en el positivo
+        if re.search(r"\b" + re.escape(x) + r"\b", agregar, re.I):
+            agregar = re.sub(r"\s*\b" + re.escape(x) + r"\b", "", agregar, flags=re.I).strip(" ,")
+            notas.append(f"«{x}» estaba en lo que se agrega y también en lo que se evita: se deja solo en el negativo.")
+    if agregar:
+        nuevo = f"{agregar}, {nuevo}"
+        notas.append("Lo nuevo va AL INICIO: los modelos dan más peso a las primeras palabras del prompt.")
+    negativo = piezas[pieza]["negativo"] + (", " + ", ".join(evitar) if evitar else "")
+    if VETADAS_EN.search(nuevo + " " + ", ".join(evitar)):
+        raise ValueError("Ese pedido no va en este taller.")
+    if not agregar and not quitadas and not evitar:
+        notas.append("El análisis no encontró qué cambiar: prueba describiendo lo que SÍ quieres ver.")
+    notas.append(f"Misma semilla ({piezas[pieza]['semilla']}): el encuadre se parece y cambia lo que pediste.")
+    nombre = mb.POR_CLAVE[pieza][1]
+    explicacion = (f"Corrijo «{nombre}» ({motivo})."
+                   + (f" Agrego: «{agregar}»." if agregar else "")
+                   + (f" Quito: «{'», «'.join(quitadas)}»." if quitadas else "")
+                   + (f" Evito: {', '.join(evitar)}." if evitar else ""))
+    trazar("Análisis de la corrección", t0, modelo=f"{MODELO_TXT} en Ollama, salida JSON (format: json), temperature 0",
+           pieza=nombre, agregar=agregar, quitar=", ".join(quitadas), evitar=", ".join(evitar))
+    return {"pieza": pieza, "original": original, "prompt": nuevo, "negativo": negativo, "agregar": agregar,
+            "quitar": quitadas, "negativoExtra": ", ".join(evitar), "notas": notas, "explicacion": explicacion,
+            "traduccion": traduccion, "semilla": piezas[pieza]["semilla"], "motivo": motivo}
+
+
 def clave() -> str:
     v = os.environ.get("COLA_CLAVE_TRABAJADOR", "")
     f = Path.home() / ".cola-personajes.env"
@@ -313,11 +498,27 @@ def atender(precargar: bool = True) -> None:
             if r.status_code == 401:
                 sys.exit("La clave del trabajador no coincide con la del servidor.")
             r.raise_for_status()
-            e = r.json().get("encargo")
+            d = r.json()
+            e = d.get("encargo")
         except requests.RequestException as err:
             print(f"sin conexión ({err.__class__.__name__}); reintento en {espera:.0f} s", flush=True)
             time.sleep(espera); espera = min(espera * 2, 30); continue
         espera = 2.0
+        if d.get("analisis"):
+            a = d["analisis"]
+            print(f"→ análisis {a['id']} · «{a['texto']}»", flush=True)
+            TRAZA.clear()
+            try:
+                res = analizar(s, a)
+                print(f"  pieza {res['pieza']} · {res['prompt'][:100]}", flush=True)
+            except Exception as err:  # noqa: BLE001
+                res = {"error": str(err) if "taller" in str(err) or "anterior" in str(err) else "No se pudo analizar. Reintenta."}
+                print(f"  error de análisis: {err}", flush=True)
+            try:
+                s.post(URL + f"api/trabajador/analisis/{a['id']}", json=res, timeout=20)
+            except requests.RequestException:
+                pass
+            continue
         if not e:
             time.sleep(2); continue
         print(f"→ {e['id']} · {e['nombre']} · {e['tipo']}/{e['estilo']}/{e['cambio']} · «{e['detalle']}»", flush=True)
@@ -326,15 +527,23 @@ def atender(precargar: bool = True) -> None:
         if e["tipo"] == "animar":
             animar(s, e, t0); continue
         try:
-            det = traducir(e["detalle"])
+            if e["tipo"] == "tablero" and e.get("base"):   # corrige una pieza de un moodboard, con la misma semilla
+                ent = None
+                sal, semilla = corregir_tablero(s, e)
+                det = ""
+            else:
+                det = traducir(e["detalle"])
             if det == VETO:
                 s.post(URL + f"api/trabajador/{e['id']}/error", json={"nota": "Ese pedido no va en este taller."}, timeout=20)
                 print("  vetado por el filtro", flush=True); continue
-            semilla = random.randint(1, 2**31 - 1)
-            if e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
+            if e["tipo"] == "tablero" and e.get("base"):
+                pass
+            elif e["tipo"] == "tablero":   # paso 1 del asistente: el moodboard sale de un texto
+                semilla = random.randint(1, 2**31 - 1)
                 ent = None
-                sal = tablero(det, e["detalle"], semilla)
+                sal = tablero(det, e["detalle"], semilla, e["id"])
             else:
+                semilla = random.randint(1, 2**31 - 1)
                 ent = s.get(URL + e["entrada"], timeout=30); ent.raise_for_status()
                 img = Image.open(io.BytesIO(ent.content))
                 sal = generar(img, e["tipo"], e["estilo"], e["cambio"], det, semilla)

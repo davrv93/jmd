@@ -36,19 +36,38 @@ PINTURA = ("painterly concept art, visible brush strokes, color script, simplifi
 NEGATIVO = ("photo, photorealistic, realistic portrait, old painting, people, person, human face, man, woman, text, "
             "letters, watermark, logo, frame, border, collage, grid, ugly, blurry, dark, horror, scary")
 
-# (clave, rótulo en el tablero, plantilla del prompt, ancho, alto). Cada pieza tiene un encuadre distinto para que el
-# tablero no repita el mismo paisaje: plano general, personaje, flat lay, macro, pintura de luz y formas planas.
+# (clave, rótulo, plantilla del prompt, ancho, alto, negativo propio). Cada pieza tiene un encuadre distinto para que
+# el tablero no repita el mismo paisaje. Lo que NO debe salir va al negativo: «no characters» dentro del prompt
+# nombra justamente lo que no queremos y el modelo tiende a dibujarlo.
 PIEZAS = [
-    ("mundo", "Mundo", "wide establishing shot of {t}, no characters, {e}", 768, 576),
+    ("mundo", "Mundo", "wide establishing shot of {t}, empty scenery, {e}", 768, 576, "characters, creatures, animals"),
     ("personaje", "Habitantes", "cute stylized mascot character inspired by {t}, full body, big expressive eyes, "
-     "simple pastel background, character design, {e}", 512, 640),
+     "simple pastel background, character design, {e}", 512, 640, ""),
     ("objetos", "Objetos", "flat lay of small props and objects inspired by {t}, top-down view, neatly arranged on a plain "
-     "pastel table, {e}", 512, 512),
+     "pastel table, {e}", 512, 512, "characters, landscape"),
     ("material", "Patrón", "seamless textile pattern inspired by {t}, woven fabric print, repeating motifs, flat colors, "
-     "folk art pattern design, fills the frame", 512, 512),
-    ("luz", "Luz y color", "atmosphere and lighting study of {t}, {p}", 768, 448),
+     "folk art pattern design, fills the frame", 512, 512, "landscape, scenery, perspective"),
+    ("luz", "Luz y color", "atmosphere and lighting study of {t}, {p}", 768, 448, "characters"),
     ("forma", "Stickers", "sticker sheet of cute flat vector icons inspired by {t}, simple rounded shapes, thick "
-     "outlines, white background, flat colors", 512, 512),
+     "outlines, white background, flat colors", 512, 512, "landscape, scenery, photo"),
+]
+POR_CLAVE = {p[0]: p for p in PIEZAS}
+
+
+def protegidas(clave: str) -> set[str]:
+    """Frases del encuadre y del estilo de una pieza: una corrección no las quita (sin ellas la pieza deja de encajar
+    en el tablero). Son las partes de la plantilla que no llevan el tema."""
+    partes = POR_CLAVE[clave][2].split(", ") + ESTILO.split(", ") + PINTURA.split(", ")
+    return {x.strip().lower() for x in partes if x.strip() and "{" not in x}
+# Dónde va cada pieza en el tablero de 1024×768: (x, y, ancho, alto) de la foto, sin el borde. El orden es el de
+# pegado (lo de atrás primero). La web usa los mismos rectángulos para que el alumno toque la pieza a corregir.
+LAYOUT = [
+    ("luz", 26, 484, 380, 222),
+    ("mundo", 22, 80, 470, 352),
+    ("objetos", 760, 22, 226, 226),
+    ("personaje", 512, 60, 224, 280),
+    ("forma", 688, 300, 200, 200),
+    ("material", 438, 392, 230, 230),
 ]
 
 
@@ -56,12 +75,16 @@ def disponible() -> bool:
     return DREAMLITE.is_dir() and Path(CLI).is_file()
 
 
-def dreamlite(prompt: str, semilla: int, ancho: int, alto: int) -> Image.Image:
+def negativo_de(clave: str, extra: str = "") -> str:
+    return ", ".join(x for x in (NEGATIVO, POR_CLAVE[clave][5], extra) if x)
+
+
+def dreamlite(prompt: str, semilla: int, ancho: int, alto: int, negativo: str = NEGATIVO) -> Image.Image:
     with tempfile.TemporaryDirectory() as d:
         sal = Path(d) / "p.png"
         env = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
         r = subprocess.run([CLI, "--model", str(DREAMLITE), "--base-model", "dreamlite-mobile", "--prompt", prompt,
-                            "--negative-prompt", NEGATIVO, "--seed", str(semilla), "--width", str(ancho), "--height",
+                            "--negative-prompt", negativo, "--seed", str(semilla), "--width", str(ancho), "--height",
                             str(alto), "--steps", "4", "--compute-precision", "float16", "--output", str(sal)],
                            capture_output=True, text=True, timeout=120, env=env)
         if r.returncode != 0 or not sal.exists():
@@ -145,12 +168,8 @@ def montar(piezas: dict[str, Image.Image], tema_es: str, semilla: int) -> Image.
     d.text((28, 32), titulo, font=f, fill=(29, 27, 34))
     gira = lambda: float(rng.uniform(-2.6, 2.6))  # noqa: E731
     # orden de pegado: lo de atrás primero, para que los bordes se monten como en un collage hecho a mano
-    _pegar(lienzo, piezas["luz"], 26, 484, 380, 222, gira(), "Luz y color")
-    _pegar(lienzo, piezas["mundo"], 22, 80, 470, 352, gira(), "Mundo")
-    _pegar(lienzo, piezas["objetos"], 760, 22, 226, 226, gira(), "Objetos")
-    _pegar(lienzo, piezas["personaje"], 512, 60, 224, 280, gira(), "Habitantes")
-    _pegar(lienzo, piezas["forma"], 688, 300, 200, 200, gira(), "Stickers")
-    _pegar(lienzo, piezas["material"], 438, 392, 230, 230, gira(), "Patrón")
+    for clave, x, y, an, al in LAYOUT:
+        _pegar(lienzo, piezas[clave], x, y, an, al, gira(), POR_CLAVE[clave][1])
     # muestras de color: fichas como las de una tienda de pintura
     cols = paleta(list(piezas.values()))
     d = ImageDraw.Draw(lienzo)
@@ -169,25 +188,74 @@ def montar(piezas: dict[str, Image.Image], tema_es: str, semilla: int) -> Image.
     return lienzo.convert("RGB")
 
 
-def generar(tema_en: str, tema_es: str, semilla: int,
-            pintar: Callable[[str, int, int, int], Image.Image] | None = None) -> tuple[Image.Image, list[dict]]:
-    """Devuelve el tablero y la traza de cada pieza. `pintar(prompt, semilla, ancho, alto)` sustituye a DreamLite."""
+def nitidez(img: Image.Image) -> float:
+    """Varianza del laplaciano a 256 px: alta = bordes definidos; baja = pieza borrosa o vacía."""
+    import cv2
+    g = np.asarray(img.convert("L").resize((256, round(256 * img.height / img.width))), np.float32)
+    return float(cv2.Laplacian(g, cv2.CV_32F).var())
+
+
+def revisar(nit: dict[str, float]) -> dict[str, str]:
+    """El asistente marca las piezas que conviene corregir: mucho menos nítidas que la mediana del tablero."""
+    med = float(np.median(list(nit.values())))
+    return {k: "borrosa" for k, v in nit.items() if v < 0.45 * med}
+
+
+def guardar(carpeta: Path, piezas: dict[str, Image.Image], meta: dict) -> None:
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for k, im in piezas.items():
+        im.save(carpeta / f"{k}.png")
+    (carpeta / "meta.json").write_text(__import__("json").dumps(meta, ensure_ascii=False, indent=1))
+
+
+def generar(tema_en: str, tema_es: str, semilla: int, pintar: Callable | None = None,
+            carpeta: Path | None = None) -> tuple[Image.Image, list[dict]]:
+    """Devuelve el tablero y la traza de cada pieza. `pintar(prompt, semilla, ancho, alto, negativo)` sustituye a
+    DreamLite. Si hay `carpeta`, guarda las piezas y sus prompts para poder corregir una sola después."""
     motor = dreamlite if pintar is None else pintar
-    piezas, traza = {}, []
+    piezas, traza, meta = {}, [], {"tema_es": tema_es, "semilla": semilla, "piezas": {}}
     tema = tema_en or "an imaginary world"
-    for i, (clave, rotulo, plantilla, an, al) in enumerate(PIEZAS):
+    for i, (clave, rotulo, plantilla, an, al, _) in enumerate(PIEZAS):
         t0 = time.time()
         prompt = plantilla.format(t=tema, e=ESTILO, p=PINTURA)
-        piezas[clave] = motor(prompt, semilla + i, an, al)
-        traza.append({"pieza": rotulo, "seg": round(time.time() - t0, 2), "prompt": prompt, "semilla": semilla + i})
+        neg = negativo_de(clave)
+        piezas[clave] = motor(prompt, semilla + i, an, al, neg)
+        meta["piezas"][clave] = {"prompt": prompt, "negativo": neg, "semilla": semilla + i}
+        traza.append({"clave": clave, "pieza": rotulo, "seg": round(time.time() - t0, 2), "prompt": prompt,
+                      "negativo": neg, "semilla": semilla + i, "nitidez": round(nitidez(piezas[clave]), 1)})
+    alertas = revisar({x["clave"]: x["nitidez"] for x in traza})
+    for x in traza:
+        x["alerta"] = alertas.get(x["clave"], "")
+    if carpeta:
+        guardar(carpeta, piezas, meta)
     return montar(piezas, tema_es, semilla), traza
 
+
+def corregir(base: Path, clave: str, prompt: str, negativo: str, carpeta: Path | None = None,
+             pintar: Callable | None = None) -> tuple[Image.Image, dict]:
+    """Rehace UNA pieza con su misma semilla y el prompt corregido; las demás se reutilizan tal cual."""
+    import json
+    motor = dreamlite if pintar is None else pintar
+    meta = json.loads((base / "meta.json").read_text())
+    piezas = {k: Image.open(base / f"{k}.png").convert("RGB") for k in POR_CLAVE}
+    antes = meta["piezas"][clave]
+    _, _, _, an, al, _ = POR_CLAVE[clave]
+    t0 = time.time()
+    piezas[clave] = motor(prompt, antes["semilla"], an, al, negativo)
+    meta["piezas"][clave] = {"prompt": prompt, "negativo": negativo, "semilla": antes["semilla"]}
+    if carpeta:
+        guardar(carpeta, piezas, meta)
+    info = {"clave": clave, "pieza": POR_CLAVE[clave][1], "seg": round(time.time() - t0, 2), "antes": antes["prompt"],
+            "despues": prompt, "negativo": negativo, "semilla": antes["semilla"],
+            "nitidez": round(nitidez(piezas[clave]), 1)}
+    return montar(piezas, meta["tema_es"], meta["semilla"]), info
 
 if __name__ == "__main__":
     import sys
     t0 = time.time()
-    tab, tr = generar(sys.argv[1], sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 else 7)
+    tab, tr = generar(sys.argv[1], sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 else 7,
+                      carpeta=Path(sys.argv[3]).with_suffix(""))
     tab.save(sys.argv[3])
     for x in tr:
-        print(f"{x['pieza']}: {x['seg']} s")
+        print(f"{x['pieza']}: {x['seg']} s · nitidez {x['nitidez']} {x['alerta']}")
     print(f"{sys.argv[3]} en {time.time() - t0:.1f} s")
