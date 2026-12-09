@@ -68,7 +68,7 @@ test('animar: sólo versiones propias y listas, devuelve MP4 y lo sirve por troz
   assert.equal((await post(`api/trabajador/${t.id}/listo?seg=3`, mp4, auth)).status, 200);
   const l2 = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
   const hecho = l2.encargos.find((x) => x.id === e.id);
-  assert.match(hecho.salida, /\.mp4$/);
+  assert.match(hecho.salida, /\.mp4\?v=\d+$/);
   r = await fetch(base + hecho.salida, { headers: { Range: 'bytes=0-9' } });
   assert.equal(r.status, 206);
   assert.equal(r.headers.get('content-type'), 'video/mp4');
@@ -102,12 +102,12 @@ test('hoja de poses y ciclos: PNG, hoja de sprites y tope de 4 con IA', async ()
   assert.equal((await post(`api/trabajador/${tc.id}/hoja`, PNG, auth)).status, 200);
   assert.equal((await post(`api/trabajador/${tc.id}/listo?seg=70`, mp4, auth)).status, 200);
   const cl = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((e) => e.id === c.id);
-  assert.match(cl.salida, /\.mp4$/);
+  assert.match(cl.salida, /\.mp4\?v=\d+$/);
   assert.equal((await fetch(base + cl.hoja)).status, 200);
   r = await pedir();
   assert.equal(r.status, 429);
   const hecho = (await (await fetch(base + 'api/encargos?clase=tpe-02')).json()).encargos.find((e) => e.id === t.id);
-  assert.match(hecho.salida, /\.png$/);
+  assert.match(hecho.salida, /\.png\?v=\d+$/);
 });
 
 test('asistente paso 1: moodboard desde un texto, sin imagen', async () => {
@@ -234,7 +234,7 @@ test('corregir una pieza del moodboard: análisis con prioridad, prompt guardado
 test('retoque de un personaje listo y progreso de la laptop', async () => {
   const auth = { Authorization: 'Bearer trab-123' };
   const l = await (await fetch(base + 'api/encargos?clase=tpe-02')).json();
-  const mio = l.encargos.find((e) => e.estado === 'listo' && e.tipo !== 'animar' && e.tipo !== 'tablero' && /\.png$/.test(e.salida));
+  const mio = l.encargos.find((e) => e.estado === 'listo' && e.tipo !== 'animar' && e.tipo !== 'tablero' && /\.png\?v=/.test(e.salida));
   const ret = (x = {}) => ({ clase: 'tpe-02', nombre: 'Ana', cliente: 'cliente-abc-123', tipo: 'retoque', base: mio.id,
     texto: 'quítale el sombrero', ...x });
   assert.equal((await post('api/encargos', ret({ cliente: 'ajeno-cliente-77' }))).status, 400);   // no es suyo

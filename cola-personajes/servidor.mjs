@@ -147,12 +147,13 @@ function publico(e, pos) {
     detalle: e.detalle, estado: e.estado, nota: e.nota || '', posicion: pos.get(e.id) || 0,
     creado: e.creado, listo: e.listo || 0, segundos: e.segundos || 0, semilla: e.semilla ?? null,
     entrada: e.ext ? `archivos/entradas/${e.id}.${e.ext}` : '',
-    salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}` : '',
+    // ?v= cambia si la laptop la rehace (reintentar): la caché de 1 día del navegador no muestra la versión vieja
+    salida: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.salidaExt || 'png'}?v=${e.listo || 0}` : '',
     ...(e.estado === 'procesando' && e.progreso ? { progreso: { fase: e.progreso.fase, hecho: e.progreso.hecho, total: e.progreso.total } } : {}),
     ...(e.retoque ? { retoque: e.retoque, base: e.base } : {}),
     ...(e.tipo === 'tablero' && e.base ? { base: e.base, pieza: e.pieza, correccion: e.correccion || '', intensidad: e.intensidad || 'rehacer' } : {}),
     ...(e.tipo === 'animar' ? { movimiento: e.movimiento, punto: e.punto, frase: e.frase || '', voz: e.voz || '', origen: e.origen,
-      detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png` : '' } : {}),
+      detalleOrigen: e.detalleOrigen || '', hoja: e.hoja ? `archivos/salidas/${e.id}-hoja.png?v=${e.listo || 0}` : '' } : {}),
   };
 }
 
