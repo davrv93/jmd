@@ -342,9 +342,30 @@ def animal_de(texto_es: str) -> str:
     return ""
 
 
+COLORES = {"negr": "black", "blanc": "white", "naranj": "orange", "gris": "gray", "marrón": "brown", "marron": "brown",
+           "café": "brown", "cafe": "brown", "dorad": "golden", "amarill": "yellow", "roj": "red", "azul": "blue",
+           "verde": "green", "violeta": "purple", "morad": "purple", "rosad": "pink", "rosa": "pink", "plateado": "silver",
+           "atigrad": "tabby", "mancha": "spotted"}
+
+
+def color_animal(texto_es: str) -> str:
+    """El color que va pegado al animal: «gato negro», «zorrito naranja» (sólo la palabra siguiente)."""
+    t = texto_es.lower()
+    for raiz in ANIMALES:
+        m = re.search(r"(?<![a-záéíóúñ])" + re.escape(raiz.strip()) + r"[a-záéíóúñ]*\s+([a-záéíóúñ]+)", t)
+        if m and not (raiz == "caball" and "caballer" in t[m.start():m.end()]):
+            for c, en in COLORES.items():
+                if m.group(1).startswith(c):
+                    return en
+            return ""
+    return ""
+
+
 def frase_animal(texto_es: str) -> str:
     a = animal_de(texto_es)
-    return (f" The character is an animal: an anthropomorphic {a} with a {a} head, {a} face and {a} body"
+    c = color_animal(texto_es) if a else ""
+    a = f"{c} {a}".strip() if c else a
+    return (f" The character is an animal: an anthropomorphic {a}: {a} head, {a} face and {a} body"
             f"{'' if a in ('frog', 'toad', 'turtle', 'fish', 'shark', 'octopus', 'whale', 'dolphin', 'duck', 'chick', 'hen', 'bird', 'parrot', 'owl', 'penguin', 'condor', 'hummingbird', 'dinosaur', 'dragon', 'bee', 'ladybug') else ' covered in fur'}"
             f", standing upright like a cartoon character. Not a human, no human face." if a else "")
 
