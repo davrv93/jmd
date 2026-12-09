@@ -13,8 +13,8 @@ objectives:
   - id: tw2-03-o3
     title: "Hacer las cuentas de un día de ventas: total, IGV incluido, cobros por medio de pago y cierre de caja"
 recording:
-  url: ""
-  passcode: ""
+  url: "https://us06web.zoom.us/rec/share/r9BwZ8YUGxKn-E-7-b5GO07w_P_vVruJIPHu65AxtWQl6730Vb7n4JpfX8QQ3lnx.zTWUYrNk6YVfkgoh?pwd=DA_GDnxa9tl2XcYMywAAIAAAABgvBKT_BqNsebGZSWotUW5_sz7V-6TQHA9QoyVmAgBwlxbk8JqxiUozaFt_ZL92PzAwMDAwNA"
+  passcode: "V$M2r&0L"
 materials:
   - id: tw2-03-video
     title: "Video de la sesión 3: de la venta al comprobante"

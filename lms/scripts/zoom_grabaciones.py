@@ -29,6 +29,7 @@ LIMA = dt.timezone(dt.timedelta(hours=-5))
 # tiene fecha. Clave: inicio de la reunión en hora de Lima. Se identificaron el 13-11-2026 por la
 # transcripción de Zoom (el instructor nombra el grupo y la sesión) y por los participantes en común.
 MANUALES = {
+    "2026-12-04 16:14": "tvi-01",  # tema «Ten tu propia tienda virtual»; la de 16:50 es otra reunión
     "2026-10-08 22:03": "pa-01",   # «grupo uno», instalación: el LMS dice 7 p. m. y fue a las 10
     "2026-10-11 21:58": "pa-02",   # skills y Edge AI
     "2026-10-13 21:59": "pa-03",   # «grupo uno», WhatsApp

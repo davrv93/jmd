@@ -3,6 +3,9 @@ id: tvi-01
 title: "Sesión 1 · De catálogo a pedido digital"
 starts_at: 2026-12-04T16:15:00-05:00
 published: true
+recording:
+  url: "https://us06web.zoom.us/rec/share/cTNqpb_rKN4uRNqbTaGpCDcKhFjeCz2VbYvW_SGM0Jn7wvojwLfIg9I75YLfJwCR.h5xGAvSaVE-XyhN6?pwd=DApSMjFs6dPU4YLb2AAAIAAAAH6IdMWPdAzoMuzBD25DoURaq57K3kX9NOO0rMMG1frG7LhAq0u3EfgXN6NNYyi9gTAwMDAwNA"
+  passcode: "cA$uYAW5"
 materials:
   - id: tvi-01-resumen-1min
     title: "Resumen en 1 minuto"
