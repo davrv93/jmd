@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anima a tu personaje en la cola</title>
+<!-- Escena LIVE de tpe-03. Incrusta la cola de personajes (mismo origen). Sin formularios ni ventanas nuevas. -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<style>
+.esc{padding-top:1.2vh;padding-bottom:1.2vh;gap:1vh}.esc-cuerpo{gap:1vh}
+.x-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1.2em}
+.x-pasos{display:flex;flex-wrap:wrap;gap:.4em 1.6em;margin:0;padding-left:1.2em;font-size:clamp(13px,1.1vw,17px)}
+.x-vista{display:flex;gap:.4em;flex-wrap:wrap}
+.x-vista button{font:600 clamp(12px,.95vw,15px)/1 system-ui,-apple-system,sans-serif;padding:.55em .9em;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg);cursor:pointer}
+.x-vista button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.x-vista button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.x-marco{width:100%;flex:1;min-height:72vh;border:1px solid var(--line,#ddd);border-radius:14px;background:#fff}
+.x-url{font-family:ui-monospace,monospace;font-size:.85em}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="esc">
+  <header class="esc-cab"><span class="esc-fase">Experiencia</span><span class="esc-num">18 min · Miércoles 9 de diciembre</span></header>
+  <main class="esc-cuerpo">
+    <div class="x-fila">
+      <ol class="x-pasos"><li>Escribe tu firma; en el paso <b>2 · Personaje</b> elige <b>Dibujo</b> y sube tu imagen</li><li>Elige <b>Estilo</b>, el mismo estilo de ayer y <b>Poco</b>; pulsa <b>Crear personaje</b></li><li>En el paso <b>3 · Animar</b> toca tu personaje y elige Camina, Corre, Salta, Saluda, Habla u Hoja de poses</li><li>Tócalo en la imagen (para «Habla», su boca) y pulsa <b>Animar</b></li></ol>
+      <div class="x-vista" role="group" aria-label="Qué clase ver en la cola">
+        <button type="button" data-src="/cola-personajes/?clase=tpe-03" aria-pressed="true">Sesión 3 (hoy)</button>
+        <button type="button" data-src="/cola-personajes/?clase=tpe-02" aria-pressed="false">Mis personajes de ayer</button>
+      </div>
+    </div>
+    <iframe class="x-marco" id="marco" src="/cola-personajes/?clase=tpe-03" title="Cola de personajes"></iframe>
+  </main>
+  <footer class="esc-pie"><span class="esc-nota">Pide primero un ciclo y, mientras sale, «Habla». ¿Mismo navegador de ayer? En «Mis personajes de ayer» tu personaje ya está listo para el paso 3 · Pulsa «Lo logré» cuando veas tu animación · También en <span class="x-url" id="url">jmd-learn.online/cola-personajes/?clase=tpe-03</span></span></footer>
+</div>
+<script>
+(function () {
+  var marco = document.getElementById('marco'), url = document.getElementById('url');
+  var bs = document.querySelectorAll('.x-vista button');
+  Array.prototype.forEach.call(bs, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(bs, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      marco.src = b.getAttribute('data-src');
+      url.textContent = 'jmd-learn.online' + b.getAttribute('data-src').replace(/&amp;/g, '&');
+    });
+  });
+})();
+</script>
+</body>
+</html>

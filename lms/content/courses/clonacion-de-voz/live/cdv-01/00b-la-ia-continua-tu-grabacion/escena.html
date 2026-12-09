@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La IA continúa tu grabación (VALL-E, Qwen3-TTS)</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .blk { fill: var(--acento); }
+  .blk.nuevo { fill: var(--azul); }
+  .hueco { fill: none; stroke: var(--gris); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .halo { position: absolute; inset: -3px; border: 2px solid var(--n-hot); border-radius: 4px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 3 · Wang et al. (Microsoft) · Qwen Team (Alibaba)</p>
+    <h1>La IA <em>continúa</em> tu grabación: por eso el texto debe decir lo que se oye</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Una fila de texto y una fila de fichas de audio. A la izquierda, el texto y las fichas de tu grabación; a la derecha, el texto nuevo y unos huecos que el modelo rellena ficha por ficha, continuando tu grabación.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect id="zMuestra" x="16" y="34" width="378" height="330" rx="14" style="fill:var(--z-mundo)"/>
+        <rect id="zNuevo" x="406" y="34" width="378" height="330" rx="14" style="fill:var(--z-maq)"/>
+        <text id="rMuestra" class="rot fuerte" x="30" y="56">LO QUE GRABASTE</text>
+        <text id="rNuevo" class="rot fuerte" x="420" y="56">LO QUE GENERA</text>
+        <g id="gMuestra"></g>
+        <g id="gHuecos"></g>
+        <g id="gNuevos"></g>
+        <path id="a1" class="trazo flecha" d="M400 430 C560 430 600 360 600 330"/>
+      </svg>
+
+      <div class="nt ev" id="nTxtM" data-r="-1" style="left:4%; top:15%; width:44%">
+        <span class="k">Texto de tu muestra</span>
+        <div class="capas t"><span class="mal solo-anim">«Hola, me llamo Ana…»</span><span class="bien">«Hola, soy Ana y hoy grabo mi voz.»</span></div>
+        <span class="sello solo-anim" id="sello">NO COINCIDE</span>
+      </div>
+      <div class="nt ev" id="nTxtN" data-r="1" style="left:53%; top:15%; width:44%"><span class="k">Texto nuevo</span><span class="t">«Mañana abrimos a las nueve.»</span></div>
+      <div class="nt cmd" id="nCod" data-r="1.2" style="left:4%; top:72%; width:28%"><span class="k">Códec · 12,5 fichas/s</span><span class="t">Cada ficha resume 80 ms de audio</span></div>
+      <div class="nt pol" id="nMod" data-r="-1" style="left:36%; top:76%; width:28%"><span class="k">Modelo de lenguaje</span><span class="t">Predice la ficha que sigue</span></div>
+      <div class="nt hot solo-anim" id="nEco" data-r="2" style="left:70%; top:74%; width:27%"><span class="k">Hotspot</span><span class="t">Grabaste con eco: el eco también continúa</span><span class="halo solo-anim" id="halo"></span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>El audio se vuelve fichas</b><p>Un códec neuronal convierte la onda en fichas discretas, como letras de un alfabeto de sonido. En Qwen3-TTS-12Hz salen 12,5 fichas por segundo: cada una resume 80 ms.</p></li>
+        <li><b>Tu muestra es el comienzo</b><p>Al modelo le das el texto de tu muestra seguido del texto nuevo, y las fichas de tu grabación. Para él, tu audio es el inicio de una frase que todavía no termina.</p></li>
+        <li><b>Continúa ficha por ficha</b><p>Como un modelo de lenguaje predice la palabra siguiente, este predice la ficha de audio siguiente. Así sigue hablando con tu voz, tu ritmo y tu entonación.</p><p class="aparte">VALL-E (2023) propuso este enfoque y clonaba con 3 s. Qwen3-TTS (2026) llama a esto aprendizaje en contexto con un par texto–audio y dice que conserva mejor la prosodia que usar solo el vector de la teoría 1.</p></li>
+        <li><b>Copia también el ambiente</b><p>Los autores de VALL-E encontraron que el modelo conserva la emoción y el ambiente acústico de la muestra. Si grabas en un baño con eco o con la tele de fondo, el audio nuevo sale igual.</p></li>
+        <li><b>El texto debe coincidir</b><p>Si escribes «me llamo» y en el audio dices «soy», el modelo empieza con fichas y palabras que no calzan. Por eso el laboratorio transcribe tu toma y te pide revisarla palabra por palabra.</p><p class="aparte">Lo de los textos que no coinciden es lo que observamos en el laboratorio, no una cifra del paper.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Wang, C., Chen, S., Wu, Y. et al. (2023). Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers. arXiv:2301.02111 (IEEE/ACM TASLP 33, 2025). · Hu, H., Zhu, X., He, T. et al. (2026). Qwen3-TTS Technical Report. arXiv:2601.15621.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, NS = "http://www.w3.org/2000/svg", puntas = {}, pulso = null;
+  var alto = [40, 70, 52, 96, 60, 84, 34, 74, 100, 56, 80, 46];
+  var alto2 = [58, 88, 44, 72, 98, 50, 66, 90, 38, 76, 54, 30];
+
+  function rect(g, x, h, cls) {
+    var r = document.createElementNS(NS, "rect");
+    r.setAttribute("x", x); r.setAttribute("y", 230 - h / 2);
+    r.setAttribute("width", 22); r.setAttribute("height", h); r.setAttribute("rx", 4);
+    r.setAttribute("class", cls); $(g).appendChild(r); return r;
+  }
+  // Las fichas se dibujan en el HTML final (sin GSAP también se ven).
+  alto.forEach(function (h, i) { rect("#gMuestra", 40 + i * 28, h, "blk"); });
+  alto2.forEach(function (h, i) { rect("#gHuecos", 430 + i * 28, h, "hueco"); rect("#gNuevos", 430 + i * 28, h, "blk nuevo"); });
+
+  TEO.escena([
+    function (tl) { // 1. fichas de tu grabación
+      tl.from("#zMuestra", { autoAlpha: 0, duration: .5 });
+      tl.from("#rMuestra", { autoAlpha: 0, y: 8 }, "-=.2");
+      TEO.pegar(tl, "#nCod");
+      tl.from("#gMuestra rect", { autoAlpha: 0, scaleY: 0, transformOrigin: "50% 50%", duration: .3, stagger: .06 });
+    },
+    function (tl) { // 2. textos y huecos
+      TEO.pegar(tl, "#nTxtM");
+      tl.from("#zNuevo", { autoAlpha: 0, duration: .5 });
+      tl.from("#rNuevo", { autoAlpha: 0, y: 8 }, "-=.2");
+      TEO.pegar(tl, "#nTxtN");
+      tl.from("#gHuecos rect", { autoAlpha: 0, duration: .2, stagger: .03 });
+    },
+    function (tl) { // 3. el modelo continúa ficha por ficha (clímax)
+      TEO.pegar(tl, "#nMod");
+      TEO.trazar(tl, "#a1", { duration: .6 });
+      tl.from(puntas.a1, { autoAlpha: 0, duration: .2 }, "-=.1");
+      tl.fromTo("#gNuevos rect", { autoAlpha: 0, scaleY: 0, transformOrigin: "50% 50%" }, { autoAlpha: 1, scaleY: 1, duration: .25, stagger: .22, ease: "back.out(1.6)" });
+    },
+    function (tl) { // 4. el ambiente también continúa
+      TEO.pegar(tl, "#nEco");
+    },
+    function (tl) { // 5. el texto debe coincidir: primero mal, luego bien
+      tl.set("#nTxtM .bien", { autoAlpha: 0 });
+      tl.set("#nTxtM .mal", { autoAlpha: 1 });
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" });
+      tl.to("#sello", { autoAlpha: 0, duration: .3 }, "+=1.2");
+      tl.to("#nTxtM", { rotationY: 90, duration: .22, ease: "power1.in" });
+      tl.set("#nTxtM .mal", { autoAlpha: 0 });
+      tl.set("#nTxtM .bien", { autoAlpha: 1 });
+      tl.to("#nTxtM", { rotationY: 0, duration: .32, ease: "power2.out" });
+    }
+  ], {
+    preparar: function () {
+      puntas.a1 = TEO.punta($("#a1"));
+      gsap.set("#gNuevos rect", { autoAlpha: 0 });
+      gsap.set(["#sello", "#nTxtM .mal"], { autoAlpha: 0 });
+      gsap.set("#nTxtM", { transformPerspective: 700 });
+      pulso = gsap.fromTo("#halo", { scale: 1, autoAlpha: .9 }, { scale: 1.2, autoAlpha: 0, duration: 1.1, repeat: -1, ease: "power1.out", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 3 && !TEO.quieto) pulso.play(0);
+      else { pulso.pause(); gsap.set("#halo", { autoAlpha: 0 }); }
+    },
+    textoFin: "Fin de la teoría 2"
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenta tu proyecto final</title>
+<!-- Escena LIVE de tpe-03. Incrusta la cola de personajes (mismo origen). Sin formularios ni ventanas nuevas. -->
+<link rel="stylesheet" href="../../comun/escena.css">
+<style>
+.esc{padding-top:1.2vh;padding-bottom:1.2vh;gap:1vh}.esc-cuerpo{gap:1vh}
+.x-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1.2em}
+.x-pasos{display:flex;flex-wrap:wrap;gap:.4em 1.6em;margin:0;padding-left:1.2em;font-size:clamp(13px,1.1vw,17px)}
+.x-vista{display:flex;gap:.4em;flex-wrap:wrap}
+.x-vista button{font:600 clamp(12px,.95vw,15px)/1 system-ui,-apple-system,sans-serif;padding:.55em .9em;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg);cursor:pointer}
+.x-vista button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.x-vista button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.x-marco{width:100%;flex:1;min-height:72vh;border:1px solid var(--line,#ddd);border-radius:14px;background:#fff}
+.x-url{font-family:ui-monospace,monospace;font-size:.85em}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="esc">
+  <header class="esc-cab"><span class="esc-fase">Reflexión</span><span class="esc-num">15 min · Miércoles 9 de diciembre</span></header>
+  <main class="esc-cuerpo">
+    <div class="x-fila">
+      <ol class="x-pasos"><li>En un minuto: tu moodboard, tu personaje y su animación</li><li>Di qué rasgo querías que se reconociera y si sobrevivió al movimiento</li><li>La artista invitada comenta qué conservaría y qué ajustaría</li></ol>
+      <div class="x-vista" role="group" aria-label="Qué clase ver en la cola">
+        <button type="button" data-src="/cola-personajes/?clase=tpe-03&amp;vista=galeria" aria-pressed="true">Sesión 3 (hoy)</button>
+        <button type="button" data-src="/cola-personajes/?clase=tpe-02&amp;vista=galeria" aria-pressed="false">Galería de la sesión 2</button>
+      </div>
+    </div>
+    <iframe class="x-marco" id="marco" src="/cola-personajes/?clase=tpe-03&amp;vista=galeria" title="Cola de personajes"></iframe>
+  </main>
+  <footer class="esc-pie"><span class="esc-nota">Toca una animación para verla en grande junto a su imagen de origen · También en <span class="x-url" id="url">jmd-learn.online/cola-personajes/?clase=tpe-03&amp;vista=galeria</span></span></footer>
+</div>
+<script>
+(function () {
+  var marco = document.getElementById('marco'), url = document.getElementById('url');
+  var bs = document.querySelectorAll('.x-vista button');
+  Array.prototype.forEach.call(bs, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(bs, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      marco.src = b.getAttribute('data-src');
+      url.textContent = 'jmd-learn.online' + b.getAttribute('data-src').replace(/&amp;/g, '&');
+    });
+  });
+})();
+</script>
+</body>
+</html>
