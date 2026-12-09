@@ -934,7 +934,8 @@ def con_poses(personaje: Image.Image, estilo: str, personaje_en: str, semilla: i
                                             safety_checker=None, feature_extractor=c["feature_extractor"],
                                             image_encoder=c["image_encoder"], requires_safety_checker=False)
     tub.set_progress_bar_config(disable=True)
-    tub.enable_attention_slicing()   # por partes: la imagen ancha con todas las poses llevaba el proceso a 19 GB
+    # Sin enable_attention_slicing(): cambia los procesadores de atención de IP-Adapter por unos que no entienden
+    # su tupla (texto, imagen) y rompe con «'tuple' object has no attribute 'shape'». La memoria se suelta con liberar().
     tub.set_ip_adapter_scale(peso)
     prompt = (f"{desc}, {accion}, {personaje_en or 'the same character'}, the same character repeated, full body, "
               "plain white background, consistent character design, masterpiece, best quality")
