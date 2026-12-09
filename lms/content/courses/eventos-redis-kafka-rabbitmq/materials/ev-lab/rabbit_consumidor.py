@@ -1,0 +1,73 @@
+"""Consumidor mínimo para RabbitMQ con ACK manual.
+
+Uso:
+    python rabbit_consumidor.py --cola facturacion
+    python rabbit_consumidor.py --cola facturacion        # otra terminal: compiten por los mensajes
+    python rabbit_consumidor.py --cola inventario         # otra cola: recibe su propia copia
+    python rabbit_consumidor.py --cola facturacion --caer-en 3   # cae antes del ACK
+
+La cola es durable y está enlazada al exchange fanout «pedidos.eventos».
+Con auto_ack=False, RabbitMQ espera nuestro basic_ack. Si la conexión se
+corta antes, devuelve el mensaje a la cola y lo entrega otra vez con
+redelivered=True. A diferencia de Redis Streams, tras el ACK el mensaje se
+borra de la cola: no hay historial que releer.
+"""
+import argparse
+import os
+import sys
+import time
+
+import pika
+
+from evento import de_json
+
+AMQP_URL = os.getenv("AMQP_URL", "amqp://curso:curso@localhost:5672/%2F")
+EXCHANGE = "pedidos.eventos"
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Consume eventos de RabbitMQ con ACK manual")
+    ap.add_argument("--cola", default="facturacion")
+    ap.add_argument("--caer-en", type=int, default=0, help="cae (sin ACK) al llegar al mensaje N")
+    args = ap.parse_args()
+
+    con = pika.BlockingConnection(pika.URLParameters(AMQP_URL))
+    canal = con.channel()
+    canal.exchange_declare(exchange=EXCHANGE, exchange_type="fanout", durable=True)
+    canal.queue_declare(queue=args.cola, durable=True)
+    canal.queue_bind(queue=args.cola, exchange=EXCHANGE)
+    canal.basic_qos(prefetch_count=10)  # como máximo 10 mensajes sin ACK a la vez
+
+    vistos = set()  # idempotencia en memoria (solo para la demo; en la sesión 2 va a la base)
+    leidos = 0
+
+    def al_recibir(ch, metodo, props, cuerpo):
+        nonlocal leidos
+        leidos += 1
+        ev = de_json(cuerpo)
+        if args.caer_en and leidos == args.caer_en:
+            print(f"  ¡Caída simulada! {ev['datos']['pedido']} vuelve a la cola, sin ACK.")
+            sys.stdout.flush()
+            os._exit(1)
+        marca = " (reentrega)" if metodo.redelivered else ""
+        if ev["evento_id"] in vistos:
+            print(f"  duplicado {ev['datos']['pedido']}: ya procesado, solo confirmo")
+        else:
+            d = ev["datos"]
+            print(f"  [{args.cola}] {ev['tipo']} {d['pedido']} {d['cliente']} S/ {d['monto']}{marca}")
+            time.sleep(0.2)  # trabajo real
+            vistos.add(ev["evento_id"])
+        ch.basic_ack(delivery_tag=metodo.delivery_tag)
+
+    canal.basic_consume(queue=args.cola, on_message_callback=al_recibir, auto_ack=False)
+    print(f"Esperando eventos en la cola «{args.cola}» (Ctrl+C para salir)…")
+    try:
+        canal.start_consuming()
+    except KeyboardInterrupt:
+        canal.stop_consuming()
+        con.close()
+        print("\nHasta luego.")
+
+
+if __name__ == "__main__":
+    main()

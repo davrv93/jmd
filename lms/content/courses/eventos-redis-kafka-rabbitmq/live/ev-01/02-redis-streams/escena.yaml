@@ -1,0 +1,21 @@
+id: 02-redis-streams
+titulo: "Práctica 2 · Productor y consumidor con Redis Streams"
+fase: experimentacion
+paso: ""
+duracion_min: 30
+lo_logre: true
+evidencia: ninguna
+compuerta: ninguna
+comandos:
+  - titulo: "Consumidor c1"
+    cmd: "python redis_consumidor.py --grupo facturacion --nombre c1"
+  - titulo: "Productor"
+    cmd: "python redis_productor.py --n 5"
+  - titulo: "Consumidor c2 (mismo grupo)"
+    cmd: "python redis_consumidor.py --grupo facturacion --nombre c2"
+  - titulo: "Otro grupo"
+    cmd: "python redis_consumidor.py --grupo inventario --nombre i1"
+  - titulo: "Caída sin XACK"
+    cmd: "python redis_consumidor.py --grupo facturacion --nombre c1 --caer-en 3"
+  - titulo: "Pendientes"
+    cmd: "docker exec ev-redis redis-cli XPENDING pedidos facturacion"

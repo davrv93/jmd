@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 1 · El plan es una apuesta</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .nodo { width: 22%; }
+  .plan { width: 28%; }
+  .nt .t.mono { hyphens: none; overflow-wrap: anywhere; }
+  .cuenta { position: absolute; margin: 0; font: 600 1.55cqw/1.35 var(--mono); color: var(--tinta); }
+  .cuenta b { color: var(--acento); }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .halo { position: absolute; inset: -3px; border: 2px solid var(--n-hot); border-radius: 4px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 1 de 2 · Selinger y otros (1979) · Leis y otros (2015)</p>
+    <h1>El plan es una <em>apuesta</em>: PostgreSQL estima antes de ejecutar</h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="A la izquierda, la consulta SQL y las estadísticas de la tabla entran al optimizador. El optimizador calcula el costo de dos planes: Seq Scan con costo 22 683 y un plan con índice con costo 86, y elige el más barato. Debajo, la cuenta del costo del Seq Scan. A la derecha, el estudio de Leis y otros: los estimadores de filas se equivocan de forma rutinaria. Abajo, el caso de la práctica: PostgreSQL estimó 5 129 filas y eran 25 271.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <path id="a1" class="trazo flecha" d="M184 92 C236 92 250 170 286 178"/>
+        <path id="a2" class="trazo flecha" d="M184 300 C236 300 250 222 286 214"/>
+        <path id="a3" class="trazo flecha" d="M466 176 C506 150 520 86 556 78"/>
+        <path id="a4" class="trazo flecha" d="M466 208 C506 210 520 206 556 204"/>
+        <path id="a5" class="trazo fino guion" d="M376 244 L376 300"/>
+        <circle id="punto" class="solo-anim" cx="184" cy="92" r="9"/>
+      </svg>
+
+      <div class="nt cmd nodo" id="nSql" data-r="-1.2" style="left:2%; top:9%"><span class="k">Tu consulta</span><span class="t mono">SELECT * FROM pedidos WHERE cliente_id = 4242</span></div>
+      <div class="nt pol nodo" id="nEst" data-r="1" style="left:2%; top:48%"><span class="k">Estadísticas · pg_stats</span><span class="t">Valores distintos, los más frecuentes y un histograma por columna. Se actualizan con ANALYZE.</span></div>
+      <div class="nt act nodo" id="nOpt" data-r="-.6" style="left:36%; top:31%"><span class="k">Optimizador</span><span class="t">Calcula el costo de cada camino y elige el más barato</span></div>
+
+      <div class="nt info plan" id="nA" data-r="1.2" style="left:70%; top:7%"><span class="k">Plan A · Seq Scan</span><span class="t mono">cost=0.00..22683.00 rows=21</span></div>
+      <div class="nt info plan" id="nB" data-r="-1" style="left:70%; top:33%">
+        <span class="k">Plan B · con índice</span><span class="t mono">cost=4.59..85.99 rows=21</span>
+        <span class="sello solo-anim" id="sello">ELIGE</span>
+      </div>
+
+      <p class="cuenta" id="cuenta" style="left:24%; top:59%; width:46%">22 683 = <b>10 183</b> páginas × 1,0<br>+ <b>1 000 000</b> filas × 0,01<br>+ <b>1 000 000</b> filtros × 0,0025</p>
+
+      <div class="nt hot solo-anim plan" id="nHot" data-r="2" style="left:70%; top:60%"><span class="k">Caso real · JOB, 113 consultas</span><span class="t">Con datos reales de IMDb, todos los estimadores probados se equivocan mucho y a menudo; el error crece con cada join.</span><span class="halo solo-anim" id="halo"></span></div>
+
+      <p class="pastilla solo-anim" id="narra" style="left:2%; top:90%; width:66%">Tu práctica: estimó 5 129 filas · eran 25 271</p>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Optimizar por costo viene de System R</b><p>Selinger y su equipo, en IBM, describieron en 1979 la idea que PostgreSQL sigue usando: listar los caminos posibles para responder una consulta, estimar el costo de cada uno y quedarse con el más barato.</p></li>
+        <li><b>El costo sale de las estadísticas</b><p>PostgreSQL no cuenta filas al planear: lee <code>pg_stats</code>, que llena <code>ANALYZE</code>. Con eso estima cuántas filas pasan cada filtro. Si las estadísticas están viejas, la apuesta parte mal.</p></li>
+        <li><b>Un costo es una cuenta, no milisegundos</b><p>Es una unidad propia: leer una página en secuencia vale 1,0; procesar una fila, 0,01; evaluar un filtro, 0,0025. Esa es la cuenta exacta del Seq Scan de la práctica.</p><p class="aparte">Valores por defecto de seq_page_cost, cpu_tuple_cost y cpu_operator_cost. Una página aleatoria vale 4,0. El plan B solo existe cuando hay un índice: lo crearás en la práctica 3.</p></li>
+        <li><b>La apuesta falla más de lo que crees</b><p>Leis y otros probaron 113 consultas reales sobre IMDb en PostgreSQL y otros cuatro motores. Todos estimaron filas con errores grandes y frecuentes, y esos errores pesaron mucho más que el modelo de costos.</p></li>
+        <li><b>EXPLAIN muestra la apuesta; ANALYZE, el resultado</b><p><code>EXPLAIN</code> enseña el plan elegido sin ejecutarlo. <code>EXPLAIN (ANALYZE, BUFFERS)</code> lo ejecuta y pone al lado filas reales, tiempo y páginas. Hoy lo verás en tu base: un plan que estima 5 129 filas cuando hay 25 271.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Selinger, P. G., Astrahan, M. M., Chamberlin, D. D., Lorie, R. A. y Price, T. G. (1979). Access Path Selection in a Relational Database Management System. Proc. ACM SIGMOD, pp. 23–34. · Leis, V., Gubichev, A., Mirchev, A., Boncz, P., Kemper, A. y Neumann, T. (2015). How Good Are Query Optimizers, Really? PVLDB 9(3), pp. 204–215. · Cifras de costo: PostgreSQL 16, práctica de esta sesión.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, puntas = {}, pulso = null, punto = $("#punto");
+
+  function flecha(tl, id, pos) {
+    TEO.trazar(tl, "#" + id, { duration: .55 }, pos);
+    tl.from(puntas[id], { autoAlpha: 0, duration: .2 }, "-=.1");
+  }
+
+  TEO.escena([
+    function (tl) { // 1. consulta → optimizador → dos planes
+      TEO.pegar(tl, "#nSql");
+      flecha(tl, "a1");
+      TEO.pegar(tl, "#nOpt", "-=.1");
+      flecha(tl, "a3");
+      flecha(tl, "a4", "<");
+      TEO.pegar(tl, ["#nA", "#nB"]);
+    },
+    function (tl) { // 2. estadísticas
+      TEO.pegar(tl, "#nEst");
+      flecha(tl, "a2");
+      tl.set(punto, { attr: { cx: 184, cy: 300 } });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#a2"), .8);
+      tl.to(punto, { autoAlpha: 0, duration: .25 });
+    },
+    function (tl) { // 3. la cuenta del costo y la elección
+      flecha(tl, "a5");
+      tl.from("#cuenta", { autoAlpha: 0, y: 10, duration: .45 });
+      tl.fromTo("#sello", { autoAlpha: 0, scale: 2.6 }, { autoAlpha: 1, scale: 1, duration: .35, ease: "back.out(2.2)" }, "+=.2");
+    },
+    function (tl) { // 4. el caso real
+      TEO.pegar(tl, "#nHot");
+    },
+    function (tl) { // 5. puente a la práctica
+      tl.fromTo("#narra", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .4 });
+    }
+  ], {
+    preparar: function () {
+      ["a1", "a2", "a3", "a4"].forEach(function (id) { puntas[id] = TEO.punta($("#" + id)); });
+      gsap.set(punto, { autoAlpha: 0 });
+      pulso = gsap.fromTo("#halo", { scale: 1, autoAlpha: .9 }, { scale: 1.2, autoAlpha: 0, duration: 1.1, repeat: -1, ease: "power1.out", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 3 && !TEO.quieto) pulso.play(0);
+      else { pulso.pause(); gsap.set("#halo", { autoAlpha: 0 }); }
+    },
+    textoFin: "Fin de la teoría 1"
+  });
+})();
+</script>
+</body>
+</html>

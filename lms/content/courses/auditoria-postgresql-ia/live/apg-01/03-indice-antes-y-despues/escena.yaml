@@ -1,0 +1,20 @@
+id: 03-indice-antes-y-despues
+titulo: "Práctica 3 · Crea el índice y mide antes y después"
+fase: experimentacion
+paso: ""
+duracion_min: 20
+lo_logre: true
+evidencia: ninguna
+umbral_pct: 80
+compuerta: ninguna
+comandos:
+  - titulo: "Crear el índice por cliente"
+    cmd: "CREATE INDEX pedidos_cliente_idx ON pedidos (cliente_id);"
+  - titulo: "Medir otra vez"
+    cmd: "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pedidos WHERE cliente_id = 4242;"
+  - titulo: "Índice por estado"
+    cmd: "CREATE INDEX pedidos_estado_idx ON pedidos (estado);"
+  - titulo: "Estado poco selectivo (70 %)"
+    cmd: "EXPLAIN (ANALYZE, BUFFERS) SELECT count(*) FROM pedidos WHERE estado = 'pagado';"
+  - titulo: "Estado selectivo (2 %)"
+    cmd: "EXPLAIN (ANALYZE, BUFFERS) SELECT count(*) FROM pedidos WHERE estado = 'anulado';"

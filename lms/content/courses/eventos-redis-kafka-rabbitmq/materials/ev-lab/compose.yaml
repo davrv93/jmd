@@ -1,0 +1,85 @@
+# Laboratorio de eventos · Redis Streams, RabbitMQ y Kafka (KRaft, sin ZooKeeper)
+# Curso «Arquitectura basada en eventos: Redis vs. Kafka vs. RabbitMQ» · JMD Learning
+#
+# Sesión 1 (Redis + RabbitMQ, ~512 MB de RAM en total):
+#   docker compose up -d
+# Sesión 2 (añade Kafka, ~768 MB más):
+#   docker compose --profile kafka up -d
+# Apagar y borrar los datos del laboratorio:
+#   docker compose --profile kafka down -v
+#
+# Límites pensados para una laptop con 8 GB de RAM. Si tu equipo tiene 4 GB,
+# levanta un broker por vez: docker compose up -d redis
+
+name: ev-lab
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: ev-redis
+    # AOF activado: los eventos sobreviven a un reinicio del contenedor.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-datos:/data
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: ev-rabbitmq
+    hostname: ev-rabbitmq   # RabbitMQ guarda sus datos por nombre de nodo
+    environment:
+      RABBITMQ_DEFAULT_USER: curso
+      RABBITMQ_DEFAULT_PASS: curso
+    ports:
+      - "5672:5672"     # AMQP 0-9-1 (los programas)
+      - "15672:15672"   # consola web: http://localhost:15672 (curso / curso)
+    volumes:
+      - rabbitmq-datos:/var/lib/rabbitmq
+    mem_limit: 384m
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:4.0.0
+    container_name: ev-kafka
+    profiles: ["kafka"]   # no arranca con «docker compose up -d»; pide --profile kafka
+    environment:
+      # Un solo nodo que es broker y controlador a la vez (KRaft, sin ZooKeeper).
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk   # identificador fijo del clúster (22 caracteres)
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
+    ports:
+      - "9092:9092"
+    # Sin volumen: los datos de Kafka viven en el contenedor y se borran con «down».
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+
+volumes:
+  redis-datos:
+  rabbitmq-datos:

@@ -1,0 +1,18 @@
+id: 04-filas-estimadas-vs-reales
+titulo: "Práctica 4 · Filas estimadas frente a reales"
+fase: experimentacion
+paso: ""
+duracion_min: 15
+lo_logre: true
+evidencia: ninguna
+umbral_pct: 80
+compuerta: ninguna
+comandos:
+  - titulo: "Consulta con dos columnas que dependen entre sí"
+    cmd: "EXPLAIN (ANALYZE) SELECT * FROM pedidos WHERE ciudad = 'Lima' AND distrito = 'Lima 03';"
+  - titulo: "Lo que PostgreSQL sabe de cada columna"
+    cmd: "SELECT attname, n_distinct, most_common_freqs[1] AS frecuencia_top FROM pg_stats WHERE tablename = 'pedidos' AND attname IN ('ciudad', 'distrito', 'estado');"
+  - titulo: "Estadística extendida"
+    cmd: "CREATE STATISTICS pedidos_geo_dep (dependencies) ON ciudad, distrito FROM pedidos; ANALYZE pedidos;"
+  - titulo: "Medir otra vez"
+    cmd: "EXPLAIN (ANALYZE) SELECT * FROM pedidos WHERE ciudad = 'Lima' AND distrito = 'Lima 03';"

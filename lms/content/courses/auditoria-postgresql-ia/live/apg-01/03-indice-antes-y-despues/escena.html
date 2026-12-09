@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vt2-estacion" content="Índice">
+<title>Crea el índice y mide antes y después</title>
+<!-- Lámina VT2 (skill vt2). Panel de terminal: los comandos se escriben solos, paso a paso. El HTML trae todo
+     escrito (vista quieta). Salidas medidas con PostgreSQL sobre la tabla de apg-01-practica.sql. -->
+<link rel="stylesheet" href="../../comun/vt2.css">
+<style>
+  .vt-terminal .vt-pantalla { display: flex; flex-direction: column; }
+  .vt-term { flex: 1; font-size: 1.42cqw; gap: .2cqw; }
+  .vt-term .sal b { color: var(--term-oro); font-weight: 700; }
+  .vt-term .sal i { color: var(--term-ok); font-style: normal; font-weight: 700; }
+  .vt-copiable + .vt-copiable { margin-top: -.1em; }
+</style>
+</head>
+<body>
+<main class="vt">
+  <!-- vt2:ruta -->
+  <nav class="vt-nav" aria-label="Ruta de la sesión: estación 3 de 5">
+    <ol class="vt-ruta">
+      <li class="ya"><span>Tu base</span></li>
+      <li class="ya"><span>EXPLAIN</span></li>
+      <li class="ahora" aria-current="step"><span>Índice</span></li>
+      <li><span>Estimado vs real</span></li>
+      <li><span>Top consultas</span></li>
+    </ol>
+    <p class="vt-cuenta"><b>3</b> / 5</p>
+  </nav>
+  <!-- /vt2:ruta -->
+
+  <header class="vt-cab">
+    <h1>Crea el índice y mide: de 10 183 páginas a <em>20</em></h1>
+    <p class="vt-logro"><b>Vas a lograr:</b> comprobar con números que el índice cambia el plan, y reconocer cuándo PostgreSQL prefiere no usarlo.</p>
+  </header>
+
+  <div class="vt-cuerpo">
+    <figure class="vt-fig" aria-label="Se crea el índice pedidos_cliente_idx y se repite la medición: Bitmap Index Scan sobre el índice y Bitmap Heap Scan sobre la tabla, 17 filas, 20 páginas leídas, 0,35 ms. Luego un índice por estado: para estado pagado, el 70 % de las filas, PostgreSQL sigue usando Seq Scan.">
+      <div class="vt-panel vt-terminal">
+        <div class="vt-barra"><span class="luces"><i></i><i></i><i></i></span><span class="titulo">Terminal del aula · psql</span></div>
+        <div class="vt-pantalla">
+          <div class="vt-term">
+            <div class="ln com" id="k1"># Antes: Seq Scan · 10 183 páginas · ~250 ms</div>
+            <div class="ln"><span class="ps">=&gt;</span><span class="cmd" id="x1">CREATE INDEX pedidos_cliente_idx ON pedidos (cliente_id);</span></div>
+            <div class="ln sal ok" id="o1">CREATE INDEX</div>
+            <div class="ln"><span class="ps">=&gt;</span><span class="cmd" id="x2">EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pedidos WHERE cliente_id = 4242;</span></div>
+            <div class="ln sal" id="o2"><b>Bitmap Heap Scan</b> on pedidos  (cost=4.59..85.99 rows=21 width=50)
+    (actual time=0.033..0.320 rows=17 loops=1)
+  Heap Blocks: exact=17
+  <b>Buffers: shared hit=17 read=3</b>
+  ->  <b>Bitmap Index Scan</b> on pedidos_cliente_idx  (rows=21)
+        Index Cond: (cliente_id = 4242)
+Execution Time: <i>0.350 ms</i></div>
+            <div class="ln com" id="k3"># ¿Y un filtro poco selectivo? El 70 % está pagado</div>
+            <div class="ln"><span class="ps">=&gt;</span><span class="cmd" id="x3">CREATE INDEX pedidos_estado_idx ON pedidos (estado);</span></div>
+            <div class="ln"><span class="ps">=&gt;</span><span class="cmd" id="x4">EXPLAIN (ANALYZE, BUFFERS) SELECT count(*) FROM pedidos WHERE estado = 'pagado';</span></div>
+            <div class="ln sal" id="o4">Aggregate  (actual time=988.431..988.433 rows=1 loops=1)
+  ->  <b>Seq Scan</b> on pedidos  (cost=0.00..22683.00 <b>rows=699400</b>)
+        (actual … rows=700193 loops=1)
+        Buffers: shared hit=10183</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Salida real de PostgreSQL con la tabla de la práctica, recortada a las líneas que comentamos. Tus tiempos serán otros; las páginas, casi iguales.</figcaption>
+    </figure>
+
+    <aside class="vt-lado">
+      <section class="vt-pasos" aria-live="polite">
+        <h2 class="vt-oculto">Pasos</h2>
+        <ol>
+          <li><b>Crea el índice</b><p><code>CREATE INDEX</code> arma el B-tree de la teoría 2 sobre <code>cliente_id</code>. En un millón de filas tarda uno o dos segundos.</p></li>
+          <li><b>Mide otra vez</b><p>Ahora el plan baja por el índice (Bitmap Index Scan, 3 páginas) y lee solo las 17 páginas de la tabla que tienen filas del cliente: 20 lecturas en vez de 10 183.</p><p class="aparte">Bitmap y no Index Scan: con 17 filas en 17 páginas distintas, PostgreSQL ordena las direcciones y lee cada página una sola vez.</p></li>
+          <li><b>El índice no siempre gana</b><p>Con <code>estado = 'pagado'</code> (70 %) PostgreSQL ignora el índice y hace Seq Scan: leer en orden sale más barato. Prueba <code>'anulado'</code> (2 %): ahí sí usa el índice.</p></li>
+        </ol>
+      </section>
+      <section class="vt-prueba">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M4.1 14l2.1-2.1"/></svg>Pruébalo tú</h2>
+        <p>Copia y anota tu antes y después (los de <code>estado</code> están en la barra «Comandos»):</p>
+        <div class="vt-copiable"><code>CREATE INDEX pedidos_cliente_idx ON pedidos (cliente_id);</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+        <div class="vt-copiable"><code>EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pedidos WHERE cliente_id = 4242;</code><button type="button" class="vt-btn chico" data-copiar>Copiar</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="vt-pie">
+    <div class="vt-ctrl">
+      <button type="button" class="vt-btn" id="ant">← Anterior</button>
+      <div class="vt-puntos"></div>
+      <button type="button" class="vt-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="vt-btn" id="rep" title="Repetir este paso" aria-label="Repetir este paso">↺</button>
+      <button type="button" class="vt-btn" id="todo">Ver todo</button>
+      <span class="vt-tecla">← → o espacio · N notas</span>
+    </div>
+    <p class="vt-fuente">SQL completo: materiales de la lección, <code>apg-01-practica.sql</code> · PostgreSQL 16 · Funciona en el aula del LMS o en Docker (Windows, macOS y Linux).</p>
+  </footer>
+
+  <aside class="vt-notas" hidden aria-label="Notas del instructor">
+    <h2>Notas del instructor</h2>
+    <ul>
+      <li>20 min. Tabla en la pizarra: antes / después · tiempo · buffers · nodo. Que cada uno dicte sus números.</li>
+      <li>Pregunta: ¿por qué con 'pagado' no usa el índice si existe? Volver a la teoría 2, paso 5 (página aleatoria 4,0 frente a secuencial 1,0).</li>
+      <li>Medido con esta carga: 'anulado' (19 782 filas) usa Bitmap Heap Scan con 8 742 páginas exactas y ~20 ms.</li>
+      <li>Un índice también cuesta: ocupa espacio (~7 MB el de estado) y hace más lentos los INSERT y UPDATE. Lo veremos en la sesión 2.</li>
+      <li>Criterio: «Lo logré» cuando tengan las dos mediciones de cliente_id anotadas.</li>
+    </ul>
+  </aside>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/vt2.js"></script>
+<script>
+(function () {
+  // Cada paso hace aparecer sus líneas en orden: los comandos se escriben solos, las salidas aparecen.
+  function hacer(tl, ids) {
+    ids.forEach(function (id) {
+      var el = VT2.$("#" + id);
+      if (el.classList.contains("cmd")) {
+        VT2.aparecer(tl, el.parentNode, "+=.05", { y: 0, duration: .15 });
+        VT2.escribir(tl, el, { cps: Math.max(30, Math.round(el.textContent.length / 2.2)) });
+      } else {
+        VT2.aparecer(tl, el, "+=.12");
+      }
+    });
+  }
+  VT2.escena([
+    function (tl) { hacer(tl, ["k1", "x1", "o1"]); },
+    function (tl) { hacer(tl, ["x2", "o2"]); },
+    function (tl) { hacer(tl, ["k3", "x3", "x4", "o4"]); }
+  ], { textoFin: "Listo" });
+})();
+</script>
+</body>
+</html>

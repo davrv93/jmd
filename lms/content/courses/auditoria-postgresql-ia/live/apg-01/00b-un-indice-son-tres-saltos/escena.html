@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría 2 · Un índice B-tree son tres saltos</title>
+<link rel="stylesheet" href="../../comun/teoria.css">
+<style>
+  /* Coordenadas del viewBox 800 × 520: left = x / 8 %, top = y / 5.2 %. */
+  .izq { width: 27%; }
+  #barrido { fill: var(--acento); opacity: .28; }
+  #camino { stroke: var(--acento); stroke-width: 3; }
+  #punto { fill: var(--acento); filter: drop-shadow(0 0 6px var(--acento)); }
+  .halo { position: absolute; inset: -3px; border: 2px solid var(--n-hot); border-radius: 4px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="teo">
+  <header>
+    <p class="teo-ceja">Teoría 2 de 2 · Bayer y McCreight (1972)</p>
+    <h1>Un índice B-tree convierte buscar en <em>tres saltos</em></h1>
+  </header>
+
+  <div class="teo-cuerpo">
+    <figure class="teo-fig" role="img" aria-label="Abajo, la tabla pedidos como una fila de páginas que un Seq Scan recorre completa: 10 183 páginas para 17 filas. Arriba, un árbol B con raíz, tres páginas internas y ocho hojas. Un camino baja de la raíz a una página interna, a una hoja y salta a una página de la tabla: 3 páginas del índice más 17 de la tabla, 20 lecturas en total. A la derecha, el experimento de 1972 en un IBM 360/44 y el caso en que el índice no conviene: estado igual a pagado, el 70 % de las filas.">
+      <svg viewBox="0 0 800 520" aria-hidden="true">
+        <rect class="trazo fino pag" x="40" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="70" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="100" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="130" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="160" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="190" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="220" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="250" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="280" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="310" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="340" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="370" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="400" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="430" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="460" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="490" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="520" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="550" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="580" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="610" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="640" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="670" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="700" y="440" width="24" height="34" rx="2"/>
+        <rect class="trazo fino pag" x="730" y="440" width="24" height="34" rx="2"/>
+        <rect id="barrido" class="solo-anim" x="36" y="434" width="728" height="46" rx="4"/>
+        <text class="rot" x="400" y="505" text-anchor="middle">TABLA PEDIDOS · 10 183 PÁGINAS DE 8 kB</text>
+        <path class="trazo fino arista" d="M520 76 L380 150"/>
+        <path class="trazo fino arista" d="M520 76 L520 150"/>
+        <path class="trazo fino arista" d="M520 76 L660 150"/>
+        <path class="trazo fino arista" d="M380 186 L324 260"/>
+        <path class="trazo fino arista" d="M380 186 L380 260"/>
+        <path class="trazo fino arista" d="M380 186 L436 260"/>
+        <path class="trazo fino arista" d="M520 186 L492 260"/>
+        <path class="trazo fino arista" d="M520 186 L548 260"/>
+        <path class="trazo fino arista" d="M520 186 L604 260"/>
+        <path class="trazo fino arista" d="M660 186 L660 260"/>
+        <path class="trazo fino arista" d="M660 186 L716 260"/>
+        <rect class="trazo nivel1" x="470" y="40" width="100" height="36" rx="4"/>
+        <rect class="trazo nivel2" x="330" y="150" width="100" height="36" rx="4"/>
+        <rect class="trazo nivel2" x="470" y="150" width="100" height="36" rx="4"/>
+        <rect class="trazo nivel2" x="610" y="150" width="100" height="36" rx="4"/>
+        <rect class="trazo hoja" x="300" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="356" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="412" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="468" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="524" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="580" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="636" y="260" width="48" height="30" rx="3"/>
+        <rect class="trazo hoja" x="692" y="260" width="48" height="30" rx="3"/>
+        <text class="rot rarbol" x="458" y="64" text-anchor="end">RAÍZ</text>
+        <text class="rot rarbol" x="726" y="174" text-anchor="start">INTERNAS</text>
+        <text class="rot rarbol" x="752" y="280" text-anchor="end" dy="26">HOJAS</text>
+        <path id="camino" class="trazo" d="M520 76 L520 186 L604 260 L604 290 L352 440"/>
+        <circle id="punto" class="solo-anim" cx="520" cy="76" r="9"/>
+      </svg>
+
+      <div class="nt ev izq" id="nSeq" data-r="-1.2" style="left:2%; top:4%"><span class="k">Sin índice · Seq Scan</span><span class="t">Lee las 10 183 páginas para encontrar 17 filas de un cliente</span></div>
+      <div class="nt pol izq" id="nArbol" data-r="1" style="left:2%; top:30%"><span class="k">B-tree</span><span class="t">Cada página guarda cientos de claves ordenadas: cada salto descarta casi todo lo demás</span></div>
+      <div class="nt info izq" id="nCamino" data-r="-.8" style="left:2%; top:56%"><span class="k">Con índice</span><span class="t">3 páginas del índice + 17 de la tabla = 20 lecturas</span></div>
+      <div class="nt act solo-anim" id="nCaso" data-r="1.4" style="left:75%; top:4%; width:23%"><span class="k">1972 · IBM 360/44</span><span class="t">Un índice de 15 000 claves atendía 9 operaciones por segundo con un disco de los setenta</span></div>
+      <div class="nt hot solo-anim" id="nNo" data-r="-1.6" style="left:70%; top:64%; width:28%"><span class="k">¿Y si busco «pagado»?</span><span class="t">Es el 70 % de las filas: saltar página por página cuesta más que leerlas en orden. PostgreSQL elige Seq Scan.</span><span class="halo solo-anim" id="halo"></span></div>
+    </figure>
+
+    <aside class="teo-relato" aria-live="polite">
+      <ol>
+        <li><b>Sin índice, se lee todo</b><p>Para hallar los 17 pedidos del cliente 4242, el Seq Scan recorre las 10 183 páginas de 8 kB de la tabla y descarta 999 983 filas. Es lo que medirás en la práctica 2.</p></li>
+        <li><b>Un árbol bajo y ancho</b><p>Bayer y McCreight propusieron en 1972 el B-tree: páginas llenas de claves ordenadas, con un costo de búsqueda proporcional a log<sub>k</sub> I. Con k = 60, un árbol de altura 3 ya guarda hasta 1 771 560 claves.</p><p class="aparte">Cifra de la tabla de alturas del artículo. En PostgreSQL k es mayor: con claves enteras caben cientos por página.</p></li>
+        <li><b>Tres saltos y a la tabla</b><p>La búsqueda baja de la raíz a una página interna y de ahí a una hoja; la hoja apunta a las filas. En la práctica: 3 páginas del índice y 17 de la tabla, 20 lecturas frente a 10 183.</p></li>
+        <li><b>Ya funcionaba con discos lentos</b><p>Los autores lo midieron en un IBM 360/44 con disco 2311: un índice de 15 000 claves mantenía en promedio 9 búsquedas, altas o bajas por segundo. La idea sobrevivió cincuenta años porque ahorra lecturas, no trucos.</p></li>
+        <li><b>El índice no siempre gana</b><p>Si el filtro devuelve el 70 % de la tabla, saltar a páginas sueltas cuesta más que leerlas en orden (4,0 frente a 1,0 por página). Por eso, aun con índice, <code>estado = 'pagado'</code> usa Seq Scan. Compruébalo en la práctica 3.</p></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer class="teo-pie">
+    <div class="teo-ctrl">
+      <button type="button" class="teo-btn" id="ant">← Anterior</button>
+      <div class="teo-puntos"></div>
+      <button type="button" class="teo-btn pri" id="sig">Siguiente →</button>
+      <button type="button" class="teo-btn" id="rep" title="Repetir este paso">↺</button>
+      <button type="button" class="teo-btn" id="todo">Ver todo</button>
+      <span class="teo-tecla">← → o espacio</span>
+    </div>
+    <p class="teo-fuente">Bayer, R. y McCreight, E. M. (1972). Organization and Maintenance of Large Ordered Indexes. Acta Informatica 1(3), pp. 173–189. doi:10.1007/BF00288683 · Páginas leídas: medición de la práctica de esta sesión; el dibujo del árbol es esquemático.</p>
+  </footer>
+</main>
+<script src="../../comun/gsap.min.js"></script>
+<script src="../../comun/teoria.js"></script>
+<script>
+(function () {
+  var $ = TEO.$, pulso = null, punto = $("#punto");
+
+  TEO.escena([
+    function (tl) { // 1. la tabla y el barrido del Seq Scan
+      tl.from(".pag", { autoAlpha: 0, y: 8, duration: .3, stagger: .03 });
+      TEO.pegar(tl, "#nSeq");
+      tl.fromTo("#barrido", { attr: { width: 0 }, autoAlpha: 1 }, { attr: { width: 728 }, duration: 1.6, ease: "none" });
+    },
+    function (tl) { // 2. el árbol se arma por niveles
+      tl.to("#barrido", { autoAlpha: 0, duration: .3 });
+      tl.from(".nivel1", { autoAlpha: 0, scale: .6, transformOrigin: "50% 50%", duration: .3 });
+      TEO.trazar(tl, gsap.utils.toArray(".arista").slice(0, 3), { duration: .4 });
+      tl.from(".nivel2", { autoAlpha: 0, y: -8, duration: .3, stagger: .08 });
+      TEO.trazar(tl, gsap.utils.toArray(".arista").slice(3), { duration: .4 });
+      tl.from(".hoja", { autoAlpha: 0, y: -6, duration: .25, stagger: .05 });
+      tl.from(".rarbol", { autoAlpha: 0, duration: .3 }, "<");
+      TEO.pegar(tl, "#nArbol");
+    },
+    function (tl) { // 3. el camino: raíz → interna → hoja → tabla
+      TEO.trazar(tl, "#camino", { duration: .9 });
+      tl.fromTo(punto, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .25, transformOrigin: "50% 50%" });
+      TEO.viajar(tl, punto, $("#camino"), 1.6);
+      TEO.pegar(tl, "#nCamino");
+    },
+    function (tl) { // 4. el experimento de 1972
+      TEO.pegar(tl, "#nCaso");
+    },
+    function (tl) { // 5. cuando no conviene
+      TEO.pegar(tl, "#nNo");
+    }
+  ], {
+    preparar: function () {
+      gsap.set(punto, { autoAlpha: 0 });
+      gsap.set("#barrido", { autoAlpha: 0 });
+      pulso = gsap.fromTo("#halo", { scale: 1, autoAlpha: .9 }, { scale: 1.2, autoAlpha: 0, duration: 1.1, repeat: -1, ease: "power1.out", paused: true });
+    },
+    alCambiar: function (paso) {
+      if (paso === 4 && !TEO.quieto) pulso.play(0);
+      else { pulso.pause(); gsap.set("#halo", { autoAlpha: 0 }); }
+    },
+    textoFin: "Fin de la teoría"
+  });
+})();
+</script>
+</body>
+</html>

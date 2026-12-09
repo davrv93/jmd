@@ -1,0 +1,22 @@
+id: 01-tu-base-con-un-millon
+titulo: "Práctica 1 · Tu base con un millón de pedidos"
+fase: experimentacion
+paso: ""
+duracion_min: 15
+lo_logre: true
+evidencia: ninguna
+umbral_pct: 80
+compuerta: ninguna
+comandos:
+  - titulo: "Entrar a tu base (terminal del aula)"
+    cmd: "aula db"
+  - titulo: "Ajustes de la sesión"
+    cmd: "\\timing on"
+  - titulo: "Sin trabajadores en paralelo (solo hoy)"
+    cmd: "SET max_parallel_workers_per_gather = 0;"
+  - titulo: "Crear la tabla pedidos"
+    cmd: "DROP TABLE IF EXISTS pedidos; CREATE TABLE pedidos (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cliente_id int NOT NULL, ciudad text NOT NULL, distrito text NOT NULL, estado text NOT NULL, total numeric(10,2) NOT NULL, creado_en timestamptz NOT NULL);"
+  - titulo: "Cargar 1 000 000 de filas"
+    cmd: "SELECT setseed(0.42); INSERT INTO pedidos (cliente_id, ciudad, distrito, estado, total, creado_en) SELECT 1 + (random() * 49999)::int, (ARRAY['Lima','Arequipa','Trujillo','Cusco','Piura'])[1 + d / 8], (ARRAY['Lima','Arequipa','Trujillo','Cusco','Piura'])[1 + d / 8] || ' ' || lpad((d % 8 + 1)::text, 2, '0'), CASE WHEN r < 0.70 THEN 'pagado' WHEN r < 0.90 THEN 'enviado' WHEN r < 0.98 THEN 'pendiente' ELSE 'anulado' END, round((5 + random() * 995)::numeric, 2), timestamptz '2025-01-01' + random() * interval '700 days' FROM (SELECT g, floor(random() * 40)::int AS d, random() AS r FROM generate_series(1, 1000000) AS g) AS s;"
+  - titulo: "Estadísticas y tamaño"
+    cmd: "ANALYZE pedidos; SELECT pg_size_pretty(pg_total_relation_size('pedidos')) AS tamano, (SELECT count(*) FROM pedidos) AS filas;"

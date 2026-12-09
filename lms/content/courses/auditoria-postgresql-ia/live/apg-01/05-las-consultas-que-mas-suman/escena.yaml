@@ -1,0 +1,18 @@
+id: 05-las-consultas-que-mas-suman
+titulo: "Práctica 5 · pg_stat_statements: las consultas que más tiempo suman"
+fase: experimentacion
+paso: ""
+duracion_min: 10
+lo_logre: false
+evidencia: ninguna
+umbral_pct: 80
+compuerta: ninguna
+comandos:
+  - titulo: "Postgres 16 con pg_stat_statements (Docker en Windows, macOS o Linux)"
+    cmd: "docker run -d --name pg-auditoria -e POSTGRES_PASSWORD=clase -p 5432:5432 postgres:16 -c shared_preload_libraries=pg_stat_statements"
+  - titulo: "Entrar con psql"
+    cmd: "docker exec -it pg-auditoria psql -U postgres"
+  - titulo: "Activar la extensión"
+    cmd: "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
+  - titulo: "Las 5 consultas que más tiempo suman"
+    cmd: "SELECT calls, round(total_exec_time::numeric, 1) AS total_ms, round(mean_exec_time::numeric, 2) AS prom_ms, rows, left(query, 70) AS consulta FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;"
