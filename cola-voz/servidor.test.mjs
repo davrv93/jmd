@@ -6,6 +6,7 @@ import path from 'node:path';
 
 process.env.COLA_DATOS = fs.mkdtempSync(path.join(os.tmpdir(), 'cola-voz-'));
 process.env.COLA_CLAVE_TRABAJADOR = 'clave-de-prueba-trabajador';
+process.env.COLA_CLAVE = 'clave-de-instructor';
 const { servidor, audioDe } = await import('./servidor.mjs');
 await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
 const B = `http://127.0.0.1:${servidor.address().port}`;
@@ -101,4 +102,15 @@ test('audio en la cola de la clase solo si su dueño lo comparte', async () => {
   assert.equal((await post(`/api/encargos/${si}/compartir`, { cliente: 'comparte12345', compartir: false })).status, 200);
   h = await ver();
   assert.ok(!JSON.stringify(h).includes(si));
+});
+
+test('vista del instructor: todo con la clave, nada sin ella', async () => {
+  assert.equal((await post('/api/admin/encargos', {})).status, 401);
+  assert.equal((await post('/api/admin/encargos', {}, { Authorization: 'Bearer clave-de-instructor' })).status, 200);
+  const d = await (await post('/api/admin/encargos', {}, { Authorization: 'Bearer clave-de-instructor' })).json();
+  const rosa = d.encargos.find((e) => e.nombre === 'Rosa María Quispe');
+  assert.equal(rosa.texto, 'Texto privado de Rosa.');
+  assert.equal((await post(`/api/admin/borrar/${rosa.id}`, {})).status, 401);
+  const b = await post(`/api/admin/borrar/${rosa.id}`, {}, { Authorization: 'Bearer clave-de-instructor' });
+  assert.ok(b.status === 200 || b.status === 409);
 });

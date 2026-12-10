@@ -33,6 +33,8 @@ export const VOCES = { serena: 'Serena', vivian: 'Vivian', uncle_fu: 'Fu', ryan:
 export const VOCES_ES = { locutor: 'Locutor deportivo', narradora: 'Narradora', presentadora: 'Presentadora', abuelo: 'Abuelo',
   joven: 'Joven', profesor: 'Profesor' };
 const vocesDe = (idioma) => (idioma === 'es' ? VOCES_ES : VOCES);
+// Los pedidos de antes del selector de idioma usaban las voces del modelo también en español.
+const nombreVoz = (e) => vocesDe(e.idioma)[e.voz] || VOCES[e.voz] || VOCES_ES[e.voz] || '';
 // Modelo que usará el Laboratorio: las voces en español se clonan, así que comparten modelo con «clonar».
 const modeloDe = (e) => (e.modo === 'voces' && e.idioma === 'es' ? 'clonar' : e.modo || 'clonar');
 const nombreCorto = (n) => { const [a, b] = String(n || '').split(/\s+/); return b ? `${a} ${b[0].toUpperCase()}.` : a || 'Alumno'; };
@@ -108,7 +110,7 @@ function posiciones() {
 }
 function publico(e, pos) {
   return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
-    modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', compartir: !!e.compartir, descripcion: e.descripcion || '', estilo: e.estilo || '',
+    modo: e.modo || 'clonar', voz: nombreVoz(e), compartir: !!e.compartir, descripcion: e.descripcion || '', estilo: e.estilo || '',
     puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
     audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
 }
@@ -200,7 +202,7 @@ async function crear(req, res) {
 
 // Lo que todos ven de la cola: nombre corto, modo, voz y estado. El texto nunca; el audio, solo si su dueño lo compartió.
 function colaDeLaClase(cliente, ahora = Date.now()) {
-  const fila = (e) => ({ nombre: nombreCorto(e.nombre), modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', idioma: e.idioma,
+  const fila = (e) => ({ nombre: nombreCorto(e.nombre), modo: e.modo || 'clonar', voz: nombreVoz(e), idioma: e.idioma,
     estado: e.estado, dur: e.dur || 0, mio: !!cliente && e.cliente === cliente,
     audio: e.estado === 'listo' && e.compartir ? `archivos/salidas/${e.id}.wav` : '' });
   const activos = estado.encargos.filter((e) => e.estado === 'procesando').concat(estado.encargos.filter((e) => e.estado === 'en_cola'));
@@ -292,6 +294,20 @@ async function admin(req, res, partes) {
     estado.pausado = !!d.pausado; guardar();
     return json(res, 200, { pausado: estado.pausado });
   }
+  if (partes[0] === 'encargos') {
+    // Vista del instructor: todo, con nombre completo y texto. El audio va por su URL de siempre (id imposible de adivinar).
+    recuperarAbandonados(Date.now());
+    const pos = posiciones();
+    return json(res, 200, { pausado: estado.pausado, trabajador: { ...estadoTrabajador(), info: trabajadorInfo },
+      encargos: estado.encargos.map((e) => ({ ...publico(e, pos), clase: e.clase, alumno: e.cliente.slice(0, 6), terminado: e.terminado || 0 })).reverse() });
+  }
+  if (partes[0] === 'borrar' && partes[1]) {
+    const e = estado.encargos.find((x) => x.id === partes[1]);
+    if (!e) return json(res, 404, { error: 'No existe.' });
+    if (e.estado === 'procesando') return json(res, 409, { error: 'Se está generando. Bórralo cuando termine.' });
+    borrarArchivos(e); estado.encargos = estado.encargos.filter((x) => x !== e); guardar();
+    return json(res, 200, { ok: true });
+  }
   if (partes[0] === 'resumen') {
     const c = {};
     for (const e of estado.encargos) c[e.estado] = (c[e.estado] || 0) + 1;
@@ -310,6 +326,8 @@ export const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       return servirArchivo(res, WEB, 'index.html', 'no-cache', req, { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
     }
+    if (req.method === 'GET' && p === '/instructor') return servirArchivo(res, WEB, 'instructor.html', 'no-cache', req,
+      { 'Content-Security-Policy': CSP, 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
     if (req.method === 'GET' && p.startsWith('/web/muestras/')) return servirArchivo(res, WEB, p.slice(5), 'public, max-age=86400', req);
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);
     if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);
