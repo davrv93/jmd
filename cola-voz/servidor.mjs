@@ -1,0 +1,278 @@
+// Cola de voz · Taller de clonación de voz (09-12-2026).
+// Cada alumno graba su muestra en el navegador (sin cuenta: su identidad es un id guardado en ese navegador) y pide un texto.
+// El trabajador que corre en la laptop del instructor (trabajador.mjs, Laboratorio de voz en 127.0.0.1:18820) toma cada
+// encargo, clona la voz y devuelve el WAV. Node sin dependencias. Datos en COLA_DATOS (encargos.json + entradas/ + salidas/).
+//   COLA_CLAVE_TRABAJADOR  clave del trabajador (Authorization: Bearer …)
+//   COLA_CLAVE             clave del instructor (pausar)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.join(RAIZ, 'web');
+const DATOS = process.env.COLA_DATOS || path.join(RAIZ, 'datos');
+const PUERTO = Number(process.env.PORT || 18834);
+const CLAVE_TRAB = process.env.COLA_CLAVE_TRABAJADOR || '';
+const CLAVE_ADMIN = process.env.COLA_CLAVE || '';
+export const MAX_AUDIO = 6 * 1024 * 1024;     // muestra del alumno, ya decodificada (25 s de webm pesan ~400 KB)
+const MAX_SALIDA = 12 * 1024 * 1024;           // WAV que devuelve el trabajador
+export const MAX_TEXTO = 300;
+const ABANDONO_MS = 3 * 60 * 1000;             // un encargo «procesando» más de esto vuelve a la cola
+const ABIERTOS_POR_ALUMNO = 2;
+const TOTAL_POR_ALUMNO = 20;
+const IDIOMAS = new Set(['es', 'en']);
+const VETADAS = /\b(desnud\w*|sexy|sensual|nsfw|porn\w*|er[oó]tic\w*|sangr\w*|gore|cad[aá]ver\w*|zombi\w*|terror\w*|demon\w*|diab[oó]lic\w*|pistola\w*|cuchill\w*|cerdo\w*|chancho\w*)\b/i;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.webm': 'audio/webm', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg' };
+const EXT_AUDIO = { webm: 'webm', ogg: 'ogg', mp4: 'm4a', 'x-m4a': 'm4a', m4a: 'm4a', aac: 'm4a', mpeg: 'mp3', mp3: 'mp3', wav: 'wav', 'x-wav': 'wav', wave: 'wav' };
+
+fs.mkdirSync(path.join(DATOS, 'entradas'), { recursive: true });
+fs.mkdirSync(path.join(DATOS, 'salidas'), { recursive: true });
+const ARCHIVO = path.join(DATOS, 'encargos.json');
+let estado = { encargos: [], pausado: false };
+try { estado = { ...estado, ...JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')) }; } catch {}
+let trabajadorVisto = 0;
+let trabajadorInfo = '';
+const porIP = new Map();
+
+function guardar() {
+  const tmp = ARCHIVO + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(estado));
+  fs.renameSync(tmp, ARCHIVO);
+}
+function iguales(a, b) {
+  if (!a || !b) return false;
+  const x = crypto.createHash('sha256').update(a).digest();
+  const y = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+function portador(req) {
+  const h = req.headers.authorization || '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+}
+function json(res, codigo, cuerpo) {
+  const b = Buffer.from(JSON.stringify(cuerpo));
+  res.writeHead(codigo, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff' });
+  res.end(b);
+}
+function leerCuerpo(req, max) {
+  return new Promise((ok, mal) => {
+    const partes = [];
+    let n = 0;
+    req.on('data', (c) => {
+      n += c.length;
+      if (n > max) { mal(Object.assign(new Error('demasiado grande'), { codigo: 413 })); req.destroy(); return; }
+      partes.push(c);
+    });
+    req.on('end', () => ok(Buffer.concat(partes)));
+    req.on('error', mal);
+  });
+}
+export function limpiarTexto(s, max, lineas = false) {
+  let t = String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ');
+  t = lineas ? t.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n') : t.replace(/\s+/g, ' ');
+  return t.trim().slice(0, max);
+}
+function recuperarAbandonados(ahora) {
+  let cambio = false;
+  for (const e of estado.encargos) {
+    if (e.estado === 'procesando' && ahora - e.tomado > ABANDONO_MS) { e.estado = 'en_cola'; e.tomado = 0; cambio = true; }
+  }
+  if (cambio) guardar();
+}
+function estadoTrabajador(ahora = Date.now()) {
+  return { conectado: ahora - trabajadorVisto < 30_000, visto: trabajadorVisto };
+}
+function posiciones() {
+  const m = new Map();
+  estado.encargos.filter((e) => e.estado === 'en_cola').forEach((e, i) => m.set(e.id, i + 1));
+  return m;
+}
+function publico(e, pos) {
+  return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
+    puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
+    audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
+}
+export function audioDe(dataURL) {
+  const m = /^data:audio\/([a-z0-9.+-]+)(?:;[a-z0-9=._+-]+)*;base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataURL || ''));
+  if (!m) return null;
+  const ext = EXT_AUDIO[m[1].toLowerCase()];
+  if (!ext) return null;
+  return { ext, buf: Buffer.from(m[2], 'base64') };
+}
+function servirArchivo(res, base, rel, cache, req, extra = {}) {
+  const p = path.normalize(path.join(base, rel));
+  if (!p.startsWith(base + path.sep)) { res.writeHead(404); res.end(); return; }
+  fs.stat(p, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); res.end(); return; }
+    const cab = { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': cache,
+      'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', ...extra };
+    const r = /^bytes=(\d*)-(\d*)$/.exec(req?.headers.range || '');
+    if (r && (r[1] || r[2])) {
+      let ini = r[1] ? Number(r[1]) : st.size - Number(r[2]);
+      const fin = r[1] && r[2] ? Math.min(Number(r[2]), st.size - 1) : st.size - 1;
+      if (ini < 0) ini = 0;
+      if (ini > fin || ini >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); res.end(); return; }
+      res.writeHead(206, { ...cab, 'Content-Length': fin - ini + 1, 'Content-Range': `bytes ${ini}-${fin}/${st.size}` });
+      fs.createReadStream(p, { start: ini, end: fin }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { ...cab, 'Content-Length': st.size });
+    fs.createReadStream(p).pipe(res);
+  });
+}
+function permitidoIP(ip, ahora) {
+  const l = (porIP.get(ip) || []).filter((t) => ahora - t < 10 * 60_000);
+  if (l.length >= 60) { porIP.set(ip, l); return false; }   // un salón entero sale por la misma IP: tope generoso
+  l.push(ahora); porIP.set(ip, l);
+  return true;
+}
+function borrarArchivos(e) {
+  for (const p of [path.join(DATOS, 'entradas', `${e.id}.${e.ext}`), path.join(DATOS, 'salidas', `${e.id}.wav`)]) {
+    try { fs.unlinkSync(p); } catch {}
+  }
+}
+
+async function crear(req, res) {
+  if (estado.pausado) return json(res, 503, { error: 'La cola está en pausa. El instructor la abrirá en un momento.' });
+  let d;
+  try { d = JSON.parse((await leerCuerpo(req, MAX_AUDIO * 1.4 + 8192)).toString('utf8')); }
+  catch (e) { return json(res, e.codigo || 400, { error: e.codigo === 413 ? 'La grabación pesa demasiado. Graba de 10 a 15 segundos.' : 'Pedido inválido.' }); }
+  const clase = limpiarTexto(d.clase || 'cdv-01', 20).toLowerCase().replace(/[^a-z0-9-]/g, '') || 'cdv-01';
+  const nombre = limpiarTexto(d.nombre, 40);
+  const cliente = limpiarTexto(d.cliente, 40).replace(/[^a-zA-Z0-9-]/g, '');
+  const idioma = IDIOMAS.has(d.idioma) ? d.idioma : 'es';
+  const texto = limpiarTexto(d.texto, MAX_TEXTO, true);
+  const frase = limpiarTexto(d.frase, 400);
+  if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
+  if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
+  if (d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
+  if (texto.length < 3) return json(res, 400, { error: 'Escribe lo que quieres que diga tu voz.' });
+  if (VETADAS.test(texto) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
+  const a = audioDe(d.audio);
+  if (!a) return json(res, 400, { error: 'Graba tu muestra o sube un audio (webm, m4a, mp3, ogg o wav).' });
+  if (a.buf.length < 4000) return json(res, 400, { error: 'La grabación salió vacía. Revisa el micrófono y graba otra vez.' });
+  if (a.buf.length > MAX_AUDIO) return json(res, 413, { error: 'La grabación pesa demasiado. Graba de 10 a 15 segundos.' });
+  const ahora = Date.now();
+  recuperarAbandonados(ahora);
+  const mios = estado.encargos.filter((e) => e.cliente === cliente);
+  const abiertos = mios.filter((e) => e.estado === 'en_cola' || e.estado === 'procesando').length;
+  if (abiertos >= ABIERTOS_POR_ALUMNO) return json(res, 429, { error: `Ya tienes ${ABIERTOS_POR_ALUMNO} audios esperando. Espera a que salga uno.` });
+  if (mios.length >= TOTAL_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${TOTAL_POR_ALUMNO} audios.` });
+  if (!permitidoIP(String(req.headers['x-real-ip'] || req.socket.remoteAddress || ''), ahora)) return json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
+  const id = crypto.randomBytes(12).toString('base64url');
+  fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${a.ext}`), a.buf);
+  const e = { id, clase, nombre, cliente, idioma, texto, frase, ext: a.ext, estado: 'en_cola', creado: ahora, tomado: 0 };
+  estado.encargos.push(e);
+  guardar();
+  json(res, 201, publico(e, posiciones()));
+}
+
+function listar(res, url) {
+  recuperarAbandonados(Date.now());
+  const cliente = String(url.searchParams.get('cliente') || '').replace(/[^a-zA-Z0-9-]/g, '');
+  const pos = posiciones();
+  const mios = cliente.length >= 8 ? estado.encargos.filter((e) => e.cliente === cliente && !e.borrado).slice(-30).map((e) => publico(e, pos)) : [];
+  json(res, 200, { encargos: mios, cola: pos.size, pausado: estado.pausado, trabajador: { ...estadoTrabajador(), info: trabajadorInfo } });
+}
+
+async function borrar(req, res, id) {
+  let d = {};
+  try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8') || '{}'); } catch {}
+  const e = estado.encargos.find((x) => x.id === id);
+  if (!e || e.cliente !== String(d.cliente || '')) return json(res, 404, { error: 'No existe.' });
+  if (e.estado === 'procesando') return json(res, 409, { error: 'Se está generando. Bórralo cuando termine.' });
+  borrarArchivos(e);
+  estado.encargos = estado.encargos.filter((x) => x !== e);
+  guardar();
+  json(res, 200, { ok: true });
+}
+
+async function trabajador(req, res, partes) {
+  if (!CLAVE_TRAB || !iguales(portador(req), CLAVE_TRAB)) return json(res, 401, { error: 'clave' });
+  const ahora = Date.now();
+  trabajadorVisto = ahora;
+  if (partes[0] === 'tomar') {
+    trabajadorInfo = limpiarTexto(req.headers['x-trabajador'], 80);
+    recuperarAbandonados(ahora);
+    if (estado.pausado) return json(res, 200, { encargo: null });
+    const e = estado.encargos.find((x) => x.estado === 'en_cola');
+    if (!e) return json(res, 200, { encargo: null });
+    e.estado = 'procesando'; e.tomado = ahora; guardar();
+    return json(res, 200, { encargo: { id: e.id, nombre: e.nombre, idioma: e.idioma, texto: e.texto, frase: e.frase, ext: e.ext } });
+  }
+  const e = estado.encargos.find((x) => x.id === partes[0]);
+  if (!e) return json(res, 404, { error: 'No existe.' });
+  if (partes[1] === 'entrada') return servirArchivo(res, path.join(DATOS, 'entradas'), `${e.id}.${e.ext}`, 'no-store', req);
+  if (partes[1] === 'latido') { if (e.estado === 'procesando') e.tomado = ahora; return json(res, 200, { ok: true }); }
+  if (partes[1] === 'listo') {
+    let d;
+    try { d = JSON.parse((await leerCuerpo(req, MAX_SALIDA * 1.4 + 8192)).toString('utf8')); } catch { return json(res, 400, { error: 'cuerpo' }); }
+    const wav = Buffer.from(String(d.wav || ''), 'base64');
+    if (wav.length < 1000 || wav.subarray(0, 4).toString() !== 'RIFF') return json(res, 400, { error: 'wav' });
+    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.wav`), wav);
+    try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}   // la muestra de voz no se guarda
+    e.estado = 'listo'; e.dur = Number(d.dur) || 0; e.referencia = limpiarTexto(d.referencia, 400); e.terminado = ahora;
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[1] === 'error') {
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 8192)).toString('utf8')); } catch {}
+    e.estado = 'error'; e.error = limpiarTexto(d.error, 200) || 'No se pudo generar.'; e.terminado = ahora;
+    try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[1] === 'soltar') { if (e.estado === 'procesando') { e.estado = 'en_cola'; e.tomado = 0; guardar(); } return json(res, 200, { ok: true }); }
+  json(res, 404, { error: 'No existe.' });
+}
+
+async function admin(req, res, partes) {
+  if (!CLAVE_ADMIN || !iguales(portador(req), CLAVE_ADMIN)) return json(res, 401, { error: 'clave' });
+  if (partes[0] === 'pausa') {
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 1024)).toString('utf8')); } catch {}
+    estado.pausado = !!d.pausado; guardar();
+    return json(res, 200, { pausado: estado.pausado });
+  }
+  if (partes[0] === 'resumen') {
+    const c = {};
+    for (const e of estado.encargos) c[e.estado] = (c[e.estado] || 0) + 1;
+    return json(res, 200, { estados: c, alumnos: new Set(estado.encargos.map((e) => e.cliente)).size, trabajador: estadoTrabajador() });
+  }
+  json(res, 404, { error: 'No existe.' });
+}
+
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; " +
+  "base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
+export const servidor = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    const p = url.pathname;
+    if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
+      return servirArchivo(res, WEB, 'index.html', 'no-cache', req, { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
+    }
+    if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);
+    if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);
+    if (req.method === 'GET' && p === '/api/estado') return json(res, 200, { ok: true, cola: posiciones().size, pausado: estado.pausado, trabajador: estadoTrabajador() });
+    if (req.method === 'GET' && p === '/api/encargos') return listar(res, url);
+    if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
+    const mb = req.method === 'POST' && p.match(/^\/api\/encargos\/([A-Za-z0-9_-]{8,24})\/borrar$/);
+    if (mb) return await borrar(req, res, mb[1]);
+    if (p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));
+    if (req.method === 'POST' && p.startsWith('/api/admin/')) return await admin(req, res, p.slice(11).split('/'));
+    json(res, 404, { error: 'No existe.' });
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) json(res, 500, { error: 'Error del servidor.' });
+  }
+});
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  servidor.listen(PUERTO, () => console.log(`cola de voz en :${PUERTO}`));
+}

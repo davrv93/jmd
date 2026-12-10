@@ -1,0 +1,53 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+process.env.COLA_DATOS = fs.mkdtempSync(path.join(os.tmpdir(), 'cola-voz-'));
+process.env.COLA_CLAVE_TRABAJADOR = 'clave-de-prueba-trabajador';
+const { servidor, audioDe } = await import('./servidor.mjs');
+await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+const B = `http://127.0.0.1:${servidor.address().port}`;
+after(() => servidor.close());
+const post = (r, b, h = {}) => fetch(B + r, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(b) });
+const T = { Authorization: 'Bearer clave-de-prueba-trabajador' };
+const audio = 'data:audio/webm;codecs=opus;base64,' + Buffer.alloc(6000, 7).toString('base64');
+const base = { cliente: 'abcdef123456', nombre: 'Ana Pérez', permiso: true, texto: 'Hola, soy Ana.', audio };
+
+test('audioDe acepta webm con codecs y rechaza imágenes', () => {
+  assert.equal(audioDe(audio).ext, 'webm');
+  assert.equal(audioDe('data:audio/mp4;base64,AAAA').ext, 'm4a');
+  assert.equal(audioDe('data:image/png;base64,AAAA'), null);
+});
+
+test('flujo completo: encolar, tomar, entregar, listar solo lo propio', async () => {
+  assert.equal((await post('/api/encargos', { ...base, permiso: false })).status, 400);
+  const r = await post('/api/encargos', base);
+  assert.equal(r.status, 201);
+  const e = await r.json();
+  assert.equal(e.puesto, 1);
+  assert.equal((await post('/api/trabajador/tomar', {})).status, 401);
+  const t = await (await post('/api/trabajador/tomar', {}, T)).json();
+  assert.equal(t.encargo.id, e.id);
+  assert.equal(t.encargo.cliente, undefined);
+  const ent = await fetch(`${B}/api/trabajador/${e.id}/entrada`, { headers: T });
+  assert.equal(ent.status, 200);
+  assert.equal((await ent.arrayBuffer()).byteLength, 6000);
+  const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(2000)]);
+  assert.equal((await post(`/api/trabajador/${e.id}/listo`, { wav: wav.toString('base64'), dur: 3.2 }, T)).status, 200);
+  const mia = await (await fetch(`${B}/api/encargos?cliente=abcdef123456`)).json();
+  assert.equal(mia.encargos[0].estado, 'listo');
+  assert.equal((await fetch(`${B}/${mia.encargos[0].audio}`)).status, 200);
+  const ajena = await (await fetch(`${B}/api/encargos?cliente=otro-cliente-999`)).json();
+  assert.equal(ajena.encargos.length, 0);
+  assert.equal((await post(`/api/encargos/${e.id}/borrar`, { cliente: 'otro-cliente-999' })).status, 404);
+  assert.equal((await post(`/api/encargos/${e.id}/borrar`, { cliente: 'abcdef123456' })).status, 200);
+});
+
+test('tope de pedidos abiertos por alumno', async () => {
+  const c = { ...base, cliente: 'tope12345678' };
+  assert.equal((await post('/api/encargos', c)).status, 201);
+  assert.equal((await post('/api/encargos', c)).status, 201);
+  assert.equal((await post('/api/encargos', c)).status, 429);
+});
