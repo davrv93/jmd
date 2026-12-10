@@ -43,7 +43,8 @@
     const q = S.buscar.toLowerCase();
     return !q || `${e.nombre} ${e.texto} ${e.voz} ${e.descripcion}`.toLowerCase().includes(q);
   }
-  const comoSe = (e) => (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Su propia voz') + (e.idioma === 'en' ? ' · inglés' : '');
+  const FUENTE = { mia: 'su propia voz', mujer: 'voz de mujer', hombre: 'voz de hombre' };
+  const comoSe = (e) => e.modo === 'lectura' ? `Lectura · ${FUENTE[e.fuente] || ''}` : (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Su propia voz') + (e.idioma === 'en' ? ' · inglés' : '');
 
   function pintar() {
     const d = S.datos; if (!d) return;
@@ -64,19 +65,19 @@
     }
     const ul = $('audios');
     const lista = todos.filter(pasaFiltro);
-    const firmaLista = JSON.stringify(lista.map((e) => [e.id, e.estado, e.puesto, e.compartir, e.dur]));
+    const firmaLista = JSON.stringify(lista.map((e) => [e.id, e.estado, e.puesto, e.compartir, e.dur, Math.round((e.avance || 0) * 50)]));
     if (firmaLista === S.firmaLista) return;
     S.firmaLista = firmaLista;
     // No se redibuja un audio que está sonando: se conservan los nodos por id.
     const previos = new Map([...ul.querySelectorAll('li[data-id]')].map((li) => [li.dataset.id, li]));
     const nuevos = lista.map((e) => {
-      const firma = JSON.stringify([e.estado, e.puesto, e.compartir, e.dur]);
+      const firma = JSON.stringify([e.estado, e.puesto, e.compartir, e.dur, Math.round((e.avance || 0) * 50)]);
       const viejo = previos.get(e.id);
       if (viejo && viejo.dataset.firma === firma) return viejo;
       const li = el('li'); li.dataset.id = e.id; li.dataset.firma = firma;
       li.append(el('div', { className: 'quien' }, e.nombre, el('small', { textContent: `${e.clase} · ${hora(e.creado)}${e.terminado ? ' → ' + hora(e.terminado) : ''}` })));
       const acc = el('span', { className: 'acciones' });
-      if (e.audio) acc.append(el('a', { href: e.audio, download: `${e.nombre.replace(/[^\p{L}\p{N}]+/gu, '-')}-${e.id.slice(0, 6)}.wav`, textContent: 'Descargar' }));
+      if (e.audio) acc.append(el('a', { href: e.audio, download: `${e.nombre.replace(/[^\p{L}\p{N}]+/gu, '-')}-${e.id.slice(0, 6)}.${e.audio.split('.').pop()}`, textContent: 'Descargar' }));
       if (e.estado !== 'procesando') {
         const b = el('button', { type: 'button', textContent: 'Borrar' });
         let armado = 0;
@@ -88,13 +89,14 @@
         });
         acc.append(b);
       }
-      li.append(acc, el('p', { className: 'txt', textContent: e.texto }));
+      li.append(acc, el('p', { className: 'txt', textContent: e.texto.length > 320 ? `${e.texto.slice(0, 320)}… (${e.texto.length} caracteres)` : e.texto }));
       if (e.modo === 'describir' && e.descripcion) li.append(el('p', { className: 'extra', textContent: `Voz descrita: ${e.descripcion}` }));
       if (e.estilo) li.append(el('p', { className: 'extra', textContent: `Estilo: ${e.estilo}` }));
       const meta = el('div', { className: 'meta' },
         el('span', { className: `etq ${e.estado}`, textContent: e.estado === 'en_cola' && e.puesto ? `En cola · puesto ${e.puesto}` : ESTADO[e.estado] || e.estado }),
         el('span', { className: 'etq modo', textContent: comoSe(e) }),
-        e.dur ? el('span', { textContent: `${e.dur.toFixed(1).replace('.', ',')} s` }) : null,
+        e.dur ? el('span', { textContent: e.dur >= 90 ? `${(e.dur / 60).toFixed(1).replace('.', ',')} min` : `${e.dur.toFixed(1).replace('.', ',')} s` }) : null,
+        e.estado === 'procesando' && e.avance ? el('span', { textContent: `${Math.round(e.avance * 100)} %` }) : null,
         el('span', { textContent: e.compartir ? 'Compartido con la clase' : 'Solo el alumno' }),
         e.error ? el('span', { textContent: e.error }) : null);
       li.append(meta);

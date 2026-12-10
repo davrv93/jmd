@@ -6,12 +6,16 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { VOCES_ES } from './voces-es.mjs';
 
 const URL_COLA = (process.env.COLA_URL || 'https://jmd-learn.online/cola-voz').replace(/\/$/, '');
 const LAB = (process.env.LAB_URL || 'http://127.0.0.1:18820').replace(/\/$/, '');
 const CLAVE = process.env.COLA_CLAVE_TRABAJADOR || '';
 const CARPETA = process.env.COLA_CARPETA || path.join(os.homedir(), 'Downloads', 'cola-voz');
+const PYTHON = process.env.LAB_PYTHON || path.join(os.homedir(), 'Downloads', 'wan-cpu-4gb', 'voz', '.venv', 'bin', 'python');
+const LECTURA_PY = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lectura.py');
 const VOCES_DIR = process.env.COLA_VOCES_ES || path.join(os.homedir(), 'Downloads', 'cola-voz', 'voces-es');
 // Sin esto, VoiceDesign en español a veces sale con acento extranjero.
 const NATIVO = { es: 'Habla español latinoamericano como hablante nativo, con dicción perfecta y sin acento extranjero.',
@@ -52,6 +56,32 @@ async function referenciaEs(id) {
   return refsEs.get(id);
 }
 
+// Lectura larga: lectura.py la genera por tramos (con revisión de whisper) y avisa «AVANCE i n»; aquí se reenvía como latido.
+function leerLargo(e, ref) {
+  return new Promise((ok, mal) => {
+    const salida = path.join(os.tmpdir(), `cola-voz-${e.id}.m4a`);
+    const env = { ...process.env, PATH: `/opt/homebrew/bin:${path.join(os.homedir(), 'Downloads', 'cola-voz', 'bin')}:${process.env.PATH}`, LAB_URL: LAB };
+    const py = spawn(PYTHON, [LECTURA_PY], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+    let resto = '', err = '', dur = 0;
+    py.stdout.on('data', (b) => {
+      resto += b; const lineas = resto.split('\n'); resto = lineas.pop();
+      for (const l of lineas) {
+        const m = /^AVANCE (\d+) (\d+)/.exec(l);
+        if (m) cola(`${e.id}/latido`, { avance: Number(m[1]) / Number(m[2]) }).catch(() => {});
+        const f = /^LISTO ([\d.]+)/.exec(l); if (f) dur = Number(f[1]);
+        if (/^(REHACER|FIDELIDAD)/.test(l)) console.log(`${hora()}         ${e.nombre}: ${l}`);
+      }
+    });
+    py.stderr.on('data', (b) => { err = (err + b).slice(-2000); });
+    py.on('close', (codigo) => {
+      if (codigo !== 0 || !fs.existsSync(salida)) return mal(new Error(`lectura.py ${codigo}: ${err.trim().split('\n').pop() || ''}`));
+      const audio = fs.readFileSync(salida); fs.unlinkSync(salida);
+      ok({ audio, dur });
+    });
+    py.stdin.end(JSON.stringify({ texto: e.texto, idioma: 'es', referencia: ref.referencia, referencia_texto: ref.texto, salida }));
+  });
+}
+
 async function procesar(e) {
   const t0 = Date.now();
   const latido = setInterval(() => cola(`${e.id}/latido`).catch(() => {}), 30_000);
@@ -59,6 +89,22 @@ async function procesar(e) {
     const modo = e.modo || 'clonar';
     let g, refTexto = '';
     const idioma = e.idioma === 'en' ? 'en' : 'es';
+    if (modo === 'lectura') {
+      let ref;
+      if (e.fuente === 'mia') {
+        const r = await fetch(`${URL_COLA}/api/trabajador/${e.id}/entrada`, { headers: cab });
+        if (!r.ok) throw new Error(`entrada ${r.status}`);
+        const muestra = Buffer.from(await r.arrayBuffer());
+        const x = await (await lab('/api/referencia', { audio: muestra.toString('base64'), idioma })).json();
+        ref = { referencia: x.referencia, texto: (x.texto || '').trim() || e.frase || '' };
+      } else ref = await referenciaEs(e.voz);
+      const { audio, dur } = await leerLargo(e, ref);
+      const nombreL = `${new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16).replace(/[:T]/g, '-')}-lectura-${(e.nombre || 'alumno').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 30)}-${e.id.slice(0, 6)}.m4a`;
+      fs.writeFileSync(path.join(CARPETA, nombreL), audio);
+      await cola(`${e.id}/listo`, { m4a: audio.toString('base64'), dur, referencia: ref.texto });
+      console.log(`${hora()}  listo  ${e.nombre} [lectura] · ${(dur / 60).toFixed(1)} min de audio en ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+      return;
+    }
     if (modo === 'voces' && idioma === 'es') {
       const ref = await referenciaEs(e.voz);
       g = await lab('/api/generar', { modo: 'clonar', idioma, texto: e.texto, referencia: ref.referencia, referencia_texto: ref.texto });

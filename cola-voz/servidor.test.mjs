@@ -114,3 +114,26 @@ test('vista del instructor: todo con la clave, nada sin ella', async () => {
   const b = await post(`/api/admin/borrar/${rosa.id}`, {}, { Authorization: 'Bearer clave-de-instructor' });
   assert.ok(b.status === 200 || b.status === 409);
 });
+
+test('lectura larga: voz de mujer sin muestra, avance y entrega en m4a', async () => {
+  const c = { cliente: 'lector1234567', nombre: 'Lía', modo: 'lectura', texto: 'Esta mañana desperté a las siete y quince. '.repeat(60) };
+  assert.equal((await post('/api/encargos', { ...c, fuente: 'otra' })).status, 400);
+  assert.equal((await post('/api/encargos', { ...c, fuente: 'mia', permiso: true })).status, 400);     // su voz exige muestra
+  const r = await (await post('/api/encargos', { ...c, fuente: 'mujer' })).json();
+  assert.equal(r.voz, 'Narradora'); assert.ok(r.texto.length > 2000);
+  assert.equal((await post('/api/encargos', { ...c, fuente: 'hombre' })).status, 429);                 // una lectura a la vez
+  let t;
+  for (let i = 0; i < 10 && (!t || t.id !== r.id); i++) {
+    t = (await (await post('/api/trabajador/tomar', {}, T)).json()).encargo;
+    if (t && t.id !== r.id) await post(`/api/trabajador/${t.id}/error`, { error: 'x' }, T);
+  }
+  assert.equal(t.modo, 'lectura'); assert.equal(t.fuente, 'mujer'); assert.equal(t.voz, 'narradora');
+  await post(`/api/trabajador/${r.id}/latido`, { avance: 0.4 }, T);
+  let mia = (await (await fetch(`${B}/api/encargos?cliente=lector1234567`)).json()).encargos.find((e) => e.id === r.id);
+  assert.equal(mia.avance, 0.4);
+  const m4a = Buffer.concat([Buffer.from([0, 0, 0, 32]), Buffer.from('ftypM4A '), Buffer.alloc(3000)]);
+  assert.equal((await post(`/api/trabajador/${r.id}/listo`, { m4a: m4a.toString('base64'), dur: 263 }, T)).status, 200);
+  mia = (await (await fetch(`${B}/api/encargos?cliente=lector1234567`)).json()).encargos.find((e) => e.id === r.id);
+  assert.ok(mia.audio.endsWith('.m4a'));
+  const a = await fetch(`${B}/${mia.audio}`); assert.equal(a.status, 200); assert.match(a.headers.get('content-type'), /audio\/mp4/);
+});

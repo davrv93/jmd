@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lee con tu voz · Taller de clonación de voz</title>
+<link rel="stylesheet" href="web/voz.css?v=5">
+<link rel="stylesheet" href="web/lectura.css?v=1">
+</head>
+<body>
+<main class="pagina">
+  <header class="cab">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span>
+    <div class="titulo">
+      <h1>Lee con tu voz</h1>
+      <p class="estado" id="estado"><i></i><span>Conectando…</span></p>
+    </div>
+  </header>
+  <p class="intro">Sube o graba una muestra de tu voz y la laptop del instructor lee el texto completo con ella. Si prefieres, elige una voz de mujer o de hombre.</p>
+
+  <section class="tarjeta">
+    <label class="rotulo" for="nombre"><i>1</i>Tu nombre</label>
+    <input id="nombre" type="text" maxlength="40" autocomplete="name" placeholder="Nombre y apellido">
+  </section>
+
+  <section class="tarjeta">
+    <span class="rotulo"><i>2</i>Con qué voz se lee</span>
+    <div class="modos" role="tablist" aria-label="Voz de la lectura">
+      <button type="button" role="tab" id="tab-mia" data-fuente="mia" aria-selected="true" aria-controls="panel-mia">Mi voz</button>
+      <button type="button" role="tab" id="tab-mujer" data-fuente="mujer" aria-selected="false" aria-controls="panel-mujer">Mujer</button>
+      <button type="button" role="tab" id="tab-hombre" data-fuente="hombre" aria-selected="false" aria-controls="panel-hombre">Hombre</button>
+    </div>
+
+    <div class="panel" id="panel-mia" role="tabpanel" aria-labelledby="tab-mia">
+      <p class="nota">Lee esta frase en voz alta, tranquilo, como si contaras algo a un amigo: 10 a 15 s, en un lugar callado y sin eco. Así como suene tu muestra, así sonará toda la lectura.</p>
+      <div class="apuntador"><p class="frase" id="frase">Hoy quiero contarte algo sencillo: cada voz tiene su ritmo, su calor y su manera de sonreír. Esta es la mía, y con ella voy a leer esta historia de principio a fin.</p></div>
+      <div class="grabadora">
+        <button type="button" class="grabar" id="grabar"><span class="rec" aria-hidden="true"></span><span id="grabar-txt">Grabar</span></button>
+        <div class="nivel" aria-hidden="true"><i id="nivel"></i></div>
+        <span class="crono" id="crono">hasta 25 s</span>
+        <label class="subir"><input type="file" id="subir" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" hidden>Subir audio</label>
+      </div>
+      <div class="muestra oculto" id="muestra">
+        <audio id="muestra-audio" controls preload="metadata"></audio>
+        <span class="dur" id="muestra-dur"></span>
+      </div>
+      <p class="aviso" id="aviso-mic" role="status"></p>
+      <label class="permiso"><input type="checkbox" id="permiso"><span class="caja" aria-hidden="true"></span><span>Es mi voz, o su dueño me dio permiso para clonarla.</span></label>
+    </div>
+
+    <div class="panel" id="panel-mujer" role="tabpanel" aria-labelledby="tab-mujer" hidden>
+      <p class="nota"><b>Narradora</b> · voz cálida y serena, de audiolibro, en español latinoamericano. Así queda el texto de la clase:</p>
+      <audio controls preload="none" src="web/muestras/lectura/mujer.m4a?v=1"></audio>
+    </div>
+    <div class="panel" id="panel-hombre" role="tabpanel" aria-labelledby="tab-hombre" hidden>
+      <p class="nota"><b>Profesor</b> · voz clara y amable, que explica con calma, en español latinoamericano. Así queda el texto de la clase:</p>
+      <audio controls preload="none" src="web/muestras/lectura/hombre.m4a?v=1"></audio>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <label class="rotulo" for="texto"><i>3</i>El texto</label>
+    <p class="nota">Ya viene el texto de la clase. Puedes cambiarlo o pegar otro. Números, horas y montos se leen en palabras.</p>
+    <textarea id="texto" rows="12" maxlength="5000"></textarea>
+    <div class="fila">
+      <button type="button" class="chip gris" id="restaurar">Volver al texto de la clase</button>
+      <span class="cuenta" id="cuenta">0 / 5000</span>
+    </div>
+    <p class="nota" id="estimado"></p>
+    <label class="permiso"><input type="checkbox" id="compartir" checked><span class="caja" aria-hidden="true"></span><span>Que la clase pueda escucharla en «La cola de la clase».</span></label>
+    <button type="button" class="primario" id="enviar">Leer con mi voz</button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </section>
+
+  <section class="tarjeta">
+    <span class="rotulo"><i>4</i>Tus lecturas</span>
+    <ul class="lista" id="lista"></ul>
+  </section>
+
+  <section class="tarjeta">
+    <span class="rotulo"><i>5</i>La cola de la clase</span>
+    <p class="nota">Una sola laptop atiende a todos, en orden de llegada. Una lectura completa ocupa la laptop unos minutos.</p>
+    <ol class="cola" id="cola"></ol>
+  </section>
+
+  <p class="pie"><a href="./">Frases cortas, voces listas y voces descritas</a> · Tu muestra se borra en cuanto sale tu lectura. Tus lecturas las ves tú y el instructor; la clase, solo las que compartas.</p>
+</main>
+<script src="web/lectura.js?v=2"></script>
+</body>
+</html>

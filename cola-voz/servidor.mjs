@@ -19,13 +19,15 @@ const CLAVE_ADMIN = process.env.COLA_CLAVE || '';
 export const MAX_AUDIO = 6 * 1024 * 1024;     // muestra del alumno, ya decodificada (25 s de webm pesan ~400 KB)
 const MAX_SALIDA = 12 * 1024 * 1024;           // WAV que devuelve el trabajador
 export const MAX_TEXTO = 300;
+export const MAX_LECTURA = 5000;          // «Lee con tu voz»: el trabajador lo genera por tramos
+const FUENTES = { mia: '', hombre: 'profesor', mujer: 'narradora' };   // voz de la lectura
 const ABANDONO_MS = 3 * 60 * 1000;             // un encargo «procesando» más de esto vuelve a la cola
 const ABIERTOS_POR_ALUMNO = 2;
 const TOTAL_POR_ALUMNO = 20;
 const IDIOMAS = new Set(['es', 'en']);
 // Modos del Laboratorio: «clonar» (muestra del alumno) y dos de texto a voz sin grabar: «voces» (nueve voces listas) y
 // «describir» (la voz sale de una descripción).
-const MODOS = new Set(['clonar', 'voces', 'describir']);
+const MODOS = new Set(['clonar', 'voces', 'describir', 'lectura']);
 // En inglés, las nueve voces del modelo CustomVoice. En español esas suenan a extranjero: ahí van voces nativas diseñadas
 // con VoiceDesign y clonadas con el 1.7B Base (referencias en la Mac del instructor, voces-es.mjs).
 export const VOCES = { serena: 'Serena', vivian: 'Vivian', uncle_fu: 'Fu', ryan: 'Ryan', aiden: 'Aiden', ono_anna: 'Anna',
@@ -36,7 +38,7 @@ const vocesDe = (idioma) => (idioma === 'es' ? VOCES_ES : VOCES);
 // Los pedidos de antes del selector de idioma usaban las voces del modelo también en español.
 const nombreVoz = (e) => vocesDe(e.idioma)[e.voz] || VOCES[e.voz] || VOCES_ES[e.voz] || '';
 // Modelo que usará el Laboratorio: las voces en español se clonan, así que comparten modelo con «clonar».
-const modeloDe = (e) => (e.modo === 'voces' && e.idioma === 'es' ? 'clonar' : e.modo || 'clonar');
+const modeloDe = (e) => ((e.modo === 'voces' && e.idioma === 'es') || e.modo === 'lectura' ? 'clonar' : e.modo || 'clonar');
 const nombreCorto = (n) => { const [a, b] = String(n || '').split(/\s+/); return b ? `${a} ${b[0].toUpperCase()}.` : a || 'Alumno'; };
 const MAX_DESCRIPCION = 300;
 const VETADAS = /\b(desnud\w*|sexy|sensual|nsfw|porn\w*|er[oó]tic\w*|sangr\w*|gore|cad[aá]ver\w*|zombi\w*|terror\w*|demon\w*|diab[oó]lic\w*|pistola\w*|cuchill\w*|cerdo\w*|chancho\w*)\b/i;
@@ -112,7 +114,7 @@ function publico(e, pos) {
   return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
     modo: e.modo || 'clonar', voz: nombreVoz(e), compartir: !!e.compartir, descripcion: e.descripcion || '', estilo: e.estilo || '',
     puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
-    audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
+    audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.${e.formato || 'wav'}` : '', avance: e.avance || 0, fuente: e.fuente || '' };
 }
 export function audioDe(dataURL) {
   const m = /^data:audio\/([a-z0-9.+-]+)(?:;[a-z0-9=._+-]+)*;base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataURL || ''));
@@ -149,7 +151,8 @@ function permitidoIP(ip, ahora) {
   return true;
 }
 function borrarArchivos(e) {
-  for (const p of [e.ext && path.join(DATOS, 'entradas', `${e.id}.${e.ext}`), path.join(DATOS, 'salidas', `${e.id}.wav`)].filter(Boolean)) {
+  for (const p of [e.ext && path.join(DATOS, 'entradas', `${e.id}.${e.ext}`), path.join(DATOS, 'salidas', `${e.id}.wav`),
+    path.join(DATOS, 'salidas', `${e.id}.m4a`)].filter(Boolean)) {
     try { fs.unlinkSync(p); } catch {}
   }
 }
@@ -163,21 +166,26 @@ async function crear(req, res) {
   const nombre = limpiarTexto(d.nombre, 40);
   const cliente = limpiarTexto(d.cliente, 40).replace(/[^a-zA-Z0-9-]/g, '');
   const idioma = IDIOMAS.has(d.idioma) ? d.idioma : 'es';
-  const texto = limpiarTexto(d.texto, MAX_TEXTO, true);
-  const frase = limpiarTexto(d.frase, 400);
   const modo = MODOS.has(d.modo) ? d.modo : 'clonar';
-  const voz = modo === 'voces' ? String(d.voz || '') : '';
+  const texto = limpiarTexto(d.texto, modo === 'lectura' ? MAX_LECTURA : MAX_TEXTO, true);
+  const frase = limpiarTexto(d.frase, 400);
+  const fuente = modo === 'lectura' && Object.hasOwn(FUENTES, d.fuente) ? d.fuente : '';
+  const conMuestra = modo === 'clonar' || fuente === 'mia';
+  const voz = modo === 'voces' ? String(d.voz || '') : modo === 'lectura' ? FUENTES[fuente] || '' : '';
   const estilo = modo === 'voces' && idioma === 'en' ? limpiarTexto(d.estilo, 150) : '';
   const descripcion = modo === 'describir' ? limpiarTexto(d.descripcion, MAX_DESCRIPCION) : '';
   if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
-  if (modo === 'clonar' && d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
+  if (modo === 'lectura' && !fuente) return json(res, 400, { error: 'Elige con qué voz se lee: la tuya, una de hombre o una de mujer.' });
+  if (modo === 'lectura' && idioma !== 'es') return json(res, 400, { error: 'La lectura larga por ahora es solo en español.' });
+  if (modo === 'lectura' && texto.length < 20) return json(res, 400, { error: 'Pega el texto que quieres leer (al menos una frase).' });
+  if (conMuestra && d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
   if (modo === 'voces' && !Object.hasOwn(vocesDe(idioma), voz)) return json(res, 400, { error: 'Elige una de las voces.' });
   if (modo === 'describir' && descripcion.length < 10) return json(res, 400, { error: 'Describe cómo suena la voz (por ejemplo: «mujer adulta, voz cálida y pausada»).' });
   if (texto.length < 3) return json(res, 400, { error: 'Escribe lo que quieres que diga la voz.' });
   if ([texto, nombre, estilo, descripcion].some((x) => VETADAS.test(x))) return json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
   let a = null;
-  if (modo === 'clonar') {
+  if (conMuestra) {
     a = audioDe(d.audio);
     if (!a) return json(res, 400, { error: 'Graba tu muestra o sube un audio (webm, m4a, mp3, ogg o wav).' });
     if (a.buf.length < 4000) return json(res, 400, { error: 'La grabación salió vacía. Revisa el micrófono y graba otra vez.' });
@@ -187,12 +195,14 @@ async function crear(req, res) {
   recuperarAbandonados(ahora);
   const mios = estado.encargos.filter((e) => e.cliente === cliente);
   const abiertos = mios.filter((e) => e.estado === 'en_cola' || e.estado === 'procesando').length;
+  if (modo === 'lectura' && mios.some((e) => e.modo === 'lectura' && (e.estado === 'en_cola' || e.estado === 'procesando')))
+    return json(res, 429, { error: 'Ya tienes una lectura en camino. Espera a que salga para pedir otra.' });
   if (abiertos >= ABIERTOS_POR_ALUMNO) return json(res, 429, { error: `Ya tienes ${ABIERTOS_POR_ALUMNO} audios esperando. Espera a que salga uno.` });
   if (mios.length >= TOTAL_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${TOTAL_POR_ALUMNO} audios.` });
   if (!permitidoIP(String(req.headers['x-real-ip'] || req.socket.remoteAddress || ''), ahora)) return json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
   const id = crypto.randomBytes(12).toString('base64url');
   if (a) fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${a.ext}`), a.buf);
-  const e = { id, clase, nombre, cliente, idioma, texto, frase: a ? frase : '', ext: a ? a.ext : '', modo, voz, estilo, descripcion,
+  const e = { id, clase, nombre, cliente, idioma, texto, frase: a ? frase : '', ext: a ? a.ext : '', modo, voz, estilo, descripcion, fuente,
     compartir: d.compartir === true,
     estado: 'en_cola', creado: ahora, tomado: 0 };
   estado.encargos.push(e);
@@ -204,7 +214,7 @@ async function crear(req, res) {
 function colaDeLaClase(cliente, ahora = Date.now()) {
   const fila = (e) => ({ nombre: nombreCorto(e.nombre), modo: e.modo || 'clonar', voz: nombreVoz(e), idioma: e.idioma,
     estado: e.estado, dur: e.dur || 0, mio: !!cliente && e.cliente === cliente,
-    audio: e.estado === 'listo' && e.compartir ? `archivos/salidas/${e.id}.wav` : '' });
+    audio: e.estado === 'listo' && e.compartir ? `archivos/salidas/${e.id}.${e.formato || 'wav'}` : '', fuente: e.fuente || '' });
   const activos = estado.encargos.filter((e) => e.estado === 'procesando').concat(estado.encargos.filter((e) => e.estado === 'en_cola'));
   const hechos = estado.encargos.filter((e) => (e.estado === 'listo' || e.estado === 'error') && ahora - (e.terminado || 0) < 3 * 3600_000)
     .sort((a, b) => b.terminado - a.terminado).slice(0, 20);
@@ -256,19 +266,27 @@ async function trabajador(req, res, partes) {
     if (!e) return json(res, 200, { encargo: null });
     e.estado = 'procesando'; e.tomado = ahora; ultimoModo = modeloDe(e); guardar();
     return json(res, 200, { encargo: { id: e.id, nombre: e.nombre, idioma: e.idioma, texto: e.texto, frase: e.frase, ext: e.ext,
-      modo: e.modo || 'clonar', voz: e.voz || '', estilo: e.estilo || '', descripcion: e.descripcion || '' } });
+      modo: e.modo || 'clonar', voz: e.voz || '', estilo: e.estilo || '', descripcion: e.descripcion || '', fuente: e.fuente || '' } });
   }
   const e = estado.encargos.find((x) => x.id === partes[0]);
   if (!e) return json(res, 404, { error: 'No existe.' });
   if (partes[1] === 'entrada' && !e.ext) return json(res, 404, { error: 'Sin muestra.' });
   if (partes[1] === 'entrada') return servirArchivo(res, path.join(DATOS, 'entradas'), `${e.id}.${e.ext}`, 'no-store', req);
-  if (partes[1] === 'latido') { if (e.estado === 'procesando') e.tomado = ahora; return json(res, 200, { ok: true }); }
+  if (partes[1] === 'latido') {
+    let d = {};
+    try { d = JSON.parse((await leerCuerpo(req, 1024)).toString('utf8') || '{}'); } catch {}
+    if (e.estado === 'procesando') { e.tomado = ahora; if (d.avance >= 0 && d.avance <= 1) e.avance = Number(d.avance); }
+    return json(res, 200, { ok: true });
+  }
   if (partes[1] === 'listo') {
     let d;
     try { d = JSON.parse((await leerCuerpo(req, MAX_SALIDA * 1.4 + 8192)).toString('utf8')); } catch { return json(res, 400, { error: 'cuerpo' }); }
-    const wav = Buffer.from(String(d.wav || ''), 'base64');
-    if (wav.length < 1000 || wav.subarray(0, 4).toString() !== 'RIFF') return json(res, 400, { error: 'wav' });
-    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.wav`), wav);
+    const m4a = d.m4a ? Buffer.from(String(d.m4a), 'base64') : null;
+    const wav = m4a || Buffer.from(String(d.wav || ''), 'base64');
+    if (m4a ? m4a.length < 1000 || m4a.subarray(4, 8).toString() !== 'ftyp' : wav.length < 1000 || wav.subarray(0, 4).toString() !== 'RIFF')
+      return json(res, 400, { error: 'audio' });
+    e.formato = m4a ? 'm4a' : 'wav';
+    fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.${e.formato}`), wav);
     if (e.ext) try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}   // la muestra de voz no se guarda
     e.estado = 'listo'; e.dur = Number(d.dur) || 0; e.referencia = limpiarTexto(d.referencia, 400); e.terminado = ahora;
     guardar();
@@ -328,6 +346,8 @@ export const servidor = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && p === '/instructor') return servirArchivo(res, WEB, 'instructor.html', 'no-cache', req,
       { 'Content-Security-Policy': CSP, 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+    if (req.method === 'GET' && (p === '/lectura' || p === '/lectura.html')) return servirArchivo(res, WEB, 'lectura.html', 'no-cache', req,
+      { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
     if (req.method === 'GET' && p.startsWith('/web/muestras/')) return servirArchivo(res, WEB, p.slice(5), 'public, max-age=86400', req);
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);
     if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);

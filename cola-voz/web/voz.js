@@ -322,7 +322,7 @@
       ul.appendChild(li);
     }
   }
-  const comoSe = (e) => (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Su voz') + (e.idioma === 'en' ? ' · EN' : '');
+  const comoSe = (e) => e.modo === 'lectura' ? `Lectura · ${{ mia: 'su voz', mujer: 'voz de mujer', hombre: 'voz de hombre' }[e.fuente] || ''}` : (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Su voz') + (e.idioma === 'en' ? ' · EN' : '');
   function pintaCola(c) {
     const fila = (e, i) => {
       const li = document.createElement('li'); if (e.mio) li.className = 'mio';
