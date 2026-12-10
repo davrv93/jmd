@@ -53,6 +53,7 @@
       ['Welcome', 'Welcome to my channel. Today I have something special for you, so stay until the end.'],
       ['Story', 'Once upon a time there was a girl who kept sounds in glass jars.\nShe had the April rain and her grandfather\'s laugh.']],
   };
+  const MUESTRAS_V = 2;   // súbelo al rehacer una muestra (se guardan un día en caché)
   const nombreVoz = (idioma, id) => (VOCES[idioma].find((v) => v[0] === id) || [])[1] || '';
   const MAX_S = 25, MIN_S = 4;
   const params = new URLSearchParams(location.search);
@@ -109,7 +110,7 @@
       b.type = 'button'; b.className = 'voz'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === S.vozPor[S.idioma]));
       b.append(Object.assign(document.createElement('b'), { textContent: nombre }), Object.assign(document.createElement('small'), { textContent: `${genero} · ${tono}` }));
       b.addEventListener('click', () => { S.vozPor[S.idioma] = id; guardado(`cola-voz-voz-${S.idioma}`, id); pintaVoces(); refrescar(); });
-      caja1.append(b, botonOir(`web/muestras/${S.idioma}/${id}.m4a`, `Escuchar a ${nombre}`));
+      caja1.append(b, botonOir(`web/muestras/${S.idioma}/${id}.m4a?v=${MUESTRAS_V}`, `Escuchar a ${nombre}`));
       caja.appendChild(caja1);
     }
   }

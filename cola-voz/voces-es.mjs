@@ -15,8 +15,8 @@ const NATIVO = 'Español latinoamericano, como hablante nativo. Dicción perfect
 
 // id → [descripción para VoiceDesign, texto que lee en la referencia (10–15 s, con la energía de la voz)]
 export const VOCES_ES = {
-  locutor: ['Locutor peruano de radio deportiva, nativo de Lima, español latinoamericano. Dicción perfecta en español, entonación peruana natural, voz masculina cálida, media grave. Nada de acento extranjero.',
-    'Tu juego de fútbol en Feiser ya tiene cancha, pelota y arcos. Pero metes un gol, y no pasa nada. El estadio está mudo. Hoy lo arreglamos.'],
+  locutor: [`Narrador peruano de fútbol en la radio, hombre de unos 40 años, nativo de Lima. Voz potente, vibrante y aguda cuando se emociona, ritmo muy rápido, la emoción sube jugada a jugada y grita el gol con toda la fuerza. ${NATIVO}`,
+    '¡Atención, que viene el ataque! Recupera en el medio, abre a la derecha, acelera, deja a uno, deja a dos, mete el centro al área… ¡y cabezazo! ¡Gol, gol, gooool! ¡Qué golazo, señores!'],
   narradora: [`Narradora peruana de audiolibros, nativa de Lima. Mujer de unos 35 años, voz cálida y serena, ritmo pausado, sonríe al hablar. ${NATIVO}`,
     'Había una vez, en un pueblo junto al lago, una niña que guardaba sonidos en frascos de vidrio. Tenía la lluvia de abril, el canto de un gallo y la risa de su abuelo.'],
   presentadora: [`Presentadora de noticias peruana, tono neutro y seguro, voz clara, ritmo constante. ${NATIVO}`,
