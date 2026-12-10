@@ -108,7 +108,7 @@ function posiciones() {
 }
 function publico(e, pos) {
   return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
-    modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', descripcion: e.descripcion || '', estilo: e.estilo || '',
+    modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', compartir: !!e.compartir, descripcion: e.descripcion || '', estilo: e.estilo || '',
     puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
     audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
 }
@@ -191,19 +191,21 @@ async function crear(req, res) {
   const id = crypto.randomBytes(12).toString('base64url');
   if (a) fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${a.ext}`), a.buf);
   const e = { id, clase, nombre, cliente, idioma, texto, frase: a ? frase : '', ext: a ? a.ext : '', modo, voz, estilo, descripcion,
+    compartir: d.compartir === true,
     estado: 'en_cola', creado: ahora, tomado: 0 };
   estado.encargos.push(e);
   guardar();
   json(res, 201, publico(e, posiciones()));
 }
 
-// Lo que todos ven de la cola: nombre corto, modo, voz y estado. Ni el texto ni el audio de los demás.
+// Lo que todos ven de la cola: nombre corto, modo, voz y estado. El texto nunca; el audio, solo si su dueño lo compartió.
 function colaDeLaClase(cliente, ahora = Date.now()) {
   const fila = (e) => ({ nombre: nombreCorto(e.nombre), modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', idioma: e.idioma,
-    estado: e.estado, dur: e.dur || 0, mio: !!cliente && e.cliente === cliente });
+    estado: e.estado, dur: e.dur || 0, mio: !!cliente && e.cliente === cliente,
+    audio: e.estado === 'listo' && e.compartir ? `archivos/salidas/${e.id}.wav` : '' });
   const activos = estado.encargos.filter((e) => e.estado === 'procesando').concat(estado.encargos.filter((e) => e.estado === 'en_cola'));
-  const hechos = estado.encargos.filter((e) => (e.estado === 'listo' || e.estado === 'error') && ahora - (e.terminado || 0) < 30 * 60_000)
-    .sort((a, b) => b.terminado - a.terminado).slice(0, 8);
+  const hechos = estado.encargos.filter((e) => (e.estado === 'listo' || e.estado === 'error') && ahora - (e.terminado || 0) < 3 * 3600_000)
+    .sort((a, b) => b.terminado - a.terminado).slice(0, 20);
   return { activos: activos.map(fila), hechos: hechos.map(fila) };
 }
 
@@ -214,6 +216,15 @@ function listar(res, url) {
   const mios = cliente.length >= 8 ? estado.encargos.filter((e) => e.cliente === cliente && !e.borrado).slice(-30).map((e) => publico(e, pos)) : [];
   json(res, 200, { encargos: mios, cola: pos.size, clase: colaDeLaClase(cliente), pausado: estado.pausado,
     trabajador: { ...estadoTrabajador(), info: trabajadorInfo } });
+}
+
+async function compartir(req, res, id) {
+  let d = {};
+  try { d = JSON.parse((await leerCuerpo(req, 4096)).toString('utf8') || '{}'); } catch {}
+  const e = estado.encargos.find((x) => x.id === id);
+  if (!e || e.cliente !== String(d.cliente || '')) return json(res, 404, { error: 'No existe.' });
+  e.compartir = d.compartir === true; guardar();
+  json(res, 200, { ok: true, compartir: e.compartir });
 }
 
 async function borrar(req, res, id) {
@@ -299,6 +310,7 @@ export const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       return servirArchivo(res, WEB, 'index.html', 'no-cache', req, { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
     }
+    if (req.method === 'GET' && p.startsWith('/web/muestras/')) return servirArchivo(res, WEB, p.slice(5), 'public, max-age=86400', req);
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);
     if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);
     if (req.method === 'GET' && p === '/api/estado') return json(res, 200, { ok: true, cola: posiciones().size, pausado: estado.pausado, trabajador: estadoTrabajador() });
@@ -306,6 +318,8 @@ export const servidor = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/encargos') return await crear(req, res);
     const mb = req.method === 'POST' && p.match(/^\/api\/encargos\/([A-Za-z0-9_-]{8,24})\/borrar$/);
     if (mb) return await borrar(req, res, mb[1]);
+    const mc = req.method === 'POST' && p.match(/^\/api\/encargos\/([A-Za-z0-9_-]{8,24})\/compartir$/);
+    if (mc) return await compartir(req, res, mc[1]);
     if (p.startsWith('/api/trabajador/')) return await trabajador(req, res, p.slice(16).split('/'));
     if (req.method === 'POST' && p.startsWith('/api/admin/')) return await admin(req, res, p.slice(11).split('/'));
     json(res, 404, { error: 'No existe.' });

@@ -104,11 +104,13 @@
   function pintaVoces() {
     const caja = $('voces'); caja.innerHTML = '';
     for (const [id, nombre, genero, tono] of VOCES[S.idioma]) {
+      const caja1 = document.createElement('div'); caja1.className = 'voz-caja';
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'voz'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === S.vozPor[S.idioma]));
       b.append(Object.assign(document.createElement('b'), { textContent: nombre }), Object.assign(document.createElement('small'), { textContent: `${genero} · ${tono}` }));
       b.addEventListener('click', () => { S.vozPor[S.idioma] = id; guardado(`cola-voz-voz-${S.idioma}`, id); pintaVoces(); refrescar(); });
-      caja.appendChild(b);
+      caja1.append(b, botonOir(`web/muestras/${S.idioma}/${id}.m4a`, `Escuchar a ${nombre}`));
+      caja.appendChild(caja1);
     }
   }
   function chips(cont, campo, lista) {
@@ -123,6 +125,27 @@
       });
       caja.insertBefore(b, caja.querySelector('.cuenta'));
     }
+  }
+
+  // ---------- un solo reproductor para muestras y audios de la clase ----------
+  const ICONO = { play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    pausa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
+  const oido = new Audio(); let oidoBoton = null;
+  const marcar = (b, si) => { if (!b) return; b.dataset.sonando = String(si); b.innerHTML = si ? ICONO.pausa : ICONO.play; };
+  oido.addEventListener('ended', () => { marcar(oidoBoton, false); oidoBoton = null; });
+  oido.addEventListener('error', () => { marcar(oidoBoton, false); oidoBoton = null; });
+  function botonOir(src, etiqueta) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'oir'; b.dataset.src = src;
+    b.setAttribute('aria-label', etiqueta); b.title = etiqueta; marcar(b, oidoBoton && oidoBoton.dataset.src === src && !oido.paused);
+    if (b.dataset.sonando === 'true') oidoBoton = b;
+    b.addEventListener('click', () => {
+      if (oidoBoton && oidoBoton.dataset.src === src && !oido.paused) { oido.pause(); marcar(b, false); return; }
+      marcar(oidoBoton, false);
+      if (!oido.src.endsWith(src)) oido.src = src;
+      oidoBoton = b; marcar(b, true);
+      oido.play().catch(() => { marcar(b, false); oidoBoton = null; });
+    });
+    return b;
   }
 
   // ---------- idioma ----------
@@ -228,12 +251,15 @@
   $('texto').addEventListener('input', refrescar);
   $('permiso').addEventListener('change', refrescar);
   $('descripcion').addEventListener('input', refrescar);
+  if (guardado('cola-voz-compartir') === 'no') $('compartir').checked = false;
+  $('compartir').addEventListener('change', () => guardado('cola-voz-compartir', $('compartir').checked ? 'si' : 'no'));
   const aDataURL = (blob) => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(blob); });
   $('enviar').addEventListener('click', async () => {
     if ($('enviar').disabled) return;
     S.enviando = true; refrescar(); aviso('Enviando…', true);
     try {
-      const cuerpo = { cliente, clase: CLASE, modo: S.modo, nombre: $('nombre').value.trim(), idioma: S.idioma, texto: $('texto').value };
+      const cuerpo = { cliente, clase: CLASE, modo: S.modo, nombre: $('nombre').value.trim(), idioma: S.idioma, texto: $('texto').value,
+        compartir: $('compartir').checked };
       if (S.modo === 'clonar') {
         let audio = await aDataURL(S.muestra);
         if (/^data:(application\/octet-stream|);/.test(audio)) audio = audio.replace(/^data:[^;]*;/, 'data:audio/mp4;');
@@ -272,6 +298,15 @@
       if (e.estado === 'listo') {
         const a = document.createElement('a'); a.href = e.audio; a.download = `${e.modo === 'voces' ? 'voz-' + (e.voz || '').toLowerCase() : e.modo === 'describir' ? 'voz-descrita' : 'mi-voz'}-${e.id.slice(0, 6)}.wav`; a.textContent = 'Descargar WAV'; acc.appendChild(a);
       }
+      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'compartido';
+      cp.setAttribute('aria-pressed', String(!!e.compartir)); cp.textContent = e.compartir ? 'Compartido' : 'Solo yo';
+      cp.title = e.compartir ? 'La clase puede escucharlo. Toca para dejarlo solo para ti.' : 'Solo tú lo escuchas. Toca para compartirlo con la clase.';
+      cp.addEventListener('click', async () => {
+        await fetch(`api/encargos/${e.id}/compartir`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cliente, compartir: !e.compartir }) }).catch(() => {});
+        firma = ''; cargar();
+      });
+      acc.appendChild(cp);
       if (e.estado !== 'procesando') {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Borrar';
         b.addEventListener('click', async () => {
@@ -293,6 +328,7 @@
       if (i != null) li.appendChild(Object.assign(document.createElement('span'), { className: 'pos', textContent: e.estado === 'procesando' ? '▶' : String(i) }));
       li.appendChild(Object.assign(document.createElement('span'), { className: 'quien', textContent: e.mio ? `${e.nombre} (tú)` : e.nombre }));
       li.appendChild(Object.assign(document.createElement('span'), { className: 'como', textContent: comoSe(e) }));
+      if (e.audio) li.appendChild(botonOir(e.audio, `Escuchar el audio de ${e.nombre}`));
       li.appendChild(Object.assign(document.createElement('span'), { className: `etq ${e.estado}`,
         textContent: e.estado === 'procesando' ? 'Generando…' : e.estado === 'en_cola' ? 'En cola' : e.estado === 'listo' ? `Listo · ${e.dur.toFixed(1).replace('.', ',')} s` : 'No salió' }));
       return li;
@@ -314,7 +350,7 @@
       const con = d.trabajador && d.trabajador.conectado;
       est.className = 'estado ' + (d.pausado ? 'mal' : con ? 'ok' : 'mal');
       est.querySelector('span').textContent = d.pausado ? 'Cola en pausa' : con ? `Laptop del instructor conectada · ${d.cola} en cola` : 'La laptop del instructor no está conectada: tu pedido espera en la cola';
-      const nueva = JSON.stringify(d.encargos.map((e) => [e.id, e.estado, e.puesto]));
+      const nueva = JSON.stringify(d.encargos.map((e) => [e.id, e.estado, e.puesto, e.compartir]));
       if (nueva !== firma) { firma = nueva; S.encargos = d.encargos; pintaLista(); }
       const nc = JSON.stringify(d.clase || {});
       if (d.clase && nc !== firmaCola) { firmaCola = nc; pintaCola(d.clase); }

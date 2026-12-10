@@ -84,3 +84,21 @@ test('voces nativas en español y la cola de la clase sin textos ajenos', async 
   assert.ok(otro.clase.activos.some((e) => e.nombre === 'Rosa M.' && !e.mio));
   assert.ok(!JSON.stringify(otro.clase).includes('Texto privado'));
 });
+
+test('audio en la cola de la clase solo si su dueño lo comparte', async () => {
+  const mk = async (cliente, compartir) => (await (await post('/api/encargos', { cliente, nombre: 'Leo', texto: 'Hola clase.', modo: 'voces', voz: 'joven', compartir })).json()).id;
+  const si = await mk('comparte12345', true), no = await mk('privado123456', false);
+  for (let i = 0; i < 8; i++) {
+    const t = (await (await post('/api/trabajador/tomar', {}, T)).json()).encargo;
+    if (!t) break;
+    await post(`/api/trabajador/${t.id}/listo`, { wav: Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(2000)]).toString('base64'), dur: 1 }, T);
+  }
+  const ver = async () => (await (await fetch(`${B}/api/encargos?cliente=un-tercero-77`)).json()).clase.hechos;
+  let h = await ver();
+  assert.ok(h.some((e) => e.audio.endsWith(`${si}.wav`)));
+  assert.ok(!JSON.stringify(h).includes(no));
+  assert.equal((await post(`/api/encargos/${si}/compartir`, { cliente: 'otro-que-no-es', compartir: false })).status, 404);
+  assert.equal((await post(`/api/encargos/${si}/compartir`, { cliente: 'comparte12345', compartir: false })).status, 200);
+  h = await ver();
+  assert.ok(!JSON.stringify(h).includes(si));
+});
