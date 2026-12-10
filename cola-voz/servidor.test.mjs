@@ -137,3 +137,155 @@ test('lectura larga: voz de mujer sin muestra, avance y entrega en m4a', async (
   assert.ok(mia.audio.endsWith('.m4a'));
   const a = await fetch(`${B}/${mia.audio}`); assert.equal(a.status, 200); assert.match(a.headers.get('content-type'), /audio\/mp4/);
 });
+
+// ---------- Entrena tu voz ----------
+const subirM = (tok, buf, q = 'nombre=nota.m4a&dur=70', tipo = 'audio/mp4') => fetch(`${B}/api/entrenos/${tok}/muestras?${q}`,
+  { method: 'POST', headers: { 'Content-Type': tipo }, body: buf });
+const subirConv = (tok, buf, q = 'nombre=audio.m4a&dur=30', tipo = 'audio/mp4') => fetch(`${B}/api/entrenos/${tok}/conversiones?${q}`,
+  { method: 'POST', headers: { 'Content-Type': tipo }, body: buf });
+const A = { Authorization: 'Bearer clave-de-instructor' };
+
+test('entrenos: crear, subir, enviar, entrenar, resultado por enlace', async () => {
+  assert.equal((await post('/api/entrenos', { nombre: 'Luis', permiso: false })).status, 400);
+  const c = await post('/api/entrenos', { nombre: 'Luis Rojas', permiso: true });
+  assert.equal(c.status, 201);
+  const { token, estado } = await c.json();
+  assert.match(token, /^[A-Za-z0-9_-]{24}$/);
+  assert.equal(estado, 'borrador');
+  assert.equal((await fetch(`${B}/api/entrenos/${'x'.repeat(24)}`)).status, 404);
+  assert.equal((await post(`/api/entrenos/${token}/enviar`, {})).status, 400);            // sin muestras
+  assert.equal((await subirM(token, Buffer.alloc(100))).status, 400);                    // vacía
+  assert.equal((await subirM(token, Buffer.alloc(9000), 'nombre=foto.png', 'image/png')).status, 400);
+  const corta = await subirM(token, Buffer.alloc(9000, 1), 'nombre=corta.webm&dur=20', 'audio/webm');
+  assert.equal(corta.status, 201);
+  assert.equal((await post(`/api/entrenos/${token}/enviar`, {})).status, 400);            // 20 s no alcanzan
+  const m = await (await subirM(token, Buffer.alloc(9000, 2))).json();
+  assert.equal(m.muestras.length, 2);
+  assert.equal(m.dur_total, 90);
+  const q = await (await post(`/api/entrenos/${token}/muestras/1/borrar`, {})).json();
+  assert.equal(q.muestras.length, 1);
+  const env = await (await post(`/api/entrenos/${token}/enviar`, {})).json();
+  assert.equal(env.estado, 'en_cola');
+  assert.equal(env.puesto, 1);
+  assert.ok(env.espera_min > 0);
+  assert.equal((await subirM(token, Buffer.alloc(9000, 3))).status, 409);               // ya en cola
+
+  assert.equal((await post('/api/entrenador/tomar', {})).status, 401);
+  const t = (await (await post('/api/entrenador/tomar', {}, T)).json()).entreno;
+  assert.equal(t.nombre, 'Luis Rojas');
+  assert.equal(t.token, undefined);
+  assert.deepEqual(t.muestras.map((x) => x.n), [2]);
+  const mu = await fetch(`${B}/api/entrenador/${t.id}/muestra/2`, { headers: T });
+  assert.equal((await mu.arrayBuffer()).byteLength, 9000);
+  assert.equal((await post(`/api/entrenador/${t.id}/latido`, { fase: 'entrenando', avance: 0.5 }, T)).status, 200);
+  const p = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(p.fase, 'entrenando');
+  assert.equal((await post(`/api/entrenos/${token}/borrar`, {})).status, 409);           // no se borra en pleno entrenamiento
+  const m4a = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypM4A '), Buffer.alloc(3000)]);
+  for (const n of ['tuya', 'fuente', 'antes', 'despues'])
+    assert.equal((await fetch(`${B}/api/entrenador/${t.id}/archivo/${n}`, { method: 'POST', headers: { ...T, 'Content-Type': 'audio/mp4' }, body: m4a })).status, 200);
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/archivo/otro`, { method: 'POST', headers: T, body: m4a })).status, 404);
+  assert.equal((await post(`/api/entrenador/${t.id}/listo`, { similitud: { antes: 0.44, despues: 0.64, fuente: 0.2 }, voz_s: 88, clips: 7, pasos: 300, fuente_voz: 'Profesor' }, T)).status, 200);
+  const r = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(r.estado, 'listo');
+  assert.equal(r.resultado.similitud.despues, 0.64);
+  assert.equal(r.muestras.length, 0);                                                    // las muestras se borran
+  const audio = await fetch(`${B}/${r.resultado.audios.despues}`);
+  assert.equal(audio.status, 200);
+  assert.equal((await audio.arrayBuffer()).byteLength, m4a.length);
+  assert.equal((await fetch(`${B}/archivos/entrenos/${'y'.repeat(24)}/despues.m4a`)).status, 404);
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/muestra/2`, { headers: T })).status, 404);
+
+  const adm = await (await post('/api/admin/entrenos/lista', {}, A)).json();
+  assert.ok(adm.entrenos.some((x) => x.enlace === `entrena#t=${token}`));
+  assert.equal((await post('/api/admin/entrenos/lista', {})).status, 401);
+  assert.equal((await post(`/api/entrenos/${token}/borrar`, {})).status, 200);
+  assert.equal((await fetch(`${B}/api/entrenos/${token}`)).status, 404);
+});
+
+test('conversiones: con el modelo guardado, el alumno convierte otros audios a su voz', async () => {
+  const { token } = await (await post('/api/entrenos', { nombre: 'Mara Díaz', permiso: true })).json();
+  await subirM(token, Buffer.alloc(9000, 6));
+  await post(`/api/entrenos/${token}/enviar`, {});
+  assert.equal((await subirConv(token, Buffer.alloc(9000, 1))).status, 409);              // aún sin modelo
+  const t = (await (await post('/api/entrenador/tomar', {}, T)).json()).entreno;
+  const m4a = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypM4A '), Buffer.alloc(3000)]);
+  await fetch(`${B}/api/entrenador/${t.id}/archivo/despues`, { method: 'POST', headers: { ...T, 'Content-Type': 'audio/mp4' }, body: m4a });
+  await post(`/api/entrenador/${t.id}/listo`, { similitud: { antes: 0.4, despues: 0.6 }, modelo: true }, T);
+  const e = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(e.modelo, true);
+  assert.deepEqual(e.conversiones, []);
+  assert.equal((await subirConv(token, Buffer.alloc(9000, 1), 'nombre=foto.png', 'image/png')).status, 400);
+  const c1 = await (await subirConv(token, Buffer.alloc(9000, 2), 'nombre=cancion.mp3&dur=95', 'audio/mpeg')).json();
+  assert.equal(c1.conversiones.length, 1);
+  assert.equal(c1.conversiones[0].estado, 'en_cola');
+  assert.equal(c1.conversiones[0].puesto, 1);
+  assert.equal(c1.conversiones[0].recortado, true);                                       // de 95 s se convierte 1 minuto
+  assert.equal(c1.conversiones[0].dur, 60);
+  await subirConv(token, Buffer.alloc(9000, 3));
+  await subirConv(token, Buffer.alloc(9000, 4));
+  assert.equal((await subirConv(token, Buffer.alloc(9000, 5))).status, 429);              // tres esperando a la vez
+
+  assert.equal((await post('/api/entrenador/tomar-conversion', {})).status, 401);
+  const cv = (await (await post('/api/entrenador/tomar-conversion', {}, T)).json()).conversion;
+  assert.equal(cv.id, t.id);
+  assert.equal(cv.n, 1);
+  assert.equal(cv.ext, 'mp3');
+  assert.equal(cv.token, undefined);
+  const f = await fetch(`${B}/api/entrenador/${t.id}/conv/1/fuente`, { headers: T });
+  assert.equal((await f.arrayBuffer()).byteLength, 9000);
+  assert.equal((await post(`/api/entrenador/${t.id}/conv/1/latido`, { avance: 0.5 }, T)).status, 200);
+  const enCurso = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(enCurso.conversiones[0].estado, 'procesando');
+  assert.equal(enCurso.conversiones[1].puesto, 1);
+  assert.equal((await post(`/api/entrenos/${token}/conversiones/1/borrar`, {})).status, 409);
+  assert.equal((await post(`/api/entrenador/${t.id}/conv/1/listo`, {}, T)).status, 409);  // sin audio no hay listo
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/conv/1/archivo`, { method: 'POST', headers: { ...T, 'Content-Type': 'audio/mp4' }, body: Buffer.alloc(3000) })).status, 400);
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/conv/1/archivo`, { method: 'POST', headers: { ...T, 'Content-Type': 'audio/mp4' }, body: m4a })).status, 200);
+  assert.equal((await post(`/api/entrenador/${t.id}/conv/1/listo`, { dur: 60, recortado: true }, T)).status, 200);
+  const listo = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(listo.conversiones[0].estado, 'listo');
+  const a = await fetch(`${B}/${listo.conversiones[0].audio}`);
+  assert.equal(a.status, 200);
+  assert.equal((await a.arrayBuffer()).byteLength, m4a.length);
+  assert.equal((await fetch(`${B}/archivos/entrenos/${token}/c2.m4a`)).status, 404);       // la 2 aún no está
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/conv/1/fuente`, { headers: T })).status, 404);   // fuente borrada
+
+  const c2 = (await (await post('/api/entrenador/tomar-conversion', {}, T)).json()).conversion;
+  await post(`/api/entrenador/${t.id}/conv/${c2.n}/error`, { error: 'Ese audio está en silencio.' }, T);
+  const conErr = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(conErr.conversiones[1].error, 'Ese audio está en silencio.');
+  assert.equal((await post(`/api/entrenos/${token}/conversiones/2/borrar`, {})).status, 200);
+
+  assert.deepEqual((await (await fetch(`${B}/api/entrenador/modelos`, { headers: T })).json()).ids, [t.id]);
+  assert.equal((await post(`/api/entrenador/${t.id}/sin-modelo`, {}, T)).status, 200);  // la laptop lo borró por espacio
+  const sin = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(sin.modelo, false);
+  assert.equal(sin.conversiones.find((c) => c.n === 3).estado, 'error');
+  assert.equal((await subirConv(token, Buffer.alloc(9000, 6))).status, 409);
+  assert.equal((await (await post('/api/entrenador/tomar-conversion', {}, T)).json()).conversion, null);
+  assert.equal((await post(`/api/entrenos/${token}/borrar`, {})).status, 200);
+});
+
+test('entrenos: un error deja agregar muestras y volver a enviar', async () => {
+  const { token } = await (await post('/api/entrenos', { nombre: 'Rosa', permiso: true })).json();
+  await subirM(token, Buffer.alloc(9000, 4));
+  await post(`/api/entrenos/${token}/enviar`, {});
+  const t = (await (await post('/api/entrenador/tomar', {}, T)).json()).entreno;
+  await post(`/api/entrenador/${t.id}/error`, { error: 'Encontré 30 s de voz.' }, T);
+  const e = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(e.estado, 'error');
+  assert.equal(e.error, 'Encontré 30 s de voz.');
+  const s = await (await subirM(token, Buffer.alloc(9000, 5))).json();
+  assert.equal(s.estado, 'borrador');
+  assert.equal(s.muestras.length, 2);
+  assert.equal((await (await post(`/api/entrenos/${token}/enviar`, {})).json()).estado, 'en_cola');
+  assert.equal((await (await fetch(`${B}/api/entrenos-estado`)).json()).cola, 1);
+});
+
+test('entrena: la página se sirve con micrófono permitido', async () => {
+  const r = await fetch(`${B}/entrena`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('permissions-policy'), /microphone/);
+  assert.match(await r.text(), /Entrena tu voz/);
+});

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { iniciarEntrenos, manejarEntrenos } from './entrenos.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(RAIZ, 'web');
@@ -334,6 +335,8 @@ async function admin(req, res, partes) {
   json(res, 404, { error: 'No existe.' });
 }
 
+iniciarEntrenos({ DATOS, CLAVE_TRAB, CLAVE_ADMIN, VETADAS, json, leerCuerpo, iguales, portador, servirArchivo, limpiarTexto, permitidoIP });
+
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
@@ -348,6 +351,9 @@ export const servidor = http.createServer(async (req, res) => {
       { 'Content-Security-Policy': CSP, 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
     if (req.method === 'GET' && (p === '/lectura' || p === '/lectura.html')) return servirArchivo(res, WEB, 'lectura.html', 'no-cache', req,
       { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
+    if (req.method === 'GET' && (p === '/entrena' || p === '/entrena.html')) return servirArchivo(res, WEB, 'entrena.html', 'no-cache', req,
+      { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
+    if (await manejarEntrenos(req, res, url)) return;
     if (req.method === 'GET' && p.startsWith('/web/muestras/')) return servirArchivo(res, WEB, p.slice(5), 'public, max-age=86400', req);
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);
     if (req.method === 'GET' && p.startsWith('/archivos/salidas/')) return servirArchivo(res, path.join(DATOS, 'salidas'), p.slice(18), 'private, max-age=86400', req);

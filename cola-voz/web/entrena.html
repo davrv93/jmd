@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrena tu voz · JMD Learning</title>
+<link rel="stylesheet" href="web/voz.css?v=5">
+<link rel="stylesheet" href="web/entrena.css?v=4">
+</head>
+<body>
+<main class="pagina">
+  <header class="cab">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span>
+    <div class="titulo">
+      <h1>Entrena tu voz</h1>
+      <p class="estado" id="estado"><i></i><span>Conectando…</span></p>
+    </div>
+  </header>
+
+  <!-- Sin enlace: datos para empezar -->
+  <div id="vista-inicio" class="vista" hidden>
+    <p class="intro">Sube grabaciones de tu voz y la laptop del instructor entrena un modelo que aprende cómo suenas. Al empezar recibes un enlace personal: con él vuelves cuando quieras a ver cómo va y a escuchar el resultado.</p>
+
+    <section class="tarjeta" id="mis-voces" hidden>
+      <span class="rotulo">Tus voces en este navegador</span>
+      <ul class="lista" id="mis-voces-lista"></ul>
+    </section>
+
+    <section class="tarjeta">
+      <label class="rotulo" for="nombre"><i>1</i>Tu nombre</label>
+      <input id="nombre" type="text" maxlength="40" autocomplete="name" placeholder="Nombre y apellido">
+      <label class="permiso"><input type="checkbox" id="permiso"><span class="caja" aria-hidden="true"></span><span>Las grabaciones que voy a subir son de mi propia voz.</span></label>
+      <button type="button" class="primario" id="empezar">Empezar</button>
+      <p class="aviso" id="aviso-inicio" role="status"></p>
+    </section>
+
+    <section class="tarjeta como-funciona">
+      <span class="rotulo">Cómo funciona</span>
+      <ol class="pasos-lista">
+        <li><b>Subes de 2 a 5 minutos de tu voz.</b> Pueden ser varios audios: notas de voz, grabaciones aquí mismo o el audio de un video tuyo.</li>
+        <li><b>Esperas tu turno.</b> La laptop entrena una voz a la vez y cada una tarda cerca de una hora.</li>
+        <li><b>Escuchas el resultado.</b> Una misma frase dicha por otra voz, antes y después de pasarla por tu modelo, y cuánto se parece a ti.</li>
+        <li><b>Conviertes otros audios a tu voz.</b> Tu modelo queda guardado: subes un audio de cualquier persona hablando o cantando y lo escuchas con tu voz.</li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- Con enlace: el entrenamiento de un alumno -->
+  <div id="vista-entreno" class="vista" hidden>
+    <section class="tarjeta enlace-caja">
+      <span class="rotulo">Tu enlace para volver</span>
+      <p class="nota">Guárdalo: es la única forma de volver a esta página desde otro celular o computadora. Quien lo tenga puede escuchar tu resultado.</p>
+      <div class="enlace-fila">
+        <input type="text" id="enlace" readonly aria-label="Tu enlace">
+        <button type="button" class="secundario" id="copiar">Copiar</button>
+      </div>
+      <a class="enlace" id="whatsapp" target="_blank" rel="noopener">Enviármelo por WhatsApp →</a>
+    </section>
+
+    <section class="tarjeta">
+      <div class="quien-fila">
+        <span class="rotulo" id="titulo-voz">La voz de …</span>
+      </div>
+      <ol class="etapas" id="etapas" aria-label="Etapas del entrenamiento">
+        <li data-etapa="muestras">Muestras</li>
+        <li data-etapa="cola">En cola</li>
+        <li data-etapa="preparando">Preparando</li>
+        <li data-etapa="entrenando">Entrenando</li>
+        <li data-etapa="probando">Probando</li>
+        <li data-etapa="listo">Lista</li>
+      </ol>
+      <p class="estado-txt" id="estado-txt" role="status"></p>
+      <div class="barra" id="barra" hidden><i id="barra-i"></i></div>
+      <p class="aviso" id="aviso-error" role="alert"></p>
+    </section>
+
+    <section class="tarjeta" id="panel-muestras" hidden>
+      <span class="rotulo"><i>2</i>Tus muestras</span>
+      <ul class="consejos">
+        <li>Un lugar callado, sin música ni televisión de fondo.</li>
+        <li>Solo tu voz: nada de otras personas hablando.</li>
+        <li>Habla natural y cambia de tono: lee, cuenta algo, pregunta, ríete.</li>
+      </ul>
+
+      <div class="meta-voz">
+        <div class="barra meta"><i id="meta-i"></i><span class="marca" aria-hidden="true"></span></div>
+        <p class="meta-txt" id="meta-txt">0 s de voz · lo ideal son 3 a 5 minutos</p>
+      </div>
+
+      <div class="apuntador">
+        <div class="fila"><span class="sub" id="texto-titulo">Lee en voz alta</span><button type="button" class="chip gris" id="otro-texto">Otro texto</button></div>
+        <p class="frase" id="texto-leer"></p>
+      </div>
+      <div class="grabadora">
+        <button type="button" class="grabar" id="grabar"><span class="rec" aria-hidden="true"></span><span id="grabar-txt">Grabar</span></button>
+        <div class="nivel" aria-hidden="true"><i id="nivel"></i></div>
+        <span class="crono" id="crono">hasta 3 min</span>
+      </div>
+      <label class="soltar" id="soltar">
+        <input type="file" id="subir" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.webm,.flac,.aac,.mp4,.mov" hidden>
+        <b>Subir audios</b><span>o arrástralos aquí · mp3, m4a, wav, ogg, notas de voz o video corto · hasta 15 MB cada uno</span>
+      </label>
+      <p class="aviso" id="aviso-muestras" role="status"></p>
+      <ul class="lista muestras" id="lista-muestras"></ul>
+      <button type="button" class="primario" id="entrenar">Entrenar mi voz</button>
+    </section>
+
+    <section class="tarjeta" id="panel-resultado" hidden>
+      <span class="rotulo">Tu resultado</span>
+      <p class="nota" id="resultado-intro"></p>
+      <div class="oir-grid">
+        <figure><figcaption><b>Tu voz</b><small>un trozo de tus muestras</small></figcaption><audio id="a-tuya" controls preload="none"></audio></figure>
+        <figure><figcaption><b>La frase original</b><small id="fuente-nombre">otra voz</small></figcaption><audio id="a-fuente" controls preload="none"></audio></figure>
+        <figure><figcaption><b>Sin entrenar</b><small>el modelo general, solo con tu muestra</small></figcaption><audio id="a-antes" controls preload="none"></audio></figure>
+        <figure class="destacado"><figcaption><b>Con tu voz entrenada</b><small>tu modelo</small></figcaption><audio id="a-despues" controls preload="none"></audio></figure>
+      </div>
+      <div class="parecido" id="parecido">
+        <span class="sub">Cuánto se parece a tu voz</span>
+        <div class="medida"><span>Sin entrenar</span><div class="barra"><i id="m-antes"></i></div><b id="v-antes"></b></div>
+        <div class="medida fuerte"><span>Con tu voz entrenada</span><div class="barra"><i id="m-despues"></i></div><b id="v-despues"></b></div>
+        <div class="medida tenue"><span>La voz original</span><div class="barra"><i id="m-fuente"></i></div><b id="v-fuente"></b></div>
+        <p class="nota" id="parecido-txt"></p>
+      </div>
+      <p class="detalle" id="detalle"></p>
+    </section>
+
+    <section class="tarjeta" id="panel-convertir" hidden>
+      <span class="rotulo">Convierte otro audio a tu voz</span>
+      <p class="nota">Sube un audio de cualquier persona hablando o cantando y tu modelo lo dice con tu voz, con el mismo ritmo y la misma entonación. Se convierte el primer minuto de cada audio y tarda unos minutos; puedes cerrar la página y volver con tu enlace.</p>
+      <label class="soltar" id="soltar-conv">
+        <input type="file" id="subir-conv" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.webm,.flac,.aac,.mp4,.mov" hidden>
+        <b>Subir un audio</b><span>o arrástralo aquí · mp3, m4a, wav, ogg, nota de voz o video corto · hasta 15 MB</span>
+      </label>
+      <p class="aviso" id="aviso-conv" role="status"></p>
+      <ul class="lista conversiones" id="lista-conv"></ul>
+      <p class="detalle">Funciona mejor con una sola persona y sin música de fondo. Lo que sale es tu voz: úsala con responsabilidad.</p>
+    </section>
+
+    <section class="tarjeta borrar-caja">
+      <div class="fila">
+        <a class="enlace" href="entrena" id="otra-voz">Entrenar otra voz</a>
+        <button type="button" class="peligro" id="borrar">Borrar mi voz</button>
+      </div>
+      <div class="confirmar" id="confirmar" hidden>
+        <p>Se borran tus muestras, tu resultado, tu modelo y los audios convertidos. No se puede deshacer.</p>
+        <div class="fila"><button type="button" class="secundario" id="no-borrar">Cancelar</button><button type="button" class="peligro lleno" id="si-borrar">Sí, borrar</button></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="pie">Tus muestras se borran en cuanto termina el entrenamiento. Quedan tu resultado y tu modelo, que ves tú y el instructor, durante tres meses. <a href="./">Volver a «Tu voz con IA»</a></p>
+</main>
+<script src="web/entrena.js?v=4"></script>
+</body>
+</html>
