@@ -1,6 +1,6 @@
 // Trabajador de la cola de voz: corre en la laptop del instructor. Toma cada encargo de https://jmd-learn.online/cola-voz,
-// lo clona con el Laboratorio de voz local (http://127.0.0.1:18820: /api/referencia y /api/generar modo «clonar») y
-// devuelve el WAV. Node 18+ sin dependencias.
+// lo genera con el Laboratorio de voz local (http://127.0.0.1:18820): «clonar» pasa por /api/referencia; «voces» y
+// «describir» (texto a voz sin muestra) van directo a /api/generar. Devuelve el WAV. Node 18+ sin dependencias.
 //   set -a; . ~/.cola-voz.env; set +a; node trabajador.mjs
 // Variables: COLA_CLAVE_TRABAJADOR (obligatoria), COLA_URL, LAB_URL, COLA_CARPETA (copias locales de los audios).
 import fs from 'node:fs';
@@ -38,21 +38,29 @@ async function procesar(e) {
   const t0 = Date.now();
   const latido = setInterval(() => cola(`${e.id}/latido`).catch(() => {}), 30_000);
   try {
-    const r = await fetch(`${URL_COLA}/api/trabajador/${e.id}/entrada`, { headers: cab });
-    if (!r.ok) throw new Error(`entrada ${r.status}`);
-    const muestra = Buffer.from(await r.arrayBuffer());
-    const ref = await (await lab('/api/referencia', { audio: muestra.toString('base64'), idioma: e.idioma || 'es' })).json();
-    const refTexto = (ref.texto || '').trim() || e.frase || '';
-    const g = await lab('/api/generar', { modo: 'clonar', idioma: e.idioma || 'es', texto: e.texto, referencia: ref.referencia, referencia_texto: refTexto });
+    const modo = e.modo || 'clonar';
+    let g, refTexto = '';
+    if (modo === 'voces') {
+      g = await lab('/api/generar', { modo, idioma: e.idioma || 'es', texto: e.texto, voz: e.voz, estilo: e.estilo || '' });
+    } else if (modo === 'describir') {
+      g = await lab('/api/generar', { modo, idioma: e.idioma || 'es', texto: e.texto, descripcion: e.descripcion });
+    } else {
+      const r = await fetch(`${URL_COLA}/api/trabajador/${e.id}/entrada`, { headers: cab });
+      if (!r.ok) throw new Error(`entrada ${r.status}`);
+      const muestra = Buffer.from(await r.arrayBuffer());
+      const ref = await (await lab('/api/referencia', { audio: muestra.toString('base64'), idioma: e.idioma || 'es' })).json();
+      refTexto = (ref.texto || '').trim() || e.frase || '';
+      g = await lab('/api/generar', { modo: 'clonar', idioma: e.idioma || 'es', texto: e.texto, referencia: ref.referencia, referencia_texto: refTexto });
+    }
     const wav = Buffer.from(await g.arrayBuffer());
     const dur = Number(g.headers.get('x-duracion')) || 0;
     const nombre = `${new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${(e.nombre || 'alumno').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 30)}-${e.id.slice(0, 6)}.wav`;
     fs.writeFileSync(path.join(CARPETA, nombre), wav);
     await cola(`${e.id}/listo`, { wav: wav.toString('base64'), dur, referencia: refTexto });
-    console.log(`${hora()}  listo  ${e.nombre} · ${dur.toFixed(1)} s de audio en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`${hora()}  listo  ${e.nombre} [${modo}] · ${dur.toFixed(1)} s de audio en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   } catch (x) {
     console.log(`${hora()}  error  ${e.nombre}: ${x.message}`);
-    const msg = x.alumno ? x.message : 'No se pudo generar. Graba otra vez en un lugar más callado y vuelve a pedirlo.';
+    const msg = x.alumno ? x.message : (e.modo && e.modo !== 'clonar' ? 'No se pudo generar. Vuelve a pedirlo en un momento.' : 'No se pudo generar. Graba otra vez en un lugar más callado y vuelve a pedirlo.');
     await cola(`${e.id}/error`, { error: msg }).catch(() => {});
   } finally { clearInterval(latido); }
 }
@@ -66,7 +74,7 @@ async function principal() {
     try {
       const d = await cola('tomar');
       fallos = 0;
-      if (d.encargo) { console.log(`${hora()}  toma   ${d.encargo.nombre}: «${d.encargo.texto.slice(0, 60)}»`); await procesar(d.encargo); continue; }
+      if (d.encargo) { console.log(`${hora()}  toma   ${d.encargo.nombre} [${d.encargo.modo || 'clonar'}]: «${d.encargo.texto.slice(0, 60)}»`); await procesar(d.encargo); continue; }
     } catch (x) { if (++fallos % 10 === 1) console.log(`${hora()}  sin conexión con la cola (${x.message}); reintento…`); }
     await dormir(2000);
   }

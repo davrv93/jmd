@@ -8,6 +8,20 @@
     Seria: 'Antes de empezar, te pido un momento de atención. Lo que voy a explicarte es importante y conviene hacerlo con calma.',
     Susurro: 'Acércate un poco, que te cuento un secreto: las mejores ideas llegan cuando todo está en silencio.',
   };
+  // Las nueve voces del modelo CustomVoice y los ejemplos del Laboratorio de voz (ui.js), para que se vea igual.
+  const VOCES = [['serena', 'Serena', 'mujer', 'cálida y suave'], ['vivian', 'Vivian', 'mujer', 'joven y brillante'],
+    ['ono_anna', 'Anna', 'mujer', 'ligera y juguetona'], ['sohee', 'Sohee', 'mujer', 'cálida y expresiva'],
+    ['uncle_fu', 'Fu', 'hombre', 'grave y madura'], ['ryan', 'Ryan', 'hombre', 'enérgica, con ritmo'],
+    ['aiden', 'Aiden', 'hombre', 'soleada y nítida'], ['eric', 'Eric', 'hombre', 'viva, algo ronca'], ['dylan', 'Dylan', 'hombre', 'joven y clara']];
+  const ESTILOS = [['Latino', 'Habla en español latinoamericano neutro, como hablante nativo, con dicción clara.'],
+    ['Alegre', 'Alegre y cercano, como quien da una buena noticia.'], ['Serio', 'Tono serio y seguro, ritmo pausado.'],
+    ['Susurro', 'Habla en voz baja, casi susurrando, con calma.']];
+  const DESCRIPCIONES = [['Narradora', 'Mujer de unos 30 años, voz cálida y serena, ritmo pausado, sonríe al hablar.'],
+    ['Locutor', 'Hombre adulto, voz grave y con cuerpo, enérgico, dicción muy clara, como locutor de radio.'],
+    ['Joven', 'Chica joven, voz brillante y alegre, habla rápido y con mucha energía.'],
+    ['Abuelo', 'Hombre mayor, voz ronca y suave, habla despacio, con calma y cariño.'],
+    ['Noticiero', 'Presentadora de noticias, tono neutro y seguro, ritmo constante, voz clara.']];
+  const NOMBRE_VOZ = Object.fromEntries(VOCES.map((v) => [v[0], v[1]]));
   const MAX_S = 25, MIN_S = 4;
   const params = new URLSearchParams(location.search);
   const CLASE = (params.get('clase') || 'cdv-01').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || 'cdv-01';
@@ -17,7 +31,8 @@
     cliente = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
     guardado('cola-voz-cliente', cliente);
   }
-  const S = { animo: 'Neutra', muestra: null, muestraURL: '', muestraDur: 0, grabando: null, enviando: false, encargos: [] };
+  const S = { modo: ['clonar', 'voces', 'describir'].includes(guardado('cola-voz-modo')) ? guardado('cola-voz-modo') : 'clonar',
+    voz: NOMBRE_VOZ[guardado('cola-voz-voz')] ? guardado('cola-voz-voz') : 'serena', animo: 'Neutra', muestra: null, muestraURL: '', muestraDur: 0, grabando: null, enviando: false, encargos: [] };
 
   // ---------- ánimos y frase ----------
   function pintaAnimos() {
@@ -29,6 +44,43 @@
       caja.appendChild(b);
     }
     $('frase').textContent = FRASES[S.animo];
+  }
+
+  // ---------- modo: con mi voz, voces listas o describir ----------
+  const BOTON = { clonar: 'Generar con mi voz', voces: '', describir: 'Generar con esa voz' };
+  function pintaModo() {
+    for (const b of document.querySelectorAll('.modos [data-modo]')) {
+      const si = b.dataset.modo === S.modo;
+      b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1;
+      $(`panel-${b.dataset.modo}`).hidden = !si;
+    }
+    refrescar();
+  }
+  document.querySelectorAll('.modos [data-modo]').forEach((b, i, todos) => {
+    b.addEventListener('click', () => { S.modo = b.dataset.modo; guardado('cola-voz-modo', S.modo); aviso(''); pintaModo(); });
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const sig = todos[(i + d + todos.length) % todos.length]; sig.click(); sig.focus(); e.preventDefault();
+    });
+  });
+  function pintaVoces() {
+    const caja = $('voces'); caja.innerHTML = '';
+    for (const [id, nombre, genero, tono] of VOCES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'voz'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === S.voz));
+      b.append(Object.assign(document.createElement('b'), { textContent: nombre }), Object.assign(document.createElement('small'), { textContent: `${genero} · ${tono}` }));
+      b.addEventListener('click', () => { S.voz = id; guardado('cola-voz-voz', id); pintaVoces(); refrescar(); });
+      caja.appendChild(b);
+    }
+  }
+  function chips(cont, campo, lista) {
+    const caja = $(cont);
+    for (const [et, txt] of lista) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip gris'; b.textContent = et;
+      b.addEventListener('click', () => { $(campo).value = txt; refrescar(); $(campo).focus(); });
+      caja.insertBefore(b, caja.querySelector('.cuenta'));
+    }
   }
 
   // ---------- grabación ----------
@@ -109,12 +161,17 @@
   const aviso = (t, bien) => { $('aviso').textContent = t || ''; $('aviso').classList.toggle('bien', !!bien); };
   function refrescar() {
     $('cuenta').textContent = `${$('texto').value.length} / 300`;
-    $('enviar').disabled = S.enviando || !S.muestra || !$('permiso').checked || $('texto').value.trim().length < 3 || !$('nombre').value.trim();
+    $('cuenta-desc').textContent = `${$('descripcion').value.length} / 300`;
+    const listo = S.modo === 'clonar' ? !!S.muestra && $('permiso').checked
+      : S.modo === 'voces' ? !!NOMBRE_VOZ[S.voz] : $('descripcion').value.trim().length >= 10;
+    $('enviar').textContent = S.modo === 'voces' ? `Generar con ${NOMBRE_VOZ[S.voz] || 'esa voz'}` : BOTON[S.modo];
+    $('enviar').disabled = S.enviando || !listo || $('texto').value.trim().length < 3 || !$('nombre').value.trim();
   }
   $('nombre').value = guardado('cola-voz-nombre') || '';
   $('nombre').addEventListener('input', () => { guardado('cola-voz-nombre', $('nombre').value.trim()); refrescar(); });
   $('texto').addEventListener('input', refrescar);
   $('permiso').addEventListener('change', refrescar);
+  $('descripcion').addEventListener('input', refrescar);
   document.querySelectorAll('[data-plantilla]').forEach((b) => b.addEventListener('click', () => {
     const n = $('nombre').value.trim().split(/\s+/)[0] || '';
     $('texto').value = b.dataset.plantilla.replace('[tu nombre]', n || '[tu nombre]'); refrescar(); $('texto').focus();
@@ -124,11 +181,14 @@
     if ($('enviar').disabled) return;
     S.enviando = true; refrescar(); aviso('Enviando…', true);
     try {
-      let audio = await aDataURL(S.muestra);
-      if (/^data:(application\/octet-stream|);/.test(audio)) audio = audio.replace(/^data:[^;]*;/, 'data:audio/mp4;');
-      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cliente, clase: CLASE, nombre: $('nombre').value.trim(), idioma: 'es', permiso: $('permiso').checked,
-          frase: FRASES[S.animo], texto: $('texto').value, audio }) });
+      const cuerpo = { cliente, clase: CLASE, modo: S.modo, nombre: $('nombre').value.trim(), idioma: 'es', texto: $('texto').value };
+      if (S.modo === 'clonar') {
+        let audio = await aDataURL(S.muestra);
+        if (/^data:(application\/octet-stream|);/.test(audio)) audio = audio.replace(/^data:[^;]*;/, 'data:audio/mp4;');
+        Object.assign(cuerpo, { permiso: $('permiso').checked, frase: FRASES[S.animo], audio });
+      } else if (S.modo === 'voces') Object.assign(cuerpo, { voz: S.voz, estilo: $('estilo').value.trim() });
+      else cuerpo.descripcion = $('descripcion').value.trim();
+      const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'No se pudo enviar. Inténtalo otra vez.');
       aviso(d.puesto ? `En cola: vas en el puesto ${d.puesto}.` : 'En cola.', true);
@@ -147,6 +207,10 @@
       const li = document.createElement('li');
       const p = document.createElement('p'); p.className = 'txt'; p.textContent = e.texto; li.appendChild(p);
       const meta = document.createElement('div'); meta.className = 'meta';
+      const md = document.createElement('span'); md.className = 'etq modo';
+      md.textContent = e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Mi voz';
+      if (e.modo === 'describir' && e.descripcion) md.title = e.descripcion;
+      meta.appendChild(md);
       const et = document.createElement('span'); et.className = `etq ${e.estado}`;
       et.textContent = e.estado === 'en_cola' && e.puesto ? `En cola · puesto ${e.puesto}` : ETIQ[e.estado] || e.estado;
       meta.appendChild(et);
@@ -154,7 +218,7 @@
       if (e.estado === 'error' && e.error) meta.appendChild(Object.assign(document.createElement('span'), { textContent: e.error }));
       const acc = document.createElement('span'); acc.className = 'acciones';
       if (e.estado === 'listo') {
-        const a = document.createElement('a'); a.href = e.audio; a.download = `mi-voz-${e.id.slice(0, 6)}.wav`; a.textContent = 'Descargar WAV'; acc.appendChild(a);
+        const a = document.createElement('a'); a.href = e.audio; a.download = `${e.modo === 'voces' ? 'voz-' + (e.voz || '').toLowerCase() : e.modo === 'describir' ? 'voz-descrita' : 'mi-voz'}-${e.id.slice(0, 6)}.wav`; a.textContent = 'Descargar WAV'; acc.appendChild(a);
       }
       if (e.estado !== 'procesando') {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Borrar';
@@ -185,6 +249,7 @@
       $('estado').className = 'estado mal'; $('estado').querySelector('span').textContent = 'Sin conexión. Reintentando…';
     }
   }
-  pintaAnimos(); refrescar(); cargar();
+  chips('chips-estilo', 'estilo', ESTILOS); chips('chips-desc', 'descripcion', DESCRIPCIONES);
+  pintaAnimos(); pintaVoces(); pintaModo(); cargar();
   setInterval(() => { if (!document.hidden) cargar(); }, 3000);
 })();

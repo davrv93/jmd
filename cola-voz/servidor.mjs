@@ -23,6 +23,12 @@ const ABANDONO_MS = 3 * 60 * 1000;             // un encargo «procesando» más
 const ABIERTOS_POR_ALUMNO = 2;
 const TOTAL_POR_ALUMNO = 20;
 const IDIOMAS = new Set(['es', 'en']);
+// Modos del Laboratorio: «clonar» (muestra del alumno) y dos de texto a voz sin grabar: «voces» (nueve voces listas) y
+// «describir» (la voz sale de una descripción).
+const MODOS = new Set(['clonar', 'voces', 'describir']);
+export const VOCES = { serena: 'Serena', vivian: 'Vivian', uncle_fu: 'Fu', ryan: 'Ryan', aiden: 'Aiden', ono_anna: 'Anna',
+  sohee: 'Sohee', eric: 'Eric', dylan: 'Dylan' };
+const MAX_DESCRIPCION = 300;
 const VETADAS = /\b(desnud\w*|sexy|sensual|nsfw|porn\w*|er[oó]tic\w*|sangr\w*|gore|cad[aá]ver\w*|zombi\w*|terror\w*|demon\w*|diab[oó]lic\w*|pistola\w*|cuchill\w*|cerdo\w*|chancho\w*)\b/i;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.webm': 'audio/webm', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg' };
@@ -35,6 +41,7 @@ let estado = { encargos: [], pausado: false };
 try { estado = { ...estado, ...JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')) }; } catch {}
 let trabajadorVisto = 0;
 let trabajadorInfo = '';
+let ultimoModo = 'clonar';
 const porIP = new Map();
 
 function guardar() {
@@ -93,6 +100,7 @@ function posiciones() {
 }
 function publico(e, pos) {
   return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
+    modo: e.modo || 'clonar', voz: VOCES[e.voz] || '', descripcion: e.descripcion || '', estilo: e.estilo || '',
     puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
     audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
 }
@@ -131,7 +139,7 @@ function permitidoIP(ip, ahora) {
   return true;
 }
 function borrarArchivos(e) {
-  for (const p of [path.join(DATOS, 'entradas', `${e.id}.${e.ext}`), path.join(DATOS, 'salidas', `${e.id}.wav`)]) {
+  for (const p of [e.ext && path.join(DATOS, 'entradas', `${e.id}.${e.ext}`), path.join(DATOS, 'salidas', `${e.id}.wav`)].filter(Boolean)) {
     try { fs.unlinkSync(p); } catch {}
   }
 }
@@ -147,15 +155,24 @@ async function crear(req, res) {
   const idioma = IDIOMAS.has(d.idioma) ? d.idioma : 'es';
   const texto = limpiarTexto(d.texto, MAX_TEXTO, true);
   const frase = limpiarTexto(d.frase, 400);
+  const modo = MODOS.has(d.modo) ? d.modo : 'clonar';
+  const voz = modo === 'voces' ? String(d.voz || '') : '';
+  const estilo = modo === 'voces' ? limpiarTexto(d.estilo, 150) : '';
+  const descripcion = modo === 'describir' ? limpiarTexto(d.descripcion, MAX_DESCRIPCION) : '';
   if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
-  if (d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
-  if (texto.length < 3) return json(res, 400, { error: 'Escribe lo que quieres que diga tu voz.' });
-  if (VETADAS.test(texto) || VETADAS.test(nombre)) return json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
-  const a = audioDe(d.audio);
-  if (!a) return json(res, 400, { error: 'Graba tu muestra o sube un audio (webm, m4a, mp3, ogg o wav).' });
-  if (a.buf.length < 4000) return json(res, 400, { error: 'La grabación salió vacía. Revisa el micrófono y graba otra vez.' });
-  if (a.buf.length > MAX_AUDIO) return json(res, 413, { error: 'La grabación pesa demasiado. Graba de 10 a 15 segundos.' });
+  if (modo === 'clonar' && d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
+  if (modo === 'voces' && !Object.hasOwn(VOCES, voz)) return json(res, 400, { error: 'Elige una de las voces.' });
+  if (modo === 'describir' && descripcion.length < 10) return json(res, 400, { error: 'Describe cómo suena la voz (por ejemplo: «mujer adulta, voz cálida y pausada»).' });
+  if (texto.length < 3) return json(res, 400, { error: 'Escribe lo que quieres que diga la voz.' });
+  if ([texto, nombre, estilo, descripcion].some((x) => VETADAS.test(x))) return json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
+  let a = null;
+  if (modo === 'clonar') {
+    a = audioDe(d.audio);
+    if (!a) return json(res, 400, { error: 'Graba tu muestra o sube un audio (webm, m4a, mp3, ogg o wav).' });
+    if (a.buf.length < 4000) return json(res, 400, { error: 'La grabación salió vacía. Revisa el micrófono y graba otra vez.' });
+    if (a.buf.length > MAX_AUDIO) return json(res, 413, { error: 'La grabación pesa demasiado. Graba de 10 a 15 segundos.' });
+  }
   const ahora = Date.now();
   recuperarAbandonados(ahora);
   const mios = estado.encargos.filter((e) => e.cliente === cliente);
@@ -164,8 +181,9 @@ async function crear(req, res) {
   if (mios.length >= TOTAL_POR_ALUMNO) return json(res, 429, { error: `Llegaste al tope de ${TOTAL_POR_ALUMNO} audios.` });
   if (!permitidoIP(String(req.headers['x-real-ip'] || req.socket.remoteAddress || ''), ahora)) return json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
   const id = crypto.randomBytes(12).toString('base64url');
-  fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${a.ext}`), a.buf);
-  const e = { id, clase, nombre, cliente, idioma, texto, frase, ext: a.ext, estado: 'en_cola', creado: ahora, tomado: 0 };
+  if (a) fs.writeFileSync(path.join(DATOS, 'entradas', `${id}.${a.ext}`), a.buf);
+  const e = { id, clase, nombre, cliente, idioma, texto, frase: a ? frase : '', ext: a ? a.ext : '', modo, voz, estilo, descripcion,
+    estado: 'en_cola', creado: ahora, tomado: 0 };
   estado.encargos.push(e);
   guardar();
   json(res, 201, publico(e, posiciones()));
@@ -199,13 +217,18 @@ async function trabajador(req, res, partes) {
     trabajadorInfo = limpiarTexto(req.headers['x-trabajador'], 80);
     recuperarAbandonados(ahora);
     if (estado.pausado) return json(res, 200, { encargo: null });
-    const e = estado.encargos.find((x) => x.estado === 'en_cola');
+    // Cambiar de modo obliga al Laboratorio a cargar otro modelo (tiene uno solo en memoria): entre los tres primeros
+    // de la cola se adelanta el del mismo modo que el último, sin saltarse a nadie más allá.
+    const enCola = estado.encargos.filter((x) => x.estado === 'en_cola');
+    const e = enCola.slice(0, 3).find((x) => (x.modo || 'clonar') === ultimoModo) || enCola[0];
     if (!e) return json(res, 200, { encargo: null });
-    e.estado = 'procesando'; e.tomado = ahora; guardar();
-    return json(res, 200, { encargo: { id: e.id, nombre: e.nombre, idioma: e.idioma, texto: e.texto, frase: e.frase, ext: e.ext } });
+    e.estado = 'procesando'; e.tomado = ahora; ultimoModo = e.modo || 'clonar'; guardar();
+    return json(res, 200, { encargo: { id: e.id, nombre: e.nombre, idioma: e.idioma, texto: e.texto, frase: e.frase, ext: e.ext,
+      modo: e.modo || 'clonar', voz: e.voz || '', estilo: e.estilo || '', descripcion: e.descripcion || '' } });
   }
   const e = estado.encargos.find((x) => x.id === partes[0]);
   if (!e) return json(res, 404, { error: 'No existe.' });
+  if (partes[1] === 'entrada' && !e.ext) return json(res, 404, { error: 'Sin muestra.' });
   if (partes[1] === 'entrada') return servirArchivo(res, path.join(DATOS, 'entradas'), `${e.id}.${e.ext}`, 'no-store', req);
   if (partes[1] === 'latido') { if (e.estado === 'procesando') e.tomado = ahora; return json(res, 200, { ok: true }); }
   if (partes[1] === 'listo') {
@@ -214,7 +237,7 @@ async function trabajador(req, res, partes) {
     const wav = Buffer.from(String(d.wav || ''), 'base64');
     if (wav.length < 1000 || wav.subarray(0, 4).toString() !== 'RIFF') return json(res, 400, { error: 'wav' });
     fs.writeFileSync(path.join(DATOS, 'salidas', `${e.id}.wav`), wav);
-    try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}   // la muestra de voz no se guarda
+    if (e.ext) try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}   // la muestra de voz no se guarda
     e.estado = 'listo'; e.dur = Number(d.dur) || 0; e.referencia = limpiarTexto(d.referencia, 400); e.terminado = ahora;
     guardar();
     return json(res, 200, { ok: true });
@@ -223,7 +246,7 @@ async function trabajador(req, res, partes) {
     let d = {};
     try { d = JSON.parse((await leerCuerpo(req, 8192)).toString('utf8')); } catch {}
     e.estado = 'error'; e.error = limpiarTexto(d.error, 200) || 'No se pudo generar.'; e.terminado = ahora;
-    try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}
+    if (e.ext) try { fs.unlinkSync(path.join(DATOS, 'entradas', `${e.id}.${e.ext}`)); } catch {}
     guardar();
     return json(res, 200, { ok: true });
   }

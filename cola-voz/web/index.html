@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clona tu voz · Taller de clonación de voz</title>
-<link rel="stylesheet" href="web/voz.css?v=1">
+<title>Tu voz con IA · Taller de clonación de voz</title>
+<link rel="stylesheet" href="web/voz.css?v=2">
 </head>
 <body>
 <main class="pagina">
   <header class="cab">
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 9v6M16 5v14M20 10v4"/></svg></span>
     <div class="titulo">
-      <h1>Clona tu voz</h1>
+      <h1>Tu voz con IA</h1>
       <p class="estado" id="estado"><i></i><span>Conectando…</span></p>
     </div>
   </header>
-  <p class="intro">Graba tu voz aquí mismo, en el navegador. La laptop del instructor la clona y te devuelve el audio. No necesitas instalar nada.</p>
+  <p class="intro">Clona tu voz grabándola aquí mismo, o prueba el texto a voz (TTS) con una voz lista o con una que describas. La laptop del instructor genera el audio. No necesitas instalar nada.</p>
 
   <section class="tarjeta">
     <label class="rotulo" for="nombre"><i>1</i>Tu nombre</label>
@@ -23,7 +23,28 @@
   </section>
 
   <section class="tarjeta">
-    <span class="rotulo"><i>2</i>Tu muestra de voz</span>
+    <span class="rotulo"><i>2</i>Elige la voz</span>
+    <div class="modos" role="tablist" aria-label="Cómo se genera la voz">
+      <button type="button" role="tab" id="tab-clonar" data-modo="clonar" aria-selected="true" aria-controls="panel-clonar">Con mi voz</button>
+      <button type="button" role="tab" id="tab-voces" data-modo="voces" aria-selected="false" aria-controls="panel-voces">Voces listas</button>
+      <button type="button" role="tab" id="tab-describir" data-modo="describir" aria-selected="false" aria-controls="panel-describir">Describir</button>
+    </div>
+
+    <div class="panel" id="panel-voces" role="tabpanel" aria-labelledby="tab-voces" hidden>
+      <p class="nota">Texto a voz con nueve voces que ya trae el modelo. No grabas nada.</p>
+      <div class="voces" id="voces" role="radiogroup" aria-label="Voces"></div>
+      <label class="sub" for="estilo">Cómo debe hablar <span>(opcional)</span></label>
+      <input id="estilo" type="text" maxlength="150" autocomplete="off" placeholder="Por ejemplo: alegre y cercano, como quien da una buena noticia">
+      <div class="fila" id="chips-estilo"></div>
+    </div>
+
+    <div class="panel" id="panel-describir" role="tabpanel" aria-labelledby="tab-describir" hidden>
+      <p class="nota">Escribe cómo suena la voz: edad, timbre, ritmo, ánimo. El modelo la inventa a partir de tu descripción.</p>
+      <textarea id="descripcion" rows="3" maxlength="300" placeholder="Mujer de unos 30 años, voz cálida y serena, ritmo pausado, sonríe al hablar."></textarea>
+      <div class="fila" id="chips-desc"><span class="cuenta" id="cuenta-desc">0 / 300</span></div>
+    </div>
+
+    <div class="panel" id="panel-clonar" role="tabpanel" aria-labelledby="tab-clonar">
     <p class="nota">Habla 10 a 15 s, en un lugar callado y sin eco, con el micrófono a un palmo de la boca.</p>
     <div class="apuntador">
       <div class="fila" id="animos" role="group" aria-label="Ánimo de la frase"></div>
@@ -41,11 +62,12 @@
     </div>
     <p class="aviso" id="aviso-mic" role="status"></p>
     <label class="permiso"><input type="checkbox" id="permiso"><span class="caja" aria-hidden="true"></span><span>Es mi voz, o su dueño me dio permiso para clonarla.</span></label>
+    </div>
   </section>
 
   <section class="tarjeta">
     <label class="rotulo" for="texto"><i>3</i>Qué quieres que diga</label>
-    <textarea id="texto" rows="3" maxlength="300" placeholder="Escribe lo que quieres oír con tu voz. Cada salto de línea es una pausa."></textarea>
+    <textarea id="texto" rows="3" maxlength="300" placeholder="Escribe lo que quieres oír. Cada salto de línea es una pausa."></textarea>
     <div class="fila">
       <button type="button" class="chip gris" data-plantilla="Hola, soy [tu nombre]. Este audio lo generó una computadora con mi propia voz.">Presentación</button>
       <button type="button" class="chip gris" data-plantilla="Bienvenidos a mi canal. Hoy les traigo algo especial, así que quédense hasta el final.">Bienvenida</button>
@@ -62,8 +84,8 @@
     <ul class="lista" id="lista"></ul>
   </section>
 
-  <p class="pie">Tu muestra de voz se borra en cuanto se genera tu audio. Solo este navegador ve tus audios.</p>
+  <p class="pie">Si grabas tu voz, la muestra se borra en cuanto se genera tu audio. Solo este navegador ve tus audios.</p>
 </main>
-<script src="web/voz.js?v=1"></script>
+<script src="web/voz.js?v=2"></script>
 </body>
 </html>

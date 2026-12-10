@@ -51,3 +51,23 @@ test('tope de pedidos abiertos por alumno', async () => {
   assert.equal((await post('/api/encargos', c)).status, 201);
   assert.equal((await post('/api/encargos', c)).status, 429);
 });
+
+test('texto a voz sin muestra: voces listas y voz descrita', async () => {
+  const c = { cliente: 'tts123456789', nombre: 'Luis', texto: 'Buenas noches a todos.' };
+  assert.equal((await post('/api/encargos', { ...c, modo: 'voces', voz: 'nadie' })).status, 400);
+  assert.equal((await post('/api/encargos', { ...c, modo: 'describir', descripcion: 'voz' })).status, 400);
+  assert.equal((await post('/api/encargos', { ...c, modo: 'describir', descripcion: 'Una voz de terror, grave y lenta' })).status, 400);
+  const v = await (await post('/api/encargos', { ...c, modo: 'voces', voz: 'serena', estilo: 'Alegre y cercano' })).json();
+  const d = await (await post('/api/encargos', { cliente: 'tts-otro-9999', nombre: 'Eva', texto: 'Hola.', modo: 'describir',
+    descripcion: 'Mujer adulta, voz cálida y pausada.' })).json();
+  assert.equal(v.modo, 'voces'); assert.equal(v.voz, 'Serena'); assert.equal(d.modo, 'describir');
+  const vistos = {};
+  for (let i = 0; i < 6; i++) {
+    const t = (await (await post('/api/trabajador/tomar', {}, T)).json()).encargo;
+    if (!t) break;
+    vistos[t.id] = t;
+  }
+  assert.equal(vistos[v.id].voz, 'serena'); assert.equal(vistos[v.id].estilo, 'Alegre y cercano');
+  assert.equal(vistos[d.id].descripcion, 'Mujer adulta, voz cálida y pausada.');
+  assert.equal((await fetch(`${B}/api/trabajador/${v.id}/entrada`, { headers: T })).status, 404);
+});
