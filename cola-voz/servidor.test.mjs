@@ -57,7 +57,8 @@ test('texto a voz sin muestra: voces listas y voz descrita', async () => {
   assert.equal((await post('/api/encargos', { ...c, modo: 'voces', voz: 'nadie' })).status, 400);
   assert.equal((await post('/api/encargos', { ...c, modo: 'describir', descripcion: 'voz' })).status, 400);
   assert.equal((await post('/api/encargos', { ...c, modo: 'describir', descripcion: 'Una voz de terror, grave y lenta' })).status, 400);
-  const v = await (await post('/api/encargos', { ...c, modo: 'voces', voz: 'serena', estilo: 'Alegre y cercano' })).json();
+  assert.equal((await post('/api/encargos', { ...c, modo: 'voces', voz: 'serena' })).status, 400);   // en español, solo voces nativas
+  const v = await (await post('/api/encargos', { ...c, modo: 'voces', idioma: 'en', voz: 'serena', estilo: 'Alegre y cercano' })).json();
   const d = await (await post('/api/encargos', { cliente: 'tts-otro-9999', nombre: 'Eva', texto: 'Hola.', modo: 'describir',
     descripcion: 'Mujer adulta, voz cálida y pausada.' })).json();
   assert.equal(v.modo, 'voces'); assert.equal(v.voz, 'Serena'); assert.equal(d.modo, 'describir');
@@ -70,4 +71,16 @@ test('texto a voz sin muestra: voces listas y voz descrita', async () => {
   assert.equal(vistos[v.id].voz, 'serena'); assert.equal(vistos[v.id].estilo, 'Alegre y cercano');
   assert.equal(vistos[d.id].descripcion, 'Mujer adulta, voz cálida y pausada.');
   assert.equal((await fetch(`${B}/api/trabajador/${v.id}/entrada`, { headers: T })).status, 404);
+});
+
+test('voces nativas en español y la cola de la clase sin textos ajenos', async () => {
+  const c = { cliente: 'nativo123456', nombre: 'Rosa María Quispe', texto: 'Texto privado de Rosa.' };
+  const r = await (await post('/api/encargos', { ...c, modo: 'voces', voz: 'narradora', estilo: 'se ignora' })).json();
+  assert.equal(r.voz, 'Narradora'); assert.equal(r.estilo, '');
+  const yo = await (await fetch(`${B}/api/encargos?cliente=nativo123456`)).json();
+  const otro = await (await fetch(`${B}/api/encargos?cliente=alguien-mas-1`)).json();
+  const mia = yo.clase.activos.find((e) => e.mio);
+  assert.equal(mia.nombre, 'Rosa M.'); assert.equal(mia.voz, 'Narradora');
+  assert.ok(otro.clase.activos.some((e) => e.nombre === 'Rosa M.' && !e.mio));
+  assert.ok(!JSON.stringify(otro.clase).includes('Texto privado'));
 });

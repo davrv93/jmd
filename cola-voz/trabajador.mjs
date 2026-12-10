@@ -6,11 +6,16 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { VOCES_ES } from './voces-es.mjs';
 
 const URL_COLA = (process.env.COLA_URL || 'https://jmd-learn.online/cola-voz').replace(/\/$/, '');
 const LAB = (process.env.LAB_URL || 'http://127.0.0.1:18820').replace(/\/$/, '');
 const CLAVE = process.env.COLA_CLAVE_TRABAJADOR || '';
 const CARPETA = process.env.COLA_CARPETA || path.join(os.homedir(), 'Downloads', 'cola-voz');
+const VOCES_DIR = process.env.COLA_VOCES_ES || path.join(os.homedir(), 'Downloads', 'cola-voz', 'voces-es');
+// Sin esto, VoiceDesign en español a veces sale con acento extranjero.
+const NATIVO = { es: 'Habla español latinoamericano como hablante nativo, con dicción perfecta y sin acento extranjero.',
+  en: 'Native English speaker, natural accent, clear diction.' };
 if (!CLAVE) { console.error('Falta COLA_CLAVE_TRABAJADOR (set -a; . ~/.cola-voz.env; set +a).'); process.exit(1); }
 fs.mkdirSync(CARPETA, { recursive: true });
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -34,16 +39,33 @@ async function lab(ruta, cuerpo) {
   throw new Error('El laboratorio sigue ocupado.');
 }
 
+// Referencias de las voces en español: se pasan una vez por /api/referencia (recorte + transcripción de whisper, que
+// coincide con lo que de verdad se oye) y se guardan en memoria.
+const refsEs = new Map();
+async function referenciaEs(id) {
+  if (!Object.hasOwn(VOCES_ES, id)) throw Object.assign(new Error('Esa voz no existe.'), { alumno: true });
+  if (!refsEs.has(id)) {
+    const wav = fs.readFileSync(path.join(VOCES_DIR, `${id}.wav`));
+    const r = await (await lab('/api/referencia', { audio: wav.toString('base64'), idioma: 'es' })).json();
+    refsEs.set(id, { referencia: r.referencia, texto: (r.texto || '').trim() || VOCES_ES[id][1] });
+  }
+  return refsEs.get(id);
+}
+
 async function procesar(e) {
   const t0 = Date.now();
   const latido = setInterval(() => cola(`${e.id}/latido`).catch(() => {}), 30_000);
   try {
     const modo = e.modo || 'clonar';
     let g, refTexto = '';
-    if (modo === 'voces') {
-      g = await lab('/api/generar', { modo, idioma: e.idioma || 'es', texto: e.texto, voz: e.voz, estilo: e.estilo || '' });
+    const idioma = e.idioma === 'en' ? 'en' : 'es';
+    if (modo === 'voces' && idioma === 'es') {
+      const ref = await referenciaEs(e.voz);
+      g = await lab('/api/generar', { modo: 'clonar', idioma, texto: e.texto, referencia: ref.referencia, referencia_texto: ref.texto });
+    } else if (modo === 'voces') {
+      g = await lab('/api/generar', { modo, idioma, texto: e.texto, voz: e.voz, estilo: e.estilo || '' });
     } else if (modo === 'describir') {
-      g = await lab('/api/generar', { modo, idioma: e.idioma || 'es', texto: e.texto, descripcion: e.descripcion });
+      g = await lab('/api/generar', { modo, idioma, texto: e.texto, descripcion: `${e.descripcion.replace(/[.\s]+$/, '')}. ${NATIVO[idioma]}` });
     } else {
       const r = await fetch(`${URL_COLA}/api/trabajador/${e.id}/entrada`, { headers: cab });
       if (!r.ok) throw new Error(`entrada ${r.status}`);
@@ -68,6 +90,12 @@ async function procesar(e) {
 async function principal() {
   try { const r = await fetch(`${LAB}/api/estado`); const d = await r.json(); console.log(`Laboratorio de voz: ${d.motor} · clonar instalado: ${d.modelos?.clonar?.instalado}`); }
   catch { console.log(`No encuentro el Laboratorio de voz en ${LAB}. Ábrelo (iniciar.sh) y deja este trabajador corriendo.`); }
+  const faltan = Object.keys(VOCES_ES).filter((id) => !fs.existsSync(path.join(VOCES_DIR, `${id}.wav`)));
+  if (faltan.length) console.log(`Faltan voces en español (${faltan.join(', ')}): corre node voces-es.mjs`);
+  else {
+    try { for (const id of Object.keys(VOCES_ES)) await referenciaEs(id); console.log(`Voces en español listas: ${Object.keys(VOCES_ES).join(', ')}`); }
+    catch (x) { console.log(`No pude preparar las voces en español: ${x.message}`); }
+  }
   console.log(`Cola de voz: ${URL_COLA} · copias en ${CARPETA} · Ctrl+C para salir`);
   let fallos = 0;
   for (;;) {

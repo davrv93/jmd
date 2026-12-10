@@ -26,8 +26,16 @@ const IDIOMAS = new Set(['es', 'en']);
 // Modos del Laboratorio: «clonar» (muestra del alumno) y dos de texto a voz sin grabar: «voces» (nueve voces listas) y
 // «describir» (la voz sale de una descripción).
 const MODOS = new Set(['clonar', 'voces', 'describir']);
+// En inglés, las nueve voces del modelo CustomVoice. En español esas suenan a extranjero: ahí van voces nativas diseñadas
+// con VoiceDesign y clonadas con el 1.7B Base (referencias en la Mac del instructor, voces-es.mjs).
 export const VOCES = { serena: 'Serena', vivian: 'Vivian', uncle_fu: 'Fu', ryan: 'Ryan', aiden: 'Aiden', ono_anna: 'Anna',
   sohee: 'Sohee', eric: 'Eric', dylan: 'Dylan' };
+export const VOCES_ES = { locutor: 'Locutor deportivo', narradora: 'Narradora', presentadora: 'Presentadora', abuelo: 'Abuelo',
+  joven: 'Joven', profesor: 'Profesor' };
+const vocesDe = (idioma) => (idioma === 'es' ? VOCES_ES : VOCES);
+// Modelo que usará el Laboratorio: las voces en español se clonan, así que comparten modelo con «clonar».
+const modeloDe = (e) => (e.modo === 'voces' && e.idioma === 'es' ? 'clonar' : e.modo || 'clonar');
+const nombreCorto = (n) => { const [a, b] = String(n || '').split(/\s+/); return b ? `${a} ${b[0].toUpperCase()}.` : a || 'Alumno'; };
 const MAX_DESCRIPCION = 300;
 const VETADAS = /\b(desnud\w*|sexy|sensual|nsfw|porn\w*|er[oó]tic\w*|sangr\w*|gore|cad[aá]ver\w*|zombi\w*|terror\w*|demon\w*|diab[oó]lic\w*|pistola\w*|cuchill\w*|cerdo\w*|chancho\w*)\b/i;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -100,7 +108,7 @@ function posiciones() {
 }
 function publico(e, pos) {
   return { id: e.id, nombre: e.nombre, texto: e.texto, idioma: e.idioma, estado: e.estado, creado: e.creado,
-    modo: e.modo || 'clonar', voz: VOCES[e.voz] || '', descripcion: e.descripcion || '', estilo: e.estilo || '',
+    modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', descripcion: e.descripcion || '', estilo: e.estilo || '',
     puesto: pos.get(e.id) || 0, dur: e.dur || 0, error: e.error || '', referencia: e.referencia || '',
     audio: e.estado === 'listo' ? `archivos/salidas/${e.id}.wav` : '' };
 }
@@ -157,12 +165,12 @@ async function crear(req, res) {
   const frase = limpiarTexto(d.frase, 400);
   const modo = MODOS.has(d.modo) ? d.modo : 'clonar';
   const voz = modo === 'voces' ? String(d.voz || '') : '';
-  const estilo = modo === 'voces' ? limpiarTexto(d.estilo, 150) : '';
+  const estilo = modo === 'voces' && idioma === 'en' ? limpiarTexto(d.estilo, 150) : '';
   const descripcion = modo === 'describir' ? limpiarTexto(d.descripcion, MAX_DESCRIPCION) : '';
   if (!nombre) return json(res, 400, { error: 'Escribe tu nombre.' });
   if (cliente.length < 8) return json(res, 400, { error: 'Recarga la página e inténtalo otra vez.' });
   if (modo === 'clonar' && d.permiso !== true) return json(res, 400, { error: 'Marca la casilla de permiso: solo tu voz, o una con permiso de su dueño.' });
-  if (modo === 'voces' && !Object.hasOwn(VOCES, voz)) return json(res, 400, { error: 'Elige una de las voces.' });
+  if (modo === 'voces' && !Object.hasOwn(vocesDe(idioma), voz)) return json(res, 400, { error: 'Elige una de las voces.' });
   if (modo === 'describir' && descripcion.length < 10) return json(res, 400, { error: 'Describe cómo suena la voz (por ejemplo: «mujer adulta, voz cálida y pausada»).' });
   if (texto.length < 3) return json(res, 400, { error: 'Escribe lo que quieres que diga la voz.' });
   if ([texto, nombre, estilo, descripcion].some((x) => VETADAS.test(x))) return json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
@@ -189,12 +197,23 @@ async function crear(req, res) {
   json(res, 201, publico(e, posiciones()));
 }
 
+// Lo que todos ven de la cola: nombre corto, modo, voz y estado. Ni el texto ni el audio de los demás.
+function colaDeLaClase(cliente, ahora = Date.now()) {
+  const fila = (e) => ({ nombre: nombreCorto(e.nombre), modo: e.modo || 'clonar', voz: vocesDe(e.idioma)[e.voz] || '', idioma: e.idioma,
+    estado: e.estado, dur: e.dur || 0, mio: !!cliente && e.cliente === cliente });
+  const activos = estado.encargos.filter((e) => e.estado === 'procesando').concat(estado.encargos.filter((e) => e.estado === 'en_cola'));
+  const hechos = estado.encargos.filter((e) => (e.estado === 'listo' || e.estado === 'error') && ahora - (e.terminado || 0) < 30 * 60_000)
+    .sort((a, b) => b.terminado - a.terminado).slice(0, 8);
+  return { activos: activos.map(fila), hechos: hechos.map(fila) };
+}
+
 function listar(res, url) {
   recuperarAbandonados(Date.now());
   const cliente = String(url.searchParams.get('cliente') || '').replace(/[^a-zA-Z0-9-]/g, '');
   const pos = posiciones();
   const mios = cliente.length >= 8 ? estado.encargos.filter((e) => e.cliente === cliente && !e.borrado).slice(-30).map((e) => publico(e, pos)) : [];
-  json(res, 200, { encargos: mios, cola: pos.size, pausado: estado.pausado, trabajador: { ...estadoTrabajador(), info: trabajadorInfo } });
+  json(res, 200, { encargos: mios, cola: pos.size, clase: colaDeLaClase(cliente), pausado: estado.pausado,
+    trabajador: { ...estadoTrabajador(), info: trabajadorInfo } });
 }
 
 async function borrar(req, res, id) {
@@ -220,9 +239,9 @@ async function trabajador(req, res, partes) {
     // Cambiar de modo obliga al Laboratorio a cargar otro modelo (tiene uno solo en memoria): entre los tres primeros
     // de la cola se adelanta el del mismo modo que el último, sin saltarse a nadie más allá.
     const enCola = estado.encargos.filter((x) => x.estado === 'en_cola');
-    const e = enCola.slice(0, 3).find((x) => (x.modo || 'clonar') === ultimoModo) || enCola[0];
+    const e = enCola.slice(0, 3).find((x) => modeloDe(x) === ultimoModo) || enCola[0];
     if (!e) return json(res, 200, { encargo: null });
-    e.estado = 'procesando'; e.tomado = ahora; ultimoModo = e.modo || 'clonar'; guardar();
+    e.estado = 'procesando'; e.tomado = ahora; ultimoModo = modeloDe(e); guardar();
     return json(res, 200, { encargo: { id: e.id, nombre: e.nombre, idioma: e.idioma, texto: e.texto, frase: e.frase, ext: e.ext,
       modo: e.modo || 'clonar', voz: e.voz || '', estilo: e.estilo || '', descripcion: e.descripcion || '' } });
   }

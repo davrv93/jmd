@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu voz con IA · Taller de clonación de voz</title>
-<link rel="stylesheet" href="web/voz.css?v=2">
+<link rel="stylesheet" href="web/voz.css?v=3">
 </head>
 <body>
 <main class="pagina">
@@ -20,6 +20,11 @@
   <section class="tarjeta">
     <label class="rotulo" for="nombre"><i>1</i>Tu nombre</label>
     <input id="nombre" type="text" maxlength="40" autocomplete="name" placeholder="Nombre y apellido">
+    <span class="sub" id="idioma-rotulo">Idioma del audio</span>
+    <div class="modos dos" role="radiogroup" aria-labelledby="idioma-rotulo">
+      <button type="button" role="radio" data-idioma="es" aria-checked="true">Español</button>
+      <button type="button" role="radio" data-idioma="en" aria-checked="false">English</button>
+    </div>
   </section>
 
   <section class="tarjeta">
@@ -31,11 +36,13 @@
     </div>
 
     <div class="panel" id="panel-voces" role="tabpanel" aria-labelledby="tab-voces" hidden>
-      <p class="nota">Texto a voz con nueve voces que ya trae el modelo. No grabas nada.</p>
+      <p class="nota" id="voces-nota"></p>
       <div class="voces" id="voces" role="radiogroup" aria-label="Voces"></div>
-      <label class="sub" for="estilo">Cómo debe hablar <span>(opcional)</span></label>
-      <input id="estilo" type="text" maxlength="150" autocomplete="off" placeholder="Por ejemplo: alegre y cercano, como quien da una buena noticia">
-      <div class="fila" id="chips-estilo"></div>
+      <div class="panel" id="estilo-caja">
+        <label class="sub" for="estilo">How it should sound <span>(optional)</span></label>
+        <input id="estilo" type="text" maxlength="150" autocomplete="off" lang="en" placeholder="For example: cheerful and friendly, like sharing good news">
+        <div class="fila" id="chips-estilo"></div>
+      </div>
     </div>
 
     <div class="panel" id="panel-describir" role="tabpanel" aria-labelledby="tab-describir" hidden>
@@ -68,12 +75,7 @@
   <section class="tarjeta">
     <label class="rotulo" for="texto"><i>3</i>Qué quieres que diga</label>
     <textarea id="texto" rows="3" maxlength="300" placeholder="Escribe lo que quieres oír. Cada salto de línea es una pausa."></textarea>
-    <div class="fila">
-      <button type="button" class="chip gris" data-plantilla="Hola, soy [tu nombre]. Este audio lo generó una computadora con mi propia voz.">Presentación</button>
-      <button type="button" class="chip gris" data-plantilla="Bienvenidos a mi canal. Hoy les traigo algo especial, así que quédense hasta el final.">Bienvenida</button>
-      <button type="button" class="chip gris" data-plantilla="Había una vez una niña que guardaba sonidos en frascos de vidrio.&#10;Tenía la lluvia de abril y la risa de su abuelo.">Cuento</button>
-      <span class="cuenta" id="cuenta">0 / 300</span>
-    </div>
+    <div class="fila" id="plantillas"><span class="cuenta" id="cuenta">0 / 300</span></div>
     <button type="button" class="primario" id="enviar">Generar con mi voz</button>
     <p class="aviso" id="aviso" role="status"></p>
   </section>
@@ -84,8 +86,16 @@
     <ul class="lista" id="lista"></ul>
   </section>
 
+  <section class="tarjeta">
+    <span class="rotulo"><i>5</i>La cola de la clase</span>
+    <p class="nota">Todos los pedidos van a la misma laptop, en orden de llegada. Aquí ves quién va antes que tú; el texto y el audio de cada uno solo los ve su dueño.</p>
+    <ol class="cola" id="cola"></ol>
+    <p class="sub oculto" id="hechos-titulo">Terminados hace poco</p>
+    <ul class="cola" id="hechos"></ul>
+  </section>
+
   <p class="pie">Si grabas tu voz, la muestra se borra en cuanto se genera tu audio. Solo este navegador ve tus audios.</p>
 </main>
-<script src="web/voz.js?v=2"></script>
+<script src="web/voz.js?v=3"></script>
 </body>
 </html>

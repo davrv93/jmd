@@ -2,26 +2,58 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // Textos por idioma. Los de inglés y las voces CustomVoice vienen del Laboratorio de voz (ui.js), para que se vea igual.
   const FRASES = {
-    Neutra: 'Hoy quiero contarte algo sencillo: cada voz tiene su ritmo, su calor y su manera de sonreír. Esta es la mía.',
-    Alegre: 'Qué buena noticia: por fin abrimos el nuevo grupo y ya quiero contarte todo lo que vamos a hacer juntos.',
-    Seria: 'Antes de empezar, te pido un momento de atención. Lo que voy a explicarte es importante y conviene hacerlo con calma.',
-    Susurro: 'Acércate un poco, que te cuento un secreto: las mejores ideas llegan cuando todo está en silencio.',
+    es: {
+      Neutra: 'Hoy quiero contarte algo sencillo: cada voz tiene su ritmo, su calor y su manera de sonreír. Esta es la mía.',
+      Alegre: 'Qué buena noticia: por fin abrimos el nuevo grupo y ya quiero contarte todo lo que vamos a hacer juntos.',
+      Seria: 'Antes de empezar, te pido un momento de atención. Lo que voy a explicarte es importante y conviene hacerlo con calma.',
+      Susurro: 'Acércate un poco, que te cuento un secreto: las mejores ideas llegan cuando todo está en silencio.',
+    },
+    en: {
+      Neutra: 'Today I want to tell you something simple: every voice has its own rhythm, its warmth and its way of smiling. This is mine.',
+      Alegre: 'What great news: we are finally opening the new group, and I cannot wait to tell you everything we will do together.',
+      Seria: 'Before we begin, I need a moment of your attention. What I am about to explain matters, and it is worth taking slowly.',
+      Susurro: 'Come a little closer, I will tell you a secret: the best ideas arrive when everything is quiet.',
+    },
   };
-  // Las nueve voces del modelo CustomVoice y los ejemplos del Laboratorio de voz (ui.js), para que se vea igual.
-  const VOCES = [['serena', 'Serena', 'mujer', 'cálida y suave'], ['vivian', 'Vivian', 'mujer', 'joven y brillante'],
-    ['ono_anna', 'Anna', 'mujer', 'ligera y juguetona'], ['sohee', 'Sohee', 'mujer', 'cálida y expresiva'],
-    ['uncle_fu', 'Fu', 'hombre', 'grave y madura'], ['ryan', 'Ryan', 'hombre', 'enérgica, con ritmo'],
-    ['aiden', 'Aiden', 'hombre', 'soleada y nítida'], ['eric', 'Eric', 'hombre', 'viva, algo ronca'], ['dylan', 'Dylan', 'hombre', 'joven y clara']];
-  const ESTILOS = [['Latino', 'Habla en español latinoamericano neutro, como hablante nativo, con dicción clara.'],
-    ['Alegre', 'Alegre y cercano, como quien da una buena noticia.'], ['Serio', 'Tono serio y seguro, ritmo pausado.'],
-    ['Susurro', 'Habla en voz baja, casi susurrando, con calma.']];
-  const DESCRIPCIONES = [['Narradora', 'Mujer de unos 30 años, voz cálida y serena, ritmo pausado, sonríe al hablar.'],
-    ['Locutor', 'Hombre adulto, voz grave y con cuerpo, enérgico, dicción muy clara, como locutor de radio.'],
-    ['Joven', 'Chica joven, voz brillante y alegre, habla rápido y con mucha energía.'],
-    ['Abuelo', 'Hombre mayor, voz ronca y suave, habla despacio, con calma y cariño.'],
-    ['Noticiero', 'Presentadora de noticias, tono neutro y seguro, ritmo constante, voz clara.']];
-  const NOMBRE_VOZ = Object.fromEntries(VOCES.map((v) => [v[0], v[1]]));
+  // En español, voces nativas (diseñadas y clonadas en la laptop del instructor); en inglés, las nueve del modelo.
+  const VOCES = {
+    es: [['narradora', 'Narradora', 'mujer', 'cálida y serena, de audiolibro'], ['locutor', 'Locutor deportivo', 'hombre', 'radio deportiva, con energía'],
+      ['presentadora', 'Presentadora', 'mujer', 'de noticias, clara y segura'], ['profesor', 'Profesor', 'hombre', 'clara y amable'],
+      ['joven', 'Joven', 'mujer', 'alegre, con mucha energía'], ['abuelo', 'Abuelo', 'hombre', 'grave y pausada, cuenta historias']],
+    en: [['ryan', 'Ryan', 'man', 'energetic, with rhythm'], ['aiden', 'Aiden', 'man', 'sunny and crisp'], ['dylan', 'Dylan', 'man', 'young and clear'],
+      ['eric', 'Eric', 'man', 'lively, a bit raspy'], ['uncle_fu', 'Fu', 'man', 'deep and mature'], ['serena', 'Serena', 'woman', 'warm and soft'],
+      ['vivian', 'Vivian', 'woman', 'young and bright'], ['ono_anna', 'Anna', 'woman', 'light and playful'], ['sohee', 'Sohee', 'woman', 'warm and expressive']],
+  };
+  const NOTA_VOCES = {
+    es: 'Voces nativas en español. Leen tu texto con la entonación de su estilo. No grabas nada.',
+    en: 'Las nueve voces del modelo, en inglés. Puedes pedirles un estilo. No grabas nada.',
+  };
+  const ESTILOS = [['Native', 'Speak with a natural, native accent and clear diction.'], ['Cheerful', 'Cheerful and friendly, like sharing good news.'],
+    ['Serious', 'Serious and confident, steady pace.'], ['Whisper', 'Speak softly, almost whispering, calm.']];
+  const DESCRIPCIONES = {
+    es: [['Narradora', 'Mujer de unos 30 años, voz cálida y serena, ritmo pausado, sonríe al hablar.'],
+      ['Locutor', 'Hombre adulto, voz grave y con cuerpo, enérgico, dicción muy clara, como locutor de radio.'],
+      ['Joven', 'Chica joven, voz brillante y alegre, habla rápido y con mucha energía.'],
+      ['Abuelo', 'Hombre mayor, voz ronca y suave, habla despacio, con calma y cariño.'],
+      ['Noticiero', 'Presentadora de noticias, tono neutro y seguro, ritmo constante, voz clara.']],
+    en: [['Narrator', 'A woman in her thirties with a warm, calm voice, slow pace, smiling while she speaks.'],
+      ['Radio host', 'An adult man with a deep, full voice, energetic, very clear diction, like a radio host.'],
+      ['Upbeat', 'A young girl with a bright, cheerful voice, speaking fast and full of energy.'],
+      ['Grandpa', 'An elderly man with a soft, raspy voice, speaking slowly, calm and kind.'],
+      ['Newsreader', 'A news anchor, neutral and confident tone, steady pace, clear voice.']],
+  };
+  const PLANTILLAS = {
+    es: [['Presentación', 'Hola, soy [tu nombre]. Este audio lo generó una computadora con mi propia voz.'],
+      ['Bienvenida', 'Bienvenidos a mi canal. Hoy les traigo algo especial, así que quédense hasta el final.'],
+      ['Fútbol', '¡Recupera en el medio, abre a la derecha, centro al área… y gol, gol, gooool!'],
+      ['Cuento', 'Había una vez una niña que guardaba sonidos en frascos de vidrio.\nTenía la lluvia de abril y la risa de su abuelo.']],
+    en: [['Intro', 'Hi, I am [tu nombre]. A computer made this audio with my own voice.'],
+      ['Welcome', 'Welcome to my channel. Today I have something special for you, so stay until the end.'],
+      ['Story', 'Once upon a time there was a girl who kept sounds in glass jars.\nShe had the April rain and her grandfather\'s laugh.']],
+  };
+  const nombreVoz = (idioma, id) => (VOCES[idioma].find((v) => v[0] === id) || [])[1] || '';
   const MAX_S = 25, MIN_S = 4;
   const params = new URLSearchParams(location.search);
   const CLASE = (params.get('clase') || 'cdv-01').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || 'cdv-01';
@@ -31,19 +63,24 @@
     cliente = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
     guardado('cola-voz-cliente', cliente);
   }
+  const idiomaGuardado = guardado('cola-voz-idioma') === 'en' ? 'en' : 'es';
   const S = { modo: ['clonar', 'voces', 'describir'].includes(guardado('cola-voz-modo')) ? guardado('cola-voz-modo') : 'clonar',
-    voz: NOMBRE_VOZ[guardado('cola-voz-voz')] ? guardado('cola-voz-voz') : 'serena', animo: 'Neutra', muestra: null, muestraURL: '', muestraDur: 0, grabando: null, enviando: false, encargos: [] };
+    idioma: idiomaGuardado,
+    vozPor: { es: nombreVoz('es', guardado('cola-voz-voz-es')) ? guardado('cola-voz-voz-es') : 'narradora',
+      en: nombreVoz('en', guardado('cola-voz-voz-en')) ? guardado('cola-voz-voz-en') : 'ryan' },
+    animo: 'Neutra', muestra: null, muestraURL: '', muestraDur: 0, grabando: null, enviando: false, encargos: [] };
 
   // ---------- ánimos y frase ----------
   function pintaAnimos() {
     const caja = $('animos'); caja.innerHTML = '';
-    for (const a of Object.keys(FRASES)) {
+    for (const a of Object.keys(FRASES[S.idioma])) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.textContent = a; b.setAttribute('aria-pressed', String(a === S.animo));
       b.addEventListener('click', () => { S.animo = a; pintaAnimos(); });
       caja.appendChild(b);
     }
-    $('frase').textContent = FRASES[S.animo];
+    $('frase').textContent = FRASES[S.idioma][S.animo];
+    $('frase').lang = S.idioma;
   }
 
   // ---------- modo: con mi voz, voces listas o describir ----------
@@ -66,22 +103,41 @@
   });
   function pintaVoces() {
     const caja = $('voces'); caja.innerHTML = '';
-    for (const [id, nombre, genero, tono] of VOCES) {
+    for (const [id, nombre, genero, tono] of VOCES[S.idioma]) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'voz'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === S.voz));
+      b.type = 'button'; b.className = 'voz'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(id === S.vozPor[S.idioma]));
       b.append(Object.assign(document.createElement('b'), { textContent: nombre }), Object.assign(document.createElement('small'), { textContent: `${genero} · ${tono}` }));
-      b.addEventListener('click', () => { S.voz = id; guardado('cola-voz-voz', id); pintaVoces(); refrescar(); });
+      b.addEventListener('click', () => { S.vozPor[S.idioma] = id; guardado(`cola-voz-voz-${S.idioma}`, id); pintaVoces(); refrescar(); });
       caja.appendChild(b);
     }
   }
   function chips(cont, campo, lista) {
     const caja = $(cont);
+    caja.querySelectorAll('.chip').forEach((c) => c.remove());
     for (const [et, txt] of lista) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip gris'; b.textContent = et;
-      b.addEventListener('click', () => { $(campo).value = txt; refrescar(); $(campo).focus(); });
+      if (campo === 'texto') b.dataset.plantilla = txt;
+      b.addEventListener('click', () => {
+        const n = $('nombre').value.trim().split(/\s+/)[0] || '[tu nombre]';
+        $(campo).value = txt.replace('[tu nombre]', n); refrescar(); $(campo).focus();
+      });
       caja.insertBefore(b, caja.querySelector('.cuenta'));
     }
   }
+
+  // ---------- idioma ----------
+  function pintaIdioma() {
+    for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-checked', String(b.dataset.idioma === S.idioma));
+    $('voces-nota').textContent = NOTA_VOCES[S.idioma];
+    $('estilo-caja').hidden = S.idioma !== 'en';
+    for (const id of ['texto', 'descripcion']) $(id).lang = S.idioma;
+    chips('chips-desc', 'descripcion', DESCRIPCIONES[S.idioma]);
+    chips('plantillas', 'texto', PLANTILLAS[S.idioma]);
+    pintaAnimos(); pintaVoces(); refrescar();
+  }
+  document.querySelectorAll('[data-idioma]').forEach((b) => b.addEventListener('click', () => {
+    S.idioma = b.dataset.idioma; guardado('cola-voz-idioma', S.idioma); pintaIdioma();
+  }));
 
   // ---------- grabación ----------
   const avisoMic = (t, bien) => { $('aviso-mic').textContent = t || ''; $('aviso-mic').classList.toggle('bien', !!bien); };
@@ -163,8 +219,8 @@
     $('cuenta').textContent = `${$('texto').value.length} / 300`;
     $('cuenta-desc').textContent = `${$('descripcion').value.length} / 300`;
     const listo = S.modo === 'clonar' ? !!S.muestra && $('permiso').checked
-      : S.modo === 'voces' ? !!NOMBRE_VOZ[S.voz] : $('descripcion').value.trim().length >= 10;
-    $('enviar').textContent = S.modo === 'voces' ? `Generar con ${NOMBRE_VOZ[S.voz] || 'esa voz'}` : BOTON[S.modo];
+      : S.modo === 'voces' ? !!nombreVoz(S.idioma, S.vozPor[S.idioma]) : $('descripcion').value.trim().length >= 10;
+    $('enviar').textContent = S.modo === 'voces' ? `Generar con ${nombreVoz(S.idioma, S.vozPor[S.idioma]) || 'esa voz'}` : BOTON[S.modo];
     $('enviar').disabled = S.enviando || !listo || $('texto').value.trim().length < 3 || !$('nombre').value.trim();
   }
   $('nombre').value = guardado('cola-voz-nombre') || '';
@@ -172,21 +228,17 @@
   $('texto').addEventListener('input', refrescar);
   $('permiso').addEventListener('change', refrescar);
   $('descripcion').addEventListener('input', refrescar);
-  document.querySelectorAll('[data-plantilla]').forEach((b) => b.addEventListener('click', () => {
-    const n = $('nombre').value.trim().split(/\s+/)[0] || '';
-    $('texto').value = b.dataset.plantilla.replace('[tu nombre]', n || '[tu nombre]'); refrescar(); $('texto').focus();
-  }));
   const aDataURL = (blob) => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(blob); });
   $('enviar').addEventListener('click', async () => {
     if ($('enviar').disabled) return;
     S.enviando = true; refrescar(); aviso('Enviando…', true);
     try {
-      const cuerpo = { cliente, clase: CLASE, modo: S.modo, nombre: $('nombre').value.trim(), idioma: 'es', texto: $('texto').value };
+      const cuerpo = { cliente, clase: CLASE, modo: S.modo, nombre: $('nombre').value.trim(), idioma: S.idioma, texto: $('texto').value };
       if (S.modo === 'clonar') {
         let audio = await aDataURL(S.muestra);
         if (/^data:(application\/octet-stream|);/.test(audio)) audio = audio.replace(/^data:[^;]*;/, 'data:audio/mp4;');
-        Object.assign(cuerpo, { permiso: $('permiso').checked, frase: FRASES[S.animo], audio });
-      } else if (S.modo === 'voces') Object.assign(cuerpo, { voz: S.voz, estilo: $('estilo').value.trim() });
+        Object.assign(cuerpo, { permiso: $('permiso').checked, frase: FRASES[S.idioma][S.animo], audio });
+      } else if (S.modo === 'voces') Object.assign(cuerpo, { voz: S.vozPor[S.idioma], estilo: S.idioma === 'en' ? $('estilo').value.trim() : '' });
       else cuerpo.descripcion = $('descripcion').value.trim();
       const r = await fetch('api/encargos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
       const d = await r.json().catch(() => ({}));
@@ -208,7 +260,7 @@
       const p = document.createElement('p'); p.className = 'txt'; p.textContent = e.texto; li.appendChild(p);
       const meta = document.createElement('div'); meta.className = 'meta';
       const md = document.createElement('span'); md.className = 'etq modo';
-      md.textContent = e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Mi voz';
+      md.textContent = (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Mi voz') + (e.idioma === 'en' ? ' · EN' : '');
       if (e.modo === 'describir' && e.descripcion) md.title = e.descripcion;
       meta.appendChild(md);
       const et = document.createElement('span'); et.className = `etq ${e.estado}`;
@@ -234,7 +286,26 @@
       ul.appendChild(li);
     }
   }
-  let firma = '';
+  const comoSe = (e) => (e.modo === 'voces' ? `Voz: ${e.voz}` : e.modo === 'describir' ? 'Voz descrita' : 'Su voz') + (e.idioma === 'en' ? ' · EN' : '');
+  function pintaCola(c) {
+    const fila = (e, i) => {
+      const li = document.createElement('li'); if (e.mio) li.className = 'mio';
+      if (i != null) li.appendChild(Object.assign(document.createElement('span'), { className: 'pos', textContent: e.estado === 'procesando' ? '▶' : String(i) }));
+      li.appendChild(Object.assign(document.createElement('span'), { className: 'quien', textContent: e.mio ? `${e.nombre} (tú)` : e.nombre }));
+      li.appendChild(Object.assign(document.createElement('span'), { className: 'como', textContent: comoSe(e) }));
+      li.appendChild(Object.assign(document.createElement('span'), { className: `etq ${e.estado}`,
+        textContent: e.estado === 'procesando' ? 'Generando…' : e.estado === 'en_cola' ? 'En cola' : e.estado === 'listo' ? `Listo · ${e.dur.toFixed(1).replace('.', ',')} s` : 'No salió' }));
+      return li;
+    };
+    const ol = $('cola'); ol.innerHTML = '';
+    let n = 0;
+    for (const e of c.activos) ol.appendChild(fila(e, e.estado === 'procesando' ? 0 : ++n));
+    if (!c.activos.length) ol.appendChild(Object.assign(document.createElement('li'), { className: 'vacio', textContent: 'No hay nadie esperando: tu pedido sale de inmediato.' }));
+    const ul = $('hechos'); ul.innerHTML = '';
+    for (const e of c.hechos) ul.appendChild(fila(e));
+    $('hechos-titulo').classList.toggle('oculto', !c.hechos.length);
+  }
+  let firma = '', firmaCola = '';
   async function cargar() {
     try {
       const r = await fetch(`api/encargos?cliente=${encodeURIComponent(cliente)}`, { cache: 'no-store' });
@@ -245,11 +316,13 @@
       est.querySelector('span').textContent = d.pausado ? 'Cola en pausa' : con ? `Laptop del instructor conectada · ${d.cola} en cola` : 'La laptop del instructor no está conectada: tu pedido espera en la cola';
       const nueva = JSON.stringify(d.encargos.map((e) => [e.id, e.estado, e.puesto]));
       if (nueva !== firma) { firma = nueva; S.encargos = d.encargos; pintaLista(); }
+      const nc = JSON.stringify(d.clase || {});
+      if (d.clase && nc !== firmaCola) { firmaCola = nc; pintaCola(d.clase); }
     } catch {
       $('estado').className = 'estado mal'; $('estado').querySelector('span').textContent = 'Sin conexión. Reintentando…';
     }
   }
-  chips('chips-estilo', 'estilo', ESTILOS); chips('chips-desc', 'descripcion', DESCRIPCIONES);
-  pintaAnimos(); pintaVoces(); pintaModo(); cargar();
+  chips('chips-estilo', 'estilo', ESTILOS);
+  pintaIdioma(); pintaModo(); cargar();
   setInterval(() => { if (!document.hidden) cargar(); }, 3000);
 })();
