@@ -1208,5 +1208,5 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     var hash = (location.hash || "").slice(1);
     montar(raiz, (hash && (POR_ID[hash] || hash === "ficha")) ? hash : inicial);
   } else { enlazar(document); if (!GUARDA) document.body.classList.add("sin-guardar"); }
-  window.DT = { S: S, val: val, avisar: avisar, api: api, bitacoraMd: bitacoraMd, EST: EST, LECCION: LECCION, ESCENA: ESCENA };
+  window.DT = { S: S, val: val, avisar: avisar, api: api, guardar: guardar, evidencia: evidencia, bitacoraMd: bitacoraMd, EST: EST, LECCION: LECCION, ESCENA: ESCENA };
 })();

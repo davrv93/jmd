@@ -1,0 +1,83 @@
+/* Simulador DTPC® · usa los tokens del laboratorio (lab.css): tinta para lo del alumno, ok y bad para corregir. */
+#sim { display: flex; flex-direction: column; gap: 18px; }
+.sim-modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.sim-modo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; font: inherit; color: var(--lab-fg); cursor: pointer;
+  border: 0; border-radius: 18px; padding: 20px 22px; background: var(--lab-s1); box-shadow: var(--lab-sombra); transition: transform .15s var(--lab-ease, ease); }
+.sim-modo:hover { transform: translateY(-1px); }
+.sim-modo.fuerte { box-shadow: var(--lab-sombra), 0 0 0 1.5px var(--lab-tinta); }
+.sim-modo b { font: 600 22px/1.2 var(--lab-disp); letter-spacing: -.015em; }
+.sim-modo span { color: var(--lab-mut2); font-size: 15px; }
+.sim-modo .sim-ir { margin-top: 10px; color: var(--lab-fg); font-weight: 600; }
+.sim-modo .sim-ir::after { content: " →"; }
+.sim-reglas { margin: 0; padding-left: 20px; color: var(--lab-mut2); font-size: 15px; display: grid; gap: 4px; }
+
+.sim-top { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.sim-cuenta { font-weight: 600; }
+.sim-hechas { color: var(--lab-mut2); font-size: 14.5px; }
+.sim-reloj { margin-left: auto; font: 600 30px/1 var(--lab-disp); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sim-reloj.poco { color: var(--lab-bad); }
+.sim-barra { height: 4px; border-radius: 4px; background: var(--lab-s3); overflow: hidden; margin-top: -8px; }
+.sim-barra i, .sim-mini i { display: block; height: 100%; background: var(--lab-tinta); transition: width .3s var(--lab-ease, ease); }
+
+.sim-preg { background: var(--lab-s1); border-radius: 18px; padding: 22px 22px 18px; box-shadow: var(--lab-sombra); display: grid; gap: 12px; }
+.sim-mod { margin: 0; font-size: 13px; color: var(--lab-mut2); }
+.sim-enun { margin: 0; font: 600 clamp(19px, 2.4vw, 23px)/1.35 var(--lab-disp); letter-spacing: -.012em; outline: none; }
+.sim-ops { display: grid; gap: 8px; }
+.sim-op { display: flex; gap: 12px; align-items: flex-start; text-align: left; font: inherit; font-size: 16px; color: var(--lab-fg); cursor: pointer;
+  border: 0; border-radius: 12px; padding: 12px 14px; background: var(--lab-s2); box-shadow: inset 0 0 0 1px var(--lab-lin); }
+.sim-op:hover { box-shadow: inset 0 0 0 1.5px var(--lab-mut); }
+.sim-op[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--lab-tinta); background: var(--lab-s1); }
+.sim-letra { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700;
+  background: var(--lab-s3); color: var(--lab-fg); }
+.sim-op[aria-checked="true"] .sim-letra { background: var(--lab-tinta); color: var(--lab-on-tinta); }
+.sim-nav { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.sim-nav > .texto { justify-self: center; }
+
+.sim-detalle > summary { cursor: pointer; font-weight: 600; padding: 6px 0; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+.sim-detalle > summary::-webkit-details-marker { display: none; }
+.sim-detalle > summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--lab-s3); font-weight: 600; }
+.sim-detalle[open] > summary::before { content: "–"; }
+.sim-mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; margin: 8px 0; }
+.sim-n { min-height: 40px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer;
+  background: var(--lab-s2); color: var(--lab-fg); box-shadow: inset 0 0 0 1px var(--lab-lin); position: relative; }
+.sim-n.hecha { background: var(--lab-tinta); color: var(--lab-on-tinta); box-shadow: none; }
+.sim-n.marca::after { content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--lab-aviso, var(--lab-bad)); }
+.sim-n.aqui { outline: 2px solid var(--lab-tinta); outline-offset: 2px; }
+.sim-n.muestra { display: inline-block; width: 18px; min-height: 18px; height: 18px; vertical-align: -3px; cursor: default; border-radius: 5px; }
+.sim-n.muestra.marca::after { top: 2px; right: 2px; width: 5px; height: 5px; }
+.sim-confirma { background: var(--lab-aviso-bg, var(--lab-s2)); border-radius: 16px; padding: 16px 18px; display: grid; gap: 10px; }
+.sim-confirma p { margin: 0; }
+
+.sim-res { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; background: var(--lab-s1); border-radius: 18px; padding: 22px; box-shadow: var(--lab-sombra), 0 0 0 1.5px var(--lab-bad); }
+.sim-res.ok { box-shadow: var(--lab-sombra), 0 0 0 1.5px var(--lab-ok); }
+.sim-res h2 { margin: 0 0 4px; }
+.sim-puntaje { display: grid; justify-items: center; line-height: 1; }
+.sim-puntaje b { font: 600 64px/1 var(--lab-disp); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.sim-puntaje span { color: var(--lab-mut2); font-size: 15px; margin-top: 4px; }
+.sim-mods { display: grid; gap: 8px; margin: 6px 0; }
+.sim-modfila { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr auto; gap: 12px; align-items: center; font-size: 15px; }
+.sim-modfila b { font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.sim-mini { height: 8px; border-radius: 8px; background: var(--lab-s3); overflow: hidden; }
+.sim-modfila.flojo .sim-mini i { background: var(--lab-bad); }
+.sim-rev { display: grid; gap: 10px; }
+.sim-rev-cab { justify-content: space-between; }
+.sim-rev-cab h2 { margin: 0; }
+.sim-repaso { margin: 0; padding-left: 26px; display: grid; gap: 12px; }
+.sim-repaso > li { background: var(--lab-s1); border-radius: 16px; padding: 14px 18px; box-shadow: var(--lab-sombra); }
+.sim-repaso > li::marker { font-weight: 600; color: var(--lab-mut2); }
+.sim-rev-ops { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.sim-rev-ops li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 10px; font-size: 15px; }
+.sim-rev-ops li.bien { background: var(--lab-ok-bg); }
+.sim-rev-ops li.mal { background: var(--lab-bad-bg); }
+.sim-rev-ops em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--lab-mut2); white-space: nowrap; }
+.sim-repaso .porque { display: block; margin: 8px 8px 0; color: var(--lab-mut2); font-size: 14.5px; }
+
+@media (max-width: 560px) {
+  .sim-res { grid-template-columns: 1fr; justify-items: start; }
+  .sim-modfila { grid-template-columns: 1fr auto; }
+  .sim-modfila .sim-mini { grid-column: 1 / -1; grid-row: 2; }
+  .sim-reloj { font-size: 24px; }
+  .sim-nav { grid-template-columns: 1fr 1fr; }
+  .sim-nav > .texto { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .sim-modo, .sim-barra i, .sim-mini i { transition: none; } }

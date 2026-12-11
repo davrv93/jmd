@@ -129,17 +129,21 @@ CABEZA = '''<!doctype html>
 
 
 def lamina(leccion, n, total, sid, titulo, fase_lms, paso, minutos, fase_dt, h1, sub, cuerpo, *, sesion,
-           lo_logre=True, evidencia="ninguna", fuente=WEBINAR):
+           lo_logre=True, evidencia="ninguna", fuente=WEBINAR, css=(), js=()):
     d = LIVE / leccion / sid
     d.mkdir(parents=True, exist_ok=True)
     yaml(d, sid, titulo, fase_lms, paso, minutos, lo_logre, evidencia)
-    (d / "escena.html").write_text(CABEZA.format(titulo=e(titulo)) + f'''<body data-escena="{sid}">
+    cabeza = CABEZA.format(titulo=e(titulo))
+    if css:
+        cabeza = cabeza.replace("</head>", "".join(f'<link rel="stylesheet" href="../../comun/{c}">\n' for c in css) + "</head>")
+    scripts = "".join(f'\n<script src="../../comun/{j}"></script>' for j in js)
+    (d / "escena.html").write_text(cabeza + f'''<body data-escena="{sid}">
 <main class="dt">
   <header class="cab"><h1>{h1}</h1><p class="dt-sub">{sub}</p></header>
 {cuerpo}
   <div class="fuente">{fuente}</div>
 </main>
-<script src="../../comun/lab.js"></script>
+<script src="../../comun/lab.js"></script>{scripts}
 </body>
 </html>
 ''', encoding="utf-8")
@@ -333,29 +337,8 @@ def sesion2():
 
 
 # ================================================================== SESIÓN 3 · Probar
-PREGUNTAS_DTPC = [
-    ("¿Qué describe mejor al Design Thinking?", ["Un método lineal de cinco pasos que siempre se sigue en orden", "Una técnica de diseño gráfico",
-     "Un enfoque centrado en las personas para encontrar problemas y probar soluciones de forma iterativa", "Un método para reducir costos de producción"], "c",
-     "Es centrado en las personas e iterativo: se vuelve a fases anteriores cuando hace falta."),
-    ("En la fase Empatizar, ¿qué técnica es la más adecuada?", ["Observación y entrevistas abiertas", "Una encuesta cerrada de satisfacción", "Un análisis de precios de la competencia", "Un estudio de factibilidad financiera"], "a",
-     "Empatizar busca entender emociones y motivos: se observa y se escuchan historias."),
-    ("Un mapa de empatía organiza…", ["el presupuesto del proyecto", "las funciones del producto", "el cronograma del equipo", "lo que la persona dice, piensa, hace y siente"], "d",
-     "Sus cuadrantes clásicos son dice, piensa, hace y siente."),
-    ("¿Qué es un insight?", ["Un dato estadístico de mercado", "Una revelación sobre la persona que explica su conducta y abre oportunidades", "Una idea de producto", "Un requisito técnico"], "b",
-     "El insight explica el porqué: el miedo en la caminadora, el susto de la niña ante el resonador."),
-    ("Una buena pregunta «¿Cómo podríamos…?»…", ["ya incluye la solución", "es tan amplia que sirve para cualquier problema", "abre espacio a muchas ideas y se centra en la necesidad de la persona", "se responde con sí o no"], "c",
-     "Ni tan amplia que no oriente ni tan estrecha que traiga la respuesta."),
-    ("Durante una lluvia de ideas conviene…", ["buscar cantidad y aplazar el juicio", "criticar cada idea al instante", "que hable solo el jefe", "quedarse con la idea más segura"], "a",
-     "Cantidad antes que calidad: el juicio llega al converger."),
-    ("Según IDEO (Brown, 2008), una buena solución es…", ["la más barata", "la que más le gusta al equipo", "la más innovadora técnicamente", "deseable para las personas, factible y viable para el negocio"], "d",
-     "Las tres lentes: deseabilidad, factibilidad y viabilidad."),
-    ("Al evaluar un prototipo con usuarios, lo mejor es…", ["explicar en detalle cómo funciona antes de que lo usen", "observar lo que hacen y preguntar por qué", "preguntar si les gusta", "defender la idea ante las críticas"], "b",
-     "Lo que la persona hace es más confiable que lo que dice que haría."),
-    ("Si la prueba muestra que el problema no era el que pensabas, ¿qué haces?", ["Lanzar igual", "Cambiar de usuarios de prueba", "Volver a una fase anterior, como empatizar o definir", "Abandonar el proyecto"], "c",
-     "Iterar es parte del método: volver atrás con lo aprendido."),
-    ("¿Por qué la encuesta de Westfield (850 de 1000 dijeron que sí) no predijo lo que pasó?", ["Porque la muestra era pequeña", "Porque decir que sí no cuesta nada: la gente no imagina la verdad o no quiere decir que no", "Porque preguntaron en el piso equivocado", "Porque la idea era mala desde el inicio"], "b",
-     "Utley: diseña pruebas que den datos más creíbles que una encuesta."),
-]
+# Las preguntas del simulador viven en live/_comun/dtpc-banco.js (banco por módulo del temario) y la lógica en
+# simulador.js: práctica de 10 en 15 minutos o examen de 40 en 60, sorteados del banco en cada intento.
 
 
 def sesion3():
@@ -406,11 +389,19 @@ def sesion3():
     laboratorio(L, "05-iterar", "Estación 12 · Iterar", "conceptualizacion", "iterar", 8, "iterar")
 
     lamina(L, 7, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 15, "met",
-           "Práctica del examen: <em>10 preguntas, 15 minutos</em>",
-           "El examen DTPC® de CertiProf tiene 40 preguntas en 60 minutos y se aprueba con 32 (80 %). Aquí practicas el formato con 10 preguntas al mismo ritmo.",
-           f'''{reloj(900, "15 minutos", "El ritmo del examen: un minuto y medio por pregunta.")}
-{quiz(PREGUNTAS_DTPC, "examen")}''', sesion=3, evidencia="hallazgo",
-           fuente=PRACTICA + " Escritas a partir de la d.school, IDEO (Brown, 2008), el Design Council y el webinar de Klebahn y Utley (2021). Formato del examen según certiprof.com, consultado en noviembre de 2026.")
+           "Simulador del examen <em>DTPC®</em>",
+           "El examen de CertiProf: 40 preguntas de opción múltiple en 60 minutos, sin libro abierto. Se aprueba con 32 (80 %). "
+           "En clase haces la práctica de 10 en 15 minutos; el examen completo queda para la semana.",
+           '''<div id="sim" aria-live="polite"></div>
+<noscript><p>El simulador necesita JavaScript.</p></noscript>
+<section class="galeria" id="sim-grupo" data-muro="dtpc_puntaje" hidden>
+  <div class="galeria-cab"><h2 class="h3">El grupo</h2><p class="quieto">Publica tu puntaje y mira cómo le fue al resto. Solo se ve durante la clase.</p></div>
+  <div class="fila"><button class="boton" type="button" data-publicar>Publicar mi puntaje ''' + FLECHA + '''</button></div>
+</section>''', sesion=3, evidencia="hallazgo", css=("simulador.css",), js=("dtpc-banco.js", "simulador.js"),
+           fuente=PRACTICA + " El banco tiene 68 preguntas por módulo del temario público del DTPC® (innovación, era digital, Lean y Agile, "
+           "definiciones clave y las cinco fases con sus técnicas) y cada intento sortea otras. Escritas a partir de la d.school, IDEO (Brown, 2008), "
+           "el Design Council (2005), Christensen (1997), Eberle (1971), Cooper (1999), Nielsen (2000), Ries (2011) y el webinar de Klebahn y Utley (2021). "
+           "Formato del examen según certiprof.com, consultado en diciembre de 2026.")
 
     laboratorio(L, "07-tu-pitch", "Estación 13 · Tu proyecto", "experiencia", "presentar", 8, "pitch", evidencia="hallazgo")
     laboratorio(L, "08-cierre", "Cierre · tu idea, concreta", "reflexion", "", 2, "ficha", anexo=pasos([

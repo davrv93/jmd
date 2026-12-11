@@ -58,7 +58,7 @@ cycle:
     title: Simulador DTPC®
     tool: lms
     phase: experimentacion
-    description: 10 preguntas de práctica en 15 minutos, al ritmo del examen (40 en 60, se aprueba con 32).
+    description: Práctica de 10 preguntas en 15 minutos, sorteadas de un banco de 68 por módulo del temario. En casa, el examen completo de 40 en 60 (se aprueba con 32).
     check: Corregiste tu simulador
   - id: presentar
     title: Presentar tu proyecto
@@ -73,5 +73,5 @@ cycle:
 
 - Evaluar: pruebas tu MVP con personas reales y ordenas lo que funciona y lo que se mejora.
 - Iterar: volver a una fase anterior es parte del método.
-- Simulador del examen DTPC®: práctica con el formato oficial (40 preguntas, 60 minutos, se aprueba con 32/40).
+- Simulador del examen DTPC®: en clase, práctica de 10 preguntas en 15 minutos; en casa, el examen completo con el formato oficial (40 preguntas, 60 minutos, se aprueba con 32/40). Cada intento sortea otras preguntas y al final ves tus aciertos por módulo.
 - Presentas tu idea recorrida por las 5 fases.
