@@ -813,28 +813,28 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
   // morado) y las que más tienen pasan a finalistas. Vive en S.tablero; S.ideas y S.ideas_claude salen de él
   // para que los pedidos a Claude, la madurez y la ficha sigan funcionando.
   var CRIT = [["c1", "Encanta"], ["c2", "Rápida"], ["c3", "Audaz"]];
-  // Ideas del caso de práctica (pacientes que faltan a sus citas): llenan el tablero para ensayar la votación.
+  // Ideas del caso de la clase (el carrito de compras, comprar con niños): llenan el tablero para ensayar la votación.
   var PRACTICA = [
-    "Recordatorio por WhatsApp dos días antes, con un botón para confirmar o cancelar",
-    "Llamada de la recepcionista la víspera, solo a quienes ya faltaron una vez",
-    "Citas a primera hora y a la salida del trabajo para quien no puede pedir permiso",
-    "Lista de espera: si alguien cancela, el turno se ofrece al siguiente por mensaje",
-    "Cancelar con un solo mensaje, sin llamar ni dar explicaciones",
-    "Tarjeta de cita con imán para pegarla en la refrigeradora",
-    "Recordatorio firmado por el doctor: «Lo espero el martes a las 8»",
-    "Teleconsulta de 10 minutos cuando el paciente avisa que no llega",
-    "Agendar un paciente extra en los horarios donde más se falta",
-    "Depósito de S/ 10 que se devuelve al asistir",
-    "Recordatorio también al familiar que acompaña al paciente",
-    "Elegir la hora desde el celular, sin llamar en horario de oficina",
-    "Mensaje que muestra cuántas personas esperan ese mismo turno",
-    "Un domingo al mes de atención para quienes trabajan toda la semana",
-    "Aviso la misma mañana con cómo llegar y cuánto dura la consulta",
-    "Constancia de atención para el empleador, enviada al salir",
-    "Que el paciente escriba su cita de puño y letra al sacarla",
-    "Puntos por asistir que suman un chequeo gratis al año",
-    "Preguntar al dar la cita qué podría impedirle venir, y resolverlo ahí",
-    "El médico atiende en la empresa un día al mes"
+    "Canastas de mano que se sacan del carrito para entrar al pasillo",
+    "Asiento para niño con barra de seguridad y cinturón",
+    "Ganchos a los lados para colgar las bolsas",
+    "Escáner en el mango para ir pagando mientras se compra",
+    "Ruedas que giran de lado para pasar por pasillos angostos",
+    "Armazón sin canasta fija: se estaciona y se compra a pie",
+    "Freno que se activa solo al soltar el mango",
+    "Bandeja con portavasos para la merienda del niño",
+    "Mango de altura regulable para personas altas y bajas",
+    "Dos pisos: lo pesado abajo, lo frágil arriba",
+    "Lista de compras sujeta al mango, siempre a la vista",
+    "Carrito angosto de medio tamaño para compras cortas",
+    "Asiento que mira a quien empuja, para conversar con el niño",
+    "Timbre suave para pedir paso en el pasillo",
+    "Separadores para que la fruta no se aplaste",
+    "Caja lateral con frío para lácteos y congelados",
+    "Mapa de la tienda en el mango que marca dónde está cada producto",
+    "Carrito que se pliega y entra en la maletera del auto",
+    "Volante de juguete para que el niño «maneje» durante la compra",
+    "Canastas que pasan directo a la caja, sin vaciar y volver a llenar"
   ];
   var ROTULO_DE = { claude: "Claude", practica: "Práctica" };
   function tablero() {
@@ -907,12 +907,12 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
       var practica = h("button", { type: "button", class: "enlace", onclick: function () {
         var hay = tablero().some(function (n) { return n.de === "practica"; });
         if (hay) { S.tablero = tablero().filter(function (n) { return n.de !== "practica"; }); cambio(); avisar("Quité las ideas de práctica. Las tuyas siguen ahí."); }
-        else { PRACTICA.forEach(function (t) { tablero().push({ id: nuevoId(), t: t, de: "practica", fav: false, v: {} }); }); cambio(); avisar("Sumé 20 ideas del caso de práctica: pacientes que faltan a sus citas."); }
+        else { PRACTICA.forEach(function (t) { tablero().push({ id: nuevoId(), t: t, de: "practica", fav: false, v: {} }); }); cambio(); avisar("Sumé 20 ideas del caso de la clase: el carrito de compras."); }
         rotulaPractica();
       } });
       function rotulaPractica() { practica.textContent = tablero().some(function (n) { return n.de === "practica"; }) ? "Quitar las ideas de práctica" : "Sumar 20 ideas de práctica"; }
       rotulaPractica();
-      hijos.push(h("p", { class: "quieto tablero-practica" }, ["¿Pocas notas para votar? ", practica, ". Son del caso de la clase: pacientes que faltan a sus citas."]));
+      hijos.push(h("p", { class: "quieto tablero-practica" }, ["¿Pocas notas para votar? ", practica, ". Son del caso de la clase: el carrito de compras."]));
       hijos.push(h("div", { class: "fila" }, [h("button", { type: "button", class: "boton sec", text: "Usar las 3 con más puntos como finalistas", onclick: function () {
         var top = tablero().slice().filter(puntos).sort(function (a, z) { return puntos(z) - puntos(a); }).slice(0, 3);
         if (!top.length) { avisar("Primero dale puntos a algunas notas."); return; }
