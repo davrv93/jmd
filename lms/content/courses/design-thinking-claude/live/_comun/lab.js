@@ -209,7 +209,8 @@
         { k: "campo", id: "top3", t: "Mis 3 finalistas", ayuda: "Se llenan con las notas que más puntos tienen; puedes editarlos.", filas: 3, lineas: true },
         { k: "claude", id: "p-elegir", t: "Compara sin decidir por ti", d: "Claude evalúa cada criterio por separado; decides tú.", req: ["hmw", "top3"],
           x: "Estoy resolviendo: {{hmw}}\nPara: {{usuario}}\n\nMis 3 finalistas:\n{{top3}}\n\nEvalúalas con 3 criterios POR SEPARADO, sin un ranking único: 1) cuánto le encantaría a la persona, 2) qué tan rápido la pruebo esta semana con menos de S/ 50, 3) qué tan audaz es. Dame una tabla y, para cada idea, qué aprendería si la pruebo primero. No elijas por mí." },
-        { k: "campo", id: "idea", t: "La idea que pruebo primero", ayuda: "Si dudas entre dos, prototipa las dos: es un portafolio.", max: 200 }
+        { k: "campo", id: "idea", t: "La idea que pruebo primero", ayuda: "Si dudas entre dos, prototipa las dos: es un portafolio.", max: 200 },
+        { k: "muro", campo: "idea", libre: true, boton: "Publicar mi idea", d: "La idea que cada quien prueba primero. Dale ♥ a las que quisieras ver hechas." }
       ] },
     { id: "mvp", mov: "imaginar", fase: "pro", escena: "05-tu-mvp", t: "MVP",
       h: "Feo, rápido y que se pueda usar",
@@ -462,7 +463,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
         var campos = [];
         e.b.forEach(function (b) { if (b.id && b.k !== "claude" && val(b.id)) campos.push("**" + b.t + ":** " + val(b.id)); (b.campos || []).forEach(function (c) { if (val(c.id)) campos.push("**" + c.t + ":** " + val(c.id)); }); });
         if (e.b.some(function (b) { return b.k === "tablero" && b.modo === "idear"; }) && Array.isArray(S.tablero) && S.tablero.length)
-          campos.push("**Tablero de ideas:**\n" + S.tablero.map(function (n) { return "- " + (n.fav ? "★ " : "") + n.t + (n.de === "claude" ? " (Claude)" : "") + (puntos(n) ? " · " + CRIT.filter(function (c) { return n.v[c[0]]; }).map(function (c) { return c[1]; }).join(", ") : ""); }).join("\n"));
+          campos.push("**Tablero de ideas:**\n" + S.tablero.map(function (n) { return "- " + (n.fav ? "★ " : "") + n.t + (n.de === "claude" ? " (Claude)" : n.de === "practica" ? " (práctica)" : "") + (puntos(n) ? " · " + CRIT.filter(function (c) { return n.v[c[0]]; }).map(function (c) { return c[1]; }).join(", ") : ""); }).join("\n"));
         if (val("claude_" + e.id)) campos.push("**Lo que respondió Claude:**\n\n" + val("claude_" + e.id));
         if (campos.length) bloque.push("### " + e.t, "", campos.join("\n\n"), "");
       });
@@ -812,6 +813,30 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
   // morado) y las que más tienen pasan a finalistas. Vive en S.tablero; S.ideas y S.ideas_claude salen de él
   // para que los pedidos a Claude, la madurez y la ficha sigan funcionando.
   var CRIT = [["c1", "Encanta"], ["c2", "Rápida"], ["c3", "Audaz"]];
+  // Ideas del caso de práctica (pacientes que faltan a sus citas): llenan el tablero para ensayar la votación.
+  var PRACTICA = [
+    "Recordatorio por WhatsApp dos días antes, con un botón para confirmar o cancelar",
+    "Llamada de la recepcionista la víspera, solo a quienes ya faltaron una vez",
+    "Citas a primera hora y a la salida del trabajo para quien no puede pedir permiso",
+    "Lista de espera: si alguien cancela, el turno se ofrece al siguiente por mensaje",
+    "Cancelar con un solo mensaje, sin llamar ni dar explicaciones",
+    "Tarjeta de cita con imán para pegarla en la refrigeradora",
+    "Recordatorio firmado por el doctor: «Lo espero el martes a las 8»",
+    "Teleconsulta de 10 minutos cuando el paciente avisa que no llega",
+    "Agendar un paciente extra en los horarios donde más se falta",
+    "Depósito de S/ 10 que se devuelve al asistir",
+    "Recordatorio también al familiar que acompaña al paciente",
+    "Elegir la hora desde el celular, sin llamar en horario de oficina",
+    "Mensaje que muestra cuántas personas esperan ese mismo turno",
+    "Un domingo al mes de atención para quienes trabajan toda la semana",
+    "Aviso la misma mañana con cómo llegar y cuánto dura la consulta",
+    "Constancia de atención para el empleador, enviada al salir",
+    "Que el paciente escriba su cita de puño y letra al sacarla",
+    "Puntos por asistir que suman un chequeo gratis al año",
+    "Preguntar al dar la cita qué podría impedirle venir, y resolverlo ahí",
+    "El médico atiende en la empresa un día al mes"
+  ];
+  var ROTULO_DE = { claude: "Claude", practica: "Práctica" };
   function tablero() {
     if (!Array.isArray(S.tablero)) {
       S.tablero = [];
@@ -837,7 +862,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
       texto.value = n.t;
       texto.addEventListener("input", function () { n.t = texto.value; autoalto(texto); derivarIdeas(); alCambiar(); });
       texto.addEventListener("blur", function () { if (!texto.value.trim()) { S.tablero = tablero().filter(function (x) { return x !== n; }); cambio(); } });
-      var hijos = [h("span", { class: "nota-de", text: n.de === "claude" ? "Claude" : "Tú" }), texto];
+      var hijos = [h("span", { class: "nota-de", text: ROTULO_DE[n.de] || "Tú" }), texto];
       if (votar) {
         hijos.push(h("div", { class: "nota-puntos" }, CRIT.map(function (c) {
           return h("button", { type: "button", class: "punto-voto " + c[0], "aria-pressed": String(!!(n.v && n.v[c[0]])), "aria-label": c[1] + ": " + n.t.slice(0, 40), title: c[1],
@@ -879,6 +904,15 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     } else {
       hijos.push(h("p", { class: "quieto", text: "Toca los puntos de cada nota: verde si encantaría, azul si es rápida de probar, morado si es audaz. Las que más puntos juntan suben." }));
       hijos.push(caja);
+      var practica = h("button", { type: "button", class: "enlace", onclick: function () {
+        var hay = tablero().some(function (n) { return n.de === "practica"; });
+        if (hay) { S.tablero = tablero().filter(function (n) { return n.de !== "practica"; }); cambio(); avisar("Quité las ideas de práctica. Las tuyas siguen ahí."); }
+        else { PRACTICA.forEach(function (t) { tablero().push({ id: nuevoId(), t: t, de: "practica", fav: false, v: {} }); }); cambio(); avisar("Sumé 20 ideas del caso de práctica: pacientes que faltan a sus citas."); }
+        rotulaPractica();
+      } });
+      function rotulaPractica() { practica.textContent = tablero().some(function (n) { return n.de === "practica"; }) ? "Quitar las ideas de práctica" : "Sumar 20 ideas de práctica"; }
+      rotulaPractica();
+      hijos.push(h("p", { class: "quieto tablero-practica" }, ["¿Pocas notas para votar? ", practica, ". Son del caso de la clase: pacientes que faltan a sus citas."]));
       hijos.push(h("div", { class: "fila" }, [h("button", { type: "button", class: "boton sec", text: "Usar las 3 con más puntos como finalistas", onclick: function () {
         var top = tablero().slice().filter(puntos).sort(function (a, z) { return puntos(z) - puntos(a); }).slice(0, 3);
         if (!top.length) { avisar("Primero dale puntos a algunas notas."); return; }
@@ -1150,7 +1184,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
             avisar("Listo. Ahora arranca a tu coach en Claude.");
           } })]), h("p", { class: "quieto", text: "En la sesión 2 puedes seguir con este tema o empezar tu propia idea." })]);
       case "muro":
-        if (ESCENA !== e.escena) return h("aside", { class: "consejo" }, [h("b", { text: "Galería del grupo" }), h("p", { text: "Se abre en clase, cuando el profe llega a esta estación." })]);
+        if (ESCENA !== e.escena && !(b.libre && document.body.getAttribute("data-estacion") === e.id)) return h("aside", { class: "consejo" }, [h("b", { text: "Galería del grupo" }), h("p", { text: "Se abre en clase, cuando el profe llega a esta estación." })]);
         return h("section", { class: "galeria", "data-muro": b.campo, "data-orden-likes": true }, [
           h("div", { class: "galeria-cab" }, [h("h2", { class: "h3", text: "Galería del grupo" }), h("p", { class: "quieto", text: b.d })]),
           h("div", { class: "fila" }, [h("button", { type: "button", class: "boton", "data-publicar": true, html: b.boton + " " + ICO.flecha })])]);
