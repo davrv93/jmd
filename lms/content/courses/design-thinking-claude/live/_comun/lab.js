@@ -1068,6 +1068,21 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     return caja;
   }
 
+  // Lo que un pedido usa y se escribe en otra estación. Si todavía está vacío, el bloque «Con Claude» ofrece el mismo
+  // campo ahí mismo: en el LIVE cada escena muestra una sola estación y no había dónde escribirlo.
+  var faltanPintados = {};
+  function camposQueFaltan(b, e) {
+    var vistos = {}, out = [], re = /\{\{(\w+)\}\}/g, m;
+    while ((m = re.exec(b.x))) {
+      var k = m[1]; if (vistos[k]) continue; vistos[k] = 1;
+      if (val(k) || faltanPintados[k]) continue;
+      if (e.b.some(function (o) { return o.id === k || (o.campos || []).some(function (c) { return c.id === k; }); })) continue;
+      var def = null; EST.forEach(function (o) { o.b.forEach(function (x) { if (!def && x.k === "campo" && x.id === k) def = x; }); });
+      if (def) { faltanPintados[k] = 1; out.push(def); }
+    }
+    return out;
+  }
+
   function bloque(b, e) {
     var ctrl;
     switch (b.k) {
@@ -1080,9 +1095,12 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
         return h("div", { class: "campo" }, [h("label", { for: "c-" + b.id, text: b.t }), b.ayuda ? h("small", { text: b.ayuda }) : null, ctrl]);
       case "claude":
         var pid = "pedido-" + (++pedidoN);
+        var faltan = camposQueFaltan(b, e);
         return h("section", { class: "claude", "aria-label": "Con Claude: " + b.t }, [
           h("div", { class: "claude-cab" }, [h("span", { class: "sello", text: "Con Claude" }), h("h2", { class: "h3", text: b.t })]),
           h("p", { class: "quieto", text: b.d }),
+          faltan.length ? h("div", { class: "faltan" }, [h("p", { class: "quieto", text: faltan.length === 1 ? "Este pedido usa un dato de otra estación. Escríbelo aquí:" : "Este pedido usa datos de otras estaciones. Escríbelos aquí:" })]
+            .concat(faltan.map(function (d) { return bloque(d, e); }))) : null,
           h("pre", { class: "pedido", "data-vista": b.id, id: pid }),
           h("button", { type: "button", class: "enlace ver-todo", "data-ver-todo": pid, "aria-expanded": "false", "aria-controls": pid, text: "Ver todo el pedido" }),
           h("div", { class: "fila" }, [h("button", { type: "button", class: "boton claude-b", "data-claude": b.id, html: "Copiar para Claude " + ICO.copia }),
@@ -1198,6 +1216,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
         if (e.caso.f) cuerpoCaso.push(h("p", { class: "caso-f", text: "Fuente: " + e.caso.f }));
         kids.push(h("details", { class: "consejos caso", open: e.caso.carrito ? true : null }, [h("summary", { text: e.caso.t })].concat(cuerpoCaso)));
       }
+      faltanPintados = {};
       e.b.forEach(function (b) { var x = bloque(b, e); if (x) kids.push(x); });
       var prev = EST[e.n - 2], next = EST[e.n];
       var alFicha = !next || (next.mov !== e.mov && !alcanzado(next.mov));
