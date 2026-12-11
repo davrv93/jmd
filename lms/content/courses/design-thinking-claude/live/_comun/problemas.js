@@ -37,10 +37,56 @@
     boton.removeAttribute("data-armado"); boton.textContent = "Es tu reto"; boton.classList.add("hecho");
     if (DT.avisar) DT.avisar("Listo: guardé el reto, para quién y tu pregunta. Sigue en la estación Elegir.");
   }
+  // ---------------------------------------------------------------- el MVP, para verlo y tocarlo
+  // Cada tipo de MVP tiene su escena animada, armada con los textos del problema, y un plan de tres pasos.
+  var HOY = { P: "Arma la maqueta con papel, cartón o lo que tengas a mano.", S: "Decide qué harás tú en lugar del sistema y a quién se lo ofreces.",
+    C: "Pide a Claude una sola pantalla que se pueda tocar. Sin registro ni menús.", M: "Prepara el mensaje o la hoja que enviarás a mano.",
+    V: "Dibuja o graba la historia en tres escenas: problema, idea y resultado." };
+  var MIRAR = /^(cuenta|mide|anota|pregunta|revisa|mira|compara|registra|pesa|pide que|prueba (si|que)|devu[eé]lveles|cobra)/i;
+  function mayus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function partir(m) {   // «haz X y cuenta Y» → [hacer, mirar]
+    var re = /; | y /g, c;
+    while ((c = re.exec(m))) {
+      var resto = m.slice(c.index + c[0].length);
+      if (MIRAR.test(resto)) return [m.slice(0, c.index), mayus(resto)];
+    }
+    return [m, "Anota qué hizo sin ayuda, dónde dudó y qué preguntó."];
+  }
+  function escena(x) {
+    var sm = function (t) { return el("small", { text: t }); }, tx = function (t) { return document.createTextNode(t); };
+    switch (x.t) {
+      case "P": return el("div", { class: "mvp-esc mvp-P" }, [el("div", { class: "hoja" }, [el("b", { text: x.s }), el("i"), el("i"), el("i")]), el("span", { class: "nota", text: "Papel y plumón · 20 min" })]);
+      case "C":
+        var ok = el("span", { class: "cel-ok", hidden: "", text: "Así se siente usarlo. Ahora dáselo a otra persona." });
+        var b = el("button", { type: "button", class: "cel-b", text: "Tocar para probar" });
+        b.addEventListener("click", function () { ok.removeAttribute("hidden"); b.textContent = "Probado"; b.classList.add("hecho"); });
+        return el("div", { class: "mvp-esc mvp-C" }, [el("div", { class: "cel" }, [el("span", { class: "cel-t", text: D[x.c].t }), el("b", { text: x.s }), el("i"), el("i"), b, ok])]);
+      case "M": return el("div", { class: "mvp-esc mvp-M" }, [
+        el("p", { class: "burb yo" }, [sm("Tú, a mano"), tx(x.s)]),
+        el("p", { class: "burb otro" }, [sm(x.u), el("span", { class: "puntos" }, [el("i"), el("i"), el("i")])]),
+        el("p", { class: "pie", text: "Parece automático. Detrás estás tú." })]);
+      case "S": return el("div", { class: "mvp-esc mvp-S" }, [
+        el("div", { class: "nodo" }, [sm("Quien lo necesita"), tx(x.u)]),
+        el("div", { class: "via" }, [el("span", { class: "ficha" })]),
+        el("div", { class: "nodo tu" }, [sm("Tú haces de servicio"), tx(x.s)])]);
+      default: return el("div", { class: "mvp-esc mvp-V" }, [
+        el("div", { class: "vin" }, [sm("1 · El problema"), tx(x.p)]),
+        el("div", { class: "vin" }, [sm("2 · La idea"), tx(x.s)]),
+        el("div", { class: "vin" }, [sm("3 · Lo que cambia"), tx(mayus(x.h))])]);
+    }
+  }
+  function mvp(x) {
+    var partes = partir(x.m), marco = el("div", { class: "mvp-marco" }, [escena(x)]);
+    var otra = el("button", { type: "button", class: "enlace", text: "Ver de nuevo" });
+    otra.addEventListener("click", function () { marco.textContent = ""; marco.appendChild(escena(x)); });
+    function paso(t, d) { return el("li", null, [el("b", { text: t }), el("span", { text: d })]); }
+    return el("div", { class: "mvp" }, [
+      el("div", { class: "mvp-cab" }, [el("b", { text: "MVP para probarla" }), el("span", { class: "mvp-tipo", text: TIPO[x.t] }), otra]),
+      marco,
+      el("ol", { class: "mvp-plan", "aria-label": "Plan del MVP" }, [paso("Hoy, 20 minutos", HOY[x.t]), paso("Esta semana", partes[0] + "."), paso("Qué mirar", partes[1] + (/[.?]$/.test(partes[1]) ? "" : "."))])]);
+  }
   function tarjeta(x) {
-    var sol = el("div", { class: "p100-sol", hidden: "" }, [el("dl", null, [
-      el("dt", { text: "Solución" }), el("dd", { text: x.s }),
-      el("dt", { text: "MVP para probarla" }), el("dd", { text: x.m }), el("dd", { class: "mvp-tipo", text: "Tipo: " + TIPO[x.t] })])]);
+    var sol = el("div", { class: "p100-sol", hidden: "" }, [el("dl", null, [el("dt", { text: "Solución" }), el("dd", { text: x.s })]), mvp(x)]);
     var bVer = el("button", { type: "button", class: "enlace", "aria-expanded": "false", text: "Ver la solución y su MVP" });
     bVer.addEventListener("click", function () { var abre = sol.hasAttribute("hidden"); if (abre) sol.removeAttribute("hidden"); else sol.setAttribute("hidden", ""); bVer.setAttribute("aria-expanded", String(abre)); bVer.textContent = abre ? "Ocultar la solución" : "Ver la solución y su MVP"; });
     var bUsar = el("button", { type: "button", class: "boton sec", text: "Usar como mi reto" });
