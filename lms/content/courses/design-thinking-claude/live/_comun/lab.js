@@ -20,6 +20,9 @@
   "use strict";
   try { var tema = new URLSearchParams(location.search).get("tema"); if (tema === "dark" || tema === "light") document.documentElement.setAttribute("data-tema", tema); } catch (e) { /* sin parámetros */ }
 
+  // En la mesa del instructor ya hay una lista de escenas a la izquierda: ahí las estaciones van en una tira superior.
+  try { if (parent !== window && parent.document.querySelector(".mesa-lista")) document.documentElement.classList.add("en-mesa"); } catch (e) { /* marco de otro origen: queda la barra lateral */ }
+
   var partes = location.pathname.split("/"), i = partes.indexOf("live"), j = partes.indexOf("escenas");
   var LECCION = i >= 0 ? decodeURIComponent(partes[i + 1] || "") : "";
   var ESCENA = j >= 0 ? decodeURIComponent(partes[j + 1] || "") : (document.body.getAttribute("data-escena") || "");
@@ -334,9 +337,18 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
   // ---------------------------------------------------------------- Claude del taller, dentro de la estación
   // Abre /claude-web/ en el mismo bloque, con el pedido ya escrito y en modo «laptop del instructor»: el alumno
   // envía, el pedido entra a la cola y aquí mismo se ve cómo se ejecuta. Un solo marco abierto a la vez.
-  var claudeAqui = null;   // { caja, boton }
+  var claudeAqui = null;   // { caja, boton, remotoAntes }
+  // El modo «laptop del instructor» solo dura mientras el marco está abierto: al cerrar vuelve a como estaba,
+  // para que el Claude del taller abierto aparte no quede enviando a la cola sin que el alumno lo eligiera.
+  function devolverRemoto() {
+    if (!claudeAqui || claudeAqui.remotoAntes === undefined) return;
+    try { if (claudeAqui.remotoAntes === null) localStorage.removeItem("claudeweb.remoto"); else localStorage.setItem("claudeweb.remoto", claudeAqui.remotoAntes); } catch (e) { /* sin almacenamiento no hay nada que devolver */ }
+    claudeAqui.remotoAntes = undefined;
+  }
+  addEventListener("pagehide", devolverRemoto);
   function cerrarClaudeAqui(foco) {
     if (!claudeAqui) return;
+    devolverRemoto();
     var b = claudeAqui.boton; claudeAqui.caja.remove(); claudeAqui = null;
     if (b) { b.setAttribute("aria-expanded", "false"); if (foco) b.focus(); }
   }
@@ -370,7 +382,8 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
       claudeAqui.caja.scrollIntoView({ block: "nearest", behavior: "smooth" }); return;
     }
     cerrarClaudeAqui(false);
-    try { localStorage.setItem("claudeweb.remoto", "1"); } catch (e) { /* sin almacenamiento: el interruptor queda a mano */ }
+    var remotoAntes;
+    try { remotoAntes = localStorage.getItem("claudeweb.remoto"); localStorage.setItem("claudeweb.remoto", "1"); } catch (e) { remotoAntes = undefined; /* sin almacenamiento: el interruptor queda a mano */ }
     var marco = h("iframe", { title: "Claude del taller", allow: "clipboard-write", loading: "eager" });
     var caja = h("div", { class: "claude-aqui" }, [
       h("div", { class: "claude-aqui-cab" }, [
@@ -378,7 +391,7 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
         h("button", { type: "button", class: "enlace", "data-claude-cierra": "", text: "Cerrar" })]),
       marco]);
     var det = $("details.respuesta", sec); sec.insertBefore(caja, det);
-    claudeAqui = { caja: caja, boton: boton }; boton.setAttribute("aria-expanded", "true");
+    claudeAqui = { caja: caja, boton: boton, remotoAntes: remotoAntes }; boton.setAttribute("aria-expanded", "true");
     marco.addEventListener("load", function () { if (!ponerPedido(marco, texto)) avisar("No pude escribir el pedido en Claude: cópialo y pégalo."); });
     nombreParaClaude().then(function () { marco.src = "/claude-web/?visor=1"; });
     caja.scrollIntoView({ block: "nearest", behavior: "smooth" });

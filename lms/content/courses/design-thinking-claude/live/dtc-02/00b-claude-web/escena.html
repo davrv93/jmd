@@ -54,6 +54,17 @@
     // El chat vive en la misma web pública; se carga aquí sin barra lateral para que quepa.
     var marco = document.getElementById('marco');
     var tema = new URLSearchParams(location.search).get('tema');
+    // El marco LIVE no permite enviar formularios (sandbox sin allow-forms) y el chat envía con uno:
+    // Enter y el botón de enviar disparan el envío a mano.
+    marco.addEventListener('load', function () {
+      try {
+        var d = marco.contentDocument, w = marco.contentWindow, en = d.getElementById('entrada'), f = d.getElementById('form'), env = d.getElementById('enviar');
+        if (!en || !f) return;
+        var manda = function (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); };
+        if (env) env.addEventListener('click', manda, true);
+        en.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) manda(ev); }, true);
+      } catch (e) { /* si el chat cambia, queda como estaba */ }
+    });
     marco.src = '/claude-web/?visor=1' + (tema ? '&tema=' + encodeURIComponent(tema) : '');
   })();
 </script>
