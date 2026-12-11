@@ -424,7 +424,7 @@ def sesion3():
            "100 problemas <em>para practicar</em>",
            "Si no traes un reto propio, elige uno. Piensa primero cómo lo resolverías; después abre la solución y el MVP que la pondría a prueba esta semana.",
            '''<section class="p100" id="p100"><noscript><p class="p100-vacio">La lista de problemas necesita JavaScript.</p></noscript></section>''',
-           sesion=3, lo_logre=False, css=("problemas.css",), js=("problemas-100.js", "problemas.js"),
+           sesion=3, lo_logre=False, css=("flor.css", "problemas.css"), js=("gsap.min.js", "problemas-100.js", "problemas.js"),
            fuente="Ejemplos armados para la clase: sirven para practicar, no son estudios de mercado.")
 
     laboratorio(L, "00a-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 6, "elegir")
