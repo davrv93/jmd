@@ -344,7 +344,7 @@ def sesion2():
 def sesion3():
     # 11-12-2026: la sesión 2 llegó hasta Ideas (carrito de IDEO + SCAMPER con Claude). Elegir, MVP e incógnita
     # pasan a esta sesión, con los minutos de todo lo demás recortados para cerrar el ciclo en 75 minutos.
-    L, T = "dtc-03", 12
+    L, T = "dtc-03", 13
     limpiar(L)
     lamina(L, 1, T, "00-repaso", "Repaso · dónde quedamos", "experiencia", "", 3, "eva",
            "Hoy cerramos el ciclo: <em>elegir, construir y probar</em>",
@@ -359,6 +359,64 @@ def sesion3():
 <p class="quieto">Si sigues con el caso de la clase, escribe la del carrito. Si traes tu propio reto, escribe la tuya. Claude la usa en las estaciones de hoy.</p></div>
 <div class="campo"><label for="c-usuario">Para quién</label><input id="c-usuario" type="text" data-campo="usuario" maxlength="120" placeholder="{e("Personas que hacen la compra de la semana con niños")}"></div>
 {dxd(["cs"])}''', sesion=3, lo_logre=False, fuente="Laboratorio de ideas · Design Thinking con Claude. Caso del carrito: IDEO para ABC Nightline (1999).")
+
+    # El caso de la clase resuelto de punta a punta, para que vean a dónde llega una idea antes de seguir con la suya.
+    # Ejemplo armado para la clase sobre el carrito de IDEO (1999): las frases de las personas son ilustrativas.
+    CARRITO = [
+        ("entender", "I · Entender", [
+            ("emp", "Tu reto", "Hacer la compra de la semana con niños es incómodo y poco seguro. Para: personas que compran con niños."),
+            ("emp", "Entrevista", "Se observó y se preguntó en la tienda. «Dejo el carrito al inicio del pasillo y voy por las cosas a pie.»"),
+            ("emp", "Mapa de empatía", "Dice: «no cabe por el pasillo». Hace: deja el carrito y camina. Siente: miedo de que el niño se pare en el asiento."),
+            ("def", "Tu pregunta", "¿Cómo podríamos rediseñar el carrito para que comprar con niños sea más cómodo y seguro?")]),
+        ("imaginar", "II · Imaginar", [
+            ("ide", "Ideas", "Muchas ideas sin juzgar: canastas que se sacan, asiento con barra, ganchos para bolsas, escáner en el mango. Claude sumó diez con SCAMPER."),
+            ("ide", "Crazy 8", "Ocho dibujos en ocho minutos. El que más gustó: un armazón sin canasta fija, con canastas de mano encajadas."),
+            ("ide", "Elegir", "Tres criterios por separado. Finalistas: canastas que se sacan, asiento seguro y ruedas que giran de lado."),
+            ("pro", "MVP", "Un armazón de tubos con dos canastas de mano y un asiento de cartón. Feo, barato y usable cinco minutos."),
+            ("pro", "Incógnita", "Lo que tiene que ser cierto: que la gente saque la canasta y deje el armazón estacionado sin que nadie se lo explique.")]),
+        ("probar", "III · Probar", [
+            ("eva", "Guion de prueba", "«Haz tu compra como siempre.» Nada de explicar: se mira dónde duda."),
+            ("eva", "La prueba", "Le gustó llevar la canasta al pasillo. El asiento le pareció frágil. Preguntó: «¿y las bolsas dónde van?»"),
+            ("eva", "Iterar", "Un solo cambio por vuelta: ganchos para las bolsas en el armazón y barra en el asiento. Se prueba otra vez."),
+            ("eva", "Tu proyecto", "Un carrito con canastas que se sacan: compras a pie por el pasillo y tu hijo va seguro.")])]
+    num, grupos = 0, []
+    for mov, rotulo, ests in CARRITO:
+        lis = []
+        for fase, nombre, texto in ests:
+            num += 1
+            lis.append(f'<li class="f-{fase}"><b><span class="punto f-{fase}"></span>{num} · {e(nombre)}</b><p>{e(texto)}</p></li>')
+        grupos.append(f'<section class="flor-mov" data-mov="{mov}"><h2>{e(rotulo)}</h2><ol>{"".join(lis)}</ol></section>')
+    petalos = "".join(f'<g transform="rotate({a})"><path class="fl-petalo" d="M0 0C-15 -16 -13 -46 0 -54C13 -46 15 -16 0 0Z"/></g>' for a in range(0, 360, 45))
+    dentro = "".join(f'<g transform="rotate({a + 22.5})"><path class="fl-petalo dentro" d="M0 0C-15 -16 -13 -46 0 -54C13 -46 15 -16 0 0Z"/></g>' for a in range(0, 360, 45))
+    HOJA = "M0 0C14 -20 40 -20 48 -7C36 7 13 9 0 0Z"
+    lamina(L, 2, T, "00-semilla-a-flor", "El carrito, de semilla a flor", "experiencia", "", 3, "eva",
+           "El carrito, <em>de semilla a flor</em>",
+           "Las 13 estaciones del laboratorio con el caso de la clase ya resuelto. Cada estación hace crecer la idea; al final se abre. Hoy la tuya recorre el mismo camino.",
+           f'''<section class="flor" id="flor" data-paso="13" aria-label="El caso del carrito, estación por estación">
+  <figure class="flor-planta">
+    <svg viewBox="0 0 240 330" role="img" aria-label="Una flor que crece con cada estación">
+      <path class="fl-tierra" d="M34 306Q120 288 206 306"/>
+      <ellipse class="fl-semilla" cx="120" cy="302" rx="7" ry="5"/>
+      <g class="fl-cabeza">
+        <path class="fl-tallo" pathLength="1" d="M120 300C116 250 128 196 120 108"/>
+        <g transform="translate(119 262) scale(-1 1)"><path class="fl-hoja h1" d="{HOJA}"/></g>
+        <g transform="translate(122 228)"><path class="fl-hoja h2" d="{HOJA}"/></g>
+        <g transform="translate(123 192) scale(-.85 .85)"><path class="fl-hoja h3" d="{HOJA}"/></g>
+        <g transform="translate(122 158) scale(.8)"><path class="fl-hoja h4" d="{HOJA}"/></g>
+        <g transform="translate(120 104)">{petalos}{dentro}
+          <g><path class="fl-capullo" d="M0 6C-13 -2 -11 -22 0 -32C11 -22 13 -2 0 6Z"/></g>
+          <g><circle class="fl-centro" r="12"/></g>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b id="flor-etapa">Flor abierta</b><span id="flor-cuenta">13 estaciones</span></figcaption>
+  </figure>
+  <div class="flor-lado">
+    <div class="flor-grupos">{"".join(grupos)}</div>
+    <p class="flor-cierre">Una idea no nace lista: madura estación por estación.</p>
+  </div>
+</section>''', sesion=3, lo_logre=False, css=("flor.css",), js=("flor.js",),
+           fuente="Ejemplo armado para la clase a partir del caso del carrito de IDEO para ABC Nightline (1999). Las frases de las personas son ilustrativas.")
 
     laboratorio(L, "00a-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 6, "elegir")
     laboratorio(L, "00b-tu-mvp", "Estación 8 · MVP", "experimentacion", "prototipar", 10, "mvp")
@@ -397,7 +455,7 @@ def sesion3():
     laboratorio(L, "04-prueba-en-vivo", "Estación 11 · La prueba", "experimentacion", "probar", 10, "prueba")
     laboratorio(L, "05-iterar", "Estación 12 · Iterar", "conceptualizacion", "iterar", 4, "iterar")
 
-    lamina(L, 10, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 19, "met",
+    lamina(L, 10, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 16, "met",
            "Simulador del examen <em>DTPC®</em>",
            "El examen de CertiProf: 40 preguntas de opción múltiple en 60 minutos, sin libro abierto. Se aprueba con 32 (80 %). "
            "En clase haces la práctica de 10 en 15 minutos; el examen completo queda para la semana.",

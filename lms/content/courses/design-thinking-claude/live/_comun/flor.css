@@ -1,0 +1,64 @@
+/* Lámina «El carrito, de semilla a flor» (dtc-03). Las 13 estaciones del laboratorio resueltas con el caso de la
+   clase; la flor crece con cada estación. Sin JavaScript queda la flor abierta y todas las estaciones a la vista. */
+.dt:has(.flor) { max-width: 1080px; }
+.flor { --tallo: 1; --h1: 1; --h2: 1; --h3: 1; --h4: 1; --capullo: 0; --petalo: 1; --centro: 1;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px 32px; align-items: start; }
+.flor-planta { margin: 0; position: sticky; top: 16px; background: var(--lab-s1); border-radius: 18px; box-shadow: var(--lab-sombra); padding: 14px 14px 16px; display: grid; gap: 6px; justify-items: center; }
+.flor-planta svg { width: 100%; height: auto; max-height: 46vh; display: block; overflow: visible; }
+.flor-planta figcaption { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.flor-planta figcaption b { font: 600 18px/1.2 var(--lab-disp); letter-spacing: -.01em; }
+.flor-planta figcaption span { font-size: 13.5px; color: var(--lab-mut2); }
+
+.fl-tierra { fill: none; stroke: var(--lab-lin2); stroke-width: 2; stroke-linecap: round; }
+.fl-semilla, .fl-hoja, .fl-capullo, .fl-petalo, .fl-centro { stroke: none; }
+.fl-semilla { fill: var(--f-ide); }
+.fl-tallo { fill: none; stroke: var(--f-def); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--tallo)); transition: stroke-dashoffset .9s var(--lab-ease); }
+.fl-hoja { fill: var(--f-def); transform-origin: 0 0; transition: transform .8s var(--lab-ease); }
+.fl-hoja.h1 { transform: scale(var(--h1)); } .fl-hoja.h2 { transform: scale(var(--h2)); } .fl-hoja.h3 { transform: scale(var(--h3)); } .fl-hoja.h4 { transform: scale(var(--h4)); }
+.fl-capullo { fill: var(--f-def); transform-origin: 0 0; transform: scale(var(--capullo)); transition: transform .7s var(--lab-ease); }
+.fl-petalo { fill: var(--f-eva); transform-origin: 0 0; transform: scale(var(--petalo)); transition: transform 1s var(--lab-ease); }
+.fl-petalo.dentro { fill: color-mix(in srgb, var(--f-eva) 62%, var(--lab-s1)); transform: scale(calc(var(--petalo) * .68)); }
+.fl-centro { fill: var(--f-ide); transform-origin: 0 0; transform: scale(var(--centro)); transition: transform .7s var(--lab-ease); }
+.fl-cabeza { transform-origin: 120px 300px; }
+.flor[data-paso="13"] .fl-cabeza { animation: fl-mece 5.5s ease-in-out infinite; }
+@keyframes fl-mece { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+.flor-lado { display: grid; gap: 16px; min-width: 0; }
+.flor-grupos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.flor-mov { display: grid; gap: 8px; min-width: 0; }
+.flor-mov h2 { margin: 0; font: 600 13px/1.2 var(--lab-font); letter-spacing: .04em; text-transform: uppercase; color: var(--lab-mut2); }
+.flor-mov ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.flor-mov li { background: var(--lab-s1); border-radius: 14px; box-shadow: var(--lab-sombra); padding: 11px 14px 12px; display: grid; gap: 3px; min-width: 0; }
+.flor-mov li b { display: flex; align-items: center; gap: 8px; font: 600 14.5px/1.3 var(--lab-font); }
+.flor-mov li .punto { background: var(--c); }
+.flor-mov li p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--lab-mut2); }
+.flor-cierre { margin: 0; font: 500 19px/1.4 var(--lab-disp); letter-spacing: -.012em; }
+
+/* paso a paso: una estación grande a la vez */
+.flor.paso-a-paso .flor-grupos { grid-template-columns: minmax(0, 1fr); }
+.flor.paso-a-paso .flor-mov:not(.actual), .flor.paso-a-paso .flor-mov li:not(.actual), .flor.paso-a-paso .flor-cierre { display: none; }
+.flor.paso-a-paso .flor-mov li { padding: 22px 26px 26px; gap: 10px; border-radius: 18px; min-height: 190px; align-content: start; animation: fl-entra .5s var(--lab-ease); }
+.flor.paso-a-paso .flor-mov li b { font: 600 24px/1.2 var(--lab-disp); letter-spacing: -.015em; gap: 12px; }
+.flor.paso-a-paso .flor-mov li .punto { width: 14px; height: 14px; }
+.flor.paso-a-paso .flor-mov li p { font-size: 19px; line-height: 1.5; color: var(--lab-fg); max-width: 58ch; }
+@keyframes fl-entra { from { opacity: 0; transform: translateY(8px); } }
+
+.flor-ruta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+.flor-ruta .tramo { display: inline-flex; align-items: center; gap: 2px; padding-right: 12px; }
+.flor-ruta button { width: 32px; height: 32px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.flor-ruta button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--c, var(--lab-mut)); transition: transform .3s var(--lab-ease), background .3s; }
+.flor-ruta button.hecha::before { background: var(--c, var(--lab-mut)); }
+.flor-ruta button.actual::before { background: var(--c, var(--lab-mut)); transform: scale(1.55); }
+.flor-ruta button:hover { background: var(--lab-s3); }
+.flor-ruta button:focus-visible { outline: 2px solid var(--lab-tinta); outline-offset: 1px; }
+.flor-mando { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+@media (max-width: 760px) {
+  .flor { grid-template-columns: minmax(0, 1fr); }
+  .flor-planta { position: static; grid-template-columns: 120px minmax(0, 1fr); align-items: center; justify-items: start; }
+  .flor-planta figcaption { justify-items: start; text-align: left; }
+  .flor-grupos { grid-template-columns: minmax(0, 1fr); }
+  .flor.paso-a-paso .flor-mov li { padding: 18px 18px 20px; min-height: 0; }
+  .flor.paso-a-paso .flor-mov li b { font-size: 21px; } .flor.paso-a-paso .flor-mov li p { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .flor[data-paso="13"] .fl-cabeza { animation: none; } }
