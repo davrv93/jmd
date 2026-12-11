@@ -344,7 +344,7 @@ def sesion2():
 def sesion3():
     # 11-12-2026: la sesión 2 llegó hasta Ideas (carrito de IDEO + SCAMPER con Claude). Elegir, MVP e incógnita
     # pasan a esta sesión, con los minutos de todo lo demás recortados para cerrar el ciclo en 75 minutos.
-    L, T = "dtc-03", 13
+    L, T = "dtc-03", 14
     limpiar(L)
     lamina(L, 1, T, "00-repaso", "Repaso · dónde quedamos", "experiencia", "", 3, "eva",
            "Hoy cerramos el ciclo: <em>elegir, construir y probar</em>",
@@ -418,6 +418,15 @@ def sesion3():
 </section>''', sesion=3, lo_logre=False, css=("flor.css",), js=("flor.js",),
            fuente="Ejemplo armado para la clase a partir del caso del carrito de IDEO para ABC Nightline (1999). Las frases de las personas son ilustrativas.")
 
+    # Banco de práctica: 100 problemas con para quién, pregunta, solución y MVP (live/_comun/problemas-100.js).
+    # Quien no trae un reto propio elige uno y lo guarda en su laboratorio con «Usar como mi reto».
+    lamina(L, 3, T, "00-un-problema-para-ti", "100 problemas para practicar", "experiencia", "", 2, "emp",
+           "100 problemas <em>para practicar</em>",
+           "Si no traes un reto propio, elige uno. Piensa primero cómo lo resolverías; después abre la solución y el MVP que la pondría a prueba esta semana.",
+           '''<section class="p100" id="p100"><noscript><p class="p100-vacio">La lista de problemas necesita JavaScript.</p></noscript></section>''',
+           sesion=3, lo_logre=False, css=("problemas.css",), js=("problemas-100.js", "problemas.js"),
+           fuente="Ejemplos armados para la clase: sirven para practicar, no son estudios de mercado.")
+
     laboratorio(L, "00a-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 6, "elegir")
     laboratorio(L, "00b-tu-mvp", "Estación 8 · MVP", "experimentacion", "prototipar", 10, "mvp")
     laboratorio(L, "00c-tu-incognita", "Estación 9 · Incógnita", "conceptualizacion", "aprender", 4, "incognita")
@@ -455,7 +464,7 @@ def sesion3():
     laboratorio(L, "04-prueba-en-vivo", "Estación 11 · La prueba", "experimentacion", "probar", 10, "prueba")
     laboratorio(L, "05-iterar", "Estación 12 · Iterar", "conceptualizacion", "iterar", 4, "iterar")
 
-    lamina(L, 10, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 16, "met",
+    lamina(L, 10, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 14, "met",
            "Simulador del examen <em>DTPC®</em>",
            "El examen de CertiProf: 40 preguntas de opción múltiple en 60 minutos, sin libro abierto. Se aprueba con 32 (80 %). "
            "En clase haces la práctica de 10 en 15 minutos; el examen completo queda para la semana.",

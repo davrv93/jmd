@@ -1,0 +1,68 @@
+/* Lámina «100 problemas para practicar». Pinta window.DT_PROBLEMAS por tema, con búsqueda, uno al azar, solución y MVP
+   detrás de un segundo clic y «Usar como mi reto», que guarda el reto en el laboratorio del alumno (window.DT).
+   Sin formularios: funciona en el marco LIVE. */
+(function () {
+  "use strict";
+  var raiz = document.getElementById("p100"), D = window.DT_PROBLEMAS; if (!raiz || !D) return;
+  var TIPO = { P: "Maqueta de papel", S: "Servicio actuado: tú haces de servicio", C: "Una pantalla que Claude arma", M: "Lo hago yo a mano, como si fuera automático", V: "Video o historieta" };
+  var todos = []; D.forEach(function (c, ci) { c.items.forEach(function (it) { todos.push({ n: todos.length + 1, c: ci, f: c.f, p: it[0], u: it[1], h: it[2], s: it[3], t: it[4], m: it[5] }); }); });
+  function el(tag, attrs, hijos) {
+    var n = document.createElement(tag); for (var k in (attrs || {})) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    (hijos || []).forEach(function (h) { if (h) n.appendChild(h); }); return n;
+  }
+  function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  var tema = 0, busca = "";   // tema: -1 = todos
+  var entrada = el("input", { id: "p100-busca", type: "search", placeholder: "citas, bodega, tareas, recibos…", autocomplete: "off" });
+  var bAzar = el("button", { type: "button", class: "boton sec", text: "Uno al azar" });
+  var temas = el("div", { class: "p100-temas", role: "group", "aria-label": "Temas" });
+  var cuenta = el("p", { class: "quieto p100-cuenta", role: "status" });
+  var lista = el("ol", { class: "p100-lista" });
+  var botones = [el("button", { type: "button", text: "Todos" })].concat(D.map(function (c) { return el("button", { type: "button", class: "f-" + c.f }, [el("span", { class: "punto f-" + c.f }), document.createTextNode(c.t)]); }));
+  botones.forEach(function (b, i) { b.addEventListener("click", function () { tema = i - 1; busca = ""; entrada.value = ""; pinta(); }); temas.appendChild(b); });
+  raiz.textContent = "";
+  raiz.appendChild(el("div", { class: "p100-barra" }, [el("div", { class: "campo" }, [el("label", { for: "p100-busca", text: "Buscar un problema" }), entrada]), bAzar]));
+  raiz.appendChild(temas); raiz.appendChild(cuenta); raiz.appendChild(lista);
+
+  function usar(x, boton) {
+    var DT = window.DT; if (!DT || !DT.S) return;
+    var S = DT.S, hmw = "¿Cómo podríamos " + x.h + "?";
+    var ocupado = (S.reto && S.reto !== x.p) || (S.hmw && S.hmw !== hmw);
+    if (ocupado && boton.getAttribute("data-armado") !== "1") {
+      boton.setAttribute("data-armado", "1"); boton.textContent = "Ya tienes un reto escrito. Toca otra vez para cambiarlo";
+      setTimeout(function () { boton.removeAttribute("data-armado"); boton.textContent = "Usar como mi reto"; }, 4500); return;
+    }
+    S.reto = x.p; S.usuario = x.u; S.hmw = hmw;
+    if (DT.guardar) DT.guardar();
+    boton.removeAttribute("data-armado"); boton.textContent = "Es tu reto"; boton.classList.add("hecho");
+    if (DT.avisar) DT.avisar("Listo: guardé el reto, para quién y tu pregunta. Sigue en la estación Elegir.");
+  }
+  function tarjeta(x) {
+    var sol = el("div", { class: "p100-sol", hidden: "" }, [el("dl", null, [
+      el("dt", { text: "Solución" }), el("dd", { text: x.s }),
+      el("dt", { text: "MVP para probarla" }), el("dd", { text: x.m }), el("dd", { class: "mvp-tipo", text: "Tipo: " + TIPO[x.t] })])]);
+    var bVer = el("button", { type: "button", class: "enlace", "aria-expanded": "false", text: "Ver la solución y su MVP" });
+    bVer.addEventListener("click", function () { var abre = sol.hasAttribute("hidden"); if (abre) sol.removeAttribute("hidden"); else sol.setAttribute("hidden", ""); bVer.setAttribute("aria-expanded", String(abre)); bVer.textContent = abre ? "Ocultar la solución" : "Ver la solución y su MVP"; });
+    var bUsar = el("button", { type: "button", class: "boton sec", text: "Usar como mi reto" });
+    bUsar.addEventListener("click", function () { usar(x, bUsar); });
+    return el("li", null, [el("details", { id: "p100-" + x.n }, [
+      el("summary", null, [el("span", { class: "num", text: String(x.n) }), el("span", { text: x.p })]),
+      el("div", { class: "p100-dentro" }, [
+        el("dl", null, [el("dt", { text: "Para quién" }), el("dd", { text: x.u }), el("dt", { text: "La pregunta" }), el("dd", { text: "¿Cómo podríamos " + x.h + "?" })]),
+        el("div", { class: "fila" }, [bVer, bUsar]), sol])])]);
+  }
+  function pinta() {
+    var q = plano(busca.trim());
+    var ver = todos.filter(function (x) { return q ? plano(x.p + " " + x.u + " " + x.s + " " + x.m + " " + D[x.c].t).indexOf(q) >= 0 : (tema < 0 || x.c === tema); });
+    botones.forEach(function (b, i) { b.setAttribute("aria-pressed", String(!q && i - 1 === tema)); });
+    lista.textContent = ""; ver.forEach(function (x) { lista.appendChild(tarjeta(x)); });
+    if (!ver.length) lista.appendChild(el("li", null, [el("p", { class: "p100-vacio", text: "Ningún problema coincide. Prueba con otra palabra o elige un tema." })]));
+    cuenta.textContent = q ? ver.length + (ver.length === 1 ? " problema coincide" : " problemas coinciden") + " con «" + busca.trim() + "»" : tema < 0 ? "Los 100 problemas" : D[tema].t + ": " + ver.length + " problemas de 100";
+  }
+  entrada.addEventListener("input", function () { busca = entrada.value; pinta(); });
+  bAzar.addEventListener("click", function () {
+    var x = todos[Math.floor(Math.random() * todos.length)]; tema = x.c; busca = ""; entrada.value = ""; pinta();
+    var d = document.getElementById("p100-" + x.n); if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }); d.querySelector("summary").focus({ preventScroll: true }); }
+  });
+  pinta();
+})();
