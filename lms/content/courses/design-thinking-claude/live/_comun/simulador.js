@@ -34,6 +34,11 @@
     (hijos || []).forEach(function (x) { if (x != null) el.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
     return el;
   }
+  var TRAZO = { sig: "M5 12h13M13 6l6 6-6 6", ant: "M19 12H6M11 6l-6 6 6 6", marca: "M7 4h10v16l-5-3.6L7 20z" };
+  function ico(k) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), t = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); t.setAttribute("d", TRAZO[k]); s.appendChild(t); return s;
+  }
   function barajar(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function leer() { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } }
   function escribir(x) { try { if (x) localStorage.setItem(CLAVE, JSON.stringify(x)); else localStorage.removeItem(CLAVE); } catch (e) { /* sin guardar */ } }
@@ -87,6 +92,7 @@
     raiz.textContent = "";
     var muro = document.getElementById("sim-grupo");
     if (muro) muro.hidden = !(A && A.entregado);
+    document.body.setAttribute("data-sim", !A ? "portada" : A.entregado ? "resultado" : "curso");
     if (!A) return portada();
     if (A.entregado) return resultado();
     if (restantes() <= 0) return entregar(true);
@@ -99,14 +105,14 @@
       var m = MODOS[k];
       return h("button", { type: "button", class: "sim-modo" + (k === "practica" ? " fuerte" : ""), onclick: function () { empezar(k); } }, [
         h("b", { text: m.nombre }), h("span", { text: m.sub }),
-        h("span", { class: "sim-ir", text: k === "practica" ? "Empezar la práctica" : "Empezar el examen" })
+        h("span", { class: "sim-ir" }, [k === "practica" ? "Empezar la práctica" : "Empezar el examen", ico("sig")])
       ]);
     })));
     raiz.appendChild(h("ul", { class: "sim-reglas" }, [
       h("li", { text: "Una pregunta por pantalla. Puedes volver atrás y cambiar tu respuesta hasta entregar." }),
       h("li", { text: "Marca para revisar las que te dejen dudas y vuelve a ellas desde el mapa de preguntas." }),
       h("li", { text: "El reloj sigue aunque recargues la página. Al llegar a cero se entrega solo." }),
-      h("li", { text: "Teclado: 1 a 4 (o A a D) para responder; flechas para moverte." })
+      h("li", { text: "Teclado: 1 a 4 (o A a D) para responder; flechas izquierda y derecha para cambiar de pregunta." })
     ]));
     if (hist.length) raiz.appendChild(h("p", { class: "quieto" }, ["Tus últimos intentos: " + hist.map(function (x) {
       return (x.modo === "examen" ? "examen " : "práctica ") + x.bien + "/" + x.total;
@@ -117,12 +123,13 @@
     var N = A.preguntas.length, p = A.preguntas[A.actual], q = BANCO[p.i];
     var resp = A.preguntas.filter(function (x) { return x.r != null; }).length;
     var reloj = h("span", { class: "sim-reloj", role: "timer", "aria-label": "Tiempo restante" });
-    var barra = h("div", { class: "sim-barra", "aria-hidden": "true" }, [h("i", { style: "width:" + pct(resp, N) + "%" })]);
-    raiz.appendChild(h("div", { class: "sim-top" }, [
-      h("span", { class: "sim-cuenta", text: "Pregunta " + (A.actual + 1) + " de " + N }),
-      h("span", { class: "sim-hechas", text: resp + (resp === 1 ? " respondida" : " respondidas") }), reloj
+    raiz.appendChild(h("div", { class: "sim-cab" }, [
+      h("div", { class: "sim-top" }, [
+        h("span", { class: "sim-cuenta" }, [h("b", { text: "Pregunta " + (A.actual + 1) }), " de " + N]),
+        h("span", { class: "sim-tema", text: MOD[q.m] || "" }), reloj
+      ]),
+      h("div", { class: "sim-barra", role: "progressbar", "aria-label": "Preguntas respondidas", "aria-valuemin": "0", "aria-valuemax": String(N), "aria-valuenow": String(resp) }, [h("i", { style: "width:" + pct(resp, N) + "%" })])
     ]));
-    raiz.appendChild(barra);
     function tiempo() {
       var r = restantes(); reloj.textContent = mmss(r);
       reloj.classList.toggle("poco", r <= 60 || r <= MODOS[A.modo].seg * 0.1);
@@ -138,16 +145,15 @@
       opciones.appendChild(el);
     });
     raiz.appendChild(h("section", { class: "sim-preg" }, [
-      h("p", { class: "sim-mod", text: MOD[q.m] || "" }),
       h("h2", { id: "sim-enun", class: "sim-enun", tabindex: "-1", text: q.q }),
       opciones
     ]));
 
     raiz.appendChild(h("div", { class: "fila sim-nav" }, [
-      h("button", { type: "button", class: "boton sec", disabled: A.actual === 0 || null, onclick: function () { ir(A.actual - 1); } }, ["← Anterior"]),
-      h("button", { type: "button", class: "boton texto" + (p.marca ? " activo" : ""), "aria-pressed": String(p.marca), onclick: function () { p.marca = !p.marca; escribir(A); pintar(); } }, [p.marca ? "Marcada para revisar" : "Marcar para revisar"]),
+      h("button", { type: "button", class: "boton sec", disabled: A.actual === 0 || null, onclick: function () { ir(A.actual - 1); } }, [ico("ant"), "Anterior"]),
+      h("button", { type: "button", class: "boton texto sim-marcar" + (p.marca ? " activo" : ""), "aria-pressed": String(p.marca), onclick: function () { p.marca = !p.marca; escribir(A); pintar(); var m = raiz.querySelector(".sim-marcar"); if (m) m.focus(); } }, [ico("marca"), p.marca ? "Marcada para revisar" : "Marcar para revisar"]),
       A.actual < N - 1
-        ? h("button", { type: "button", class: "boton", onclick: function () { ir(A.actual + 1); } }, ["Siguiente →"])
+        ? h("button", { type: "button", class: "boton", onclick: function () { ir(A.actual + 1); } }, ["Siguiente", ico("sig")])
         : h("button", { type: "button", class: "boton", onclick: pedirEntrega }, ["Entregar"])
     ]));
 
@@ -160,12 +166,13 @@
       }, [String(n + 1)]));
     });
     raiz.appendChild(h("details", { class: "sim-detalle", open: N <= 10 || null }, [
-      h("summary", { text: "Mapa de preguntas" }), mapa,
+      h("summary", {}, ["Mapa de preguntas", h("span", { class: "sim-hechas", text: resp + " de " + N + (resp === 1 ? " respondida" : " respondidas") })]), mapa,
       h("p", { class: "quieto" }, [h("span", { class: "sim-n hecha muestra", "aria-hidden": "true" }, [" "]), " respondida  ", h("span", { class: "sim-n marca muestra", "aria-hidden": "true" }, [" "]), " marcada"])
     ]));
     var confirma = h("div", { class: "sim-confirma", id: "sim-confirma", hidden: true });
     raiz.appendChild(confirma);
-    raiz.appendChild(h("div", { class: "fila" }, [h("button", { type: "button", class: "boton texto", onclick: pedirEntrega }, ["Entregar ahora"]),
+    raiz.appendChild(h("div", { class: "fila sim-salidas" }, [
+      A.actual < N - 1 ? h("button", { type: "button", class: "boton texto", onclick: pedirEntrega }, ["Entregar ahora"]) : null,
       h("button", { type: "button", class: "boton texto", onclick: pedirAbandono }, ["Salir sin entregar"])]));
   }
 
@@ -233,7 +240,8 @@
             oi === q.ok ? h("em", { text: "correcta" }) : (p.r === pos ? h("em", { text: "tu respuesta" }) : null)]));
         });
         lista.appendChild(h("li", { class: bien ? "bien" : "mal", value: String(n + 1) }, [
-          h("p", { class: "sim-mod", text: MOD[q.m] + (p.r == null ? " · sin responder" : "") }), h("b", { text: q.q }), ops, h("p", { class: "porque", text: q.p })
+          h("b", { text: q.q }), ops, h("p", { class: "porque", text: q.p }),
+          h("p", { class: "sim-de", text: (p.r == null ? "Sin responder · " : "") + "Módulo: " + MOD[q.m] })
         ]));
       });
       if (!lista.children.length) lista.appendChild(h("li", { class: "bien" }, [h("b", { text: "Ninguna incorrecta." })]));
@@ -257,6 +265,11 @@
     var t = ev.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
     var k = ev.key.toUpperCase(), pos = "1234".indexOf(k); if (pos < 0) pos = LETRAS.indexOf(k);
     if (pos >= 0 && k.length === 1) { ev.preventDefault(); responder(pos); return; }
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      var ops = Array.prototype.slice.call(raiz.querySelectorAll(".sim-op")), en = ops.indexOf(document.activeElement);
+      if (ops.length) { ev.preventDefault(); ops[(en + (ev.key === "ArrowDown" ? 1 : ops.length - 1) + (en < 0 && ev.key === "ArrowUp" ? 1 : 0)) % ops.length].focus(); }
+      return;
+    }
     if (ev.key === "ArrowRight") { ev.preventDefault(); ir(A.actual + 1); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); ir(A.actual - 1); }
   });

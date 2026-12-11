@@ -4,6 +4,8 @@ title: "Sesión 3 · Evaluar con personas y simulador DTPC®"
 starts_at: 2026-12-11T15:00:00-05:00
 published: true
 objectives:
+  - id: dtc-03-o0
+    title: Elegir una idea con tres criterios, convertirla en un MVP y nombrar su incógnita
   - id: dtc-03-o1
     title: Diseñar una prueba que mida lo que la gente hace, no lo que dice (casos Cybex y Westfield)
   - id: dtc-03-o2
@@ -30,6 +32,24 @@ materials:
     kind: video
     file: materials/videos/v9-cybex-lo-que-paso.mp4
 cycle:
+  - id: elegir
+    title: Elegir con tres criterios
+    tool: lms
+    phase: experimentacion
+    description: Encantar a la persona, rapidez para probar y audacia. Claude compara sin decidir por ti.
+    check: Escribiste la idea que pruebas primero
+  - id: prototipar
+    title: Construir tu MVP
+    tool: lms
+    phase: experimentacion
+    description: El tipo de MVP más barato que deje a alguien usarlo. Si es una pantalla, Claude te arma un artifact.
+    check: Tu MVP está descrito o construido
+  - id: aprender
+    title: Nombrar tu gran incógnita
+    tool: lms
+    phase: conceptualizacion
+    description: Lo que, si es falso, hunde la idea, y cómo sabrás si se cumple midiendo lo que la persona hace.
+    check: Tu supuesto y tu medida están en la bitácora
   - id: ver
     title: Ver los clips sobre crear datos
     tool: zoom
@@ -46,7 +66,7 @@ cycle:
     title: Probar el MVP en parejas
     tool: lms
     phase: experimentacion
-    description: 6 minutos por persona. Anotas lo que le gustó, lo que mejoraría, sus preguntas y las ideas nuevas.
+    description: 5 minutos por persona. Anotas lo que le gustó, lo que mejoraría, sus preguntas y las ideas nuevas.
     check: Llenaste la malla de captura
   - id: iterar
     title: Decidir a qué fase vuelves
@@ -71,6 +91,7 @@ cycle:
 
 **Viernes 11 de diciembre, 3:00 p. m. – 4:15 p. m. (hora de Lima).** En vivo por Zoom.
 
+- Antes de probar: eliges una idea de las de la sesión 2, armas su MVP y nombras tu incógnita.
 - Evaluar: pruebas tu MVP con personas reales y ordenas lo que funciona y lo que se mejora.
 - Iterar: volver a una fase anterior es parte del método.
 - Simulador del examen DTPC®: en clase, práctica de 10 preguntas en 15 minutos; en casa, el examen completo con el formato oficial (40 preguntas, 60 minutos, se aprueba con 32/40). Cada intento sortea otras preguntas y al final ves tus aciertos por módulo.

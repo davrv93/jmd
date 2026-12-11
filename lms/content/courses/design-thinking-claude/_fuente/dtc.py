@@ -342,20 +342,29 @@ def sesion2():
 
 
 def sesion3():
-    L, T = "dtc-03", 9
+    # 11-12-2026: la sesión 2 llegó hasta Ideas (carrito de IDEO + SCAMPER con Claude). Elegir, MVP e incógnita
+    # pasan a esta sesión, con los minutos de todo lo demás recortados para cerrar el ciclo en 75 minutos.
+    L, T = "dtc-03", 12
     limpiar(L)
-    lamina(L, 1, T, "00-repaso", "Repaso · tu MVP", "experiencia", "", 3, "eva",
-           "Hoy tu idea <em>se enfrenta a personas</em>",
-           "Esto traes de la sesión 2. Si lo cambiaste en la semana, actualízalo en el laboratorio antes de probar.",
-           f'''{camino(["eva"])}
+    lamina(L, 1, T, "00-repaso", "Repaso · dónde quedamos", "experiencia", "", 3, "eva",
+           "Hoy cerramos el ciclo: <em>elegir, construir y probar</em>",
+           "La semana pasada abrimos ideas para rediseñar el carrito del supermercado y Claude sumó diez con SCAMPER. Hoy una de esas ideas se vuelve MVP y se enfrenta a otra persona.",
+           f'''{camino(["ide", "pro", "eva"])}
 <div class="rej">
-  <article class="tarjeta"><h2 class="h3">La idea</h2><p data-ver="idea" data-vacio="Aún sin elegir"></p></article>
-  <article class="tarjeta"><h2 class="h3">Mi MVP</h2><p data-ver="mvp" data-vacio="Aún sin describir"></p></article>
-  <article class="tarjeta fuerte"><h2 class="h3">Mi gran incógnita</h2><p data-ver="supuesto" data-vacio="Aún sin escribir"></p></article>
+  <article class="tarjeta"><h2 class="h3">Dónde quedamos</h2><p>Ideas en el tablero, tuyas y de Claude. Faltó elegir, prototipar y nombrar la incógnita.</p></article>
+  <article class="tarjeta fuerte"><h2 class="h3">Hoy, en 45 minutos</h2><p>Eliges una idea, armas su MVP, dices qué tiene que ser cierto y la pruebas en parejas.</p></article>
+  <article class="tarjeta"><h2 class="h3">La última media hora</h2><p>Simulador del examen DTPC® y tu proyecto en 200 caracteres.</p></article>
 </div>
-{dxd(["cs"])}''', sesion=3, lo_logre=False, fuente="Laboratorio de ideas · Design Thinking con Claude.")
+<div class="campo"><label for="c-hmw">Mi pregunta de hoy</label><input id="c-hmw" type="text" data-campo="hmw" maxlength="200" placeholder="{e("¿Cómo podríamos rediseñar el carrito del supermercado para que comprar sea más cómodo y seguro?")}">
+<p class="quieto">Si sigues con el caso de la clase, escribe la del carrito. Si traes tu propio reto, escribe la tuya. Claude la usa en las estaciones de hoy.</p></div>
+<div class="campo"><label for="c-usuario">Para quién</label><input id="c-usuario" type="text" data-campo="usuario" maxlength="120" placeholder="{e("Personas que hacen la compra de la semana con niños")}"></div>
+{dxd(["cs"])}''', sesion=3, lo_logre=False, fuente="Laboratorio de ideas · Design Thinking con Claude. Caso del carrito: IDEO para ABC Nightline (1999).")
 
-    lamina(L, 2, T, "01-crear-datos", "Crea tus propios datos", "conceptualizacion", "ver", 8, "eva",
+    laboratorio(L, "00a-elige", "Estación 7 · Elegir", "experimentacion", "elegir", 6, "elegir")
+    laboratorio(L, "00b-tu-mvp", "Estación 8 · MVP", "experimentacion", "prototipar", 10, "mvp")
+    laboratorio(L, "00c-tu-incognita", "Estación 9 · Incógnita", "conceptualizacion", "aprender", 4, "incognita")
+
+    lamina(L, 5, T, "01-crear-datos", "Crea tus propios datos", "conceptualizacion", "ver", 3, "eva",
            "El jefe opinaba; Bill <em>trajo datos</em>",
            "En la sesión 1 quedó una pregunta: Bill puso dos caminadoras lado a lado en un hotel. ¿Cuántas personas eligieron la nueva?",
            f'''{apuesta("apuesta_cybex", "De 30 personas, ¿cuántas eligieron la nueva?", "Por ejemplo: 18 de 30", "Publicar mi apuesta")}
@@ -372,7 +381,7 @@ def sesion3():
   <div class="fila" style="margin-top:12px"><button class="boton sec" type="button" data-revelar="r-28">Ver la respuesta</button></div>
 </section>''', sesion=3, fuente=fuentes(WEBINAR, "All.Can (2019). GE Healthcare Adventure Series; Milwaukee Journal Sentinel (21-01-2016)."))
 
-    lamina(L, 3, T, "02-la-gente-miente", "Lo que dicen y lo que hacen", "reflexion", "ver", 8, "eva",
+    lamina(L, 6, T, "02-la-gente-miente", "Lo que dicen y lo que hacen", "reflexion", "ver", 4, "eva",
            "Preguntar «¿vendrías?» <em>no es probar</em>",
            "Un centro comercial preguntó a mil personas si subirían a un jardín cervecero en el cuarto piso. 850 dijeron que sí.",
            f'''{revela("r-westfield", "Antes del video: construyeron el jardín cervecero. ¿Qué pasó con la gente en el cuarto piso?",
@@ -384,11 +393,11 @@ def sesion3():
 </div>
 <p class="cuidado">En el video aparece la frase del «caballo más rápido» atribuida a Henry Ford. No hay registro de que Ford la dijera: úsala como dicho, no como cita.</p>''', sesion=3)
 
-    laboratorio(L, "03-guion-de-prueba", "Estación 10 · Guion de prueba", "experimentacion", "preparar", 8, "guion")
-    laboratorio(L, "04-prueba-en-vivo", "Estación 11 · La prueba", "experimentacion", "probar", 15, "prueba")
-    laboratorio(L, "05-iterar", "Estación 12 · Iterar", "conceptualizacion", "iterar", 8, "iterar")
+    laboratorio(L, "03-guion-de-prueba", "Estación 10 · Guion de prueba", "experimentacion", "preparar", 5, "guion")
+    laboratorio(L, "04-prueba-en-vivo", "Estación 11 · La prueba", "experimentacion", "probar", 10, "prueba")
+    laboratorio(L, "05-iterar", "Estación 12 · Iterar", "conceptualizacion", "iterar", 4, "iterar")
 
-    lamina(L, 7, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 15, "met",
+    lamina(L, 10, T, "06-simulador-dtpc", "Simulador DTPC®", "experimentacion", "simulador", 19, "met",
            "Simulador del examen <em>DTPC®</em>",
            "El examen de CertiProf: 40 preguntas de opción múltiple en 60 minutos, sin libro abierto. Se aprueba con 32 (80 %). "
            "En clase haces la práctica de 10 en 15 minutos; el examen completo queda para la semana.",
@@ -403,7 +412,7 @@ def sesion3():
            "el Design Council (2005), Christensen (1997), Eberle (1971), Cooper (1999), Nielsen (2000), Ries (2011) y el webinar de Klebahn y Utley (2021). "
            "Formato del examen según certiprof.com, consultado en diciembre de 2026.")
 
-    laboratorio(L, "07-tu-pitch", "Estación 13 · Tu proyecto", "experiencia", "presentar", 8, "pitch", evidencia="hallazgo")
+    laboratorio(L, "07-tu-pitch", "Estación 13 · Tu proyecto", "experiencia", "presentar", 5, "pitch", evidencia="hallazgo")
     laboratorio(L, "08-cierre", "Cierre · tu idea, concreta", "reflexion", "", 2, "ficha", anexo=pasos([
         ("Sigue iterando", "Una prueba más con otra persona vale más que una semana de planes."),
         ("Repasa con tu ficha", "Cada concepto del examen tiene un ejemplo tuyo: tu insight, tu pregunta, tu MVP.")]))
