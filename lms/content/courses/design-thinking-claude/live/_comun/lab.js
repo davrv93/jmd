@@ -48,6 +48,7 @@
   }
   var ICO = {
     copia: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',
+    aqui: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 10.5l2.5 2-2.5 2M13 14.5h3"/></svg>',
     flecha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
     atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>',
     baja: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
@@ -319,6 +320,70 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
     $$("[data-vista]").forEach(pintarPedido);
   }
   function buscarPedido(id) { var r = null; EST.forEach(function (e) { e.b.forEach(function (b) { if (b.k === "claude" && b.id === id) r = b; }); }); return r; }
+  // El pedido ya completo, o null si todavía falta algo que el alumno debe escribir primero.
+  function pedidoListo(id) {
+    var pb = buscarPedido(id); if (!pb) return null;
+    var falta = (pb.req || []).filter(function (k) { return !val(k); });
+    if (falta.length) { avisar("Primero escribe: " + falta.map(function (k) { return ROTULO[k] || k; }).join(", ") + "."); var c = $('[data-campo="' + falta[0] + '"]'); if (c) c.focus(); return null; }
+    for (var k in (pb.min || {})) if (lineas(k) < pb.min[k]) {
+      avisar("Primero tú: llevas " + lineas(k) + " de " + pb.min[k] + " ideas. Claude entra después."); var c2 = $('[data-campo="' + k + '"]'); if (c2) c2.focus(); return null;
+    }
+    return rellenar(pb.x);
+  }
+
+  // ---------------------------------------------------------------- Claude del taller, dentro de la estación
+  // Abre /claude-web/ en el mismo bloque, con el pedido ya escrito y en modo «laptop del instructor»: el alumno
+  // envía, el pedido entra a la cola y aquí mismo se ve cómo se ejecuta. Un solo marco abierto a la vez.
+  var claudeAqui = null;   // { caja, boton }
+  function cerrarClaudeAqui(foco) {
+    if (!claudeAqui) return;
+    var b = claudeAqui.boton; claudeAqui.caja.remove(); claudeAqui = null;
+    if (b) { b.setAttribute("aria-expanded", "false"); if (foco) b.focus(); }
+  }
+  function nombreParaClaude() {
+    try { if (localStorage.getItem("claudeweb.nombre")) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+    return fetch("/api/v1/me", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+      var u = d.user || d.usuario || d, n = String(u.name || u.nombre || "").trim().slice(0, 40);
+      if (n.length >= 2) localStorage.setItem("claudeweb.nombre", n);
+    }).catch(function () { /* sin nombre guardado, el Claude del taller lo pregunta */ });
+  }
+  function ponerPedido(marco, texto) {
+    try {
+      var d = marco.contentDocument, w = marco.contentWindow, en = d.getElementById("entrada"), f = d.getElementById("form"), env = d.getElementById("enviar");
+      if (!en || !f) return false;
+      en.value = texto; en.dispatchEvent(new w.Event("input", { bubbles: true }));
+      if (!marco.dtListo) {
+        marco.dtListo = true;
+        // El marco LIVE no permite enviar formularios (sandbox sin allow-forms): Enter y el botón disparan el envío a mano.
+        var manda = function (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); f.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); };
+        if (env) env.addEventListener("click", manda, true);
+        en.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) manda(ev); }, true);
+      }
+      en.focus({ preventScroll: true });
+      return true;
+    } catch (e) { return false; }
+  }
+  function abrirClaudeAqui(boton, texto) {
+    var sec = boton.closest(".claude"); if (!sec) return;
+    if (claudeAqui && claudeAqui.boton === boton) {
+      if (!ponerPedido($("iframe", claudeAqui.caja), texto)) return;
+      claudeAqui.caja.scrollIntoView({ block: "nearest", behavior: "smooth" }); return;
+    }
+    cerrarClaudeAqui(false);
+    try { localStorage.setItem("claudeweb.remoto", "1"); } catch (e) { /* sin almacenamiento: el interruptor queda a mano */ }
+    var marco = h("iframe", { title: "Claude del taller", allow: "clipboard-write", loading: "eager" });
+    var caja = h("div", { class: "claude-aqui" }, [
+      h("div", { class: "claude-aqui-cab" }, [
+        h("p", { class: "quieto", text: "Tu pedido ya está escrito. Envíalo: lo ejecuta Claude Code en la laptop del profe y el avance aparece aquí." }),
+        h("button", { type: "button", class: "enlace", "data-claude-cierra": "", text: "Cerrar" })]),
+      marco]);
+    var det = $("details.respuesta", sec); sec.insertBefore(caja, det);
+    claudeAqui = { caja: caja, boton: boton }; boton.setAttribute("aria-expanded", "true");
+    marco.addEventListener("load", function () { if (!ponerPedido(marco, texto)) avisar("No pude escribir el pedido en Claude: cópialo y pégalo."); });
+    nombreParaClaude().then(function () { marco.src = "/claude-web/?visor=1"; });
+    caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   function rellenar(txt) { return txt.replace(/\{\{(\w+)\}\}/g, function (_, k) { return val(k) || "[" + (ROTULO[k] || k) + ": escríbelo aquí]"; }); }
   function pintarPedido(pre) {
     var b = buscarPedido(pre.getAttribute("data-vista")); if (!b) return;
@@ -349,18 +414,17 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-claude]");
     if (b) {
-      var pb = buscarPedido(b.getAttribute("data-claude"));
-      var falta = (pb.req || []).filter(function (k) { return !val(k); });
-      if (falta.length) { avisar("Primero escribe: " + falta.map(function (k) { return ROTULO[k] || k; }).join(", ") + "."); var c = $('[data-campo="' + falta[0] + '"]'); if (c) c.focus(); return; }
-      for (var k in (pb.min || {})) if (lineas(k) < pb.min[k]) {
-        avisar("Primero tú: llevas " + lineas(k) + " de " + pb.min[k] + " ideas. Claude entra después."); var c2 = $('[data-campo="' + k + '"]'); if (c2) c2.focus(); return;
-      }
-      copiar(rellenar(pb.x)).then(function (ok) {
+      var listo = pedidoListo(b.getAttribute("data-claude")); if (listo === null) return;
+      copiar(listo).then(function (ok) {
         avisar(ok ? "Copiado. Pégalo en tu chat de Claude (claude.ai) y presiona Enter." : "No pude copiar: abre el pedido completo, selecciónalo y cópialo a mano.");
         if (ok) { b.classList.add("hecho"); setTimeout(function () { b.classList.remove("hecho"); }, 2200); }
       });
       return;
     }
+    var ca = ev.target.closest("[data-claude-aqui]");
+    if (ca) { var txt = pedidoListo(ca.getAttribute("data-claude-aqui")); if (txt !== null) abrirClaudeAqui(ca, txt); return; }
+    var cc = ev.target.closest("[data-claude-cierra]");
+    if (cc) { cerrarClaudeAqui(true); return; }
     var vt = ev.target.closest("[data-ver-todo]");
     if (vt) {
       var pre = document.getElementById(vt.getAttribute("data-ver-todo")); if (!pre) return;
@@ -1008,7 +1072,8 @@ var ROTULO = { titulo: "El nombre de mi idea", adivina: "Mi apuesta", apuesta_cy
           h("p", { class: "quieto", text: b.d }),
           h("pre", { class: "pedido", "data-vista": b.id, id: pid }),
           h("button", { type: "button", class: "enlace ver-todo", "data-ver-todo": pid, "aria-expanded": "false", "aria-controls": pid, text: "Ver todo el pedido" }),
-          h("div", { class: "fila" }, [h("button", { type: "button", class: "boton claude-b", "data-claude": b.id, html: "Copiar para Claude " + ICO.copia })]),
+          h("div", { class: "fila" }, [h("button", { type: "button", class: "boton claude-b", "data-claude": b.id, html: "Copiar para Claude " + ICO.copia }),
+            h("button", { type: "button", class: "boton sec", "data-claude-aqui": b.id, "aria-expanded": "false", html: "Abrir Claude aquí " + ICO.aqui })]),
           h("details", { class: "respuesta" }, [h("summary", { text: "Guardar lo que respondió Claude" }),
             h("textarea", { "data-campo": "claude_" + e.id, rows: 4, "aria-label": "Lo que respondió Claude", placeholder: "Pega aquí la respuesta, o solo lo que te sirvió." })])]);
       case "consejo":
