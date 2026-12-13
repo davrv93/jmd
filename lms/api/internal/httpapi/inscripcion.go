@@ -71,6 +71,13 @@ func (s *Server) inscripcionInfo(w http.ResponseWriter, r *http.Request) {
 			resp["whatsapp"] = s.WhatsAppPago
 		}
 	}
+	// Pago en línea con Culqi (pago_culqi.go): el monto lo pone el servidor.
+	if precio, c, err := s.cobroDelGrupo(r.Context(), g); err != nil {
+		internal(w, err)
+		return
+	} else if precio > 0 {
+		resp["pago"] = infoPago(precio, c)
+	}
 	writeJSON(w, 200, resp)
 }
 
@@ -162,6 +169,14 @@ func (s *Server) inscribirse(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, "la contraseña debe tener al menos 8 caracteres")
 		return
 	}
+	// Grupo que cobra en línea: la cuenta se crea al pagar (POST …/pago), no aquí.
+	if precio, _, err := s.cobroDelGrupo(r.Context(), g); err != nil {
+		internal(w, err)
+		return
+	} else if precio > 0 {
+		errPagoRequerido(w, g, precio)
+		return
+	}
 	if _, err := s.DB.UserByEmail(r.Context(), in.Email); err == nil {
 		writeErr(w, 409, "ya_registrado", "ya hay una cuenta con ese correo: entra con ella y únete al "+nombreGrupo(g))
 		return
@@ -218,6 +233,15 @@ func (s *Server) unirseAGrupo(w http.ResponseWriter, r *http.Request, p *Princip
 		return
 	}
 	cohorts := p.Cohorts
+	if !slices.Contains(cohorts, g) {
+		if precio, _, err := s.cobroDelGrupo(r.Context(), g); err != nil {
+			internal(w, err)
+			return
+		} else if precio > 0 {
+			errPagoRequerido(w, g, precio)
+			return
+		}
+	}
 	cuposMu.Lock()
 	defer cuposMu.Unlock()
 	cohorte, pendiente := g, false

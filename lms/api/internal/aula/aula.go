@@ -81,6 +81,10 @@ func sufijo(userID string) string {
 // Nombre es el nombre del contenedor del alumno. No lleva datos personales: solo un hash.
 func Nombre(userID string) string { return "curso-" + sufijo(userID) }
 
+// ArchivoClaves guarda las claves propias del alumno («Mis claves» del LMS) como un script de «export». Vive en su
+// /trabajo (persiste al apagar el aula) con permisos 600; la terminal lo carga por ENV y dsh por BASH_ENV.
+const ArchivoClaves = "/trabajo/.claves/entorno.sh"
+
 // Volumen es el volumen que guarda /trabajo del alumno.
 func Volumen(userID string) string { return "trabajo-" + sufijo(userID) }
 
@@ -373,7 +377,8 @@ func (a *Aula) AsegurarRed(ctx context.Context, gateway string) error {
 // ShellCmd arma «docker exec -it» a la shell del contenedor del alumno, ya dentro de /trabajo.
 // El llamador la ejecuta con un PTY.
 func (a *Aula) ShellCmd(ctx context.Context, userID string) *exec.Cmd {
-	return exec.CommandContext(ctx, a.Runtime, "exec", "-it", "-e", "TERM=xterm-256color", "-w", "/trabajo", Nombre(userID), "sh")
+	// ENV: la sh interactiva (busybox) carga «Mis claves» al abrir; si el archivo no existe, no pasa nada.
+	return exec.CommandContext(ctx, a.Runtime, "exec", "-it", "-e", "TERM=xterm-256color", "-e", "ENV="+ArchivoClaves, "-w", "/trabajo", Nombre(userID), "sh")
 }
 
 // Errores de Leer.

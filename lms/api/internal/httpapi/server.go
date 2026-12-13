@@ -175,6 +175,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/inscripcion/{grupo}", s.inscribirse)
 	mux.HandleFunc("POST /api/v1/interno/inscripcion", s.internoInscripcion)
 	mux.Handle("POST /api/v1/inscripcion/{grupo}/unirme", s.authed(s.unirseAGrupo))
+	mux.HandleFunc("POST /api/v1/inscripcion/{grupo}/pago", s.inscribirsePagando)
+	mux.Handle("POST /api/v1/inscripcion/{grupo}/pago/unirme", s.authed(s.unirsePagando))
 	// Patrocinadores: eligen hasta 5 cursos y crean su cuenta sin pago (ver patrocinio.go).
 	mux.HandleFunc("GET /api/v1/patrocinio/{codigo}", s.patrocinioInfo)
 	mux.HandleFunc("POST /api/v1/patrocinio/{codigo}", s.patrocinioInscribir)
@@ -264,6 +266,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/v1/dsh/olvidar", s.authed(s.dshOlvidarClave))
 	mux.Handle("POST /api/v1/dsh/abrir", s.authed(s.dshAbrir))
 	mux.Handle("POST /api/v1/dsh/ver/{sub}", s.authed(s.staff(s.dshVer)))
+	mux.Handle("GET /api/v1/claves", s.authed(s.clavesListar))
+	mux.Handle("PUT /api/v1/claves", s.authed(s.clavesGuardar))
+	mux.Handle("DELETE /api/v1/claves/{nombre}", s.authed(s.clavesQuitar))
 	mux.Handle("GET /api/v1/live/{lesson}/accesos", s.authed(s.staff(s.liveAccesos)))
 	mux.HandleFunc("GET /api/v1/sorteo-gol/estado", s.golEstado) // sin sesión: el sorteo se juega con nombre y correo
 	mux.HandleFunc("POST /api/v1/sorteo-gol/girar", s.golGirar)
@@ -420,6 +425,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/v1/admin/certificados/export.csv", s.authed(s.staff(s.exportCSV)))
 	mux.Handle("GET /api/v1/admin/certificados/export-badgr.csv", s.authed(s.staff(s.exportBadgrCSV)))
 	mux.Handle("GET /api/v1/admin/certificados/export-accredible.csv", s.authed(s.staff(s.exportAccredibleCSV)))
+	mux.Handle("GET /api/v1/admin/pagos", s.authed(s.admin(s.adminPagosGet)))
+	mux.Handle("PUT /api/v1/admin/pagos", s.authed(s.admin(s.adminPagosPut)))
+	mux.Handle("DELETE /api/v1/admin/pagos/culqi", s.authed(s.admin(s.adminPagosBorrarLlaves)))
 	mux.Handle("POST /api/v1/admin/certificados/{codigo}/anular", s.authed(s.admin(s.anularCertificado)))
 	mux.Handle("GET /api/v1/certificados", s.authed(s.misCertificados))
 	mux.Handle("GET /api/v1/mis-datos-certificado", s.authed(s.misDatosCertificado))

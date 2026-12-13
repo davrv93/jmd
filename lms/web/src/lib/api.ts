@@ -404,6 +404,52 @@ export interface Inscripcion {
   /** Vacantes gratuitas del grupo (si el grupo las tiene). Agotadas, la inscripción queda pendiente de pago. */
   cupos?: { total: number; ocupados: number; quedan: number };
   whatsapp?: string;
+  /** El grupo cobra la inscripción en línea (Culqi): sin esto, la inscripción es gratuita. */
+  pago?: PagoInscripcion;
+}
+/** Precio y llave pública de Culqi de un grupo que cobra la inscripción. Nada secreto. */
+export interface PagoInscripcion {
+  precio: number; // soles
+  moneda: "PEN";
+  culqi_publica: string;
+  prueba: boolean;
+}
+/** Lo que el checkout de Culqi devuelve y viaja al LMS para cobrar. */
+export interface EntradaPago {
+  token: string;
+  auth3ds?: Record<string, string>;
+  dispositivo?: string;
+}
+/** El banco pide autenticarse (3DS): el mismo token vuelve con los parámetros del banco. */
+export interface Necesita3DS {
+  necesita_3ds?: boolean;
+  monto?: number;
+}
+/** Panel del instructor: llaves de Culqi (la secreta solo como pista), precios y pagos recientes. */
+export interface PagosAdmin {
+  publica: string;
+  secreta_puesta: boolean;
+  secreta_pista: string;
+  modo: "" | "prueba" | "produccion";
+  precios: Record<string, number>;
+  grupos: { id: string; nombre: string; cursos: string[]; precio: number; cupos_gratis?: number }[];
+  recientes: PagoRegistro[];
+  por?: string;
+  fecha?: string;
+}
+export interface PagoRegistro {
+  id: string;
+  grupo: string;
+  email: string;
+  nombre: string;
+  user_id?: string;
+  monto: number; // céntimos
+  moneda: string;
+  estado: "reservado" | "pagado" | "rechazado" | "error";
+  cargo?: string;
+  metodo?: "tarjeta" | "yape";
+  nota?: string;
+  creado_en: string;
 }
 /** Respuesta de inscribirse/unirse cuando ya no quedaban vacantes gratuitas. */
 export interface PendientePago { pendiente_pago?: boolean; mensaje?: string; whatsapp?: string }
@@ -754,6 +800,10 @@ export const api = {
   dshEstado: () => req<DshEstado>("GET", "/api/v1/dsh"),
   dshClave: (clave: string) => req<{ clave: DshEstado["clave"]; propia: boolean }>("POST", "/api/v1/dsh/clave", { clave }),
   dshOlvidar: () => req<{ clave: DshEstado["clave"]; propia: boolean }>("POST", "/api/v1/dsh/olvidar", {}),
+  // «Mis claves» del alumno: viven en su aula como variables de entorno; el API nunca devuelve los valores.
+  misClaves: () => req<MisClaves>("GET", "/api/v1/claves"),
+  guardarClave: (nombre: string, valor: string) => req<MisClaves>("PUT", "/api/v1/claves", { nombre, valor }),
+  quitarClave: (nombre: string) => req<MisClaves>("DELETE", `/api/v1/claves/${encodeURIComponent(nombre)}`),
   deepseekSistema: () => req<DeepSeekSistema>("GET", "/api/v1/admin/ia/deepseek"),
   guardarDeepseekSistema: (b: { clave?: string; grupos: string[] }) => req<DeepSeekSistema>("PUT", "/api/v1/admin/ia/deepseek", b),
   probarDeepseekSistema: (clave?: string) => req<DeepSeekSaldo>("POST", "/api/v1/admin/ia/deepseek/probar", { clave: clave ?? "" }),
@@ -767,6 +817,23 @@ export const api = {
   inscribirse: (grupo: string, b: { name: string; email: string; password: string }) =>
     req<{ token: string; user: Me; cursos: string[]; sorteo?: SorteoAviso } & PendientePago>("POST", `/api/v1/inscripcion/${encodeURIComponent(grupo)}`, b),
   unirse: (grupo: string) => req<{ grupo: string; cohorts: string[]; cursos: string[]; sorteo?: SorteoAviso } & PendientePago>("POST", `/api/v1/inscripcion/${encodeURIComponent(grupo)}/unirme`, {}),
+  /** Inscripción pagada con Culqi: cobra y crea la cuenta ya dentro del grupo. Puede pedir 3DS. */
+  inscribirsePagando: (grupo: string, b: { name: string; email: string; password: string } & EntradaPago) =>
+    req<Necesita3DS & { token?: string; user?: Me; cursos?: string[]; sorteo?: SorteoAviso; cargo?: string }>(
+      "POST",
+      `/api/v1/inscripcion/${encodeURIComponent(grupo)}/pago`,
+      b,
+    ),
+  /** Quien ya tiene cuenta paga y se suma al grupo. Puede pedir 3DS. */
+  unirsePagando: (grupo: string, b: EntradaPago) =>
+    req<Necesita3DS & { grupo?: string; cohorts?: string[]; cursos?: string[]; sorteo?: SorteoAviso; cargo?: string; ya_inscrito?: boolean }>(
+      "POST",
+      `/api/v1/inscripcion/${encodeURIComponent(grupo)}/pago/unirme`,
+      b,
+    ),
+  adminPagos: () => req<PagosAdmin>("GET", "/api/v1/admin/pagos"),
+  guardarPagos: (b: { publica?: string; secreta?: string; precios: Record<string, number> }) => req<PagosAdmin>("PUT", "/api/v1/admin/pagos", b),
+  quitarLlavesCulqi: () => req<PagosAdmin>("DELETE", "/api/v1/admin/pagos/culqi", {}),
   sorteo: (id: string) => req<Sorteo>("GET", `/api/v1/sorteo/${encodeURIComponent(id)}`),
   /** Qué fue de un ticket: número (4964) o código de varios caracteres (MT-7Q4XZP).
    *  Responde ganador / no_ganador; 404 si ese ticket no participó. */
@@ -1035,6 +1102,19 @@ export interface DshEstado {
   web: boolean;
 }
 
+export interface ClaveAlumno {
+  nombre: string;
+  /** «…abcd» si la clave es larga; vacío si es corta (no se delata). */
+  pista: string;
+  largo: number;
+}
+export interface MisClaves {
+  claves: ClaveAlumno[];
+  maximo: number;
+  archivo: string;
+  guardada?: string;
+  reemplazada?: boolean;
+}
 // Estado del modo LIVE de una lección (GET /api/v1/live/{lesson} y evento «estado» del stream).
 export interface LiveEstado {
   lesson_id: string;

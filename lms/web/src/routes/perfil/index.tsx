@@ -19,6 +19,7 @@ const ENLACES = [
   { href: "/projects/", icon: "task", t: "Proyectos y tareas", d: "Lo que tienes que entregar y lo que ya te calificaron." },
   { href: "/links/", icon: "link", t: "Recursos", d: "Enlaces, grabaciones y materiales de tus cursos." },
   { href: "/studio/", icon: "wand", t: "Estudio", d: "Tu espacio para crear con IA: landings, terminal y más." },
+  { href: "/claves/", icon: "lock", t: "Mis claves", d: "Las claves de tus proyectos (Culqi, OpenRouter…) como variables de entorno en tu aula." },
 ];
 
 export default component$(() => {

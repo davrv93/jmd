@@ -31,7 +31,8 @@ const (
 )
 
 // dshAbrirCmd arranca dsh sin sandbox propio (el aula es el sandbox) y con /tmp/.aula-bin en el PATH (bash de respaldo).
-const dshAbrirCmd = `PATH="/tmp/.aula-bin:$PATH" DSH_PERMISSION_MODE=danger-full-access aula dsh abrir`
+// BASH_ENV: cada «bash -c» con que dsh corre un comando carga antes «Mis claves» del alumno (aula.ArchivoClaves).
+const dshAbrirCmd = `PATH="/tmp/.aula-bin:$PATH" BASH_ENV=` + aula.ArchivoClaves + ` DSH_PERMISSION_MODE=danger-full-access aula dsh abrir`
 
 // reClaveDeepSeek: lo que «aula dsh clave» acepta (sin comillas, espacios ni texto de más).
 var reClaveDeepSeek = regexp.MustCompile(`^[A-Za-z0-9._-]{8,256}$`)
