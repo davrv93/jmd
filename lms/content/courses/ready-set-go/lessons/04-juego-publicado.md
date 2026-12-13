@@ -8,6 +8,9 @@ objectives:
   - {id: rsg-04-o1, title: "Cerrar el juego: niveles, pantalla final y pruebas"}
   - {id: rsg-04-o2, title: "Publicar el juego en una página web para compartirlo"}
   - {id: rsg-04-o3, title: "Llevar tu juego (fútbol o plataformas) un paso más allá en los 30 minutos extra"}
+recording:
+  url: "https://us06web.zoom.us/rec/share/26uy-S4FLHEfSvGJwOiP89KWE6Rf9YG29dEbNTm8xNbD4uoHPR8lRoj1t7LeOTSw.H7Zl4EIT959Vtbyx?pwd=DG-K1lcinjCVN49E9AAAIAAAAB1lg1OsNWmS8sQjijtiQwUh04BGnYU3T0mV8EFDWa1TlS3GY0Xo4MF4RswuRH4nXzAwMDAwNA"
+  passcode: "C8$%2OE3"
 ---
 ## Clase 4 · Tu juego terminado y publicado
 
