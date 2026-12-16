@@ -23,6 +23,7 @@ const PYTHON = process.env.CANTAR_PYTHON || path.join(os.homedir(), 'Downloads/p
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(AQUI, 'entrenar.py');
 const RESIDENTE = path.join(AQUI, 'vc_residente.py');
+const PAQUETE = path.join(AQUI, 'paquete.py');
 const LAB = (process.env.LAB_URL || 'http://127.0.0.1:18820').replace(/\/$/, '');
 const BASE = process.env.COLA_CARPETA || path.join(os.homedir(), 'Downloads', 'cola-voz');
 const CARPETA = path.join(BASE, 'entrenos');
@@ -323,6 +324,57 @@ async function convertir(c) {
   }
 }
 
+// «Descargar mi voz»: paquete.py arma el zip (~185 MB) y se sube por partes de 12 MB (nginx deja 18 MB por pedido).
+async function empaquetar(q) {
+  const t0 = Date.now();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `paquete-${q.id}-`));
+  const base = `${q.id}/paquete`;
+  try {
+    const dir = path.join(MODELOS, q.id);
+    if (!fs.existsSync(path.join(dir, 'delta.pt'))) {
+      await cola(`${base}/error`, { error: 'Tu modelo ya no está guardado en la laptop del instructor.' });
+      await cola(`${q.id}/sin-modelo`).catch(() => {});
+      return;
+    }
+    const zip = path.join(tmp, 'mi-voz.zip');
+    const { codigo, error } = await correr([PAQUETE, '--modelo', dir, '--salida', zip, '--nombre', q.nombre || 'alumno'],
+      (l) => { const m = /^AVANCE ([\d.]+)/.exec(l); if (m) cola(`${base}/latido`, { avance: 0.1 * Number(m[1]) }).catch(() => {}); });
+    if (codigo !== 0 || !fs.existsSync(zip)) {
+      await cola(`${base}/error`, { error: error || 'No se pudo preparar tu descarga. Vuelve a pedirla más tarde.' });
+      return;
+    }
+    const datos = fs.readFileSync(zip);
+    const sha256 = (await import('node:crypto')).createHash('sha256').update(datos).digest('hex');
+    const TROZO = Math.min(12 * 1024 * 1024, q.parte || Infinity);
+    const n = Math.ceil(datos.length / TROZO);
+    for (let i = 0; i < n; i++) {
+      const trozo = datos.subarray(i * TROZO, (i + 1) * TROZO);
+      for (let intento = 1; ; intento++) {
+        try { await cola(`${base}/parte?i=${i}`, trozo, 'application/octet-stream'); break; }
+        catch (x) { if (intento >= 4) throw x; await dormir(5000 * intento); }
+      }
+      cola(`${base}/latido`, { avance: 0.1 + 0.9 * (i + 1) / n }).catch(() => {});
+    }
+    await cola(`${base}/listo`, { bytes: datos.length, sha256 });
+    console.log(`${hora()}  zip    ${q.nombre} · ${(datos.length / 1048576).toFixed(0)} MB subidos en ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+  } catch (x) {
+    console.log(`${hora()}  zip    ${q.nombre}: ${x.message}`);
+    await cola(`${base}/soltar`).catch(() => {});
+    await dormir(60_000);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+async function buclePaquetes() {
+  while (!parar) {
+    try {
+      const d = await cola('tomar-paquete');
+      if (d.paquete) { console.log(`${hora()}  zip    ${d.paquete.nombre}: preparando su descarga`); await empaquetar(d.paquete); continue; }
+    } catch {}
+    await dormir(10_000);
+  }
+}
+
 let parar = false;
 process.on('SIGINT', () => {
   if (parar) process.exit(130);
@@ -359,6 +411,7 @@ async function principal() {
   console.log(`Entrenador de voces: ${URL_COLA} · copias en ${CARPETA} · modelos en ${MODELOS} (tope ${MODELOS_BYTES / 1024 ** 3} GB)` +
     `${HORARIO ? ` · entrena de ${HORARIO[1]} a ${HORARIO[2]} h` : ''}${HORARIO_CONV ? ` · convierte de ${HORARIO_CONV[1]} a ${HORARIO_CONV[2]} h` : ''} · Ctrl+C para salir`);
   bucleConversiones();
+  buclePaquetes();
   let fallos = 0, avisado = false;
   while (!parar) {
     if (!enHorario()) {

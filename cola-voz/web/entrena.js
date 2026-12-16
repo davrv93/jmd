@@ -33,7 +33,29 @@
   const mb = (b) => `${(b / 1048576).toFixed(1).replace('.', ',')} MB`;
   const dec = (x) => (x == null ? '–' : x.toFixed(2).replace('.', ','));
   const S = { token: '', e: null, subiendo: [], subiendoConv: [], grabando: null, texto: 0, firma: '' };
-  const pendientes = (e) => !!e && [...(e.conversiones || []), ...(e.textos || [])].some((c) => c.estado === 'en_cola' || c.estado === 'procesando');
+  const pendientes = (e) => !!e && [...(e.conversiones || []), ...(e.textos || []), e.paquete || {}].some((c) => c.estado === 'en_cola' || c.estado === 'procesando');
+  function pintaPaquete(e) {
+    const q = e.paquete;
+    const fecha = (ms) => new Date(ms).toLocaleString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    const listo = q && q.estado === 'listo';
+    const enCurso = q && (q.estado === 'en_cola' || q.estado === 'procesando');
+    $('paquete-pedir').hidden = listo || enCurso;
+    $('paquete-bajar').hidden = !listo;
+    $('paquete-barra').hidden = !(q && q.estado === 'procesando');
+    if (q && q.estado === 'procesando') $('paquete-barra-i').style.width = `${Math.max(5, Math.round(q.avance * 100))}%`;
+    if (listo) { $('paquete-bajar').href = q.url; $('paquete-bajar').textContent = `Descargar mi voz (.zip, ${Math.round(q.bytes / 1048576)} MB)`; }
+    $('paquete-txt').textContent = !q ? ''
+      : q.estado === 'en_cola' ? `Pedido. La laptop del instructor lo prepara en cuanto pueda${e.entrenador.conectado ? '' : ' (ahora está apagada)'}; puedes cerrar la página y volver con tu enlace.`
+      : q.estado === 'procesando' ? `Preparando y subiendo tu archivo… ${Math.round(q.avance * 100)} %`
+      : q.estado === 'listo' ? `Listo. Puedes bajarlo hasta el ${fecha(q.caduca)}; después vuelve a pedirlo.`
+      : q.error || 'No se pudo preparar. Vuelve a pedirlo.';
+  }
+  $('paquete-pedir').addEventListener('click', async () => {
+    $('paquete-pedir').disabled = true;
+    try { const e = await postJSON(`api/entrenos/${S.token}/paquete`); S.firma = ''; pinta(e); }
+    catch (x) { $('paquete-txt').textContent = x.message; }
+    finally { $('paquete-pedir').disabled = false; }
+  });
   let frases = null;
   function panelFrases() {
     if (!frases) frases = window.PanelFrases($('panel-frases'), {
@@ -296,6 +318,8 @@
     if (e.estado === 'listo') pintaResultado(e);
     $('panel-convertir').hidden = !(e.estado === 'listo' && e.modelo);
     $('panel-frases-caja').hidden = $('panel-convertir').hidden;
+    $('panel-paquete').hidden = $('panel-convertir').hidden;
+    if (!$('panel-paquete').hidden) pintaPaquete(e);
     if (!$('panel-frases-caja').hidden) panelFrases().pintar(e);
     if (!$('panel-convertir').hidden) pintaConv(e);
     $('borrar').disabled = e.estado === 'procesando';
@@ -308,14 +332,15 @@
       const e = await api(`api/entrenos/${S.token}`);
       const firma = JSON.stringify([e.estado, e.fase, Math.round((e.avance || 0) * 100), e.puesto, e.espera_min, e.muestras.length, e.error, e.entrenador,
         e.modelo, (e.conversiones || []).map((c) => [c.n, c.estado, Math.round((c.avance || 0) * 100), c.puesto, c.espera_min]),
-        (e.textos || []).map((t) => [t.n, t.estado, Math.round((t.avance || 0) * 10), t.puesto, Math.round(t.espera_s / 10)])]);
+        (e.textos || []).map((t) => [t.n, t.estado, Math.round((t.avance || 0) * 10), t.puesto, Math.round(t.espera_s / 10)]),
+        e.paquete && [e.paquete.estado, Math.round((e.paquete.avance || 0) * 100), e.paquete.error]]);
       if (firma !== S.firma) { S.firma = firma; pinta(e); }
       recordar(S.token, e.nombre);
     } catch (x) {
       if (x.status === 404) {
         olvidar(S.token);
         $('estado-txt').textContent = 'No encuentro ese entrenamiento: el enlace está incompleto o la voz se borró.';
-        $('panel-muestras').hidden = true; $('panel-resultado').hidden = true; $('panel-convertir').hidden = true; $('panel-frases-caja').hidden = true;
+        $('panel-muestras').hidden = true; $('panel-resultado').hidden = true; $('panel-convertir').hidden = true; $('panel-frases-caja').hidden = true; $('panel-paquete').hidden = true;
         S.token = '';
       } else ponerEstado(null);
     }
@@ -476,5 +501,5 @@
     if (S.token && S.e && !S.subiendo.length && !S.subiendoConv.length && (S.e.estado !== 'listo' || pendientes(S.e))) cargar();
     else if (!S.token) api('api/entrenos-estado').then(ponerEstado).catch(() => ponerEstado(null));
   }, 10000);
-  setInterval(() => { if (!document.hidden && S.token && S.e && frases && frases.pendientes() && !S.subiendo.length && !S.subiendoConv.length) cargar(); }, 4000);
+  setInterval(() => { if (!document.hidden && S.token && S.e && ((frases && frases.pendientes()) || (S.e.paquete && ['en_cola', 'procesando'].includes(S.e.paquete.estado))) && !S.subiendo.length && !S.subiendoConv.length) cargar(); }, 4000);
 })();

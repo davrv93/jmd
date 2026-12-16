@@ -44,6 +44,13 @@ const TXT_PUBLICO_MS = 7 * 24 * 3600 * 1000;     // los audios hechos con una vo
 const SEG_POR_TEXTO = 45;
 const RE_CLIENTE = /^[A-Za-z0-9_-]{12,40}$/;
 const RE_SLUG = /^[a-z0-9-]{2,30}$/;
+// «Descargar mi voz»: la laptop arma un zip (~185 MB: modelo + referencia + instrucciones, paquete.py) y lo sube por
+// partes, porque nginx deja pasar 18 MB por pedido. Se guarda 48 h en el servidor.
+const PAQ_PARTE = 16 * 1024 * 1024;
+const PAQ_MAX = 400 * 1024 * 1024;
+const PAQ_MS = 48 * 3600 * 1000;
+const PAQ_ABANDONO_MS = 10 * 60 * 1000;
+const PAQ_DISCO = 3 * 1024 * 1024 * 1024;       // tope de zips guardados a la vez
 
 let ctx, DIR, ARCHIVO;
 let estado = { entrenos: [], pausado: false };
@@ -69,6 +76,11 @@ const carpeta = (e) => path.join(DIR, e.id);
 const bytesDe = (e) => e.muestras.reduce((s, m) => s + m.bytes, 0);
 const conversiones = (e) => e.conversiones || (e.conversiones = []);
 const textos = (e) => e.textos || (e.textos = []);
+const ZIP = 'mi-voz.zip';
+function borrarPaquete(e) {
+  for (const f of [ZIP, `${ZIP}.parte`]) try { fs.unlinkSync(path.join(carpeta(e), f)); } catch {}
+  e.paquete = null;
+}
 function borrarTexto(e, t) {
   try { fs.unlinkSync(path.join(carpeta(e), `t${t.n}.m4a`)); } catch {}
   e.textos = textos(e).filter((x) => x !== t);
@@ -86,6 +98,8 @@ function borrarTodo(e) {
 function limpiar(ahora = Date.now()) {
   let cambio = false;
   for (const e of [...estado.entrenos]) {
+    if (e.paquete && e.paquete.estado === 'listo' && ahora - e.paquete.listo > PAQ_MS) { borrarPaquete(e); cambio = true; }
+    if (e.paquete && e.paquete.estado === 'error' && ahora - (e.paquete.pedido || 0) > PAQ_MS) { e.paquete = null; cambio = true; }
     if (e.publica) {   // la voz publicada no caduca; sí los audios que la gente hizo con ella
       const antes = textos(e).length;
       for (const t of textos(e).filter((t) => t.cliente !== 'dueño' && t.terminado && ahora - t.terminado > TXT_PUBLICO_MS)) borrarTexto(e, t);
@@ -104,6 +118,9 @@ function recuperarAbandonados(ahora = Date.now()) {
     if (e.estado === 'procesando' && ahora - e.tomado > ABANDONO_MS) { e.estado = 'en_cola'; e.fase = ''; e.avance = 0; e.tomado = 0; cambio = true; }
     for (const c of e.conversiones || [])
       if (c.estado === 'procesando' && ahora - c.tomado > ABANDONO_MS) { c.estado = 'en_cola'; c.avance = 0; c.tomado = 0; cambio = true; }
+    if (e.paquete && e.paquete.estado === 'procesando' && ahora - e.paquete.tomado > PAQ_ABANDONO_MS) {
+      e.paquete = { estado: 'en_cola', pedido: e.paquete.pedido, avance: 0 }; cambio = true;
+    }
     for (const t of e.textos || [])
       if (t.estado === 'procesando' && ahora - t.tomado > TXT_ABANDONO_MS) { t.estado = 'en_cola'; t.avance = 0; t.tomado = 0; cambio = true; }
   }
@@ -155,6 +172,9 @@ function publico(e) {
     entrenador: { conectado: conectado(), pausado: estado.pausado }, minutos_por_voz: mpv,
     modelo: e.estado === 'listo' && !!e.modelo, max_conv_seg: MAX_CONV_SEG,
     conversiones: publicoConv(e, colaConv(), minutosPorConv(), estado.entrenos.some((x) => (x.conversiones || []).some((c) => c.estado === 'procesando'))),
+    paquete: e.paquete ? { estado: e.paquete.estado, avance: e.paquete.avance || 0, error: e.paquete.error || '', bytes: e.paquete.bytes || 0,
+      caduca: e.paquete.estado === 'listo' ? e.paquete.listo + PAQ_MS : 0,
+      url: e.paquete.estado === 'listo' ? `archivos/entrenos/${e.token}/${ZIP}` : '' } : null,
     textos: publicoTextos(e, 'dueño'), estilos: ESTILOS, max_texto: MAX_TEXTO_VOZ, max_describe: MAX_DESCRIBE,
     publica: e.publica ? { slug: e.publica.slug, nombre: e.publica.nombre } : null,
   };
@@ -368,6 +388,16 @@ async function alumno(req, res, url, partes) {
   if (partes[1] === 'enviar') return enviar(res, e);
   if (partes[1] === 'conversiones' && partes.length === 2) return subirConversion(req, res, e, url);
   if (partes[1] === 'conversiones' && partes[3] === 'borrar') return quitarConversion(res, e, Number(partes[2]));
+  if (partes[1] === 'paquete' && partes.length === 2) {
+    if (e.estado !== 'listo' || !e.modelo) return json(res, 409, { error: 'Tu modelo no está guardado: no hay voz que descargar.' });
+    if (e.paquete && ['en_cola', 'procesando'].includes(e.paquete.estado)) return json(res, 200, publico(e));
+    if (e.paquete && e.paquete.estado === 'listo' && fs.existsSync(path.join(carpeta(e), ZIP))) return json(res, 200, publico(e));
+    const ocupado = estado.entrenos.reduce((s, x) => s + (x.paquete && x.paquete.estado === 'listo' ? x.paquete.bytes || 0 : 0), 0);
+    if (ocupado > PAQ_DISCO) return json(res, 507, { error: 'Hay muchas descargas preparadas ahora mismo. Vuelve a intentarlo mañana.' });
+    e.paquete = { estado: 'en_cola', pedido: Date.now(), avance: 0 };
+    guardar();
+    return json(res, 200, publico(e));
+  }
   if (partes[1] === 'textos' && partes.length === 2) { const t = await pedirTexto(req, res, e, 'dueño'); if (t) json(res, 201, publico(e)); return; }
   if (partes[1] === 'textos' && partes[3] === 'borrar') { if (quitarTexto(res, e, Number(partes[2]), 'dueño') === true) json(res, 200, publico(e)); return; }
   if (partes[1] === 'nombre') {
@@ -421,6 +451,15 @@ async function entrenador(req, res, partes) {
     guardar();
     return json(res, 200, { texto: { id: e.id, n: t.n, texto: t.texto, estilo: t.estilo, describe: t.describe || '', nombre: e.nombre } });
   }
+  if (partes[0] === 'tomar-paquete') {
+    recuperarAbandonados(ahora);
+    const e = estado.entrenos.filter((x) => x.paquete && x.paquete.estado === 'en_cola' && x.estado === 'listo' && x.modelo)
+      .sort((a, b) => a.paquete.pedido - b.paquete.pedido)[0];
+    if (!e) return json(res, 200, { paquete: null });
+    e.paquete = { ...e.paquete, estado: 'procesando', tomado: ahora, avance: 0, recibidas: 0, bytes: 0 };
+    guardar();
+    return json(res, 200, { paquete: { id: e.id, nombre: e.nombre, parte: PAQ_PARTE } });
+  }
   if (partes[0] === 'modelos') {   // para que la laptop borre los modelos de voces que ya no existen
     return json(res, 200, { ids: estado.entrenos.filter((e) => e.estado === 'listo' && e.modelo).map((e) => e.id) });
   }
@@ -430,11 +469,13 @@ async function entrenador(req, res, partes) {
     e.modelo = false;
     for (const c of conversiones(e)) if (c.estado === 'en_cola') { c.estado = 'error'; c.error = 'Tu modelo ya no está guardado.'; borrarFuente(e, c); }
     for (const t of textos(e)) if (t.estado === 'en_cola') { t.estado = 'error'; t.error = 'El modelo de esta voz ya no está guardado.'; t.terminado = ahora; }
+    if (e.paquete && e.paquete.estado === 'en_cola') e.paquete = { ...e.paquete, estado: 'error', error: 'Tu modelo ya no está guardado.' };
     guardar();
     return json(res, 200, { ok: true });
   }
   if (partes[1] === 'conv') return trabajoConv(req, res, e, partes, ahora);
   if (partes[1] === 'texto') return trabajoTexto(req, res, e, partes, ahora);
+  if (partes[1] === 'paquete') return trabajoPaquete(req, res, e, partes, ahora);
   if (req.method === 'GET' && partes[1] === 'muestra') {
     const m = e.muestras.find((x) => x.n === Number(partes[2]));
     if (!m || e.borradas) return json(res, 404, { error: 'Sin muestra.' });
@@ -530,6 +571,65 @@ async function trabajoConv(req, res, e, partes, ahora) {
     return json(res, 200, { ok: true });
   }
   if (partes[3] === 'soltar') { c.estado = 'en_cola'; c.avance = 0; c.tomado = 0; guardar(); return json(res, 200, { ok: true }); }
+  json(res, 404, { error: 'No existe.' });
+}
+
+async function trabajoPaquete(req, res, e, partes, ahora) {
+  const { json } = ctx;
+  const q = e.paquete;
+  if (!q || q.estado !== 'procesando') return json(res, 409, { error: 'Esa descarga ya no está en proceso.' });
+  const parte = path.join(carpeta(e), `${ZIP}.parte`);
+  if (partes[2] === 'latido') {
+    const d = await cuerpoJSON(req, 1024);
+    q.tomado = ahora;
+    if (d.avance >= 0 && d.avance <= 1) q.avance = Number(d.avance);
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[2] === 'parte') {   // ?i=<n>: en orden, empezando en 0; repetir la última se acepta (reintento)
+    const i = Number(new URL(req.url, 'http://x').searchParams.get('i'));
+    if (!Number.isInteger(i) || i < 0 || i > q.recibidas) return json(res, 409, { error: `espero la parte ${q.recibidas}` });
+    let buf;
+    try { buf = await ctx.leerCuerpo(req, PAQ_PARTE); } catch { return json(res, 413, { error: 'grande' }); }
+    if (!buf.length) return json(res, 400, { error: 'vacía' });
+    if (i === 0 && buf.subarray(0, 4).toString('latin1') !== 'PK\x03\x04') return json(res, 400, { error: 'zip' });
+    fs.mkdirSync(carpeta(e), { recursive: true });
+    if (i < q.recibidas) {   // reintento de la última: se descarta lo que se escribió de ella
+      if (i !== q.recibidas - 1) return json(res, 409, { error: `espero la parte ${q.recibidas}` });
+      fs.truncateSync(parte, q.bytes - q.ultima);
+      q.bytes -= q.ultima; q.recibidas -= 1;
+    }
+    if (q.bytes + buf.length > PAQ_MAX) return json(res, 413, { error: 'grande' });
+    if (i === 0) fs.writeFileSync(parte, buf); else fs.appendFileSync(parte, buf);
+    q.bytes += buf.length; q.ultima = buf.length; q.recibidas += 1; q.tomado = ahora;
+    guardar();
+    return json(res, 200, { ok: true, recibidas: q.recibidas, bytes: q.bytes });
+  }
+  if (partes[2] === 'listo') {
+    const d = await cuerpoJSON(req, 1024);
+    if (Number(d.bytes) !== q.bytes || !fs.existsSync(parte)) return json(res, 409, { error: `llegaron ${q.bytes} bytes` });
+    if (d.sha256) {
+      const h = crypto.createHash('sha256');
+      await new Promise((ok, mal) => fs.createReadStream(parte).on('data', (b) => h.update(b)).on('end', ok).on('error', mal));
+      if (h.digest('hex') !== d.sha256) { borrarPaquete(e); e.paquete = { estado: 'en_cola', pedido: q.pedido, avance: 0 }; guardar(); return json(res, 409, { error: 'sha256' }); }
+    }
+    fs.renameSync(parte, path.join(carpeta(e), ZIP));
+    e.paquete = { estado: 'listo', pedido: q.pedido, listo: ahora, bytes: q.bytes, avance: 1 };
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[2] === 'error') {
+    const d = await cuerpoJSON(req);
+    try { fs.unlinkSync(parte); } catch {}
+    e.paquete = { estado: 'error', pedido: q.pedido, error: ctx.limpiarTexto(d.error, 300) || 'No se pudo preparar la descarga.' };
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[2] === 'soltar') {
+    try { fs.unlinkSync(parte); } catch {}
+    e.paquete = { estado: 'en_cola', pedido: q.pedido, avance: 0 }; guardar();
+    return json(res, 200, { ok: true });
+  }
   json(res, 404, { error: 'No existe.' });
 }
 
@@ -636,6 +736,14 @@ export async function manejarEntrenos(req, res, url) {
   if (req.method === 'POST' && p.startsWith('/api/admin/entrenos/')) {
     if (!ctx.CLAVE_ADMIN || !ctx.iguales(ctx.portador(req), ctx.CLAVE_ADMIN)) { ctx.json(res, 401, { error: 'clave' }); return true; }
     await admin(req, res, p.slice(20).split('/'));
+    return true;
+  }
+  const mz = req.method === 'GET' && p.match(/^\/archivos\/entrenos\/([A-Za-z0-9_-]{24})\/mi-voz\.zip$/);
+  if (mz) {
+    const e = porToken(mz[1]);
+    if (!e || !e.paquete || e.paquete.estado !== 'listo') { res.writeHead(404); res.end(); return true; }
+    const nombre = `mi-voz-${e.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'alumno'}.zip`;
+    ctx.servirArchivo(res, carpeta(e), ZIP, 'private, no-store', req, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${nombre}"` });
     return true;
   }
   const ma = req.method === 'GET' && p.match(/^\/archivos\/entrenos\/([A-Za-z0-9_-]{24})\/(antes|despues|fuente|tuya|c\d{1,4})\.m4a$/);

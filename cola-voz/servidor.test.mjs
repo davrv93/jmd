@@ -372,3 +372,46 @@ test('frases con la voz: el dueño y una voz publicada en /habla', async () => {
   assert.equal((await fetch(`${B}/api/voces-publicas/profe-david?c=${C1}`)).status, 404);
   assert.equal((await fetch(`${B}/habla`)).status, 200);
 });
+
+test('descargar mi voz: la laptop sube el zip por partes y el alumno lo baja con su enlace', async () => {
+  const { token } = await (await post('/api/entrenos', { nombre: 'Rosa Ñañez', permiso: true })).json();
+  await subirM(token, Buffer.alloc(9000, 9));
+  await post(`/api/entrenos/${token}/enviar`, {});
+  assert.equal((await post(`/api/entrenos/${token}/paquete`, {})).status, 409);           // aún sin modelo
+  let t;
+  for (let i = 0; i < 10; i++) {
+    t = (await (await post('/api/entrenador/tomar', {}, T)).json()).entreno;
+    if (!t || t.nombre === 'Rosa Ñañez') break;
+    await post(`/api/entrenador/${t.id}/error`, { error: 'x' }, T);
+  }
+  await post(`/api/entrenador/${t.id}/listo`, { similitud: { antes: 0.4, despues: 0.8 }, modelo: true }, T);
+  const p1 = await (await post(`/api/entrenos/${token}/paquete`, {})).json();
+  assert.equal(p1.paquete.estado, 'en_cola');
+  assert.equal((await post('/api/entrenador/tomar-paquete', {})).status, 401);
+  const q = (await (await post('/api/entrenador/tomar-paquete', {}, T)).json()).paquete;
+  assert.equal(q.id, t.id);
+  assert.equal((await (await post('/api/entrenador/tomar-paquete', {}, T)).json()).paquete, null);   // uno a la vez
+  const zip = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), Buffer.alloc(5000, 3)]);
+  const parte = (i, b) => fetch(`${B}/api/entrenador/${t.id}/paquete/parte?i=${i}`, { method: 'POST', headers: { ...T, 'Content-Type': 'application/octet-stream' }, body: b });
+  assert.equal((await parte(1, zip.subarray(0, 3000))).status, 409);                       // fuera de orden
+  assert.equal((await parte(0, Buffer.alloc(3000, 1))).status, 400);                       // no es zip
+  assert.equal((await parte(0, zip.subarray(0, 3000))).status, 200);
+  assert.equal((await parte(1, Buffer.alloc(2004, 9))).status, 200);
+  assert.equal((await parte(1, zip.subarray(3000))).status, 200);                           // reintento de la última
+  assert.equal((await post(`/api/entrenador/${t.id}/paquete/listo`, { bytes: 1 }, T)).status, 409);
+  const sha = (await import('node:crypto')).createHash('sha256').update(zip).digest('hex');
+  assert.equal((await post(`/api/entrenador/${t.id}/paquete/listo`, { bytes: zip.length, sha256: sha }, T)).status, 200);
+  const e = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(e.paquete.estado, 'listo');
+  assert.equal(e.paquete.bytes, zip.length);
+  const r = await fetch(`${B}/${e.paquete.url}`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'application/zip');
+  assert.match(r.headers.get('content-disposition'), /attachment; filename="mi-voz-Rosa-Nanez\.zip"/);
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(zip));
+  assert.equal((await fetch(`${B}/archivos/entrenos/${'q'.repeat(24)}/mi-voz.zip`)).status, 404);
+  const p2 = await (await post(`/api/entrenos/${token}/paquete`, {})).json();               // ya listo: no se rehace
+  assert.equal(p2.paquete.estado, 'listo');
+  await post(`/api/entrenos/${token}/borrar`, {});
+  assert.equal((await fetch(`${B}/${e.paquete.url}`)).status, 404);
+});
