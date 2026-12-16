@@ -1,0 +1,21 @@
+---
+id: aion2-03
+title: "Sesión 3 · Revisa y corrige lo que te entrega"
+starts_at: 2027-01-12T21:00:00-05:00
+published: true
+objectives:
+  - id: aion2-03-o1
+    title: Probar el código que entrega la IA antes de usarlo
+  - id: aion2-03-o2
+    title: Detectar errores típicos de un modelo pequeño y corregirlos
+  - id: aion2-03-o3
+    title: Pedirle que corrija con el error a la vista
+---
+## Sesión 3 · Revisa y corrige lo que te entrega
+
+**Martes 12 de enero de 2027, 9:00 p. m. – 10:30 p. m. (hora de Lima).** En vivo por Zoom.
+
+- Probar, leer y corregir: la IA propone, tú validas.
+- Errores típicos y cómo pedir la corrección.
+
+Material de la sesión: se publica antes de la clase.
