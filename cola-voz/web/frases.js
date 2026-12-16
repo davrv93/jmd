@@ -15,6 +15,7 @@ window.PanelFrases = function PanelFrases(raiz, adaptador) {
     <div class="fila fr-cuenta"><span class="fr-contador">0 / 200</span><span class="fr-dur"></span></div>
     <span class="sub">¿Cómo lo dice?</span>
     <div class="fila fr-estilos" role="group" aria-label="Estilo"></div>
+    <p class="nota fr-pista">«Natural» copia la forma de hablar de esta voz y es el que más se le parece. Los demás estilos cambian la emoción, pero suenan algo menos a la persona.</p>
     <div class="fr-describe" hidden>
       <label class="sub" for="fr-describe">Descríbelo con tus palabras</label>
       <input id="fr-describe" type="text" maxlength="140" placeholder="Emocionado, como anunciando un gol en la final">

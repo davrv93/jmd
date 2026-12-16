@@ -227,6 +227,24 @@ function vc(pedido) {
   return turno;
 }
 
+// Lo que dice ref.wav (12 s del alumno), para clonar su voz: whisper una vez y queda en ref.txt junto al modelo.
+async function textoReferencia(dir) {
+  const f = path.join(dir, 'ref.txt');
+  try { const t = fs.readFileSync(f, 'utf8').trim(); if (t) return t; } catch {}
+  const tmp = path.join(os.tmpdir(), `ref16-${path.basename(dir)}.wav`);
+  const corre = (cmd, args) => new Promise((ok) => {
+    const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'] });
+    let out = ''; p.stdout.on('data', (b) => { out += b; }); p.on('close', (c) => ok(c === 0 ? out : ''));
+    p.on('error', () => ok(''));
+  });
+  await corre('/opt/homebrew/bin/ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 'ref.wav'), '-ar', '16000', '-ac', '1', tmp]);
+  const texto = (await corre('/opt/homebrew/bin/whisper-cli', ['-m', path.join(os.homedir(), '.cache/hyperframes/whisper/models/ggml-small.bin'),
+    '-l', 'es', '-nt', '-np', '-f', tmp])).replace(/\s+/g, ' ').trim();
+  fs.rmSync(tmp, { force: true });
+  if (texto) fs.writeFileSync(f, texto + '\n');
+  return texto;
+}
+
 async function decir(t) {
   const t0 = Date.now();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `texto-${t.id}-`));
@@ -245,10 +263,24 @@ async function decir(t) {
     const estilo = (t.describe || '').trim() || ESTILO[t.estilo] || ESTILO.natural;
     const descripcion = `${persona}, ${estilo.replace(/[.\s]+$/, '')}. ${NATIVO}`;
     await latir(0.1);
+    // «Natural»: la frase la dice un clon de la grabación del propio alumno (su acento y su forma de hablar) y después
+    // pasa por su modelo. Medido el 16-12 con la voz del instructor contra una grabación suya que el modelo no vio:
+    // clon + modelo 0,69; voz inventada + modelo 0,65. Los demás estilos necesitan VoiceDesign, que sí sigue
+    // indicaciones de emoción pero inventa la forma de hablar.
+    const clonar = t.estilo === 'natural' && !(t.describe || '').trim();
+    let cuerpo = { modo: 'describir', idioma: 'es', texto: t.texto, descripcion };
+    if (clonar) {
+      const refTexto = await textoReferencia(dir);
+      const r = await fetch(`${LAB}/api/referencia`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audio: fs.readFileSync(path.join(dir, 'ref.wav')).toString('base64'), idioma: 'es' }) }).catch(() => null);
+      if (!r || !r.ok) throw Object.assign(new Error(`Laboratorio de voz ${r ? r.status : 'apagado'} (referencia)`), { soltar: !r });
+      const x = await r.json();
+      cuerpo = { modo: 'clonar', idioma: 'es', texto: t.texto, referencia: x.referencia, referencia_texto: refTexto || (x.texto || '').trim() };
+    }
     let g;
     for (let i = 0; i < 40; i++) {
       g = await fetch(`${LAB}/api/generar`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modo: 'describir', idioma: 'es', texto: t.texto, descripcion }) }).catch(() => null);
+        body: JSON.stringify(cuerpo) }).catch(() => null);
       if (g && g.status !== 429) break;
       await dormir(3000);
     }
