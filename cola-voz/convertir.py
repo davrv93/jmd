@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--fuente", required=True)
     ap.add_argument("--salida", required=True)
     ap.add_argument("--max", type=float, default=60.0)
+    ap.add_argument("--pasos", type=int, default=30, help="pasos de difusión de Seed-VC (15 = el doble de rápido)")
     a = ap.parse_args()
     modelo = Path(a.modelo)
     if not (modelo / "delta.pt").exists():
@@ -47,7 +48,7 @@ def main():
         E.dice("AVANCE 0.1")
         ck = modelo_voz.rearmar(modelo, trabajo / "modelo.pth")
         E.dice("AVANCE 0.25")
-        wav = E.convierte(fuente, modelo / "ref.wav", trabajo, "alumno", ck, modelo / "config.yml")
+        wav = E.convierte(fuente, modelo / "ref.wav", trabajo, "alumno", ck, modelo / "config.yml", a.pasos)
         E.dice("AVANCE 0.95")
         salida = Path(a.salida)
         salida.parent.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,9 @@
 // Toma de https://jmd-learn.online/cola-voz cada «Entrena tu voz», baja las muestras, corre entrenar.py con el Python
 // del modo Cantar (Seed-VC, ~50 min por voz) y sube el antes/después con la medida de parecido. Node 18+ sin dependencias.
 // Cada modelo se queda comprimido (~185 MB) en COLA_CARPETA/modelos/<id> para que el alumno convierta otros audios a su
-// voz (convertir.py, ~4 min por cada 30 s): eso va en una segunda cola que corre en paralelo, por la GPU.
+// voz: eso va en una segunda cola que corre en paralelo, por la GPU. En esa misma cola, y antes, van las «frases»: texto
+// corto que VoiceDesign (Laboratorio de voz, LAB_URL) dice con el estilo pedido y Seed-VC pasa a la voz del alumno o a
+// una voz publicada en /habla. Las dos usan vc_residente.py, que deja Seed-VC cargado (frase de 5 s: ~15–30 s).
 //   set -a; . ~/.cola-voz.env; set +a; node entrenador.mjs
 // Variables: COLA_CLAVE_TRABAJADOR (obligatoria), COLA_URL, CANTAR_PYTHON, ENTRENO_PASOS (300),
 //   ENTRENO_HORARIO="21-7" (solo toma voces entre esas horas, para no frenar la laptop en clase; vacío = siempre),
@@ -20,7 +22,8 @@ const CLAVE = process.env.COLA_CLAVE_TRABAJADOR || '';
 const PYTHON = process.env.CANTAR_PYTHON || path.join(os.homedir(), 'Downloads/pandora/addons/laboratorio-voz/cantar/.venv/bin/python');
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(AQUI, 'entrenar.py');
-const CONVERTIR = path.join(AQUI, 'convertir.py');
+const RESIDENTE = path.join(AQUI, 'vc_residente.py');
+const LAB = (process.env.LAB_URL || 'http://127.0.0.1:18820').replace(/\/$/, '');
 const BASE = process.env.COLA_CARPETA || path.join(os.homedir(), 'Downloads', 'cola-voz');
 const CARPETA = path.join(BASE, 'entrenos');
 const MODELOS = path.join(BASE, 'modelos');
@@ -33,6 +36,20 @@ if (!fs.existsSync(PYTHON)) { console.error(`No encuentro el Python del modo Can
 fs.mkdirSync(CARPETA, { recursive: true });
 fs.mkdirSync(MODELOS, { recursive: true });
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// Textos con la voz: VoiceDesign dice la frase con el estilo pedido y Seed-VC la pasa a la voz del alumno (conserva la
+// entonación y cambia el timbre). Sin esto VoiceDesign suena con acento extranjero.
+const NATIVO = 'Habla español latinoamericano como hablante nativo, con dicción perfecta y sin acento extranjero.';
+const ESTILO = {
+  natural: 'habla con tono natural y cercano, como en una conversación',
+  entusiasmo: 'muy entusiasmado y lleno de energía, sonríe al hablar, ritmo ágil',
+  alegre: 'alegre y cálido, con una sonrisa en la voz',
+  motivador: 'motivador e inspirador, como un coach que anima a su equipo, con fuerza',
+  serio: 'serio y firme, como quien da una noticia importante',
+  calmado: 'calmado y suave, ritmo pausado, transmite paz',
+  narrador: 'narrador de cuentos expresivo, con pausas dramáticas',
+  profesor: 'profesor que explica con claridad y paciencia',
+  triste: 'triste y melancólico, voz apagada y lenta',
+};
 const hora = () => new Date().toLocaleTimeString('es-PE', { hour12: false });
 const cab = { Authorization: `Bearer ${CLAVE}`, 'X-Trabajador': `${os.hostname()} · entrenador Seed-VC` };
 
@@ -167,13 +184,108 @@ async function procesar(e) {
   }
 }
 
+// Seed-VC residente (vc_residente.py): un proceso que deja los modelos cargados. Un encargo a la vez, en orden.
+let residente = null, colaRes = Promise.resolve();
+function arrancarResidente() {
+  const env = { ...process.env, PATH: `/opt/homebrew/bin:${process.env.PATH}` };
+  const py = spawn(PYTHON, [RESIDENTE], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+  const r = { py, esperando: null, resto: '', err: '', listo: null };
+  r.listo = new Promise((ok) => { r.alListo = ok; });
+  py.stdout.on('data', (b) => {
+    r.resto += b; const lineas = r.resto.split('\n'); r.resto = lineas.pop();
+    for (const l of lineas) {
+      if (l === 'LISTO-PROCESO') r.alListo();
+      const m = /^(OK|ERROR|FALLO) ?(.*)/.exec(l);
+      if (m && r.esperando) { const f = r.esperando; r.esperando = null; f(m[1], m[2]); }
+    }
+  });
+  py.stderr.on('data', (b) => { r.err = (r.err + b).slice(-2000); });
+  py.on('close', (codigo) => {
+    if (residente === r) residente = null;
+    if (r.esperando) { const f = r.esperando; r.esperando = null; f('FALLO', `el proceso de Seed-VC se cerró (${codigo}): ${r.err.trim().split('\n').pop() || ''}`); }
+  });
+  return r;
+}
+// Devuelve { ok, error (para el alumno), fallo (detalle), info }.
+function vc(pedido) {
+  const turno = colaRes.then(async () => {
+    if (!residente) { residente = arrancarResidente(); }
+    const r = residente;
+    await Promise.race([r.listo, dormir(120_000)]);
+    return new Promise((ok) => {
+      const limite = setTimeout(() => { if (r.esperando) { r.esperando = null; r.py.kill('SIGKILL'); ok({ fallo: 'Seed-VC tardó demasiado' }); } }, 10 * 60_000);
+      r.esperando = (tipo, txt) => {
+        clearTimeout(limite);
+        if (tipo === 'OK') { let info = {}; try { info = JSON.parse(txt); } catch {} ok({ ok: true, info }); }
+        else ok(tipo === 'ERROR' ? { error: txt } : { fallo: txt });
+      };
+      r.py.stdin.write(JSON.stringify(pedido) + '\n');
+    });
+  });
+  colaRes = turno.catch(() => {});
+  return turno;
+}
+
+async function decir(t) {
+  const t0 = Date.now();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `texto-${t.id}-`));
+  const base = `${t.id}/texto/${t.n}`;
+  const latir = (avance) => cola(`${base}/latido`, { avance }).catch(() => {});
+  try {
+    const dir = path.join(MODELOS, t.id);
+    if (!fs.existsSync(path.join(dir, 'delta.pt'))) {
+      await cola(`${base}/error`, { error: 'El modelo de esta voz ya no está guardado en la laptop del instructor.' });
+      await cola(`${t.id}/sin-modelo`).catch(() => {});
+      return;
+    }
+    let tono = 0;
+    try { tono = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8')).tono_hz || 0; } catch {}
+    const persona = tono && tono < 165 ? 'Hombre adulto de voz grave' : 'Mujer adulta de voz clara';
+    const estilo = (t.describe || '').trim() || ESTILO[t.estilo] || ESTILO.natural;
+    const descripcion = `${persona}, ${estilo.replace(/[.\s]+$/, '')}. ${NATIVO}`;
+    await latir(0.1);
+    let g;
+    for (let i = 0; i < 40; i++) {
+      g = await fetch(`${LAB}/api/generar`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modo: 'describir', idioma: 'es', texto: t.texto, descripcion }) }).catch(() => null);
+      if (g && g.status !== 429) break;
+      await dormir(3000);
+    }
+    if (!g || !g.ok) {
+      const d = g ? await g.json().catch(() => ({})) : {};
+      throw Object.assign(new Error(d.error || `Laboratorio de voz ${g ? g.status : 'apagado'}`), { soltar: !g });
+    }
+    const fuente = path.join(tmp, 'frase.wav');
+    fs.writeFileSync(fuente, Buffer.from(await g.arrayBuffer()));
+    await latir(0.35);
+    const salida = path.join(tmp, 'voz.m4a');
+    const late = setInterval(() => latir(0.6), 20_000);
+    const r = await vc({ modelo: dir, fuente, salida, pasos: 15, max: 30 }).finally(() => clearInterval(late));
+    if (!r.ok) {
+      if (r.fallo) console.log(`${hora()}  texto  ${t.nombre}: ${r.fallo}`);
+      await cola(`${base}/error`, { error: r.error || 'No se pudo pasar la frase a la voz. Vuelve a pedirla en un momento.' });
+      return;
+    }
+    await cola(`${base}/archivo`, fs.readFileSync(salida), 'audio/mp4');
+    await cola(`${base}/listo`, { dur: r.info.dur });
+    try { fs.utimesSync(dir, new Date(), new Date()); } catch {}
+    console.log(`${hora()}  texto  ${t.nombre} [${t.describe ? 'descrito' : t.estilo}] · ${r.info.dur} s de audio · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  } catch (x) {
+    console.log(`${hora()}  texto  ${t.nombre}: ${x.message}`);
+    if (x.soltar) { await cola(`${base}/soltar`).catch(() => {}); await dormir(30_000); }
+    else await cola(`${base}/error`, { error: 'No se pudo generar esa frase. Vuelve a pedirla en un momento.' }).catch(() => {});
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 async function convertir(c) {
   const t0 = Date.now();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `conv-${c.id}-`));
   const base = `${c.id}/conv/${c.n}`;
   let avance = 0, desde = 0;
   // La inferencia no informa su avance: entre el 25 % y el 92 % se estima por tiempo (~8 s por segundo de audio).
-  const estimado = () => (desde && avance < 0.92 ? Math.max(avance, Math.min(0.92, 0.25 + 0.67 * (Date.now() - desde) / (8000 * (c.dur || 30)))) : avance);
+  const estimado = () => (desde && avance < 0.92 ? Math.max(avance, Math.min(0.92, 0.25 + 0.67 * (Date.now() - desde) / (3500 * (c.dur || 30)))) : avance);
   const latido = setInterval(() => cola(`${base}/latido`, { avance: estimado() }).catch(() => {}), 20_000);
   try {
     const dir = path.join(MODELOS, c.id);
@@ -188,17 +300,16 @@ async function convertir(c) {
     const fuente = path.join(tmp, `fuente.${c.ext}`);
     fs.writeFileSync(fuente, Buffer.from(await r.arrayBuffer()));
     const salida = path.join(tmp, 'voz.m4a');
-    const { codigo, error, listo } = await correr([CONVERTIR, '--modelo', dir, '--fuente', fuente, '--salida', salida, '--max', String(c.max_seg || 60)],
-      (l) => { const m = /^AVANCE ([\d.]+)/.exec(l); if (m) { avance = Math.min(1, Number(m[1])); if (avance >= 0.25 && !desde) desde = Date.now(); } });
-    if (codigo !== 0) {
-      const msg = error || 'No se pudo convertir ese audio por un problema en la laptop del instructor. Prueba con otro o más tarde.';
-      console.log(`${hora()}  conv   ${c.nombre}: ${msg}`);
+    avance = 0.25; desde = Date.now();
+    const rv = await vc({ modelo: dir, fuente, salida, pasos: 25, max: c.max_seg || 60 });
+    if (!rv.ok) {
+      const msg = rv.error || 'No se pudo convertir ese audio por un problema en la laptop del instructor. Prueba con otro o más tarde.';
+      console.log(`${hora()}  conv   ${c.nombre}: ${rv.fallo || msg}`);
       await cola(`${base}/error`, { error: msg });
       return;
     }
     await cola(`${base}/archivo`, fs.readFileSync(salida), 'audio/mp4');
-    let info = {};
-    try { info = JSON.parse(listo || '{}'); } catch {}
+    const info = { dur: rv.info.dur, recortado: (c.dur || 0) > rv.info.dur + 0.5 };
     await cola(`${base}/listo`, info);
     try { fs.utimesSync(dir, new Date(), new Date()); } catch {}   // un modelo que se usa no es «el más viejo»
     console.log(`${hora()}  conv   ${c.nombre} · ${c.archivo} · ${info.dur ?? '?'} s de audio · ${((Date.now() - t0) / 60000).toFixed(1)} min`);
@@ -225,6 +336,12 @@ async function bucleConversiones() {
     if (Date.now() - revisado > 10 * 60_000) { revisado = Date.now(); await ordenarModelos({ conLista: true }).catch(() => {}); }
     if (enHorario(new Date(), HORARIO_CONV)) {
       try {
+        const tx = await cola('tomar-texto');   // las frases cortas van primero: tardan segundos
+        if (tx.texto) {
+          console.log(`${hora()}  texto  ${tx.texto.nombre} · «${tx.texto.texto.slice(0, 50)}»`);
+          await decir(tx.texto);
+          continue;
+        }
         const d = await cola('tomar-conversion');
         fallos = 0;
         if (d.conversion) {
@@ -234,7 +351,7 @@ async function bucleConversiones() {
         }
       } catch (x) { if (++fallos % 10 === 1) console.log(`${hora()}  conversiones sin conexión (${x.message})`); }
     }
-    await dormir(10_000);
+    await dormir(4_000);
   }
 }
 

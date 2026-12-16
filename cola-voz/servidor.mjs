@@ -353,6 +353,8 @@ export const servidor = http.createServer(async (req, res) => {
       { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
     if (req.method === 'GET' && (p === '/entrena' || p === '/entrena.html')) return servirArchivo(res, WEB, 'entrena.html', 'no-cache', req,
       { 'Content-Security-Policy': CSP, 'Permissions-Policy': 'microphone=(self)', 'Referrer-Policy': 'no-referrer' });
+    if (req.method === 'GET' && (p === '/habla' || p === '/habla.html')) return servirArchivo(res, WEB, 'habla.html', 'no-cache', req,
+      { 'Content-Security-Policy': CSP, 'Referrer-Policy': 'no-referrer' });
     if (await manejarEntrenos(req, res, url)) return;
     if (req.method === 'GET' && p.startsWith('/web/muestras/')) return servirArchivo(res, WEB, p.slice(5), 'public, max-age=86400', req);
     if (req.method === 'GET' && p.startsWith('/web/')) return servirArchivo(res, WEB, p.slice(5), 'no-cache', req);

@@ -191,12 +191,12 @@ def entrena(datos, nombre, pasos):
     return run
 
 
-def convierte(fuente, ref, trabajo, etiqueta, ck=None, cfg=None):
+def convierte(fuente, ref, trabajo, etiqueta, ck=None, cfg=None, pasos=30):
     import torch
     out = trabajo / f"conv-{etiqueta}"
     out.mkdir()
     cmd = [sys.executable, "inference.py", "--source", str(fuente), "--target", str(ref), "--output", str(out),
-           "--diffusion-steps", "30", "--length-adjust", "1.0", "--inference-cfg-rate", "0.7",
+           "--diffusion-steps", str(pasos), "--length-adjust", "1.0", "--inference-cfg-rate", "0.7",
            "--f0-condition", "True", "--auto-f0-adjust", "True", "--semi-tone-shift", "0",
            "--fp16", "True" if torch.backends.mps.is_available() else "False"]
     if ck:

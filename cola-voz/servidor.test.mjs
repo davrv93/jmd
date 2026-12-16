@@ -289,3 +289,86 @@ test('entrena: la página se sirve con micrófono permitido', async () => {
   assert.match(r.headers.get('permissions-policy'), /microphone/);
   assert.match(await r.text(), /Entrena tu voz/);
 });
+
+test('frases con la voz: el dueño y una voz publicada en /habla', async () => {
+  const { token } = await (await post('/api/entrenos', { nombre: 'Profe David', permiso: true })).json();
+  await subirM(token, Buffer.alloc(9000, 8));
+  await post(`/api/entrenos/${token}/enviar`, {});
+  let t;
+  for (let i = 0; i < 10; i++) {   // otras pruebas pueden dejar voces en cola
+    t = (await (await post('/api/entrenador/tomar', {}, T)).json()).entreno;
+    if (!t || t.nombre === 'Profe David') break;
+    await post(`/api/entrenador/${t.id}/error`, { error: 'x' }, T);
+  }
+  assert.equal((await post(`/api/entrenos/${token}/textos`, { texto: 'Hola' })).status, 409);   // sin modelo aún
+  await post(`/api/entrenador/${t.id}/listo`, { similitud: { antes: 0.4, despues: 0.8 }, modelo: true }, T);
+
+  // El dueño
+  assert.equal((await post(`/api/entrenos/${token}/textos`, { texto: ' ' })).status, 400);
+  assert.equal((await post(`/api/entrenos/${token}/textos`, { texto: 'una pistola' })).status, 400);
+  const d1 = await (await post(`/api/entrenos/${token}/textos`, { texto: '¡Hola, chicos!', estilo: 'entusiasmo' })).json();
+  assert.equal(d1.textos.length, 1);
+  assert.equal(d1.textos[0].estilo, 'entusiasmo');
+  assert.equal(d1.textos[0].puesto, 1);
+  assert.ok(d1.estilos.narrador);
+  const d2 = await (await post(`/api/entrenos/${token}/textos`, { texto: 'Bienvenidos', estilo: 'inventado', describe: 'como locutor de radio' })).json();
+  assert.equal(d2.textos[0].estilo, 'natural');
+  assert.equal(d2.textos[0].describe, 'como locutor de radio');
+  assert.equal((await post(`/api/entrenos/${token}/textos`, { texto: 'Otra' })).status, 429);   // dos esperando
+
+  // Publicar (solo el instructor)
+  assert.equal((await post(`/api/admin/entrenos/publicar/${t.id}`, { publica: true })).status, 401);
+  const pub = await (await post(`/api/admin/entrenos/publicar/${t.id}`, { publica: true, nombre: 'Profe David' }, A)).json();
+  assert.equal(pub.publica.slug, 'profe-david');
+  const voces = await (await fetch(`${B}/api/voces-publicas`)).json();
+  assert.deepEqual(voces.voces, [{ slug: 'profe-david', nombre: 'Profe David' }]);
+  assert.equal((await fetch(`${B}/api/voces-publicas/nadie`)).status, 404);
+  const C1 = 'navegador-uno-1234', C2 = 'navegador-dos-5678';
+  assert.equal((await post('/api/voces-publicas/profe-david/textos', { texto: 'Hola' })).status, 400);   // sin navegador
+  const v1 = await (await post(`/api/voces-publicas/profe-david/textos?c=${C1}`, { texto: 'Hoy aprendemos Python', estilo: 'motivador' })).json();
+  assert.equal(v1.textos.length, 1);
+  assert.equal(v1.textos[0].puesto, 3);
+  assert.equal(v1.voz.nombre, 'Profe David');
+  const v2 = await (await fetch(`${B}/api/voces-publicas/profe-david?c=${C2}`)).json();
+  assert.deepEqual(v2.textos, []);                                          // cada navegador ve solo lo suyo
+  const dueño = await (await fetch(`${B}/api/entrenos/${token}`)).json();
+  assert.equal(dueño.textos.length, 2);                                     // el dueño no ve las frases ajenas
+
+  // La laptop: primero la más antigua
+  assert.equal((await post('/api/entrenador/tomar-texto', {})).status, 401);
+  const x = (await (await post('/api/entrenador/tomar-texto', {}, T)).json()).texto;
+  assert.equal(x.id, t.id);
+  assert.equal(x.texto, '¡Hola, chicos!');
+  assert.equal(x.estilo, 'entusiasmo');
+  assert.equal((await post(`/api/entrenador/${t.id}/texto/${x.n}/latido`, { avance: 0.5 }, T)).status, 200);
+  assert.equal((await post(`/api/entrenos/${token}/textos/${x.n}/borrar`, {})).status, 409);
+  assert.equal((await post(`/api/entrenador/${t.id}/texto/${x.n}/listo`, {}, T)).status, 409);   // falta el audio
+  const m4a = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypM4A '), Buffer.alloc(3000)]);
+  assert.equal((await fetch(`${B}/api/entrenador/${t.id}/texto/${x.n}/archivo`, { method: 'POST', headers: { ...T, 'Content-Type': 'audio/mp4' }, body: m4a })).status, 200);
+  assert.equal((await post(`/api/entrenador/${t.id}/texto/${x.n}/listo`, { dur: 2.4 }, T)).status, 200);
+  const hecho = (await (await fetch(`${B}/api/entrenos/${token}`)).json()).textos.find((y) => y.n === x.n);
+  assert.equal(hecho.estado, 'listo');
+  assert.equal(hecho.dur, 2.4);
+  assert.match(hecho.audio, /^archivos\/textos\/[A-Za-z0-9_-]{16}\.m4a$/);
+  const au = await fetch(`${B}/${hecho.audio}`);
+  assert.equal(au.status, 200);
+  assert.equal((await au.arrayBuffer()).byteLength, m4a.length);
+  assert.equal((await fetch(`${B}/archivos/textos/${'z'.repeat(16)}.m4a`)).status, 404);
+
+  // Error y borrar desde el navegador público
+  const y = (await (await post('/api/entrenador/tomar-texto', {}, T)).json()).texto;
+  await post(`/api/entrenador/${t.id}/texto/${y.n}/error`, { error: 'No se pudo.' }, T);
+  const z = (await (await post('/api/entrenador/tomar-texto', {}, T)).json()).texto;
+  assert.equal(z.texto, 'Hoy aprendemos Python');
+  await post(`/api/entrenador/${t.id}/texto/${z.n}/soltar`, {}, T);
+  assert.equal((await post(`/api/voces-publicas/profe-david/textos/${z.n}/borrar?c=${C2}`, {})).status, 404);   // no es suya
+  const b1 = await (await post(`/api/voces-publicas/profe-david/textos/${z.n}/borrar?c=${C1}`, {})).json();
+  assert.deepEqual(b1.textos, []);
+  assert.equal((await post('/api/entrenador/tomar-texto', {}, T)).status, 200);
+
+  // Quitar de /habla
+  await post(`/api/admin/entrenos/publicar/${t.id}`, { publica: false }, A);
+  assert.deepEqual((await (await fetch(`${B}/api/voces-publicas`)).json()).voces, []);
+  assert.equal((await fetch(`${B}/api/voces-publicas/profe-david?c=${C1}`)).status, 404);
+  assert.equal((await fetch(`${B}/habla`)).status, 200);
+});

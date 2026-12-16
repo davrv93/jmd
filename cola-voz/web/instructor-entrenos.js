@@ -30,7 +30,7 @@
     $('entrenos-pausa').setAttribute('aria-pressed', String(!!d.pausado));
     $('entrenos-pausa').textContent = d.pausado ? 'Reanudar entrenamientos' : 'Pausar entrenamientos';
     const f = JSON.stringify(d.entrenos.map((e) => [e.id, e.estado, e.fase, Math.round(e.avance * 20), e.puesto, e.muestras_total, e.error, e.modelo,
-      (e.conversiones || []).map((c) => [c.n, c.estado])]));
+      (e.conversiones || []).map((c) => [c.n, c.estado]), !!e.publica, (e.textos || []).length]));
     if (f === firma) return;
     firma = f;
     const items = d.entrenos.map((e) => {
@@ -45,6 +45,14 @@
         const b = el('button', { type: 'button', textContent: 'Reintentar' });
         b.addEventListener('click', async () => { try { await admin(`reintentar/${e.id}`); firma = ''; cargar(); } catch (x) { b.textContent = x.message; } });
         acc.append(b);
+      }
+      if (e.estado === 'listo' && e.modelo) {   // publicada: cualquiera genera frases con ella en /habla
+        const b = el('button', { type: 'button', textContent: e.publica ? 'Quitar de /habla' : 'Publicar en /habla' });
+        b.addEventListener('click', async () => {
+          try { await admin(`publicar/${e.id}`, { publica: !e.publica, nombre: e.nombre }); firma = ''; cargar(); } catch (x) { b.textContent = x.message; }
+        });
+        acc.append(b);
+        if (e.publica) acc.append(el('a', { href: new URL(`habla#v=${e.publica.slug}`, location.href).href, target: '_blank', rel: 'noopener', textContent: 'Ver /habla' }));
       }
       if (e.estado !== 'procesando') {
         const b = el('button', { type: 'button', textContent: 'Borrar' });
@@ -63,6 +71,7 @@
         el('span', { textContent: `${e.muestras_total} muestra${e.muestras_total === 1 ? '' : 's'}${e.dur_total ? ` · ${min1(e.dur_total)} min` : ''}` }),
         e.resultado ? el('span', { textContent: `parecido ${dec(s.antes)} → ${dec(s.despues)} · ${min1(e.resultado.voz_s)} min de voz · ${e.resultado.minutos} min` }) : null,
         e.estado === 'listo' ? el('span', { textContent: e.modelo ? `modelo guardado · ${convTexto(e.conversiones)}` : 'sin modelo guardado' }) : null,
+        e.publica ? el('span', { textContent: `publicada en /habla como «${e.publica.nombre}»` }) : null,
         e.error ? el('span', { textContent: e.error }) : null));
       const a = (e.resultado && e.resultado.audios) || {};
       if (a.antes || a.despues) {

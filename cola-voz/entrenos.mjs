@@ -27,6 +27,23 @@ const MAX_CONV_PENDIENTES = 3;                   // por alumno, en cola o convir
 const MAX_CONV_GUARDADAS = 12;                   // por alumno, contando las terminadas
 const MAX_CONV_EN_COLA = 60;
 const MIN_POR_CONV = 5;
+// Textos con la voz entrenada (16-12-2026): el alumno escribe una frase corta, elige un estilo (o lo describe) y la laptop
+// la dice con VoiceDesign y la pasa por su modelo de Seed-VC. El instructor puede publicar una voz (la suya) para que
+// cualquiera genere frases con ella desde /habla, sin enlace: cada navegador ve solo lo suyo.
+export const MAX_TEXTO_VOZ = 200;
+export const MAX_DESCRIBE = 140;
+export const ESTILOS = {
+  natural: 'Natural', entusiasmo: 'Con entusiasmo', alegre: 'Alegre', motivador: 'Motivador', serio: 'Serio',
+  calmado: 'Calmado', narrador: 'Narrador', profesor: 'Profesor', triste: 'Triste',
+};
+const MAX_TXT_PENDIENTES = 2;                    // por alumno o navegador, en cola o generándose
+const MAX_TXT_GUARDADOS = 15;                    // por alumno o navegador
+const MAX_TXT_EN_COLA = 40;
+const TXT_ABANDONO_MS = 4 * 60 * 1000;           // una frase corta no tarda tanto: si no late, vuelve a la cola
+const TXT_PUBLICO_MS = 7 * 24 * 3600 * 1000;     // los audios hechos con una voz publicada se guardan una semana
+const SEG_POR_TEXTO = 45;
+const RE_CLIENTE = /^[A-Za-z0-9_-]{12,40}$/;
+const RE_SLUG = /^[a-z0-9-]{2,30}$/;
 
 let ctx, DIR, ARCHIVO;
 let estado = { entrenos: [], pausado: false };
@@ -51,6 +68,11 @@ function guardar() {
 const carpeta = (e) => path.join(DIR, e.id);
 const bytesDe = (e) => e.muestras.reduce((s, m) => s + m.bytes, 0);
 const conversiones = (e) => e.conversiones || (e.conversiones = []);
+const textos = (e) => e.textos || (e.textos = []);
+function borrarTexto(e, t) {
+  try { fs.unlinkSync(path.join(carpeta(e), `t${t.n}.m4a`)); } catch {}
+  e.textos = textos(e).filter((x) => x !== t);
+}
 const fuenteConv = (c) => `c${c.n}-fuente.${c.ext}`;
 function borrarFuente(e, c) { try { fs.unlinkSync(path.join(carpeta(e), fuenteConv(c))); } catch {} c.fuenteBorrada = true; }
 function borrarMuestras(e) {
@@ -64,6 +86,12 @@ function borrarTodo(e) {
 function limpiar(ahora = Date.now()) {
   let cambio = false;
   for (const e of [...estado.entrenos]) {
+    if (e.publica) {   // la voz publicada no caduca; sí los audios que la gente hizo con ella
+      const antes = textos(e).length;
+      for (const t of textos(e).filter((t) => t.cliente !== 'dueño' && t.terminado && ahora - t.terminado > TXT_PUBLICO_MS)) borrarTexto(e, t);
+      if (textos(e).length !== antes) cambio = true;
+      continue;
+    }
     if ((e.estado === 'borrador' && ahora - e.creado > BORRADOR_MS) || (e.terminado && ahora - e.terminado > RESULTADO_MS)) {
       borrarTodo(e); cambio = true;
     }
@@ -76,6 +104,8 @@ function recuperarAbandonados(ahora = Date.now()) {
     if (e.estado === 'procesando' && ahora - e.tomado > ABANDONO_MS) { e.estado = 'en_cola'; e.fase = ''; e.avance = 0; e.tomado = 0; cambio = true; }
     for (const c of e.conversiones || [])
       if (c.estado === 'procesando' && ahora - c.tomado > ABANDONO_MS) { c.estado = 'en_cola'; c.avance = 0; c.tomado = 0; cambio = true; }
+    for (const t of e.textos || [])
+      if (t.estado === 'procesando' && ahora - t.tomado > TXT_ABANDONO_MS) { t.estado = 'en_cola'; t.avance = 0; t.tomado = 0; cambio = true; }
   }
   if (cambio) guardar();
 }
@@ -125,7 +155,93 @@ function publico(e) {
     entrenador: { conectado: conectado(), pausado: estado.pausado }, minutos_por_voz: mpv,
     modelo: e.estado === 'listo' && !!e.modelo, max_conv_seg: MAX_CONV_SEG,
     conversiones: publicoConv(e, colaConv(), minutosPorConv(), estado.entrenos.some((x) => (x.conversiones || []).some((c) => c.estado === 'procesando'))),
+    textos: publicoTextos(e, 'dueño'), estilos: ESTILOS, max_texto: MAX_TEXTO_VOZ, max_describe: MAX_DESCRIBE,
+    publica: e.publica ? { slug: e.publica.slug, nombre: e.publica.nombre } : null,
   };
+}
+
+// ---------- textos con la voz ----------
+const colaTextos = () => estado.entrenos.flatMap((e) => (e.textos || []).filter((t) => t.estado === 'en_cola').map((t) => ({ e, t })))
+  .sort((a, b) => a.t.enviado - b.t.enviado);
+function segundosPorTexto() {
+  const m = estado.entrenos.flatMap((e) => (e.textos || []).filter((t) => t.estado === 'listo' && t.inicio && t.terminado)
+    .map((t) => (t.terminado - t.inicio) / 1000)).sort((a, b) => a - b).slice(-21);
+  return m.length ? Math.max(15, Math.round(m[Math.floor(m.length / 2)])) : SEG_POR_TEXTO;
+}
+function publicoTextos(e, cliente) {
+  const cola = colaTextos();
+  const spt = segundosPorTexto();
+  return textos(e).filter((t) => t.cliente === cliente).map((t) => {
+    const puesto = t.estado === 'en_cola' ? cola.findIndex((x) => x.t === t) + 1 : 0;
+    return { n: t.n, texto: t.texto, estilo: t.estilo, describe: t.describe || '', estado: t.estado, avance: t.avance || 0,
+      error: t.error || '', puesto, creado: t.creado, terminado: t.terminado || 0, dur: t.dur || 0,
+      espera_s: t.estado === 'en_cola' ? Math.round(puesto * spt) : t.estado === 'procesando' ? Math.max(5, Math.round(spt * (1 - (t.avance || 0)))) : 0,
+      audio: t.estado === 'listo' ? `archivos/textos/${t.clave}.m4a` : '' };
+  }).reverse();
+}
+async function pedirTexto(req, res, e, cliente) {
+  const { json, limpiarTexto } = ctx;
+  if (e.estado !== 'listo' || !e.modelo) return void json(res, 409, { error: 'Esta voz todavía no tiene su modelo listo.' });
+  const d = await cuerpoJSON(req, 4096);
+  const texto = limpiarTexto(d.texto, MAX_TEXTO_VOZ);
+  const describe = limpiarTexto(d.describe || '', MAX_DESCRIBE);
+  const estilo = Object.hasOwn(ESTILOS, d.estilo) ? d.estilo : 'natural';
+  if (texto.length < 2) return void json(res, 400, { error: 'Escribe lo que quieres que diga.' });
+  if (!/[\p{L}\p{N}]/u.test(texto)) return void json(res, 400, { error: 'Escribe palabras, no solo signos.' });
+  if ([texto, describe].some((x) => ctx.VETADAS.test(x))) return void json(res, 400, { error: 'Ese texto no va en este taller. Prueba con otro.' });
+  const mias = textos(e).filter((t) => t.cliente === cliente);
+  if (mias.filter((t) => t.estado === 'en_cola' || t.estado === 'procesando').length >= MAX_TXT_PENDIENTES)
+    return void json(res, 429, { error: `Ya tienes ${MAX_TXT_PENDIENTES} frases esperando. Pide otra cuando termine alguna.` });
+  if (colaTextos().length >= MAX_TXT_EN_COLA) return void json(res, 429, { error: 'Hay muchas frases esperando. Vuelve a intentarlo en un rato.' });
+  if (!ctx.permitidoIP(String(req.headers['x-real-ip'] || req.socket.remoteAddress || ''), Date.now()))
+    return void json(res, 429, { error: 'Demasiados pedidos desde tu red. Espera unos minutos.' });
+  // Al pasar el tope se va la más vieja ya terminada: así nadie se queda trabado.
+  const viejas = mias.filter((t) => t.estado === 'listo' || t.estado === 'error');
+  for (const t of viejas.slice(0, Math.max(0, mias.length + 1 - MAX_TXT_GUARDADOS))) borrarTexto(e, t);
+  e.siguienteTexto = e.siguienteTexto || 1;
+  const t = { n: e.siguienteTexto++, clave: crypto.randomBytes(12).toString('base64url'), texto, estilo, describe, cliente,
+    estado: 'en_cola', avance: 0, creado: Date.now(), enviado: Date.now() };
+  textos(e).push(t);
+  guardar();
+  return t;
+}
+function quitarTexto(res, e, n, cliente) {
+  const t = textos(e).find((x) => x.n === n && x.cliente === cliente);
+  if (!t) return ctx.json(res, 404, { error: 'Esa frase ya no está.' });
+  if (t.estado === 'procesando') return ctx.json(res, 409, { error: 'Se está generando ahora mismo. Quítala cuando termine.' });
+  borrarTexto(e, t);
+  guardar();
+  return true;
+}
+const vozPublica = (slug) => (RE_SLUG.test(slug) ? estado.entrenos.find((e) => e.publica && e.publica.slug === slug && e.estado === 'listo') : null);
+function publicaInfo(e, cliente) {
+  return { voz: { slug: e.publica.slug, nombre: e.publica.nombre, lista: !!e.modelo }, estilos: ESTILOS, max_texto: MAX_TEXTO_VOZ,
+    max_describe: MAX_DESCRIBE, entrenador: { conectado: conectado(), pausado: estado.pausado }, cola: colaTextos().length,
+    textos: cliente ? publicoTextos(e, cliente) : [] };
+}
+async function vocesPublicas(req, res, url, partes) {
+  const { json } = ctx;
+  recuperarAbandonados();
+  if (!partes[0]) {
+    return json(res, 200, { voces: estado.entrenos.filter((e) => e.publica && e.estado === 'listo' && e.modelo)
+      .map((e) => ({ slug: e.publica.slug, nombre: e.publica.nombre })), entrenador: { conectado: conectado(), pausado: estado.pausado } });
+  }
+  const e = vozPublica(partes[0]);
+  if (!e) return json(res, 404, { error: 'Esa voz ya no está publicada.' });
+  const cliente = String(url.searchParams.get('c') || '');
+  if (req.method === 'GET' && partes.length === 1) return json(res, 200, publicaInfo(e, RE_CLIENTE.test(cliente) ? cliente : ''));
+  if (req.method !== 'POST') return json(res, 405, { error: 'Método no permitido.' });
+  if (!RE_CLIENTE.test(cliente)) return json(res, 400, { error: 'Recarga la página.' });
+  if (partes[1] === 'textos' && partes.length === 2) {
+    const t = await pedirTexto(req, res, e, cliente);
+    if (t) json(res, 201, publicaInfo(e, cliente));
+    return;
+  }
+  if (partes[1] === 'textos' && partes[3] === 'borrar') {
+    if (quitarTexto(res, e, Number(partes[2]), cliente) === true) json(res, 200, publicaInfo(e, cliente));
+    return;
+  }
+  json(res, 404, { error: 'No existe.' });
 }
 
 const porToken = (t) => (RE_TOKEN.test(t) ? estado.entrenos.find((e) => e.token === t) : null);
@@ -252,6 +368,8 @@ async function alumno(req, res, url, partes) {
   if (partes[1] === 'enviar') return enviar(res, e);
   if (partes[1] === 'conversiones' && partes.length === 2) return subirConversion(req, res, e, url);
   if (partes[1] === 'conversiones' && partes[3] === 'borrar') return quitarConversion(res, e, Number(partes[2]));
+  if (partes[1] === 'textos' && partes.length === 2) { const t = await pedirTexto(req, res, e, 'dueño'); if (t) json(res, 201, publico(e)); return; }
+  if (partes[1] === 'textos' && partes[3] === 'borrar') { if (quitarTexto(res, e, Number(partes[2]), 'dueño') === true) json(res, 200, publico(e)); return; }
   if (partes[1] === 'nombre') {
     const d = await cuerpoJSON(req);
     const nombre = ctx.limpiarTexto(d.nombre, 40);
@@ -293,6 +411,16 @@ async function entrenador(req, res, partes) {
     guardar();
     return json(res, 200, { conversion: { id: e.id, n: c.n, ext: c.ext, nombre: e.nombre, archivo: c.nombre, max_seg: MAX_CONV_SEG, dur: c.dur || 0 } });
   }
+  if (partes[0] === 'tomar-texto') {
+    recuperarAbandonados(ahora);
+    if (estado.pausado) return json(res, 200, { texto: null, pausado: true });
+    const sig = colaTextos().find((x) => x.e.estado === 'listo' && x.e.modelo);
+    if (!sig) return json(res, 200, { texto: null });
+    const { e, t } = sig;
+    t.estado = 'procesando'; t.tomado = ahora; t.inicio = ahora; t.avance = 0;
+    guardar();
+    return json(res, 200, { texto: { id: e.id, n: t.n, texto: t.texto, estilo: t.estilo, describe: t.describe || '', nombre: e.nombre } });
+  }
   if (partes[0] === 'modelos') {   // para que la laptop borre los modelos de voces que ya no existen
     return json(res, 200, { ids: estado.entrenos.filter((e) => e.estado === 'listo' && e.modelo).map((e) => e.id) });
   }
@@ -301,10 +429,12 @@ async function entrenador(req, res, partes) {
   if (partes[1] === 'sin-modelo') {   // la laptop lo borró (falta de espacio): ya no se puede convertir
     e.modelo = false;
     for (const c of conversiones(e)) if (c.estado === 'en_cola') { c.estado = 'error'; c.error = 'Tu modelo ya no está guardado.'; borrarFuente(e, c); }
+    for (const t of textos(e)) if (t.estado === 'en_cola') { t.estado = 'error'; t.error = 'El modelo de esta voz ya no está guardado.'; t.terminado = ahora; }
     guardar();
     return json(res, 200, { ok: true });
   }
   if (partes[1] === 'conv') return trabajoConv(req, res, e, partes, ahora);
+  if (partes[1] === 'texto') return trabajoTexto(req, res, e, partes, ahora);
   if (req.method === 'GET' && partes[1] === 'muestra') {
     const m = e.muestras.find((x) => x.n === Number(partes[2]));
     if (!m || e.borradas) return json(res, 404, { error: 'Sin muestra.' });
@@ -403,6 +533,45 @@ async function trabajoConv(req, res, e, partes, ahora) {
   json(res, 404, { error: 'No existe.' });
 }
 
+async function trabajoTexto(req, res, e, partes, ahora) {
+  const { json } = ctx;
+  const t = textos(e).find((x) => x.n === Number(partes[2]));
+  if (!t) return json(res, 404, { error: 'No existe.' });
+  if (t.estado !== 'procesando') return json(res, 409, { error: 'Esa frase ya no está en proceso.' });
+  if (partes[3] === 'latido') {
+    const d = await cuerpoJSON(req, 1024);
+    t.tomado = ahora;
+    if (d.avance >= 0 && d.avance <= 1) t.avance = Number(d.avance);
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[3] === 'archivo') {
+    let buf;
+    try { buf = await ctx.leerCuerpo(req, MAX_RESULTADO); } catch { return json(res, 413, { error: 'grande' }); }
+    if (buf.length < 1000 || buf.subarray(4, 8).toString() !== 'ftyp') return json(res, 400, { error: 'audio' });
+    fs.mkdirSync(carpeta(e), { recursive: true });
+    fs.writeFileSync(path.join(carpeta(e), `t${t.n}.m4a`), buf);
+    t.archivo = true; t.tomado = ahora; guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[3] === 'listo') {
+    if (!t.archivo) return json(res, 409, { error: 'Falta el audio.' });
+    const d = await cuerpoJSON(req, 4096);
+    if (Number(d.dur) > 0) t.dur = Math.round(Math.min(120, Number(d.dur)) * 10) / 10;
+    t.estado = 'listo'; t.avance = 1; t.terminado = ahora;
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[3] === 'error') {
+    const d = await cuerpoJSON(req);
+    t.estado = 'error'; t.error = ctx.limpiarTexto(d.error, 300) || 'No se pudo generar esa frase.'; t.terminado = ahora;
+    guardar();
+    return json(res, 200, { ok: true });
+  }
+  if (partes[3] === 'soltar') { t.estado = 'en_cola'; t.avance = 0; t.tomado = 0; guardar(); return json(res, 200, { ok: true }); }
+  json(res, 404, { error: 'No existe.' });
+}
+
 async function admin(req, res, partes) {
   const { json } = ctx;
   recuperarAbandonados();
@@ -418,6 +587,18 @@ async function admin(req, res, partes) {
   }
   const e = estado.entrenos.find((x) => x.id === partes[1]);
   if (!e) return json(res, 404, { error: 'No existe.' });
+  if (partes[0] === 'publicar') {
+    const d = await cuerpoJSON(req, 1024);
+    if (!d.publica) { e.publica = null; guardar(); return json(res, 200, { publica: null }); }
+    if (e.estado !== 'listo' || !e.modelo) return json(res, 409, { error: 'Solo se publica una voz lista y con su modelo guardado.' });
+    const nombre = ctx.limpiarTexto(d.nombre || e.nombre, 40);
+    const slug = String(d.slug || nombre).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+    if (!RE_SLUG.test(slug)) return json(res, 400, { error: 'Nombre no válido.' });
+    if (estado.entrenos.some((x) => x !== e && x.publica && x.publica.slug === slug)) return json(res, 409, { error: 'Ya hay otra voz publicada con ese nombre.' });
+    e.publica = { slug, nombre, desde: Date.now() };
+    guardar();
+    return json(res, 200, { publica: e.publica });
+  }
   if (partes[0] === 'borrar') {
     if (e.estado === 'procesando') return json(res, 409, { error: 'Se está entrenando. Bórralo cuando termine.' });
     borrarTodo(e); guardar();
@@ -441,6 +622,15 @@ export async function manejarEntrenos(req, res, url) {
     return true;
   }
   if (req.method === 'POST' && p === '/api/entrenos') { await crear(req, res); return true; }
+  if (p === '/api/voces-publicas' || p.startsWith('/api/voces-publicas/')) { await vocesPublicas(req, res, url, p.slice(20).split('/')); return true; }
+  const mt = req.method === 'GET' && p.match(/^\/archivos\/textos\/([A-Za-z0-9_-]{16})\.m4a$/);
+  if (mt) {
+    const e = estado.entrenos.find((x) => (x.textos || []).some((t) => t.clave === mt[1] && t.estado === 'listo'));
+    const t = e && e.textos.find((x) => x.clave === mt[1]);
+    if (!t) { res.writeHead(404); res.end(); return true; }
+    ctx.servirArchivo(res, carpeta(e), `t${t.n}.m4a`, 'private, max-age=86400', req);
+    return true;
+  }
   if (p.startsWith('/api/entrenos/')) { await alumno(req, res, url, p.slice(14).split('/')); return true; }
   if (p.startsWith('/api/entrenador/')) { await entrenador(req, res, p.slice(16).split('/')); return true; }
   if (req.method === 'POST' && p.startsWith('/api/admin/entrenos/')) {
