@@ -12,8 +12,8 @@ objectives:
   - id: gq-03-o3
     title: Comprobar cada dato que da la IA contra su cita y saber qué de tu archivo viaja a la IA y qué no
 recording:
-  url: "https://us06web.zoom.us/rec/share/Sef-siGtGvHY_FQnAqL9Ily8xvooSu_SIT8Di7OpOqQEzM3gC4gzIVmaVrzuUp6a.CqHhUt_ruWbl5nfg?pwd=DA7yuifhcYsXhiyVggAAIAAAACNX1nRjuUA6oBfHBrfq4sMn_qGv748g0z-ko9gC_ATW8iOxQzJ2GRJuinZWIHIsKDAwMDAwNA"
-  passcode: "H&Q8346N"
+  url: "https://jmd-learn.online/grabaciones/goldenquerys-ia--gq-03.html"
+  passcode: ""
 materials:
   - id: gq-03-video-1
     title: "Video 1 (4:02): Adjunta. Mira. Pregunta. Tu visor paso a paso"

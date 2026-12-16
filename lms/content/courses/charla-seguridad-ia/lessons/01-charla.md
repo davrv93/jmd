@@ -9,8 +9,8 @@ objectives:
   - id: cs-01-o2
     title: Pedirle a la IA una revisión de seguridad y comprobar lo que responde
 recording:
-  url: "https://us06web.zoom.us/rec/share/8mHE8QnGdpSy4bbaXmL3ci7ywi1yj6w2zkr1S28mKKLGhowkW7aw5Ydk32iS-0e_.a5DAlvl0t8DkI4BU?pwd=DEdJ5D7Vw-VhpJQPzwAAIAAAADBhy0529jBA4KufdPlqLnNP_Myqd-vjg6hPidNVvn4Xcx4Z2uK7Ro2DtIPjT_poZzAwMDAwNA"
-  passcode: "W4e^2G67"
+  url: "https://jmd-learn.online/grabaciones/charla-seguridad-ia--cs-01.html"
+  passcode: ""
 materials:
   - id: cs-01-m1
     title: OWASP Top 10 · los riesgos más críticos de las aplicaciones web

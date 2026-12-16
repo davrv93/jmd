@@ -13,8 +13,8 @@ objectives:
   - id: de-01-o4
     title: Construir con tu agente la pieza «Willie, difícil de explicar» y empezar la tuya
 recording:
-  url: "https://us06web.zoom.us/rec/share/H8dUEe6K-VVV5rQo_FTXhHAzs07r8jPN86sVtPvdWi511ToN91yj7yYTRta5WDAG.zo0f-P6zkyJCTzjN?pwd=DIpeVKTSSQFzp-jO5QAAIAAAACL6f9asFoFdZfyeFVlYxY2IbYyugjmyiH4W1h7v7BhEtuHvP9c36bJ1S_MZs7hB8jAwMDAwNA"
-  passcode: "X4MB8X#g"
+  url: "https://jmd-learn.online/grabaciones/hard-to-explain-diseno--de-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

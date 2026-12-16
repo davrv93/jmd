@@ -13,8 +13,8 @@ objectives:
   - id: g5-02-o4
     title: Probar el asistente con usuarios reales y medir tiempos
 recording:
-  url: "https://us06web.zoom.us/rec/share/fXAfJYcOtthHscEV3wQ08rPhjsYlf4NOa_0atwumBIX7VKFD4PYUizA-or_H7tgg.BhXRZymjhJzWkSBq?pwd=DE8fX_u5O3GUxb6XXgAAIAAAAAnL7BxyYfhML2oD91weF3EcGRIwQaCFU75kzPBRZoV9OqnPmxc1wZom4xFbdo4RQTAwMDAwNA"
-  passcode: "xu*7n75&"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g5--g5-02.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

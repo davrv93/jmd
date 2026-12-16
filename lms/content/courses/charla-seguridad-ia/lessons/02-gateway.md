@@ -12,8 +12,8 @@ objectives:
   - id: cs-02-o3
     title: Ordenar las medidas para llevarlas a la API de tu empresa
 recording:
-  url: "https://us06web.zoom.us/rec/share/KLFQ99PuZYAh0nkkXl9yfERyNMjAFipt0ezqF9J5Cj-MZf2aF80b6_2J79mz6bwc.gMwMCWQKa-aRHthW?pwd=DBGxynd_8cevJbMLiwAAIAAAALSpJVqJmgo39bEtSY1XiUCef519K28MeQ1tZmniT-88uFNcDhwgn5EnIEYtzovS5DAwMDAwNA"
-  passcode: "hiUJb9!6"
+  url: "https://jmd-learn.online/grabaciones/charla-seguridad-ia--cs-02.html"
+  passcode: ""
 materials:
   - id: cs-02-m1
     title: OWASP API Security Top 10 2023

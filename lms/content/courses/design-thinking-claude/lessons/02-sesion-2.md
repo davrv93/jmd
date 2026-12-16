@@ -13,8 +13,8 @@ objectives:
   - id: dtc-02-o4
     title: Ubicar tus supuestos por importancia y evidencia, y medir el que hunde la idea
 recording:
-  url: "https://us06web.zoom.us/rec/share/5ykpD8GtiXfQmbG9i9fHSXM8mD-GNp53q937JNnA8F9zLAcgxQtGqsgiDn2zwnb5.m4thCgTKhsofhn_u?pwd=DIdAoYChsfEnnLRqtgAAIAAAAHfbPWNecZXIytkJGdHGkko5slrJkQofRYqrXnVhvLj8fTdmiVZ5P7NSN70X2cuRszAwMDAwNA"
-  passcode: "HT?06!$P"
+  url: "https://jmd-learn.online/grabaciones/design-thinking-claude--dtc-02.html"
+  passcode: ""
 materials:
   - id: dtc-02-resumen-1min
     title: "Resumen en 1 minuto"

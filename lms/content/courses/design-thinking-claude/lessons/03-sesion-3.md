@@ -86,6 +86,9 @@ cycle:
     phase: experiencia
     description: Tu proyecto en 200 caracteres en el muro del grupo y un minuto de presentación.
     check: Tu proyecto está en el muro
+recording:
+  url: "https://jmd-learn.online/grabaciones/design-thinking-claude--dtc-03.html"
+  passcode: ""
 ---
 ## Sesión 3 · Evaluar con personas y simulador DTPC®
 

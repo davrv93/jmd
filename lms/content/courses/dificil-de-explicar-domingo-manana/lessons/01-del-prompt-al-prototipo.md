@@ -13,8 +13,8 @@ objectives:
   - id: dm-01-o4
     title: Explicar cómo HyperFrames convierte HTML y GSAP en video, y pedir tu pieza a un agente con las seis partes
 recording:
-  url: "https://us06web.zoom.us/rec/share/WfoadlR5yyuQ81z5R-adiC4d-kIy8xJKb0yp49baK6OwrfJ7Qqi0ElNlte-zYIKq.N8wnzCvmlHqnfSyC?pwd=DAHeaxt1JWQZQ-qrEAAAIAAAALFHfAQsNWlCkCllUzn7ktrnrsm8FjP1y7AKUxAZe78jCUZed66iGoPyQN1gs0-kGTAwMDAwNA"
-  passcode: "7y^%VD$V"
+  url: "https://jmd-learn.online/grabaciones/dificil-de-explicar-domingo-manana--dm-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

@@ -8,8 +8,8 @@ objectives:
   - {id: wqb-02-o2, title: "Avisar solo cuando algo cambia: se cayó, volvió o apareció un fallo nuevo"}
   - {id: wqb-02-o3, title: "Planear con la IA el siguiente paso: bots con ritmo humano, ficha del fallo y agente con contexto"}
 recording:
-  url: "https://us06web.zoom.us/rec/share/RrfTSWc4-05euMLRQEpEgdPyCWnI-pA3pZtM5egI0ZMA62es5bLumwXPoZ1MEGZe.BW2z8RG8HAtEcPYk?pwd=DAHS_gaZIGy92Qk1RQAAIAAAAAnSQ3VxH2ULHuYC4WPZzBO93w1mIBdveweianF8jEJANFmeMLDHnt9tYPG33xhDcTAwMDAwNA"
-  passcode: "310P?X4E"
+  url: "https://jmd-learn.online/grabaciones/qa-bots--qab-02.html"
+  passcode: ""
 materials:
   - {id: wqb-02-repo, title: "Repo en GitHub · el robot y el vigía están en las carpetas robot/ y vigia/", kind: link, url: https://github.com/davrv93/qa-bots-ejemplos}
   - {id: wqb-02-resumen, title: "Video · Vigila en 1 minuto (resumen de la sesión en vivo)", kind: video, file: materials/grabaciones/wqb-02-vigila-resumen-1min.mp4, objective_ids: [wqb-02-o1, wqb-02-o2]}

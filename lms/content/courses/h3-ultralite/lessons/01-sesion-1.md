@@ -12,8 +12,8 @@ objectives:
   - id: h3u-01-o3
     title: Escribir un pedido que funcione con la fórmula lugar, sujeto, acción, luz y sonido
 recording:
-  url: "https://us06web.zoom.us/rec/share/A4OxPJHF9O8UxEjOJSs-rIpQhjXLchjTTzvHveXh6BVheeg2FOt5TtD1KMZX0roo.gZbRR_6Lv3tD7dH0?pwd=DAmyHu91Mqnk6CtBSwAAIAAAACL50wKz4tUWcHnIOC5DZkXUXk3KGc-EDru5b1w6bY9h1oupvaXZ0K2Fp42LJsmoxjAwMDAwNA"
-  passcode: "e6h9^UG6"
+  url: "https://jmd-learn.online/grabaciones/h3-ultralite--h3u-01.html"
+  passcode: ""
 materials:
   - id: h3u-01-resumen-1min
     title: "Resumen en 1 minuto"

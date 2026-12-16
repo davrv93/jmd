@@ -12,8 +12,8 @@ objectives:
   - id: g4-01-o3
     title: Conocer reglas, ahorro de contexto, MCP y las skills, y escribir tu primera skill
 recording:
-  url: "https://us06web.zoom.us/rec/share/_6HLFW3h1Ni9PV_VXCnsu_9biO4ZUaGpy_0I-f-WL4uACg8zKG0uaoeybpUYpjg6.mev-RurTmH1NTF3L?pwd=DNDXME2YCn3hg07VqAAAIAAAAOFiCYTrPBNTmxgJEJHfmEzCNH5yRXEQ7fBgaqpnjMZ9V4AYirSUTtgyALatEJb75zAwMDAwNA"
-  passcode: "*T9=pVM0"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g4--g4-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

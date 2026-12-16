@@ -9,8 +9,8 @@ objectives:
   - {id: di-01-o3, title: "Elegir una paleta de 1 acento + 1 neutro + 3 semánticos que pase contraste AA (4.5:1) y comprobarla"}
   - {id: di-01-o4, title: "Escribir los tokens del sistema (color, tipografía, espacio, radio, sombra) en un archivo que el agente pueda leer"}
 recording:
-  url: "https://us06web.zoom.us/rec/share/BMxA_ma336t-hzdVZ85igDXYc6mgvYnRG_zqRu-y_Z5FkHQmdXrGzXY5gCK2Wfo.OtmpF19P5PdVo9jz?pwd=DK67mg5Xvv_aELeqGAAAIAAAAGOV87RvOXEv-0CpFBBeZu_BbeSImi4afXwlYYyE7Zx4UmzETzWPiQC2e4NOehrqGDAwMDAwNA"
-  passcode: "V*dSyB3j"
+  url: "https://jmd-learn.online/grabaciones/diseno-interfaces--di-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

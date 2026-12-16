@@ -11,8 +11,8 @@ objectives:
   - id: oq3-02-o3
     title: Levantar un motor local de más de 100 tok/s (Mac con MLX o Windows con llama.cpp) y conectarlo a la orquesta
 recording:
-  url: "https://us06web.zoom.us/rec/share/_X1WwI1_-J2-u1ew0zH_fwv7IQ37LM7weHLX4Ia3SQP-b17v5Hv8S_lLP7DwXNSb.SL8gqP7Myvh_FnEY?pwd=DNOqMsqR_-Yn_27iNQAAIAAAAAOXBZbpcO9cQC2l-1Trm5EhE3MvW7m7AuhuSfylVjnfiKO2KvJ1vZFFclUQUMKJZDAwMDAwNA"
-  passcode: "ZTb+t8mm"
+  url: "https://jmd-learn.online/grabaciones/orquestacion-qwen-coder-3--oq3-02.html"
+  passcode: ""
 cycle:
   - id: ver
     title: La meta de hoy

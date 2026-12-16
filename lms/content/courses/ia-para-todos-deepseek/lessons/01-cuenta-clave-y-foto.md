@@ -13,8 +13,8 @@ objectives:
   - id: ipt-01-o4
     title: Crear una herramienta útil (lista, calculadora, planificador o control de gastos) y verla funcionar en el Visor
 recording:
-  url: "https://us06web.zoom.us/rec/share/QGwiaSvSLuBY3VHgo6r2sSds-STnKCsiVqPi__CJdiznByWzDUj2x9OdigkZfaBO.xOSJzH7FBD-a24x2?pwd=DNOP5hpxtBJCxqpvegAAIAAAAFMDZ-fvTFo7Aau8HYJy71iudjYQKgrYYSMC7movcS4V4eLxj5InYDHO26TImZ5SCjAwMDAwNA"
-  passcode: "#6PZ0$5h"
+  url: "https://jmd-learn.online/grabaciones/ia-para-todos-deepseek--ipt-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

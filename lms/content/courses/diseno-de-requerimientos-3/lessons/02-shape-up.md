@@ -11,7 +11,7 @@ objectives:
   - id: dr3-02-o3
     title: Convertir el pitch en criterios de aceptación que se pueden comprobar
 recording:
-  url: ""
+  url: "https://jmd-learn.online/grabaciones/diseno-de-requerimientos-3--dr3-02.html"
   passcode: ""
 materials:
   - id: dr3-02-m1

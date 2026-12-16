@@ -13,8 +13,8 @@ objectives:
   - id: qa-01-o4
     title: "Publicar un portal de resultados con reproducción paso a paso y monitorear la disponibilidad con alertas en Grafana"
 recording:
-  url: "https://us06web.zoom.us/rec/share/pLu2L_EdhVQXqNK43CiX6sQJykBchrl3n00b3Qwgfc51_WOcTNU4c5fjB_J6YDJT.sqNBWjS33bkmBEi_?pwd=DP4m5-0HAiB9A_YcLQAAIAAAAIzAwSVamnsUmHMHauSivx808vrEwPoBbZYBDAX_lOtIOTmTC9zNC-LwfbZJnjcCFzAwMDAwNA"
-  passcode: "^yXm1#*A"
+  url: "https://jmd-learn.online/grabaciones/pruebas-qa-ia--qa-01.html"
+  passcode: ""
 materials:
   - id: qa-01-m0
     title: "qa-taller-kit.zip · Tienda Sol, pruebas con POM, motores, portal y monitoreo"

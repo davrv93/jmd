@@ -9,8 +9,8 @@ objectives:
   - {id: dso-02-o2, title: "Crear un flujo que encadene los pasos y repare cuando algo falla"}
   - {id: dso-02-o3, title: "Entregar software de calidad verificado con pruebas"}
 recording:
-  url: "https://us06web.zoom.us/rec/share/yR23NgLsXpRJXHhg-wP9YwDayTLbPMrrR9WST3AnNlyisYm-Cl_nuXmBlhJC7qTd.RZ5bt_uYAVzskd4I?pwd=DLNY-2mJKgSJMKBFVwAAIAAAAD-MH1cmxo-YSNnp1I9jj-EGI0y2khatgA_K4mLf6NjgwHVfKXkG1LXhcvZAGP7WyzAwMDAwNA"
-  passcode: "4*+ACV%Q"
+  url: "https://jmd-learn.online/grabaciones/deepseek-orquestador--dso-02.html"
+  passcode: ""
 materials:
   - id: dso-02-resumen-1min
     title: "Resumen en 1 minuto"

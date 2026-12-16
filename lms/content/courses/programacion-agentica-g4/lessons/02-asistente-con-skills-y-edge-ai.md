@@ -14,8 +14,8 @@ objectives:
   - id: g4-02-o4
     title: Probar el asistente con usuarios reales y medir tiempos
 recording:
-  url: "https://us06web.zoom.us/rec/share/RuB_Yip0VY7E4v5_G1sp_MWM4swCMTX4MoDE_Ga4uTFuBlA-t-Bohw0lOZGVe0OZ.CWkZXumrZOp2iCt-?pwd=DKhcsr6UHqbSusf9eAAAIAAAADJvnLUCz5gcRutJzxBLyLlnRxvl0fBR_tdung35j4o5EW1Hu1GU3QNj9GvJbQygwDAwMDAwNA"
-  passcode: "nkdB9*d+"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g4--g4-02.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

@@ -11,8 +11,8 @@ objectives:
   - id: ccp-02-o3
     title: "Medir lo que Claude escribe en el mismo render sin reglas y con reglas, y bajarlo a la mitad"
 recording:
-  url: "https://us06web.zoom.us/rec/share/MCc2NZ5jsuIsjAJlJNvDykCSDA8SwdSY2VSimdN1GREpefvkvZIz3NMfY_zgnsU8.Mo4YdhCoKw2vFPq0?pwd=DBM2FI_tWPEQeHA2IwAAIAAAAMV-v5ALIzW2JvZ3EYE4_LDtlI2RTO1aBj2hGHaTYv8vXDOSUE1qZNT30oeMnwvrtTAwMDAwNA"
-  passcode: "$$hT%2K&"
+  url: "https://jmd-learn.online/grabaciones/claude-code-pro--ccp-02.html"
+  passcode: ""
 materials:
   - id: ccp-02-resumen
     title: "Video resumen de la sesión (2:13): WhatsApp desde un Excel, tareas programadas y gráficos 3D"

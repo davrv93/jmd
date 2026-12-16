@@ -12,8 +12,8 @@ objectives:
   - id: gq-01-o3
     title: Trabajar con un agente como un profesional, con un skill y un plan de trabajo de criterios verificables
 recording:
-  url: "https://us06web.zoom.us/rec/share/Bd_nHHtDPkmJjZm4aY7yhXNkFTEDwM8TdxutmztSaI-Ph4NfwhWx0VGfiYn-amXO.ZljsOv4n1GzL-7BZ?pwd=DNnfN1OOyqQqZJNGRQAAIAAAAEha1xnedDto5X3GTyudZIs47RBpf-iNC4kfAe-Exz1mtPKVVT9heti56k_orIhxgTAwMDAwNA"
-  passcode: "h2DpyGB+"
+  url: "https://jmd-learn.online/grabaciones/goldenquerys-ia--gq-01.html"
+  passcode: ""
 materials:
   - id: gq-01-kit
     title: goldenquerys-kit.zip · las 5 bases, la API de solo lectura, el skill del dashboard y el plan de trabajo

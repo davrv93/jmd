@@ -16,8 +16,8 @@ objectives:
   - id: lc-01-o3
     title: Restaurar una base desde un respaldo y comprobar que el sistema volvió a estar sano
 recording:
-  url: "https://us06web.zoom.us/rec/share/hsjCUzrMIIMG5SMbeatvMMN0ltU1Vm72jIWqxUD1GwdiyBVhNrkC9qDoWamzJrbb.f06zIxttDera-j40?pwd=DG4K_tuTh-5ytyN2EgAAIAAAAKzVVbs-EPaLwv4t3MKjMz35nuYSFAqzoyY-CFrw8blhdVb96VBAjfGp4hlRG9QcTjAwMDAwNA"
-  passcode: "EV?2a0*D"
+  url: "https://jmd-learn.online/grabaciones/laboratorio-caos--lc-01.html"
+  passcode: ""
 materials:
   - id: lc-01-video-monito
     title: "Video: Suelta al monito, en 15 segundos"

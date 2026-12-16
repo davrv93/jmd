@@ -11,8 +11,8 @@ objectives:
   - id: bwa-01-o3
     title: Medir tokens por segundo en CPU y GPU y entender qué son los embeddings y para qué sirven en un bot
 recording:
-  url: "https://us06web.zoom.us/rec/share/uyPoEtH-5KM57gFE0VoILfYcFBc7don9SnTzLl5FdHFTH0MbBu1xxuWP-kRnp-M._FLTgtojRYv5_-_k?pwd=DJV1JHgVqOp8xcfupgAAIAAAAMzypzy_QtQZMGY8d6OhrU18ScFK-tB1Y6fNY7ty6KMYZB73aaoa8pEnskMJsudsUzAwMDAwNA"
-  passcode: "1km5R@D^"
+  url: "https://jmd-learn.online/grabaciones/bot-whatsapp-avanzado--bwa-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

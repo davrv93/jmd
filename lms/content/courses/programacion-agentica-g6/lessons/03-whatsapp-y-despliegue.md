@@ -15,8 +15,8 @@ objectives:
   - id: g6-03-o5
     title: "Probar con bun test, un smoke de Playwright y un teléfono real, y medir el tiempo de respuesta (p50 y p95)"
 recording:
-  url: "https://us06web.zoom.us/rec/share/NuxK3KLwtuGiSDpG78gNBE6_T_PM9VUJO_AeWqZIsOpC0PzJ3O1McD1cH7djJlYw.I4IteVW9VEF01ih5?pwd=DImhIzch-Ont0TH6gwAAIAAAANKaHjx7UVDDj9PLG_iZigvpjTucYqtmpCoQ41JWZqI2F2T3Th56WWgtoHGXecSuiDAwMDAwNA"
-  passcode: "9QAPqd3%"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g6--g6-03.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

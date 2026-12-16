@@ -13,8 +13,8 @@ objectives:
   - id: pa-02-o4
     title: Probar el asistente con usuarios reales y medir tiempos
 recording:
-  url: "https://us06web.zoom.us/rec/share/a8b6sHH5m9TyjT__P2adFVhZLy8vpEjVduild0jtTWb7tYkhA_nQWP0-aqUuXGel.I8g6CgluAafsNHAD?pwd=DJb7RZZ4-okxeYM7MgAAIAAAAIYj2j0cU9MLetWMakeAQstJkpSrPrmRpadIPMq1wDkyfIPDNwguCJ-bQ8K42oD-ijAwMDAwNA"
-  passcode: "@1bAyqen"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica--pa-02.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

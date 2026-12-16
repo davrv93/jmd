@@ -12,6 +12,9 @@ objectives:
     title: Ordenar la entrevista en un mapa de empatía y encontrar un insight
   - id: dtc-01-o4
     title: Escribir un punto de vista y una pregunta «¿Cómo podríamos…?»
+recording:
+  url: "https://jmd-learn.online/grabaciones/design-thinking-claude--dtc-01.html"
+  passcode: ""
 materials:
   - id: dtc-01-v1
     title: "Video · Qué es el Design Thinking (51 s)"

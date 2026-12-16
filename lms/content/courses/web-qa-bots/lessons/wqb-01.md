@@ -8,8 +8,8 @@ objectives:
   - {id: wqb-01-o2, title: "Leer un fallo con su evidencia: captura, pasos y peticiones a la API"}
   - {id: wqb-01-o3, title: "Convertir el fallo en una prueba de Playwright que lo reproduce"}
 recording:
-  url: "https://us06web.zoom.us/rec/share/qAAafuJWe_XzsOeSs4kClXoh1Q_2u1D990ECLO5UduQE7d9XcJ5fPiLTNYOxLIvm.nh6V1_7OXE9h-Bak?pwd=DCQMqevzlM_1te5vlQAAIAAAAExNgIuehGyvdMMrY-go8RcHYdVgqL-QKJts4PqFY6Pngn7bxrvbEQjffrG_ouLrWTAwMDAwNA"
-  passcode: "iy358*!h"
+  url: "https://jmd-learn.online/grabaciones/qa-bots--qab-01.html"
+  passcode: ""
 materials:
   - {id: wqb-01-repo, title: "Repo en GitHub · todos los ejemplos del curso, con Docker para Windows y Mac", kind: link, url: https://github.com/davrv93/qa-bots-ejemplos}
   - {id: wqb-00-panorama, title: "Video · Panorama del curso: explora, vigila, repara y tu WhatsApp de QA", kind: video, file: materials/grabaciones/wqb-00-panorama.mp4, objective_ids: [wqb-01-o1]}

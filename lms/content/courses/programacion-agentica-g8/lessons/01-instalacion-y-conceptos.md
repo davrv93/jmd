@@ -11,8 +11,8 @@ objectives:
   - id: g8-01-o3
     title: Elegir un camino de integración gratuito y diseñar tu asistente con un primer prototipo en OpenCode
 recording:
-  url: "https://us06web.zoom.us/rec/share/MwoEvuPm1nGVKJXdmLSBKZyi4pfUaQZgbw93D8am-SJ-OwgC7hKBxQC9fABJpsYd.dy-xWzPxl9yKExSK?pwd=DMZjE92B16N4iLraFwAAIAAAAOKQDq8M09v68G0a9p_La78xG8D2PYJacnFToiaL4947mh8_A1Pex1WYiIoT4W2emDAwMDAwNA"
-  passcode: "t7r&zF&q"
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g8--g8-01.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

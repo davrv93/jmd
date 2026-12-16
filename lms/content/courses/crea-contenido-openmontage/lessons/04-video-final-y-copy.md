@@ -14,7 +14,7 @@ objectives:
   - id: om-04-o4
     title: Presentar tu proyecto final y dar comentarios concretos a tus compañeros
 recording:
-  url: ""
+  url: "https://jmd-learn.online/grabaciones/crea-contenido-openmontage--om-04.html"
   passcode: ""
 repo:
   url: https://github.com/calesthio/OpenMontage

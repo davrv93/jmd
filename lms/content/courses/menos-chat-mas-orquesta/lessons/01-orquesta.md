@@ -11,8 +11,8 @@ objectives:
   - id: mco-01-o3
     title: Leer los números y los fallos reales de una orquesta local con Qwen
 recording:
-  url: "https://us06web.zoom.us/rec/share/WA4s3GrHRkdz0rmfQpSZMlKTGeZW4dPQrgO3vcUzdvnN-7ja4xd7LAi3nKFtzwI.BbVMXFF68GlriMwh?pwd=DIMg9g_Zw09Sb4dAVQAAIAAAACpaWhYuF8ze51ScuNJ_AqOyrxE3ah1IaHc4azmjKGKBpZoUmfk-8wWxdC_uulckfzAwMDAwNA"
-  passcode: ".WS0pC@3"
+  url: "https://jmd-learn.online/grabaciones/menos-chat-mas-orquesta--mco-01.html"
+  passcode: ""
 cycle:
   - id: ver
     title: La pregunta de hoy

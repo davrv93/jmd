@@ -144,6 +144,9 @@ cycle:
     phase: experimentacion
     description: Sube el repositorio clase-03 con el enlace al video, las capturas y REFLEXION.md, y entrégalo desde el LMS (URL + commit).
     check: La entrega aparece en «Mis notas» con estado en cola
+recording:
+  url: "https://jmd-learn.online/grabaciones/programacion-agentica-g9--g9-03.html"
+  passcode: ""
 ---
 
 ## Avance de la clase

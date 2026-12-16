@@ -13,8 +13,8 @@ objectives:
   - id: dl-02-o4
     title: Publicar la landing en una URL y probarla en el teléfono con el botón de WhatsApp real
 recording:
-  url: "https://us06web.zoom.us/rec/share/31D33jzeglSc4IYcXg-r4pd89GOWFEYuz-xe-18Sk1S2OWJA1aKN1yy9QF-7kBVN.6ET9GTpby4Zqzcsi?pwd=DO8esYDnF77-jf6WFwAAIAAAAK-9no7Jk9YPVF2iOK5J2zAGnT7mauDcYaWNdeerUeSm85fEbckWQtiDl5p78FD3BDAwMDAwNA"
-  passcode: "%.2zG%!M"
+  url: "https://jmd-learn.online/grabaciones/dificil-de-explicar-lunes--dl-02.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

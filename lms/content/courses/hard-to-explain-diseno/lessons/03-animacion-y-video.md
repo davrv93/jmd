@@ -13,8 +13,8 @@ objectives:
   - id: de-03-o4
     title: Sacar de la misma pieza el flyer de 1080 × 1350 y el estado de 1080 × 1920
 recording:
-  url: "https://us06web.zoom.us/rec/share/SXorUjEckKlWCfWe7euP454AI5UV-ZObE2xS__D2WMFZbTL_dtCfZJ5Sz745YLX1.sJMhW3tdNK57R18G?pwd=DLvZw-fsVQ279wv-egAAIAAAAI-FCwWQeGiltEJ7j3t4YLvVqjJ2cBtcXi5qpdIxzYPvwbtz0m_Q_vklxBKTICOivzAwMDAwNA"
-  passcode: "x*3lp=yk"
+  url: "https://jmd-learn.online/grabaciones/hard-to-explain-diseno--de-03.html"
+  passcode: ""
 repo:
   url: https://github.com/davrv93/jmd
   ref: main

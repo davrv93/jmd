@@ -11,8 +11,8 @@ objectives:
   - id: oq3-01-o3
     title: Leer los números y los fallos reales de una orquesta local con Qwen
 recording:
-  url: "https://us06web.zoom.us/rec/share/vpUaMaSI0O06JpcELxVXMEQ5qijQ6fDf55r9WHbhBJopaAqwDkIgi9uALXGnvprs.hEMmjqaX-zpGujzZ?pwd=DICgi3paNK2JhYr35gAAIAAAABjqKbvMSMuHdKVB-DPpj4-sE-P7FRKZNBGl209Q9m3Nbqi2QiZSE80IvrM5LLCOXjAwMDAwNA"
-  passcode: "Mr7h%p%?"
+  url: "https://jmd-learn.online/grabaciones/orquestacion-qwen-coder-3--oq3-01.html"
+  passcode: ""
 cycle:
   - id: ver
     title: La pregunta de hoy

@@ -8,8 +8,8 @@ objectives:
   - {id: rsg-03-o2, title: "Animar transiciones y cambios de nivel con GSAP"}
   - {id: rsg-03-o3, title: "Ponerle música y sonidos retro al juego con IA y Howler.js"}
 recording:
-  url: "https://us06web.zoom.us/rec/share/CxPXx5XbnFobxZkcZXpIBu3XtrbYkh35VfiD9SukUqsf1UWhvacsjmhWKTUmgKqq.C-nqq4OfzXhmyLRY?pwd=DPM_VAhkjW5m4AUhUwAAIAAAAPAJh4o651eufvAMAqd8J-3AdMRawSsMx6sH_zuBEz5ewH0F1OSptXU-BfBC0LdIcjAwMDAwNA"
-  passcode: "vVq7X@bg"
+  url: "https://jmd-learn.online/grabaciones/ready-set-go--rsg-03.html"
+  passcode: ""
 materials:
   - id: rsg-03-resumen-1min
     title: "Resumen en 1 minuto"
