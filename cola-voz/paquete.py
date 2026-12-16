@@ -23,7 +23,8 @@ import zipfile
 from pathlib import Path
 
 WHISPER = shutil.which("whisper-cli") or "/opt/homebrew/bin/whisper-cli"
-WHISPER_MODELO = Path.home() / ".cache/hyperframes/whisper/models/ggml-small.bin"
+WHISPER_MODELO = next((m for m in (Path.home() / "Downloads/cola-voz/whisper/ggml-small.bin",
+                        Path.home() / ".cache/hyperframes/whisper/models/ggml-small.bin") if m.exists()), Path("/nada"))
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 REARMAR = r'''"""Rearma el modelo de Seed-VC de tu voz (ft_model.pth) a partir del modelo base público.

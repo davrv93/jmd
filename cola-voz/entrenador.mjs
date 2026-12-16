@@ -238,8 +238,10 @@ async function textoReferencia(dir) {
     p.on('error', () => ok(''));
   });
   await corre('/opt/homebrew/bin/ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 'ref.wav'), '-ar', '16000', '-ac', '1', tmp]);
-  const texto = (await corre('/opt/homebrew/bin/whisper-cli', ['-m', path.join(os.homedir(), '.cache/hyperframes/whisper/models/ggml-small.bin'),
-    '-l', 'es', '-nt', '-np', '-f', tmp])).replace(/\s+/g, ' ').trim();
+  // ~/.cache se vacía al liberar disco (pasó el 16-12): primero el modelo propio de la cola.
+  const modelo = [path.join(BASE, 'whisper', 'ggml-small.bin'), path.join(os.homedir(), '.cache/hyperframes/whisper/models/ggml-small.bin')]
+    .find((m) => fs.existsSync(m));
+  const texto = modelo ? (await corre('/opt/homebrew/bin/whisper-cli', ['-m', modelo, '-l', 'es', '-nt', '-np', '-f', tmp])).replace(/\s+/g, ' ').trim() : '';
   fs.rmSync(tmp, { force: true });
   if (texto) fs.writeFileSync(f, texto + '\n');
   return texto;
@@ -267,15 +269,15 @@ async function decir(t) {
     // pasa por su modelo. Medido el 16-12 con la voz del instructor contra una grabación suya que el modelo no vio:
     // clon + modelo 0,69; voz inventada + modelo 0,65. Los demás estilos necesitan VoiceDesign, que sí sigue
     // indicaciones de emoción pero inventa la forma de hablar.
-    const clonar = t.estilo === 'natural' && !(t.describe || '').trim();
+    const refTexto = t.estilo === 'natural' && !(t.describe || '').trim() ? await textoReferencia(dir) : '';
+    const clonar = !!refTexto;   // sin saber qué dice la grabación no se puede clonar bien: va por VoiceDesign
     let cuerpo = { modo: 'describir', idioma: 'es', texto: t.texto, descripcion };
     if (clonar) {
-      const refTexto = await textoReferencia(dir);
       const r = await fetch(`${LAB}/api/referencia`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ audio: fs.readFileSync(path.join(dir, 'ref.wav')).toString('base64'), idioma: 'es' }) }).catch(() => null);
       if (!r || !r.ok) throw Object.assign(new Error(`Laboratorio de voz ${r ? r.status : 'apagado'} (referencia)`), { soltar: !r });
       const x = await r.json();
-      cuerpo = { modo: 'clonar', idioma: 'es', texto: t.texto, referencia: x.referencia, referencia_texto: refTexto || (x.texto || '').trim() };
+      cuerpo = { modo: 'clonar', idioma: 'es', texto: t.texto, referencia: x.referencia, referencia_texto: refTexto };
     }
     let g;
     for (let i = 0; i < 40; i++) {
