@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona una voz con IA · JMD Learning</title>
+<link rel="stylesheet" href="web/voz.css?v=5">
+<link rel="stylesheet" href="web/teoria.css?v=2">
+</head>
+<body>
+<div class="progreso" aria-hidden="true"><i id="progreso"></i></div>
+<main class="lectura">
+  <header class="cab">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span>
+    <div class="titulo">
+      <h1>Cómo funciona una voz con IA</h1>
+      <p class="estado"><span id="quedan">Lectura de unos 25 minutos</span></p>
+    </div>
+  </header>
+
+  <p class="entrada">Esta página explica, pieza por pieza, todo lo que pasa cuando entrenas tu voz, escribes una frase y la escuchas dicha por ti. No hace falta saber programar. Al final hay un glosario y ocho preguntas para comprobar que lo entendiste.</p>
+
+  <nav class="indice" aria-label="Contenido">
+    <span class="rotulo">Contenido</span>
+    <ol>
+      <li><a href="#viaje">El viaje de una frase</a></li>
+      <li><a href="#sonido">El sonido convertido en números</a></li>
+      <li><a href="#muestras">Qué se hace con tus muestras</a></li>
+      <li><a href="#familias">Dos familias: texto a voz y conversión de voz</a></li>
+      <li><a href="#qwen">Qwen3-TTS: la IA que lee</a></li>
+      <li><a href="#seedvc">Seed-VC: la IA que cambia una voz por otra</a></li>
+      <li><a href="#entrenar">Qué significa «entrenar tu voz»</a></li>
+      <li><a href="#parecido">¿Cuánto se parece? Medir una voz</a></li>
+      <li><a href="#estilos">Por qué «Natural» suena más a ti</a></li>
+      <li><a href="#guardar">Tu modelo en 184 MB</a></li>
+      <li><a href="#cola">La cola: la web, el servidor y la laptop</a></li>
+      <li><a href="#etica">Responsabilidad</a></li>
+      <li><a href="#glosario">Glosario</a></li>
+      <li><a href="#prueba">Pon a prueba lo que aprendiste</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section id="viaje">
+    <h2><span>1</span>El viaje de una frase</h2>
+    <p>Empecemos por el final. En la página <a href="habla">Habla con una voz entrenada</a> escribes «¡Bienvenidos a la clase!», eliges <b>Natural</b> y pulsas el botón. Unos treinta segundos después escuchas la frase con esa voz. En ese medio minuto la frase pasó por cinco lugares:</p>
+    <figure class="diagrama">
+      <div class="lienzo-svg"><svg viewBox="0 0 680 230" role="img" aria-labelledby="d1t">
+        <title id="d1t">Recorrido de una frase: navegador, servidor, laptop con el Laboratorio y Seed-VC, y vuelta</title>
+        <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="punta"/></marker></defs>
+        <rect class="caja" x="10" y="20" width="130" height="70" rx="12"/><text class="t" x="75" y="50">Tu navegador</text><text class="s" x="75" y="70">escribes y eliges</text>
+        <rect class="caja fuerte" x="200" y="20" width="140" height="70" rx="12"/><text class="t" x="270" y="50">Servidor</text><text class="s" x="270" y="70">guarda el pedido</text>
+        <rect class="caja" x="400" y="20" width="130" height="70" rx="12"/><text class="t" x="465" y="50">Laptop</text><text class="s" x="465" y="70">pregunta «¿hay algo?»</text>
+        <rect class="caja" x="560" y="20" width="110" height="70" rx="12"/><text class="t" x="615" y="45">Qwen3-TTS</text><text class="s" x="615" y="65">dice la frase</text>
+        <rect class="caja" x="560" y="140" width="110" height="70" rx="12"/><text class="t" x="615" y="165">Seed-VC</text><text class="s" x="615" y="185">la pasa a la voz</text>
+        <path class="linea" d="M140 55h55" marker-end="url(#f)"/>
+        <path class="linea" d="M400 55h-55" marker-end="url(#f)"/>
+        <path class="linea" d="M530 55h25" marker-end="url(#f)"/>
+        <path class="linea" d="M615 90v45" marker-end="url(#f)"/>
+        <path class="linea guion" d="M560 175H270V95" marker-end="url(#f)"/>
+        <text class="s" x="420" y="168">el audio sube al servidor</text>
+        <path class="linea guion" d="M200 75H75v15" marker-end="url(#f)"/>
+        <text class="s" x="140" y="118">tu página lo descarga</text>
+      </svg></div>
+      <figcaption>La flecha punteada es la vuelta. Fíjate en que la laptop va a buscar el trabajo al servidor; el servidor nunca entra a la laptop.</figcaption>
+    </figure>
+    <ol class="pasos">
+      <li><b>Tu navegador</b> envía el texto y el estilo. No envía audio: solo unas pocas letras.</li>
+      <li><b>El servidor</b> de jmd-learn.online anota el pedido en una cola y te responde de inmediato «estás en el puesto 1». El servidor no tiene tarjeta gráfica: no genera voz, solo organiza.</li>
+      <li><b>La laptop del instructor</b> pregunta al servidor cada pocos segundos si hay trabajo. Cuando lo hay, se lo lleva.</li>
+      <li>En la laptop, <b>Qwen3-TTS</b> lee la frase en voz alta y produce un audio.</li>
+      <li><b>Seed-VC</b> toma ese audio y le cambia el timbre por el de la voz entrenada. El resultado sube al servidor y tu página, que preguntaba cada 4 segundos «¿ya está?», lo muestra con su botón de descargar.</li>
+    </ol>
+    <p>Las secciones siguientes abren cada una de esas cajas. Antes hay que entender qué es un audio para una computadora.</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="sonido">
+    <h2><span>2</span>El sonido convertido en números</h2>
+    <p>El sonido es aire que vibra. El micrófono convierte esa vibración en una señal eléctrica que sube y baja, y la computadora la mide muchas veces por segundo. Cada medición es un número: cuánto se movió la membrana del micrófono en ese instante. A eso se le llama <b>muestreo</b>, y a cada número, una <b>muestra</b>.</p>
+    <figure class="diagrama">
+      <div class="lienzo-svg"><svg viewBox="0 0 680 150" role="img" aria-labelledby="d2t">
+        <title id="d2t">Una onda continua y los puntos de muestreo sobre ella</title>
+        <path class="eje" d="M20 75h640"/>
+        <path class="onda" d="M20 75 C60 10 100 10 140 75 S220 140 260 75 S340 25 380 75 S460 125 500 75 S580 35 620 75 L660 75"/>
+        <g class="puntos"><circle cx="40" cy="47" r="4"/><circle cx="80" cy="27" r="4"/><circle cx="120" cy="45" r="4"/><circle cx="160" cy="104" r="4"/><circle cx="200" cy="124" r="4"/><circle cx="240" cy="104" r="4"/><circle cx="280" cy="57" r="4"/><circle cx="320" cy="40" r="4"/><circle cx="360" cy="57" r="4"/><circle cx="400" cy="92" r="4"/><circle cx="440" cy="111" r="4"/><circle cx="480" cy="92" r="4"/><circle cx="520" cy="62" r="4"/><circle cx="560" cy="45" r="4"/><circle cx="600" cy="62" r="4"/></g>
+      </svg></div>
+      <figcaption>La línea es el sonido real; los puntos son lo que la computadora guarda. Entre más puntos por segundo, más fiel es la copia.</figcaption>
+    </figure>
+    <p>¿Cuántas mediciones? Depende del uso. Un CD guarda <b>44 100 por segundo</b> (44,1 kHz), y esa es la calidad con la que trabaja el modelo de conversión de voz de esta web. Los programas que solo necesitan entender palabras, como el que transcribe lo que dices, se conforman con <b>16 000</b> (16 kHz): la voz humana se entiende bien con eso, aunque pierde brillo. Por eso verás que el mismo audio se convierte varias veces a distintas frecuencias en el camino.</p>
+    <p>Otro detalle: todas tus muestras se pasan a <b>mono</b> (un solo canal). Si grabaste en estéreo, los dos canales se mezclan en uno. Para una voz no se pierde nada, y el archivo pesa la mitad.</p>
+
+    <h3>Del sonido a una imagen: el espectrograma</h3>
+    <p>Una lista de 44 100 números por segundo es difícil de analizar, incluso para una IA. Por eso casi todos los modelos de voz transforman el audio en un <b>espectrograma</b>: una especie de imagen donde el eje horizontal es el tiempo, el vertical son las frecuencias (graves abajo, agudas arriba) y el brillo dice cuánta energía hay en cada frecuencia en cada instante. Las vocales se ven como bandas horizontales; las consonantes como la «s», como manchas difusas arriba.</p>
+    <p>Los modelos usan una versión llamada <b>espectrograma mel</b>. «Mel» es una escala que imita al oído: distinguimos muy bien la diferencia entre 200 y 300 Hz, pero casi nada entre 8 000 y 8 100 Hz. El espectrograma mel reparte sus filas como lo hace nuestro oído: muchas en los graves, pocas en los agudos. El modelo de esta web usa 128 filas y una columna cada 512 muestras, o sea unas 86 columnas por segundo.</p>
+
+    <h3>El tono: la frecuencia fundamental (F0)</h3>
+    <p>Cuando hablas, tus cuerdas vocales vibran cierto número de veces por segundo. Esa es tu <b>frecuencia fundamental</b>, o <b>F0</b>, y es lo que percibimos como el tono de la voz. Una voz masculina adulta suele moverse entre 85 y 180 Hz; una femenina, entre 165 y 255 Hz. La voz del profe que se usa en <a href="habla">/habla</a> tiene una mediana de 121 Hz.</p>
+    <p>El F0 no es fijo: sube al preguntar, baja al terminar una afirmación, salta al emocionarte. Esa curva es la <b>entonación</b>, y lleva gran parte de la emoción de una frase. Recuerda esta idea, porque es clave para entender por qué Seed-VC conserva la emoción del audio que convierte.</p>
+    <aside class="clave"><b>Idea clave.</b> Una voz tiene al menos tres capas que se pueden separar: <em>qué</em> se dice (las palabras), <em>cómo</em> se dice (ritmo y entonación) y <em>quién</em> lo dice (el timbre). Toda la tecnología de esta página consiste en separar esas capas y combinarlas de otra forma.</aside>
+  </section>
+
+  <!-- 3 -->
+  <section id="muestras">
+    <h2><span>3</span>Qué se hace con tus muestras</h2>
+    <p>Cuando subes o grabas tus audios en <a href="entrena">Entrena tu voz</a> y pulsas «Entrenar mi voz», lo primero que hace la laptop no es entrenar: es <b>limpiar y ordenar</b>. Un modelo aprende de lo que le das, y si le das silencios, ruido o la voz de otra persona, aprenderá eso también.</p>
+    <ol class="pasos">
+      <li><b>Leer cualquier formato.</b> Notas de voz de WhatsApp (ogg), grabaciones del celular (m4a), mp3, wav o el audio de un video: todo se convierte a 44,1 kHz mono con <em>ffmpeg</em>, una herramienta que lee casi cualquier archivo de audio o video.</li>
+      <li><b>Quitar los silencios largos.</b> El audio se corta en ventanas de 20 milisegundos y en cada una se mide la energía (el <em>RMS</em>, una especie de promedio del volumen). Las ventanas por debajo de un umbral se consideran silencio. Las pausas de más de 0,3 s se acortan a 0,15 s, y se deja un margen de 100 ms alrededor de cada tramo con voz para no comerse el inicio ni el final de las palabras.</li>
+      <li><b>Igualar el volumen.</b> Cada muestra se escala para que su pico quede al 90 % del máximo. Así una nota de voz bajita y una grabación fuerte pesan lo mismo en el entrenamiento.</li>
+      <li><b>Apartar una referencia.</b> Se toman 12 segundos <em>del medio</em> de toda tu voz y se separan. Del medio, porque al principio de una grabación la gente duda, carraspea o prueba el micrófono. Esos 12 s no se usan para entrenar: son tu «carta de presentación», la que después le dice a los modelos cómo suenas.</li>
+      <li><b>Cortar en trozos de 10 segundos.</b> El resto se corta en trozos de 10 s; los que quedan de menos de 3 s se descartan. El entrenamiento trabaja con esos trozos.</li>
+    </ol>
+    <p>Si después de limpiar quedan menos de 45 segundos de voz, el sistema se detiene y te pide más. No es un capricho: con muy poca voz el modelo no tiene variedad de la que aprender. Lo ideal son de 3 a 5 minutos. La voz del profe se entrenó con solo 56 s y, como verás en la sección 8, eso se nota.</p>
+    <aside class="consejo"><b>Para grabar mejor:</b> un cuarto callado y con cosas blandas (cortinas, ropa, cama) que absorban el eco; el celular a un palmo de la boca; solo tu voz, sin música ni televisión; y variedad: lee, cuenta algo, pregunta, ríete. Un modelo que solo te oyó leer de forma monótona solo sabrá sonar monótono.</aside>
+  </section>
+
+  <!-- 4 -->
+  <section id="familias">
+    <h2><span>4</span>Dos familias: texto a voz y conversión de voz</h2>
+    <p>Hay dos maneras muy distintas de hacer que una computadora «hable con tu voz», y esta web usa las dos.</p>
+    <div class="tabla"><table>
+      <thead><tr><th></th><th>Texto a voz (TTS)</th><th>Conversión de voz (VC)</th></tr></thead>
+      <tbody>
+        <tr><th>Recibe</th><td>Texto escrito</td><td>Un audio de alguien hablando o cantando</td></tr>
+        <tr><th>Produce</th><td>Un audio nuevo diciendo ese texto</td><td>El mismo audio, con otro timbre</td></tr>
+        <tr><th>Decide el ritmo y la emoción</th><td>El modelo (o una instrucción)</td><td>La persona que habló en el audio original</td></tr>
+        <tr><th>En esta web</th><td>Qwen3-TTS</td><td>Seed-VC</td></tr>
+        <tr><th>Se parece a</th><td>Un actor que lee un guion</td><td>Un filtro que cambia quién suena</td></tr>
+      </tbody>
+    </table></div>
+    <p>Cada familia tiene una debilidad. Un TTS que clona una voz a partir de 12 segundos capta bastante bien su acento y su forma de hablar, pero el timbre le sale aproximado. Un convertidor de voz entrenado capta muy bien el timbre, pero no puede inventar palabras: necesita que alguien las diga primero. Por eso las frases de <a href="habla">/habla</a> pasan por las dos: el TTS pone las palabras, el convertidor pone el timbre.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="qwen">
+    <h2><span>5</span>Qwen3-TTS: la IA que lee</h2>
+    <p>Qwen3-TTS es una familia de modelos de texto a voz publicada por el equipo Qwen de Alibaba, con pesos abiertos: cualquiera puede descargarlos y correrlos en su propia computadora. Viene en dos tamaños, 0,6B y 1,7B. La «B» significa miles de millones (<em>billions</em>) de <b>parámetros</b>: los números ajustables que el modelo aprendió durante su entrenamiento. Más parámetros suele significar más calidad, pero también más memoria y más tiempo.</p>
+
+    <h3>Hablar es predecir la siguiente ficha</h3>
+    <p>Si usaste ChatGPT, DeepSeek o Claude, ya conoces la idea central: un <b>modelo de lenguaje</b> lee una secuencia de fichas (<em>tokens</em>) y predice cuál viene después, una y otra vez. En los chats, las fichas son pedazos de palabras. Qwen3-TTS hace lo mismo, pero con fichas de <b>audio</b>.</p>
+    <p>Para eso usa un <b>códec neuronal</b> (el <em>tokenizador de voz</em>): una red que aprendió a comprimir un audio en una secuencia corta de fichas y a reconstruir el audio a partir de ellas. El proceso completo es:</p>
+    <ol class="pasos">
+      <li>El texto se convierte en fichas de texto.</li>
+      <li>El modelo de lenguaje, mirando ese texto (y, al clonar, también las fichas de la voz de referencia), predice las fichas de audio una por una.</li>
+      <li>El códec convierte esas fichas de vuelta en una onda que se puede escuchar.</li>
+    </ol>
+    <p>Como predice ficha por ficha, el modelo puede equivocarse igual que un chat: repetir una sílaba, saltarse una palabra, alargar una pausa o reírse sin motivo. Por eso hay controles alrededor.</p>
+
+    <h3>Tres variantes, tres botones</h3>
+    <ul class="lista-teoria">
+      <li><b>Base (clonar).</b> Recibe un audio de referencia <em>y su transcripción</em> (lo que se dice en él). Con eso continúa «en la misma voz». La transcripción importa mucho: el modelo alinea las palabras con los sonidos para saber cómo suena tu «r», tu «s», tus vocales. Si le das una transcripción equivocada, aprende mal tu voz. Por eso la laptop transcribe tu referencia con <b>Whisper</b> (otro modelo, especializado en pasar voz a texto) y guarda el resultado junto a tu modelo.</li>
+      <li><b>VoiceDesign (describir).</b> No recibe audio: recibe una descripción en palabras, como «hombre adulto de voz grave, muy entusiasmado, sonríe al hablar». Inventa una voz que encaje. Es la única variante que obedece instrucciones de emoción, y por eso la usan los botones de estilo.</li>
+      <li><b>CustomVoice (voces listas).</b> Trae nueve voces fijas, entrenadas de antemano, y acepta un estilo opcional. Es la que usa el modo «Voces listas» en inglés de la página principal; en español esas voces suenan a extranjero, así que allí se usan voces nativas hechas con VoiceDesign.</li>
+    </ul>
+
+    <h3>Los controles alrededor del modelo</h3>
+    <ul class="lista-teoria">
+      <li><b>Normalizar el texto.</b> El modelo lee mal «S/ 2,50», «7:45» o «jmd-learn.online». Antes de enviarle el texto, un programa los reescribe como se dicen: «dos soles con cincuenta céntimos», «siete y cuarenta y cinco», «jota eme de guion learn punto online».</li>
+      <li><b>Temperatura.</b> En cada paso, el modelo no elige siempre la ficha más probable: sortea entre las probables. La temperatura regula cuánto arriesga. Alta (0,9) suena más viva pero se equivoca más; baja (0,6) es más fiel al texto. Se usa 0,6: en las pruebas, con 0,9 Whisper entendió mal 1 de 5 frases; con 0,6, ninguna.</li>
+      <li><b>Revisar y reintentar.</b> En las lecturas largas, cada tramo generado se transcribe con Whisper y se compara con el texto pedido. Si no coincide lo suficiente, se rehace hasta tres veces y se queda la toma más fiel.</li>
+    </ul>
+
+    <h3>Por qué corre en una laptop</h3>
+    <p>Un modelo de 1,7B parámetros guardado con 32 bits por número ocuparía unos 7 GB. Aquí se usa <b>cuantizado a 8 bits</b>: cada número se guarda en un byte en vez de cuatro, con una pérdida de calidad muy pequeña. Además corre con <b>MLX</b>, la librería de Apple para usar la GPU de los Mac con chip M. Resultado: una frase de 6 segundos se genera en unos 3 a 5 segundos.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="seedvc">
+    <h2><span>6</span>Seed-VC: la IA que cambia una voz por otra</h2>
+    <p>Seed-VC es un modelo de conversión de voz de código abierto (Plachta, 2024). Recibe dos audios: la <b>fuente</b> (lo que se va a decir, con su ritmo y entonación) y la <b>referencia</b> (cómo debe sonar). Devuelve la fuente con el timbre de la referencia. No es un modelo único: son cinco piezas que trabajan en cadena.</p>
+    <figure class="diagrama">
+      <div class="lienzo-svg"><svg viewBox="0 0 680 300" role="img" aria-labelledby="d3t">
+        <title id="d3t">Piezas de Seed-VC: Whisper, RMVPE y CAM++ alimentan al transformador de difusión, y BigVGAN produce el audio</title>
+        <defs><marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="punta"/></marker></defs>
+        <rect class="caja" x="10" y="20" width="150" height="56" rx="10"/><text class="t" x="85" y="44">Audio fuente</text><text class="s" x="85" y="63">qué y cómo se dice</text>
+        <rect class="caja" x="10" y="220" width="150" height="56" rx="10"/><text class="t" x="85" y="244">Tu referencia</text><text class="s" x="85" y="263">12 s de tu voz</text>
+        <rect class="caja" x="210" y="10" width="160" height="50" rx="10"/><text class="t" x="290" y="32">Whisper</text><text class="s" x="290" y="49">las palabras (contenido)</text>
+        <rect class="caja" x="210" y="80" width="160" height="50" rx="10"/><text class="t" x="290" y="102">RMVPE</text><text class="s" x="290" y="119">la entonación (F0)</text>
+        <rect class="caja" x="210" y="230" width="160" height="50" rx="10"/><text class="t" x="290" y="252">CAM++</text><text class="s" x="290" y="269">la huella del timbre</text>
+        <rect class="caja fuerte" x="420" y="100" width="140" height="90" rx="12"/><text class="t" x="490" y="135">Transformador</text><text class="t" x="490" y="153">de difusión</text><text class="s" x="490" y="173">dibuja el mel</text>
+        <rect class="caja" x="595" y="115" width="80" height="60" rx="10"/><text class="t" x="635" y="140">BigVGAN</text><text class="s" x="635" y="158">mel a onda</text>
+        <path class="linea" d="M160 40h45" marker-end="url(#f2)"/>
+        <path class="linea" d="M160 55q25 50 45 50" marker-end="url(#f2)"/>
+        <path class="linea" d="M160 255h45" marker-end="url(#f2)"/>
+        <path class="linea" d="M370 35q40 0 50 70" marker-end="url(#f2)"/>
+        <path class="linea" d="M370 105h45" marker-end="url(#f2)"/>
+        <path class="linea" d="M370 255q40 0 50 -70" marker-end="url(#f2)"/>
+        <path class="linea guion" d="M160 235q160 -30 255 -60" marker-end="url(#f2)"/>
+        <text class="s" x="92" y="208">su espectrograma, como ejemplo</text>
+        <path class="linea" d="M560 145h30" marker-end="url(#f2)"/>
+      </svg></div>
+      <figcaption>Tres especialistas separan las capas de la voz; el transformador las vuelve a juntar con tu timbre; BigVGAN lo convierte en sonido.</figcaption>
+    </figure>
+
+    <h3>1. Whisper: qué se dice</h3>
+    <p>Whisper es un modelo de reconocimiento de voz de OpenAI. Seed-VC usa solo su primera mitad, el <b>codificador</b>, que convierte el audio en una representación de <em>lo que se dice</em>: fonemas, sílabas, palabras. Como Whisper fue entrenado para entender a cualquier persona, esa representación lleva poco del timbre de quien habla. Es justo lo que se quiere: el contenido, sin el «quién».</p>
+
+    <h3>2. RMVPE: cómo sube y baja la voz</h3>
+    <p>RMVPE es un modelo que extrae la curva de F0 (sección 2) del audio fuente, incluso con algo de ruido o música. Aquí entra un ajuste importante, <b>auto-f0-adjust</b>: si la fuente es una mujer con mediana de 210 Hz y tu voz tiene 121 Hz, la curva completa se desplaza hasta tu altura. Se conserva la <em>forma</em> de la entonación (dónde sube, dónde baja, cuánto se emociona) pero en tu registro. Por eso una frase dicha con entusiasmo sigue sonando entusiasmada después de convertirla.</p>
+
+    <h3>3. CAM++: quién suena</h3>
+    <p>CAM++ es un modelo de <b>verificación de hablante</b>, el tipo de modelo que usan algunos bancos para reconocerte por la voz. Convierte cualquier audio en una lista de 192 números, una <b>huella de voz</b>: dos grabaciones de la misma persona dan huellas parecidas aunque digan cosas distintas. Seed-VC calcula la huella de tu referencia y se la pasa al transformador como «este es el timbre buscado». La misma huella sirve para medir el parecido (sección 8).</p>
+
+    <h3>4. El transformador de difusión: el que dibuja</h3>
+    <p>Es el corazón del sistema y la única pieza que se afina con tu voz. Recibe el contenido (Whisper), la entonación (RMVPE), la huella (CAM++) y el espectrograma de tu referencia como ejemplo, y con eso <b>dibuja el espectrograma mel</b> de la voz convertida.</p>
+    <p>Lo dibuja con una técnica de <b>difusión</b> (en concreto, <em>flow matching</em>): empieza con ruido puro, como la estática de un televisor, y en cada paso lo corrige un poco hacia un espectrograma que cumpla todas las condiciones. Es la misma familia de técnicas que generan imágenes a partir de texto. Esos son los <b>pasos de difusión</b>: con 30 el dibujo queda muy pulido; con 15 tarda la mitad y casi no se nota en frases cortas. Las frases de /habla usan 15; las conversiones de audios largos, 25.</p>
+    <p>Hay un control más, la <b>guía</b> (<em>cfg rate</em>, aquí 0,7): en cada paso el modelo compara lo que dibujaría con las condiciones y sin ellas, y empuja el resultado hacia la versión «con condiciones». Más guía, más se parece a la referencia, pero si se exagera suena metálico.</p>
+
+    <h3>5. BigVGAN: del dibujo al sonido</h3>
+    <p>Un espectrograma no se puede escuchar: le falta información para reconstruir la onda exacta. El <b>vocoder</b> es la red que hace ese último paso. Seed-VC usa BigVGAN, de NVIDIA, que genera 44 100 muestras por segundo con calidad de estudio.</p>
+    <p>Una curiosidad de esta web: en los Mac, la GPU (con el motor llamado MPS) no acepta una salida de más de 65 536 muestras en una sola operación, y un audio de 10 segundos tiene 441 000. La solución fue cortar el espectrograma en trozos de 80 columnas, añadir 16 de contexto a cada lado para que no se noten las uniones, convertir cada trozo y pegarlos. El resultado es idéntico al de hacerlo de una vez, y cuatro veces más rápido que en el procesador.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="entrenar">
+    <h2><span>7</span>Qué significa «entrenar tu voz»</h2>
+    <p>Seed-VC, tal como se descarga, ya puede convertir a cualquier voz con solo una referencia: eso se llama <b>conversión de cero disparos</b> (<em>zero-shot</em>), porque no necesita entrenarse con esa persona. Pero con 12 segundos solo capta lo más evidente del timbre. <b>Afinar</b> (<em>fine-tuning</em>) es seguir entrenando el modelo un rato más, solo con tu voz, para que aprenda los detalles.</p>
+
+    <h3>Cómo aprende un modelo</h3>
+    <ol class="pasos">
+      <li>Se toma un trozo de tu voz y se le entrega al modelo solo lo que Whisper y RMVPE sacan de él (las palabras y la entonación), más otro pedazo de tu voz como ejemplo de timbre.</li>
+      <li>El modelo intenta dibujar el espectrograma del trozo original a partir de esas pistas.</li>
+      <li>Se mide cuánto se equivocó: la <b>pérdida</b> (<em>loss</em>), un número que compara su espectrograma con el real.</li>
+      <li>Se calcula, para cada uno de sus millones de parámetros, en qué dirección moverlo para equivocarse un poco menos (eso es el <b>retroceso</b> o <em>backpropagation</em>) y se mueve un poquito.</li>
+      <li>Se repite con otro trozo.</li>
+    </ol>
+    <p>Cada repetición es un <b>paso</b>. Aquí se hacen <b>300 pasos</b> con lotes (<em>batch</em>) de 2 trozos. Con 3 minutos de voz hay unos 17 trozos, así que el modelo ve cada uno muchas veces; cada vuelta completa a tus datos se llama <b>época</b>.</p>
+
+    <h3>¿Por qué tan pocos pasos?</h3>
+    <p>Porque el modelo ya sabe hablar: solo hay que ajustarlo, no enseñarle desde cero. Al terminar, los pesos se movieron menos de un 6 %. Si se entrena demasiado con poca voz aparece el <b>sobreajuste</b>: el modelo memoriza tus grabaciones (incluido su ruido de fondo) y empieza a sonar peor con frases nuevas. Es como un estudiante que memoriza las respuestas del examen de práctica en vez de entender el tema.</p>
+
+    <h3>¿Por qué tarda unos 40 minutos?</h3>
+    <p>Porque corre en el procesador (CPU) de la laptop, no en la tarjeta gráfica. El retroceso de este modelo falla en la GPU de los Mac con la versión de PyTorch instalada (se comprobó de nuevo el 16-12-2026: un error de memoria contigua que la GPU no acepta). Convertir audio sí funciona en la GPU, porque no necesita retroceso: solo «hacia adelante». Por eso las frases tardan segundos y el entrenamiento casi una hora, y por eso la laptop atiende tus frases mientras entrena otra voz a la vez.</p>
+    <p>Al final, la laptop prueba tu modelo: convierte una misma frase de otra voz con el modelo general y con el tuyo, y mide el parecido de ambas. Eso es lo que ves en «Tu resultado».</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="parecido">
+    <h2><span>8</span>¿Cuánto se parece? Medir una voz</h2>
+    <p>«Se parece» es una opinión. Para medirlo se usa la huella de CAM++ de la sección 6: se calcula la huella de tu voz real y la del audio generado, y se comparan con la <b>similitud coseno</b>.</p>
+    <p>La idea del coseno es geométrica. Cada huella es una flecha en un espacio de 192 dimensiones. Si dos flechas apuntan exactamente hacia el mismo lado, el coseno vale 1; si son perpendiculares, 0. No importa lo largas que sean, solo hacia dónde apuntan. Dos voces parecidas dan flechas casi paralelas.</p>
+    <div class="tabla"><table>
+      <thead><tr><th>Comparación (medida real en esta web)</th><th>Coseno</th></tr></thead>
+      <tbody>
+        <tr><td>Dos grabaciones del profe, con seis días de diferencia</td><td>0,81</td></tr>
+        <tr><td>Frase «Natural»: clon de su grabación + su modelo</td><td>0,69</td></tr>
+        <tr><td>Frase con estilo: voz inventada + su modelo</td><td>0,65</td></tr>
+        <tr><td>El profe y otro alumno</td><td>0,44</td></tr>
+        <tr><td>La voz inventada, antes de pasar por su modelo</td><td>0,04</td></tr>
+      </tbody>
+    </table></div>
+    <p>Como referencia: dos grabaciones distintas de la misma persona suelen dar entre 0,5 y 0,8; personas distintas, entre 0 y 0,45.</p>
+    <p>Para medir con honestidad, el audio generado se compara contra una grabación <b>que el modelo nunca vio</b>. Si lo comparas contra la misma referencia que usó el modelo, el número sale inflado, como corregir un examen con la hoja de respuestas que el alumno tuvo a la vista.</p>
+    <aside class="clave"><b>El límite de la medida.</b> CAM++ mira sobre todo el timbre. No capta bien el acento, el ritmo ni las muletillas, que son justo lo que hace que reconozcas a un amigo por teléfono. Por eso dos audios pueden tener casi el mismo número y sonar muy distinto al oído. La medida ayuda a comparar; la última palabra la tiene quien escucha.</aside>
+    <p>La voz del profe se entrenó con 56 s y el entrenamiento solo subió su parecido de 0,769 a 0,777: casi nada. Con 3 a 5 minutos de voz el salto suele ser mucho mayor. En una prueba anterior con otro modelo de voz («mi-voz»), convertir un audio subió de 0,32 a 0,91.</p>
+  </section>
+
+  <!-- 9 -->
+  <section id="estilos">
+    <h2><span>9</span>Por qué «Natural» suena más a ti</h2>
+    <p>Con todo lo anterior ya puedes entender una decisión de diseño de /habla. Hay dos caminos para crear la frase que después pasa por el modelo:</p>
+    <div class="tabla"><table>
+      <thead><tr><th></th><th>«Natural»</th><th>Estilos y «Descríbelo tú»</th></tr></thead>
+      <tbody>
+        <tr><th>Quién dice la frase primero</th><td>Qwen3-TTS Base, clonando tus 12 s</td><td>Qwen3-TTS VoiceDesign, con una voz inventada</td></tr>
+        <tr><th>Acento y forma de hablar</th><td>Los tuyos (aproximados)</td><td>Los de la voz inventada</td></tr>
+        <tr><th>Emoción</th><td>La de tu grabación de referencia</td><td>La que pidas: entusiasmo, serio, narrador…</td></tr>
+        <tr><th>Después</th><td colspan="2">Seed-VC con tu modelo pone tu timbre</td></tr>
+        <tr><th>Parecido medido</th><td>0,69</td><td>0,65</td></tr>
+      </tbody>
+    </table></div>
+    <p>Seed-VC cambia el timbre, pero conserva el ritmo y la entonación de la fuente (sección 6). Si la fuente es una voz inventada, el resultado tiene tu timbre con la forma de hablar de otra persona: como un actor imitando tu voz. Por eso «Natural» clona primero tu grabación. Los botones de emoción no pueden hacer eso, porque la variante que clona no acepta instrucciones de emoción. Elegir entre los dos es un <b>compromiso</b>: emoción a pedido o forma de hablar propia. Todavía no hay un modelo abierto que dé las dos cosas a la vez con esta calidad.</p>
+  </section>
+
+  <!-- 10 -->
+  <section id="guardar">
+    <h2><span>10</span>Tu modelo en 184 MB</h2>
+    <p>Un modelo de Seed-VC afinado pesa 785 MB. Guardar uno por alumno llenaría rápido el disco de la laptop. Pero recuerda: al afinar, los pesos se mueven menos de un 6 %. Entonces no hace falta guardar el modelo entero, solo <b>la diferencia</b> con el modelo base, que es público y está en Hugging Face.</p>
+    <ol class="pasos">
+      <li>Para cada tabla de números del modelo se calcula «tu versión menos la versión base».</li>
+      <li>Esas diferencias son muy pequeñas, así que se guardan en <b>8 bits</b> (un número entero entre −127 y 127) con una <b>escala por fila</b>: cada fila guarda además un solo número que dice cuánto vale cada unidad. Es como guardar «3 unidades de 0,0002» en vez de «0,0006».</li>
+      <li>Para usarlo, se <b>rearma</b>: base + diferencia × escala. El error que mete la compresión es de alrededor de 0,04 % por tabla: inaudible. La prueba «después» de tu resultado ya se hace con el modelo rearmado, así que si algo se hubiera guardado mal, se habría notado ahí.</li>
+    </ol>
+    <p>Así 785 MB pasan a 184 MB. Es lo que te llevas con el botón <b>Descargar mi voz</b> de tu página de entrenamiento: un .zip con la diferencia (<code>delta.pt</code>), la configuración, un pequeño programa (<code>rearmar.py</code>) que baja el modelo base y reconstruye el tuyo, tus 12 segundos de referencia con su transcripción (sirven para clonarte en otros programas) y un LEEME con los pasos.</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="cola">
+    <h2><span>11</span>La cola: la web, el servidor y la laptop</h2>
+    <p>Los modelos corren en la laptop del instructor porque tiene GPU y no cuesta por hora, a diferencia de un servidor con tarjeta gráfica. El servidor de la web es pequeño (el servicio usa como mucho 256 MB de memoria) y solo organiza. Para que se entiendan hay varias piezas de ingeniería:</p>
+    <ul class="lista-teoria">
+      <li><b>La laptop pregunta; el servidor no llama.</b> La laptop está detrás del wifi de una casa, sin dirección pública. En vez de abrirle una puerta desde internet, ella pregunta cada pocos segundos «¿hay algo para mí?» con una clave secreta. A esto se le llama <em>polling</em>. Si la laptop está apagada, los pedidos simplemente esperan.</li>
+      <li><b>Latidos.</b> Mientras trabaja, la laptop avisa cada 20 a 30 s «sigo con esto, voy en tal porcentaje». Ese latido mueve tu barra de avance. Si deja de latir (se cerró la tapa, se cortó el internet), el pedido vuelve solo a la cola: a los 4 minutos en una frase, a los 15 en un entrenamiento.</li>
+      <li><b>Prioridades.</b> Hay tres filas que se atienden en paralelo: entrenamientos (largos, en el procesador), frases y conversiones (cortas, en la GPU; las frases van primero) y descargas (sobre todo red).</li>
+      <li><b>Modelos que se quedan cargados.</b> Cargar Whisper, RMVPE, CAM++, el transformador y BigVGAN tarda más de un minuto. Si se cargaran en cada pedido, una frase de 5 s tardaría 90 s. Un proceso <b>residente</b> los carga una vez y los deja en memoria; al cambiar de voz solo rearma el transformador. Así la frase baja a 15–30 s. Por eso la primera frase del día tarda más: es la que paga la carga.</li>
+      <li><b>Tu enlace es tu llave.</b> No hay cuentas. Al empezar a entrenar recibes un enlace con 24 caracteres al azar. Adivinarlo es como acertar a un número de 44 cifras: quien tiene el enlace ve tu voz; quien no, no. En /habla ni siquiera hay enlace: tu navegador guarda un identificador al azar y solo ve tus frases.</li>
+      <li><b>Límites.</b> 200 letras por frase, dos frases esperando por persona, 15 MB por audio, y un tope de pedidos por red para que nadie llene la cola de la clase.</li>
+      <li><b>Archivos grandes por partes.</b> El servidor acepta como mucho 18 MB por envío. Tu .zip de 184 MB sube en partes de 12 MB, en orden; si una falla se reintenta solo esa. Al final se compara una <b>huella SHA-256</b> del archivo (un resumen de 64 caracteres que cambia por completo si cambia un solo byte) para asegurar que llegó entero.</li>
+    </ul>
+  </section>
+
+  <!-- 12 -->
+  <section id="etica">
+    <h2><span>12</span>Responsabilidad</h2>
+    <p>Una voz clonada es una herramienta poderosa y por eso pide cuidado. Con ella se pueden hacer audiolibros, narrar los videos de tu emprendimiento, devolverle la voz a alguien que la perdió o doblar tus clases a otro idioma. También se puede estafar: llamadas falsas de un «familiar en apuros», audios falsos de una autoridad, suplantación para robar cuentas.</p>
+    <ul class="lista-teoria">
+      <li><b>Solo tu propia voz.</b> Por eso la página te pide marcar que las grabaciones son tuyas. Entrenar la voz de otra persona sin su permiso es un abuso, aunque sea «de broma».</li>
+      <li><b>Tu voz es un dato personal.</b> Te identifica igual que tu cara. En el Perú, la Ley N.° 29733 de Protección de Datos Personales protege este tipo de información: quien la trata debe tener tu consentimiento y cuidarla.</li>
+      <li><b>Qué se borra y cuándo.</b> Tus muestras se borran apenas termina el entrenamiento. Tu resultado y tu modelo se guardan tres meses; las frases de /habla, una semana; tu .zip de descarga, 48 horas. Con «Borrar mi voz» desaparece todo en el servidor, y la laptop borra tu modelo en las horas siguientes.</li>
+      <li><b>Cuida tu .zip.</b> Quien lo tenga puede hacer que cualquier audio suene con tu voz. No lo compartas como compartirías una foto.</li>
+      <li><b>Avisa cuando uses una voz sintética.</b> Si publicas un audio hecho con IA, dilo. Es honesto con quien escucha y protege tu reputación.</li>
+      <li><b>Desconfía de los audios urgentes.</b> Ahora sabes lo fácil que es. Si te llega una nota de voz pidiendo dinero con prisa, verifica por otro medio antes de actuar.</li>
+    </ul>
+  </section>
+
+  <!-- 13 -->
+  <section id="glosario">
+    <h2><span>13</span>Glosario</h2>
+    <dl class="glosario">
+      <dt>Muestreo (Hz, kHz)</dt><dd>Cuántas veces por segundo se mide el sonido. 44,1 kHz = 44 100 mediciones por segundo.</dd>
+      <dt>Espectrograma mel</dt><dd>Imagen del sonido: tiempo en horizontal, frecuencias en vertical repartidas como las oye el oído humano.</dd>
+      <dt>F0</dt><dd>Frecuencia fundamental: el tono de la voz. Su curva en el tiempo es la entonación.</dd>
+      <dt>Timbre</dt><dd>Lo que hace que dos personas suenen distinto aunque digan lo mismo en el mismo tono.</dd>
+      <dt>TTS</dt><dd>Texto a voz (<em>text to speech</em>): de texto escrito a audio.</dd>
+      <dt>Conversión de voz (VC)</dt><dd>De un audio a otro audio con el mismo contenido y otro timbre.</dd>
+      <dt>Token o ficha</dt><dd>Unidad mínima con la que trabaja un modelo de lenguaje: un pedazo de palabra o, en audio, un pedazo de sonido comprimido.</dd>
+      <dt>Códec neuronal</dt><dd>Red que comprime audio en fichas y lo reconstruye a partir de ellas.</dd>
+      <dt>Parámetros</dt><dd>Los números ajustables de un modelo. 1,7B = 1 700 millones.</dd>
+      <dt>Cuantizar</dt><dd>Guardar esos números con menos bits (por ejemplo 8 en vez de 32) para que el modelo ocupe y tarde menos.</dd>
+      <dt>Temperatura</dt><dd>Cuánto arriesga un modelo al elegir la siguiente ficha. Baja = más fiel; alta = más variado.</dd>
+      <dt>Difusión / flow matching</dt><dd>Técnica que genera algo partiendo de ruido y corrigiéndolo paso a paso.</dd>
+      <dt>Vocoder</dt><dd>Red que convierte un espectrograma en una onda que se puede escuchar. Aquí, BigVGAN.</dd>
+      <dt>Huella de voz (embedding)</dt><dd>Lista de números que resume quién habla. CAM++ produce una de 192 números.</dd>
+      <dt>Similitud coseno</dt><dd>Medida de cuánto apuntan hacia el mismo lado dos huellas. 1 = idénticas.</dd>
+      <dt>Cero disparos (zero-shot)</dt><dd>Usar un modelo con una voz que nunca vio, solo con una referencia.</dd>
+      <dt>Afinar (fine-tuning)</dt><dd>Seguir entrenando un modelo ya entrenado, con datos propios, para especializarlo.</dd>
+      <dt>Pérdida (loss)</dt><dd>Número que mide cuánto se equivoca el modelo durante el entrenamiento.</dd>
+      <dt>Paso, lote, época</dt><dd>Paso: un ajuste de los pesos. Lote: los ejemplos que se miran en cada paso. Época: una vuelta completa a todos los datos.</dd>
+      <dt>Sobreajuste</dt><dd>Cuando el modelo memoriza los ejemplos en vez de generalizar.</dd>
+      <dt>Retroceso (backpropagation)</dt><dd>El cálculo que dice cómo mover cada parámetro para reducir la pérdida.</dd>
+      <dt>GPU, MPS, MLX</dt><dd>GPU: el chip gráfico, muy rápido para estos cálculos. MPS: la forma en que PyTorch usa la GPU de un Mac. MLX: la librería de Apple para lo mismo.</dd>
+      <dt>Polling</dt><dd>Preguntar cada cierto tiempo si hay novedades, en vez de esperar a que te avisen.</dd>
+      <dt>SHA-256</dt><dd>Resumen de un archivo que cambia por completo si cambia un solo byte. Sirve para comprobar que llegó entero.</dd>
+    </dl>
+  </section>
+
+  <!-- 14 -->
+  <section id="prueba">
+    <h2><span>14</span>Pon a prueba lo que aprendiste</h2>
+    <p>Piensa tu respuesta antes de abrir cada una.</p>
+    <details><summary>1. ¿Por qué el servidor de la web no genera las voces?</summary><p>Porque no tiene GPU y su memoria es pequeña: solo organiza la cola. Las voces se generan en la laptop del instructor, que tiene GPU. La laptop va a buscar el trabajo al servidor (polling), y no al revés.</p></details>
+    <details><summary>2. Grabaste 4 minutos, pero 2 de ellos son silencios y música de fondo. ¿Qué pasa?</summary><p>Los silencios largos se recortan, así que quedan unos 2 minutos útiles. La música no se elimina: el modelo la oirá como parte de «tu voz» y la imitará como ruido. Mejor grabar de nuevo en un lugar callado.</p></details>
+    <details><summary>3. ¿Qué pieza de Seed-VC es la responsable de que una frase entusiasmada siga sonando entusiasmada?</summary><p>RMVPE, que extrae la curva de F0 (la entonación) del audio fuente. Con auto-f0-adjust esa curva se lleva a tu altura de voz, pero conserva su forma: dónde sube y cuánto.</p></details>
+    <details><summary>4. ¿Por qué Qwen3-TTS necesita la transcripción de tu referencia para clonarte?</summary><p>Porque alinea las palabras con los sonidos para aprender cómo pronuncias cada cosa. Con una transcripción equivocada aprende mal tu voz. Por eso la laptop la saca con Whisper y la guarda junto a tu modelo.</p></details>
+    <details><summary>5. Dos audios tienen 0,68 y 0,65 de parecido, pero uno suena claramente más a ti. ¿Es posible?</summary><p>Sí. CAM++ mide sobre todo el timbre; el acento, el ritmo y las muletillas casi no entran en la medida, y el oído los nota mucho. Por eso «Natural» (clon de tu grabación) suena más a ti aunque el número cambie poco.</p></details>
+    <details><summary>6. ¿Por qué entrenar tarda unos 40 minutos y convertir una frase, segundos?</summary><p>Entrenar necesita el retroceso, que en la GPU del Mac falla con la versión instalada, y por eso corre en el procesador. Convertir solo va «hacia adelante», corre en la GPU y con los modelos ya cargados en memoria.</p></details>
+    <details><summary>7. ¿Cómo puede un modelo de 785 MB guardarse en 184 MB casi sin perder calidad?</summary><p>Porque el afinado mueve los pesos menos de un 6 %: se guarda solo la diferencia con el modelo base público, en 8 bits con una escala por fila, y al usarlo se rearma sumándola a la base.</p></details>
+    <details><summary>8. Un amigo te pide tu .zip «para probar». ¿Qué le dices?</summary><p>Que no: con ese archivo cualquiera puede hacer que un audio suene con tu voz. Es un dato personal, igual que tu cara. Puede entrenar su propia voz en esta misma web.</p></details>
+  </section>
+
+  <section class="siguiente">
+    <span class="rotulo">Ahora, a la práctica</span>
+    <div class="fila">
+      <a class="primario" href="entrena">Entrena tu voz</a>
+      <a class="secundario-enlace" href="habla">Prueba la voz del profe</a>
+    </div>
+  </section>
+
+  <p class="pie">Escrito para los alumnos de JMD Learning, diciembre de 2026. Las cifras son medidas reales de este sistema. <a href="./">Volver a «Tu voz con IA»</a></p>
+</main>
+<script src="web/teoria.js?v=1"></script>
+</body>
+</html>

@@ -371,6 +371,7 @@ test('frases con la voz: el dueño y una voz publicada en /habla', async () => {
   assert.deepEqual((await (await fetch(`${B}/api/voces-publicas`)).json()).voces, []);
   assert.equal((await fetch(`${B}/api/voces-publicas/profe-david?c=${C1}`)).status, 404);
   assert.equal((await fetch(`${B}/habla`)).status, 200);
+  assert.equal((await fetch(`${B}/teoria`)).status, 200);
 });
 
 test('descargar mi voz: la laptop sube el zip por partes y el alumno lo baja con su enlace', async () => {
