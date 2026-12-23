@@ -1,7 +1,6 @@
 ---
 id: dtl-02
 title: "Sesión 2 · Tu servidor local compatible con OpenAI y Anthropic"
-starts_at: 2027-01-13T19:30:00-05:00
 published: true
 objectives:
   - id: dtl-02-o1
@@ -13,6 +12,6 @@ objectives:
 ---
 ## Sesión 2 · Tu servidor local compatible con OpenAI y Anthropic
 
-**Miércoles 13 de enero de 2027, 7:30 p. m. – 9:00 p. m. (hora de Lima).** En vivo por Zoom.
+**Fecha por confirmar.** En vivo por Zoom (hora de Lima).
 
 Material de la sesión: se publica antes de la clase.

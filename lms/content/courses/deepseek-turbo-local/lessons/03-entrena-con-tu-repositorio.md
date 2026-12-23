@@ -1,7 +1,6 @@
 ---
 id: dtl-03
 title: "Sesión 3 · Entrena el modelo con el historial de tu repositorio"
-starts_at: 2027-01-20T19:30:00-05:00
 published: true
 objectives:
   - id: dtl-03-o1
@@ -13,6 +12,6 @@ objectives:
 ---
 ## Sesión 3 · Entrena el modelo con el historial de tu repositorio
 
-**Miércoles 20 de enero de 2027, 7:30 p. m. – 9:00 p. m. (hora de Lima).** En vivo por Zoom.
+**Fecha por confirmar.** En vivo por Zoom (hora de Lima).
 
 Material de la sesión: se publica antes de la clase.

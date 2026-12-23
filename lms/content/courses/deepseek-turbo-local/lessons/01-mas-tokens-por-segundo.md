@@ -1,7 +1,6 @@
 ---
 id: dtl-01
 title: "Sesión 1 · Más tokens por segundo sin cambiar la respuesta"
-starts_at: 2027-01-06T19:30:00-05:00
 published: true
 objectives:
   - id: dtl-01-o1
@@ -13,7 +12,7 @@ objectives:
 ---
 ## Sesión 1 · Más tokens por segundo sin cambiar la respuesta
 
-**Miércoles 6 de enero de 2027, 7:30 p. m. – 9:00 p. m. (hora de Lima).** En vivo por Zoom.
+**Fecha por confirmar.** En vivo por Zoom (hora de Lima).
 
 - Por qué un modelo local va lento y qué es la decodificación especulativa: proponer varios tokens y
   verificarlos de una sola pasada.

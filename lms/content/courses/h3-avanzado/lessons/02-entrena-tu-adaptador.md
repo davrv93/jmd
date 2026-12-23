@@ -1,7 +1,6 @@
 ---
 id: h3a-02
 title: "Sesión 2 · Entrena tu adaptador y genera con tu sello"
-starts_at: 2027-01-12T19:00:00-05:00
 published: true
 objectives:
   - id: h3a-02-o1
@@ -13,7 +12,7 @@ objectives:
 ---
 ## Sesión 2 · Entrena tu adaptador y genera con tu sello
 
-**Martes 12 de enero de 2027, 7:00 p. m. – 8:30 p. m. (hora de Lima).** En vivo por Zoom.
+**Fecha por confirmar.** En vivo por Zoom (hora de Lima).
 
 - Entrenamiento: en tu equipo o en Google Colab con GPU gratuita; cuánto tarda y cuánta memoria pide.
 - Cargar tu adaptador en H3 y ajustar su fuerza.

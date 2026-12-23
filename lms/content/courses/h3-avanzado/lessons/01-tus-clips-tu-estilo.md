@@ -1,7 +1,6 @@
 ---
 id: h3a-01
 title: "Sesión 1 · Tus clips, tu estilo: prepara lo que H3 va a aprender"
-starts_at: 2027-01-05T19:00:00-05:00
 published: true
 objectives:
   - id: h3a-01-o1
@@ -13,7 +12,7 @@ objectives:
 ---
 ## Sesión 1 · Tus clips, tu estilo: prepara lo que H3 va a aprender
 
-**Martes 5 de enero de 2027, 7:00 p. m. – 8:30 p. m. (hora de Lima).** En vivo por Zoom.
+**Fecha por confirmar.** En vivo por Zoom (hora de Lima).
 
 - Repaso rápido: H3 en tu computadora (Mac con MLX; Windows y Linux con JM VideoGen).
 - Qué aprende un adaptador LoRA y qué no: estilo, paleta, tipo de movimiento.
