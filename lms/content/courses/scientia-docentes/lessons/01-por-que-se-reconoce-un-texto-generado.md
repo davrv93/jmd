@@ -1,0 +1,24 @@
+---
+id: sci-01
+title: "Sesión 1 · ¿Por qué se puede reconocer un texto generado?"
+starts_at: 2027-01-10T19:00:00-05:00
+published: true
+objectives:
+  - id: sci-01-o1
+    title: Explicar cómo escribe un modelo de lenguaje y por qué su texto sale previsible y de ritmo parejo
+  - id: sci-01-o2
+    title: Hacer la prueba a ciegas con seis párrafos y guardar las respuestas para la sesión 2
+  - id: sci-01-o3
+    title: Dejar SCIENTIA instalado y verificado en tu computadora
+---
+## Sesión 1 · ¿Por qué se puede reconocer un texto generado?
+
+**Domingo 10 de enero de 2027, 7:00 p. m. – 8:30 p. m. (hora de Perú).** En vivo.
+
+- Cómo escribe un modelo de lenguaje: elige, palabra por palabra, una de las continuaciones más probables.
+- Prueba a ciegas: seis párrafos, y decides cuáles escribió una persona y cuáles un modelo.
+- Verificación de la instalación de SCIENTIA.
+
+Para la sesión 2: reúne de tres a cinco trabajos reales en Word o PDF, sin nombres, y pasa uno por el Radar de IA.
+
+Material de la sesión: se publica antes de la clase.
