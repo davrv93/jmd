@@ -1,6 +1,6 @@
 ---
 id: sci-04
-title: "Sesión 4 · ¿Cómo se revisan treinta trabajos sin cometer una injusticia?"
+title: "Sesión 4 · ¿Cómo se revisan treinta trabajos a la vez, con un criterio justo?"
 starts_at: 2027-01-31T19:00:00-05:00
 published: true
 objectives:
@@ -11,7 +11,7 @@ objectives:
   - id: sci-04-o3
     title: Dejar lista la revisión de un curso tuyo
 ---
-## Sesión 4 · ¿Cómo se revisan treinta trabajos sin cometer una injusticia?
+## Sesión 4 · ¿Cómo se revisan treinta trabajos a la vez, con un criterio justo?
 
 **Domingo 31 de enero de 2027, 7:00 p. m. – 8:30 p. m. (hora de Perú).** En vivo.
 
