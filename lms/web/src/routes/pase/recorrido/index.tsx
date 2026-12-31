@@ -4,6 +4,7 @@ import { api, ApiError, errMsg, requireLogin, type Certificate, type Course, typ
 import { SessionContext, toast } from "~/lib/session";
 import { loadLast, type LastSeen } from "~/lib/url";
 import { esReclamo, porTandas, RECORRIDO, TEMAS, textoReclamo, type CursoRecorrido } from "~/lib/recorrido";
+import { CarruselRecorrido } from "~/components/carrusel-recorrido";
 import { DatosCertificado } from "~/components/datos-certificado";
 import { Hex, limpiarClase, type EstadoHab } from "~/components/habilidad";
 import { Icon } from "~/components/icon";
@@ -45,7 +46,7 @@ const CSS = `
 .rec-como li::before { content: counter(rec); font-weight: 750; color: var(--gold); font-variant-numeric: tabular-nums; }
 .rec-como b { color: var(--fg); font-weight: 650; }
 .rec-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-bottom: 1.1rem; }
-.rec-temas { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
+.rec-temas { scroll-margin-top: 4.5rem; display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
 .rec-fila { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .8rem .95rem; font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; }
 .rec-fila:hover { background: var(--s2); }
 .rec-fila:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -328,6 +329,14 @@ export default component$(() => {
         <Link class="btn ghost sm" href="/pase/">Todos los cursos</Link>
       </div>
 
+      <CarruselRecorrido
+        cuantos={Object.fromEntries(TEMAS.map((t) => [t.id, filas.filter((f) => f.r.tema === t.id).length]))}
+        onTema$={(t) => {
+          tema.value = t;
+          setTimeout(() => document.getElementById("temas")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
+        }}
+      />
+
       <ol class="rec-como">
         <li><span><b>Abre una clase.</b> Lee, mira la grabación o pasa las láminas.</span></li>
         <li><span><b>Marca cada paso que hagas.</b> Con todos, ganas la medalla de esa clase.</span></li>
@@ -366,7 +375,7 @@ export default component$(() => {
         </div>
       ) : null}
 
-      <div class="rec-temas" role="group" aria-label="Filtrar por tema">
+      <div class="rec-temas" id="temas" role="group" aria-label="Filtrar por tema">
         <button type="button" class={`chip ${tema.value === "" ? "on" : ""}`} aria-pressed={tema.value === ""} onClick$={() => (tema.value = "")}>Todos</button>
         {TEMAS.map((t) => (
           <button key={t.id} type="button" class={`chip ${tema.value === t.id ? "on" : ""}`} aria-pressed={tema.value === t.id} onClick$={() => (tema.value = t.id)}>{t.label}</button>
