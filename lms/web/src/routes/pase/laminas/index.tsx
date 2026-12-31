@@ -3,11 +3,13 @@ import { Link, type DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, requireLogin, type EscenaLive } from "~/lib/api";
 import { avisarEscena, temaActual, urlEscena } from "~/lib/live";
 import { getParam, setParams, setTitle } from "~/lib/url";
+import { ClaveDeepseek } from "~/components/clave-deepseek";
 import { Icon } from "~/components/icon";
-import { Empty, ErrorState, Loading } from "~/components/ui";
+import { Copy, Empty, ErrorState, Loading } from "~/components/ui";
 
 // Láminas de una clase a su ritmo (/pase/laminas/?clase=<id>&n=<n>): las mismas escenas del modo LIVE,
-// que en la clase mueve el instructor, aquí se pasan con Anterior y Siguiente o con las flechas.
+// que en la clase mueve el instructor, aquí se pasan con Anterior y Siguiente o con las flechas. Debajo van
+// los pedidos y comandos de la lámina, que en vivo salen en el panel de ayuda.
 
 const CSS = `
 .lam-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .2rem 0 .6rem; }
@@ -15,6 +17,11 @@ const CSS = `
 .lam-barra select { max-width: 20rem; }
 .lam-n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .87rem; }
 .lam-marco { display: block; width: 100%; height: calc(100dvh - 12rem); min-height: 24rem; border: 1px solid var(--line); border-radius: var(--r2); background: var(--s1); }
+.lam-pedidos { margin-top: .9rem; }
+.lam-pedidos h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.lam-pedidos > div { margin-bottom: .7rem; }
+.lam-pedidos .sm { margin-bottom: .2rem; }
+.lam-pedidos .cmd code { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 11rem; overflow-y: auto; }
 .lam-marco:fullscreen { border: 0; border-radius: 0; }
 @media (max-width: 640px) { .lam-barra h1 { flex-basis: 100%; } .lam-barra select { flex: 1 1 100%; max-width: none; } .lam-marco { height: calc(100dvh - 21rem); } }
 `;
@@ -69,6 +76,7 @@ export default component$(() => {
   if (!st.escenas) return <Loading lines={6} />;
   const e = st.escenas[n.value];
   if (!e) return <Empty icon="slides" title="Esta clase no tiene láminas" text="Su contenido está en la página de la clase." />;
+  const cmds = (e.comandos ?? []).filter((c) => c.cmd);
   return (
     <>
       <div class="lam-barra">
@@ -95,6 +103,18 @@ export default component$(() => {
         src={urlEscena(st.clase, e.id, tema.value)}
         onLoad$={() => avisarEscena(marco.value, { estado: "en_vivo", escena: e.id, visible: true })}
       />
+      {(e.dsh || cmds.length > 0) && (
+        <section class="lam-pedidos" aria-label="Práctica de esta lámina">
+          {e.dsh && <ClaveDeepseek donde="Esta lámina se practica en DeepSeek Harness: copia el pedido de abajo y pégalo ahí." />}
+          {cmds.length > 0 && <h2>Para copiar</h2>}
+          {cmds.map((c) => (
+            <div key={`${e.id}-${c.titulo}`}>
+              <div class="sm muted">{c.titulo}</div>
+              <Copy text={c.cmd} />
+            </div>
+          ))}
+        </section>
+      )}
     </>
   );
 });

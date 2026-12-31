@@ -5,6 +5,7 @@ import { SessionContext, toast } from "~/lib/session";
 import { loadLast, type LastSeen } from "~/lib/url";
 import { esReclamo, porTandas, RECORRIDO, TEMAS, textoReclamo, type CursoRecorrido } from "~/lib/recorrido";
 import { CarruselRecorrido } from "~/components/carrusel-recorrido";
+import { ClaveDeepseek } from "~/components/clave-deepseek";
 import { DatosCertificado } from "~/components/datos-certificado";
 import { Hex, limpiarClase, type EstadoHab } from "~/components/habilidad";
 import { Icon } from "~/components/icon";
@@ -238,6 +239,7 @@ export default component$(() => {
         {on && (
           <div class="rec-panel" id={`p-${r.id}`}>
             <p class="rec-prueba"><b>Para probar:</b> {r.prueba}</p>
+            {r.deepseek && <ClaveDeepseek donde={r.deepseek.donde} env={r.deepseek.env} />}
             <ol class="rec-clases">
               {c
                 ? ls.map((l, i) => {
