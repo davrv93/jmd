@@ -45,11 +45,13 @@ materials:
     file: materials/video-lc-01-ema-y-el-ozaru.mp4
 cycle:
   - id: ver
+    title: Ver la clase
     tool: zoom
     phase: experiencia
     description: Asiste al LIVE o mira la grabación.
     check: Viste la arena completa
   - id: arena
+    title: Jugar en la arena
     tool: lms
     phase: experimentacion
     description: Elige tu equipo en la arena; si eres Monito Server, cura tu servidor con botones y con DeepSeek Harness.

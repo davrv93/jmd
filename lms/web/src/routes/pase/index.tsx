@@ -221,6 +221,7 @@ export default component$(() => {
           <h1>{nombre ? `${nombre}, tienes pase libre` : "Tienes pase libre"}</h1>
           <p>Todos los cursos de JMD Learning, sin costo. Abre un curso y elige un grupo: en los que vienen te inscribes; en los que ya pasaron ves sus clases y grabaciones.</p>
         </div>
+        <Link class="btn" href="/pase/recorrido/"><Icon name="route" size={15} /> Mi recorrido</Link>
       </div>
 
       <div class="field-ico pase-buscar">

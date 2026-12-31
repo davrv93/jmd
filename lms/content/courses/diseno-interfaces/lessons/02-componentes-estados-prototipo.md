@@ -72,7 +72,7 @@ Figma (prototipo y variables) · aula LIVE con el agente JMD · cronómetro del 
 ## Materiales
 
 - Brad Frost — *Atomic Design* (2016) (variante/sistema de componentes): https://atomicdesign.bradfrost.com/
-- Scott Hurff — UI Stack (2015) (estados de UI): https://scotthurff.com/posts/how-to-fix-a-bad-user-interface-youre-ignoring-the-ui-stack/
+- Scott Hurff — UI Stack (2015) (estados de UI): https://www.scotthurff.com/posts/why-your-user-interface-is-awkward-youre-ignoring-the-ui-stack/
 - Luke Wroblewski — *Web Form Design* (2008) (fricción, formularios y prototipado): https://rosenfeldmedia.com/books/web-form-design/
 
 ## Agenda LIVE (escenas)

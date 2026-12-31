@@ -9,6 +9,7 @@ import { IaConfig } from "~/components/ia-config";
 import { DeepseekClave } from "~/components/deepseek-clave";
 import { PagoCulqi } from "~/components/pago-culqi";
 import { CertConfig } from "~/components/cert-config";
+import { Reclamos } from "~/components/reclamos";
 
 export default component$(() => {
   const session = useContext(SessionContext);
@@ -41,6 +42,7 @@ export default component$(() => {
       {st.error && <ErrorState message={st.error} retry$={load} />}
       {!st.error && st.list === null && <Loading lines={3} />}
       {st.list && st.list.length === 0 && <Empty icon="book" title="Sin cursos" />}
+      {st.list && st.list.length > 0 && <Reclamos cursos={st.list} />}
       <div class="grid">
         {st.list?.map((c) => (
           <Link key={c.id} class="card" href={`/instructor/${c.slug}/`}>
