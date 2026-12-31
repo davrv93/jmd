@@ -15,6 +15,10 @@ import { Copy, Empty, ErrorState, Loading } from "~/components/ui";
 // «Reclamar certificado», que deja el reclamo en la última clase; el instructor lo ve en /instructor/
 // (components/reclamos.tsx) y emite el certificado desde el panel del curso.
 
+// Una imagen por curso: media/recorrido/cursos/<id>.webp. Sin imagen, la fila sale igual.
+const IMAGENES = import.meta.glob<string>("/src/media/recorrido/cursos/*.webp", { eager: true, import: "default" });
+const imagenDe = (id: string): string | undefined => Object.entries(IMAGENES).find(([k]) => k.endsWith(`/${id}.webp`))?.[1];
+
 interface Fila {
   r: CursoRecorrido;
   nombre: string;
@@ -47,9 +51,10 @@ const CSS = `
 .rec-como b { color: var(--fg); font-weight: 650; }
 .rec-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-bottom: 1.1rem; }
 .rec-temas { scroll-margin-top: 4.5rem; display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
-.rec-fila { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .8rem .95rem; font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; }
+.rec-fila { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .7rem .95rem .7rem .7rem; font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; }
 .rec-fila:hover { background: var(--s2); }
 .rec-fila:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rec-fila .foto { flex: none; width: 9rem; height: 6rem; object-fit: cover; border-radius: var(--r); background: #0c0b1f; }
 .rec-fila .t { font-weight: 650; }
 .rec-fila .d { font-size: .87rem; color: var(--muted); margin-top: .1rem; line-height: 1.4; }
 .rec-fila .medallas { display: flex; gap: .2rem; flex: none; }
@@ -69,10 +74,11 @@ const CSS = `
 .rec-cert p { margin: 0; flex: 1 1 16rem; font-size: .9rem; color: var(--muted); }
 .rec-datos { margin-top: .8rem; }
 @media (max-width: 640px) {
-  .rec-fila { flex-wrap: wrap; gap: .5rem .7rem; }
-  .rec-fila .grow { flex: 1 1 calc(100% - 2.5rem); }
-  .rec-fila .medallas { order: 3; flex: 1 0 100%; }
-  .rec-fila .badge { order: 3; }
+  .rec-fila { display: grid; grid-template-columns: 6.6rem 1fr auto; gap: .3rem .8rem; align-items: center; }
+  .rec-fila .foto { width: 6.6rem; height: 6.6rem; grid-row: 1 / span 2; }
+  .rec-fila .grow { align-self: end; }
+  .rec-fila .medallas, .rec-fila .badge { grid-column: 2; grid-row: 2; justify-self: start; align-self: start; }
+  .rec-fila .flecha { grid-column: 3; grid-row: 1 / span 2; }
   .rec-clases .acc { flex: 1 0 100%; padding-left: 2.9rem; }
   .rec-clases .que { flex-basis: 12rem; }
 }
@@ -214,6 +220,7 @@ export default component$(() => {
     return (
       <div key={r.id} id={r.id}>
         <button type="button" class="rec-fila" aria-expanded={on} aria-controls={`p-${r.id}`} onClick$={() => abrir(r.id)}>
+          {imagenDe(r.id) && <img class="foto" src={imagenDe(r.id)} alt="" width={480} height={320} loading="lazy" decoding="async" />}
           <span class="grow">
             <div class="t">{f.nombre}</div>
             <div class="d">{r.para}</div>
