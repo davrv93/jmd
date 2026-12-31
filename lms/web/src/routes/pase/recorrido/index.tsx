@@ -59,21 +59,34 @@ const CSS = `
 .rec-fila .t { font-weight: 650; }
 .rec-fila .d { font-size: .87rem; color: var(--muted); margin-top: .1rem; line-height: 1.4; }
 .rec-fila .medallas { display: flex; gap: .2rem; flex: none; }
-.rec-fila .flecha { color: var(--faint); transition: transform .15s ease; flex: none; }
-.rec-fila[aria-expanded="true"] .flecha { transform: rotate(90deg); }
-.rec-panel { padding: .6rem .95rem 1rem; }
-.rec-prueba { margin: 0 0 .8rem; font-size: .9rem; max-width: 46rem; line-height: 1.45; }
+.rec-fila .flecha { color: var(--faint); flex: none; }
+html:has(dialog.rec-modal[open]) { overflow: hidden; }
+dialog.rec-modal { width: min(72rem, calc(100vw - 3rem)); max-height: min(88dvh, 50rem); padding: 0; border: 0; border-radius: var(--r3); background: var(--s1); color: var(--fg); box-shadow: var(--shadow); overflow: hidden; }
+dialog.rec-modal[open] { display: flex; flex-direction: column; animation: rec-entra .22s cubic-bezier(.16, 1, .3, 1); }
+dialog.rec-modal::backdrop { background: rgba(20, 16, 60, .55); }
+@keyframes rec-entra { from { opacity: 0; transform: translateY(14px); } }
+.rec-cab { flex: none; display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 4rem 1.1rem 1.2rem; border-bottom: 1px solid var(--line); }
+.rec-cab img { flex: none; width: 10.5rem; height: 7rem; object-fit: cover; border-radius: var(--r); background: #0c0b1f; }
+.rec-cab h2 { outline: none; margin: 0; font-size: 1.35rem; line-height: 1.25; text-wrap: balance; }
+.rec-cab p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.4; }
+.rec-cab .medallas { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin-top: .6rem; }
+.rec-x { position: absolute; top: .9rem; right: .9rem; }
+.rec-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.2rem; display: grid; gap: 1.4rem; align-items: start; }
+.rec-cuerpo.dos { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.rec-cuerpo.dos .que { flex-basis: 11rem; }
+.rec-cuerpo .kds { margin: 0; }
+.rec-pie { flex: none; border-top: 1px solid var(--line); padding: .8rem 1.2rem; }
+.rec-prueba { margin: 0 0 .8rem; font-size: .92rem; line-height: 1.45; }
 .rec-clases { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .rec-clases li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
 .rec-clases .que { flex: 1 1 15rem; min-width: 0; }
 .rec-clases .que small { display: block; color: var(--muted); font-size: var(--t-xs); margin-top: .1rem; }
 .rec-clases .acc { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.rec-ej { margin-top: .9rem; }
+.rec-lado { display: grid; gap: 1.1rem; }
 .rec-ej h3 { margin: 0 0 .4rem; font-size: .92rem; }
 .rec-ej ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
-.rec-cert { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1rem; }
+.rec-cert { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .rec-cert p { margin: 0; flex: 1 1 16rem; font-size: .9rem; color: var(--muted); }
-.rec-datos { margin-top: .8rem; }
 @media (max-width: 640px) {
   .rec-fila { display: grid; grid-template-columns: 6.6rem 1fr auto; gap: .3rem .8rem; align-items: center; }
   .rec-fila .foto { width: 6.6rem; height: 6.6rem; grid-row: 1 / span 2; }
@@ -81,9 +94,19 @@ const CSS = `
   .rec-fila .medallas, .rec-fila .badge { grid-column: 2; grid-row: 2; justify-self: start; align-self: start; }
   .rec-fila .flecha { grid-column: 3; grid-row: 1 / span 2; }
   .rec-clases .acc { flex: 1 0 100%; padding-left: 2.9rem; }
+  dialog.rec-modal { width: 100vw; max-width: 100vw; max-height: 94dvh; margin: auto 0 0; border-radius: var(--r3) var(--r3) 0 0; }
+  .rec-cab { gap: .8rem; padding: .9rem 3.4rem .9rem .9rem; }
+  .rec-cab img { width: 5.4rem; height: 5.4rem; }
+  .rec-cab h2 { font-size: 1.1rem; }
+  .rec-cab p { font-size: .87rem; }
+  .rec-cuerpo { padding: .9rem; }
+  .rec-cert p { flex-basis: 8rem; }
+  .rec-pie { padding: .7rem .9rem calc(.7rem + env(safe-area-inset-bottom)); }
   .rec-clases .que { flex-basis: 12rem; }
 }
-@media (prefers-reduced-motion: reduce) { .rec-fila .flecha { transition: none; } }
+@media (min-width: 861px) and (max-width: 1200px) { .rec-cuerpo.dos .acc { flex: 1 0 100%; padding-left: 2.9rem; } }
+@media (max-width: 860px) { .rec-cuerpo.dos { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { dialog.rec-modal[open] { animation: none; } }
 `;
 
 export default component$(() => {
@@ -94,6 +117,7 @@ export default component$(() => {
   });
   const tema = useSignal("");
   const abierto = useSignal("");
+  const dlg = useSignal<HTMLDialogElement>();
 
   /** Detalle de un curso donde ya está: clases con su avance, ejemplos y, si lo terminó, su reclamo. */
   const detalle = $(async (f: Fila) => {
@@ -152,10 +176,21 @@ export default component$(() => {
     await load();
   });
 
-  const abrir = $((id: string) => {
-    abierto.value = abierto.value === id ? "" : id;
-    // Queda en la dirección: al volver de una clase, el curso sigue abierto.
-    history.replaceState(history.state, "", abierto.value ? `#${abierto.value}` : location.pathname);
+  // El curso abierto se ve en un modal: showModal da el foco, Escape y el fondo.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track }) => {
+    const d = track(() => dlg.value);
+    const id = track(() => abierto.value);
+    if (!d || !id || !st.filas?.some((f) => f.r.id === id)) return;
+    if (!d.open) d.showModal();
+    // Queda en la dirección: al volver de una clase, el curso se abre otra vez.
+    history.replaceState(history.state, "", `#${id}`);
+  });
+
+  const cerrado = $(() => {
+    abierto.value = "";
+    st.reclamando = "";
+    history.replaceState(history.state, "", location.pathname);
   });
 
   const empezar = $(async (f: Fila) => {
@@ -205,125 +240,161 @@ export default component$(() => {
   const nombre = session.me?.name.split(" ")[0] ?? "";
   const primero = filas[0];
 
-  const fila = (f: Fila) => {
+  /** Lo que comparten la fila y el modal de un curso. */
+  const datos = (f: Fila) => {
     const { r, g } = f;
     const c = st.cursos[r.id];
     const ls = publicadas(c);
-    const on = abierto.value === r.id;
     const total = ls.length || g.sesiones.length;
     const n = ls.filter((l) => medallaClase(r.id, l)).length;
     const completo = !r.lectura && ls.length > 0 && ls.every(hecha);
     const cert = certDe(r.id);
-    const reclamo = st.reclamos[r.id];
     const sigue = ls.findIndex((l) => !medallaClase(r.id, l));
     const estado = (i: number): EstadoHab => (ls[i] && medallaClase(r.id, ls[i]) ? "ganada" : i === sigue ? "camino" : "pendiente");
+    const medallas = r.lectura ? (
+      <span class="badge">Para leer y ver</span>
+    ) : (
+      <span class="medallas" role="img" aria-label={`${n} de ${plural(total, "medalla", "medallas")}`}>
+        {Array.from({ length: total }, (_, i) => <Hex key={`${i}-${estado(i)}`} estado={estado(i)} n={i + 1} size="1.75rem" />)}
+        {(cert || completo) && <Hex key={cert ? "cert" : "listo"} estado={cert ? "ganada" : "camino"} cert size="1.75rem" />}
+      </span>
+    );
+    return { c, ls, n, completo, cert, sigue, estado, medallas };
+  };
+
+  const fila = (f: Fila) => (
+    <div key={f.r.id} id={f.r.id}>
+      <button type="button" class="rec-fila" aria-haspopup="dialog" onClick$={() => (abierto.value = f.r.id)}>
+        {imagenDe(f.r.id) && <img class="foto" src={imagenDe(f.r.id)} alt="" width={480} height={320} loading="lazy" decoding="async" />}
+        <span class="grow">
+          <div class="t">{f.nombre}</div>
+          <div class="d">{f.r.para}</div>
+        </span>
+        {datos(f).medallas}
+        <Icon name="chevronRight" class="flecha" />
+      </button>
+    </div>
+  );
+
+  const modal = (f: Fila) => {
+    const { r, g } = f;
+    const { c, ls, completo, cert, sigue, estado, medallas } = datos(f);
+    const reclamo = st.reclamos[r.id];
     const ejs = st.ejemplos[r.id] ?? [];
+    const reclamando = st.reclamando === r.id && !reclamo && completo;
+    const faltan = ls.filter((l) => !hecha(l)).length;
+    const lado = !reclamando && (r.deepseek || ejs.length > 0);
     return (
-      <div key={r.id} id={r.id}>
-        <button type="button" class="rec-fila" aria-expanded={on} aria-controls={`p-${r.id}`} onClick$={() => abrir(r.id)}>
-          {imagenDe(r.id) && <img class="foto" src={imagenDe(r.id)} alt="" width={480} height={320} loading="lazy" decoding="async" />}
-          <span class="grow">
-            <div class="t">{f.nombre}</div>
-            <div class="d">{r.para}</div>
-          </span>
-          {r.lectura ? (
-            <span class="badge">Para leer y ver</span>
-          ) : (
-            <span class="medallas" role="img" aria-label={`${n} de ${plural(total, "medalla", "medallas")}`}>
-              {Array.from({ length: total }, (_, i) => <Hex key={`${i}-${estado(i)}`} estado={estado(i)} n={i + 1} size="1.75rem" />)}
-              {(cert || completo) && <Hex key={cert ? "cert" : "listo"} estado={cert ? "ganada" : "camino"} cert size="1.75rem" />}
-            </span>
-          )}
-          <Icon name="chevronRight" class="flecha" />
-        </button>
-        {on && (
-          <div class="rec-panel" id={`p-${r.id}`}>
-            <p class="rec-prueba"><b>Para probar:</b> {r.prueba}</p>
-            {r.deepseek && <ClaveDeepseek donde={r.deepseek.donde} env={r.deepseek.env} />}
-            <ol class="rec-clases">
-              {c
-                ? ls.map((l, i) => {
-                    const grab = g.sesiones.find((s) => s.id === l.id)?.grabacion;
-                    return (
-                      <li key={`${l.id}-${l.steps_done}`}>
-                        {!r.lectura && <Hex estado={estado(i)} n={i + 1} size="2.1rem" />}
-                        <span class="que">
-                          {limpiarClase(l.title)}
-                          {l.steps > 0 && <small>{medallaClase(r.id, l) ? "Medalla ganada" : `${l.steps_done} de ${plural(l.steps, "paso", "pasos")}`}</small>}
-                        </span>
-                        <span class="acc">
-                          <Link class="btn sm" href={`/lessons/${l.id}/`}><Icon name="book" size={14} /> Abrir clase</Link>
-                          {st.laminas[l.id] && <Link class="btn ghost sm" href={`/pase/laminas/?clase=${encodeURIComponent(l.id)}`}><Icon name="slides" size={14} /> Láminas</Link>}
-                          {grab && <a class="btn ghost sm" href={grab.url} target="_blank" rel="noopener noreferrer"><Icon name="video" size={14} /> Grabación</a>}
-                          {grab?.passcode && <Copy text={grab.passcode} />}
-                        </span>
-                      </li>
-                    );
-                  })
-                : g.sesiones.map((s, i) => (
-                    <li key={i}>
-                      {!r.lectura && <Hex estado="pendiente" n={i + 1} size="2.1rem" />}
-                      <span class="que">{limpiarClase(s.titulo)}{s.tiene_grabacion && <small>Con grabación</small>}</span>
-                    </li>
-                  ))}
-            </ol>
-            {!c && (
-              <div class="rec-cert">
-                <p>Es gratis con tu pase. Se agrega a Mis cursos.</p>
-                <button type="button" class="btn" disabled={st.ocupado !== ""} onClick$={() => empezar(f)}>
-                  <Icon name={st.ocupado === r.id ? "loader" : "play"} size={14} /> Empezar este curso
-                </button>
-              </div>
-            )}
-            {ejs.length > 0 && (
-              <div class="rec-ej">
-                <h3>Ejemplos para probar</h3>
-                <ul>
-                  {ejs.map((e) => <li key={e.id}><Link class="chip" href={`/examples/${e.id}/`}>{e.title}</Link></li>)}
-                </ul>
-              </div>
-            )}
-            {c && !r.lectura && (
-              <div class="rec-cert" data-testid={`cert-${r.id}`}>
-                {cert ? (
-                  <>
-                    <p>Ya tienes el certificado de este curso.</p>
-                    {cert.url_pdf && <a class="btn" href={cert.url_pdf} target="_blank" rel="noopener"><Icon name="award" size={14} /> Ver certificado</a>}
-                  </>
-                ) : reclamo ? (
-                  <>
-                    <p>{reclamo.resolved ? "Tu instructor revisó el reclamo. Mira su respuesta en la última clase." : "Reclamo enviado. Cuando tu instructor lo emita, el certificado aparece aquí."}</p>
-                    <span class="badge gold"><Icon name="clock" size={12} /> {reclamo.resolved ? "Revisado" : "En revisión"}</span>
-                    {reclamo.resolved && <Link class="btn ghost sm" href={`/lessons/${r.ultima}/?tab=preguntas`}>Ver respuesta</Link>}
-                  </>
-                ) : (
-                  <>
-                    <p>{completo ? "Completaste todas las clases." : `Te ${ls.length - n === 1 ? "falta" : "faltan"} ${plural(ls.length - ls.filter(hecha).length, "clase", "clases")} para el certificado.`}</p>
-                    {st.reclamando !== r.id && (
-                      <button type="button" class="btn" disabled={!completo || st.ocupado !== ""} onClick$={() => (st.reclamando = r.id)}>
-                        <Icon name="award" size={14} /> Reclamar certificado
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-            {st.reclamando === r.id && !reclamo && completo && (
-              <div class="rec-datos">
-                <DatosCertificado />
-                <div class="row" style="margin-top:.7rem">
-                  <button type="button" class="btn" disabled={st.ocupado !== ""} onClick$={() => reclamar(f)}>
-                    <Icon name={st.ocupado === r.id ? "loader" : "send"} size={14} /> Enviar reclamo
-                  </button>
-                  <button type="button" class="btn ghost" onClick$={() => (st.reclamando = "")}>Cancelar</button>
-                </div>
-              </div>
-            )}
+      <>
+        <header class="rec-cab">
+          {imagenDe(r.id) && <img src={imagenDe(r.id)} alt="" width={480} height={320} decoding="async" />}
+          <div class="grow">
+            <h2 id="rec-modal-t" tabIndex={-1} autoFocus>{f.nombre}</h2>
+            <p>{r.para}</p>
+            <div class="medallas">{medallas}</div>
           </div>
-        )}
-      </div>
+          <button type="button" class="btn ghost sm rec-x" aria-label="Cerrar" onClick$={() => dlg.value?.close()}><Icon name="x" size={16} /></button>
+        </header>
+        <div class={`rec-cuerpo ${lado ? "dos" : ""}`} key={`${r.id}-${reclamando}`}>
+          {reclamando ? (
+            <DatosCertificado />
+          ) : (
+            <div>
+              <p class="rec-prueba"><b>Para probar:</b> {r.prueba}</p>
+              <ol class="rec-clases">
+                {c
+                  ? ls.map((l, i) => {
+                      const grab = g.sesiones.find((s) => s.id === l.id)?.grabacion;
+                      return (
+                        <li key={`${l.id}-${l.steps_done}`}>
+                          {!r.lectura && <Hex estado={estado(i)} n={i + 1} size="2.1rem" />}
+                          <span class="que">
+                            {limpiarClase(l.title)}
+                            {l.steps > 0 && <small>{medallaClase(r.id, l) ? "Medalla ganada" : `${l.steps_done} de ${plural(l.steps, "paso", "pasos")}`}</small>}
+                          </span>
+                          <span class="acc">
+                            <Link class={`btn sm ${i === sigue ? "" : "ghost"}`} href={`/lessons/${l.id}/`}><Icon name="book" size={14} /> Abrir clase</Link>
+                            {st.laminas[l.id] && <Link class="btn ghost sm" href={`/pase/laminas/?clase=${encodeURIComponent(l.id)}`}><Icon name="slides" size={14} /> Láminas</Link>}
+                            {grab && <a class="btn ghost sm" href={grab.url} target="_blank" rel="noopener noreferrer"><Icon name="video" size={14} /> Grabación</a>}
+                            {grab?.passcode && <Copy text={grab.passcode} />}
+                          </span>
+                        </li>
+                      );
+                    })
+                  : g.sesiones.map((s, i) => (
+                      <li key={i}>
+                        {!r.lectura && <Hex estado="pendiente" n={i + 1} size="2.1rem" />}
+                        <span class="que">{limpiarClase(s.titulo)}{s.tiene_grabacion && <small>Con grabación</small>}</span>
+                      </li>
+                    ))}
+              </ol>
+            </div>
+          )}
+          {lado && (
+            <div class="rec-lado">
+              {r.deepseek && <ClaveDeepseek donde={r.deepseek.donde} env={r.deepseek.env} />}
+              {ejs.length > 0 && (
+                <div class="rec-ej">
+                  <h3>Ejemplos para probar</h3>
+                  <ul>
+                    {ejs.map((e) => <li key={e.id}><Link class="chip" href={`/examples/${e.id}/`}>{e.title}</Link></li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        {!c ? (
+          <footer class="rec-pie rec-cert">
+            <p>Es gratis con tu pase. Se agrega a Mis cursos.</p>
+            <button type="button" class="btn" disabled={st.ocupado !== ""} onClick$={() => empezar(f)}>
+              <Icon name={st.ocupado === r.id ? "loader" : "play"} size={14} /> Empezar este curso
+            </button>
+          </footer>
+        ) : !r.lectura ? (
+          <footer class="rec-pie rec-cert" data-testid={`cert-${r.id}`}>
+            {cert ? (
+              <>
+                <p>Ya tienes el certificado de este curso.</p>
+                {cert.url_pdf && <a class="btn" href={cert.url_pdf} target="_blank" rel="noopener"><Icon name="award" size={14} /> Ver certificado</a>}
+              </>
+            ) : reclamo ? (
+              <>
+                <p>{reclamo.resolved ? "Tu instructor revisó el reclamo. Mira su respuesta en la última clase." : "Reclamo enviado. Cuando tu instructor lo emita, el certificado aparece aquí."}</p>
+                <span class="badge gold"><Icon name="clock" size={12} /> {reclamo.resolved ? "Revisado" : "En revisión"}</span>
+                {reclamo.resolved && <Link class="btn ghost sm" href={`/lessons/${r.ultima}/?tab=preguntas`}>Ver respuesta</Link>}
+              </>
+            ) : reclamando ? (
+              <>
+                <p>Revisa tu nombre: así sale en el certificado.</p>
+                <button type="button" class="btn ghost" onClick$={() => (st.reclamando = "")}>Cancelar</button>
+                <button type="button" class="btn" disabled={st.ocupado !== ""} onClick$={() => reclamar(f)}>
+                  <Icon name={st.ocupado === r.id ? "loader" : "send"} size={14} /> Enviar reclamo
+                </button>
+              </>
+            ) : (
+              <>
+                <p>{completo ? "Completaste todas las clases." : `Te ${faltan === 1 ? "falta" : "faltan"} ${plural(faltan, "clase", "clases")} para el certificado.`}</p>
+                <button type="button" class="btn" disabled={!completo || st.ocupado !== ""} onClick$={() => (st.reclamando = r.id)}>
+                  <Icon name="award" size={14} /> Reclamar certificado
+                </button>
+              </>
+            )}
+          </footer>
+        ) : null}
+        {/* El modal tapa los avisos del armazón: aquí se repiten encima. */}
+        <div class="toasts" aria-live="polite">
+          {session.toasts.map((t) => (
+            <div key={t.id} class={`toast ${t.kind}`}>
+              <Icon name={t.kind === "ok" ? "checkCircle" : t.kind === "bad" ? "alert" : "info"} size={17} />
+              <span>{t.text}</span>
+            </div>
+          ))}
+        </div>
+      </>
     );
   };
+  const elegido = filas.find((f) => f.r.id === abierto.value);
 
   return (
     <>
@@ -359,7 +430,7 @@ export default component$(() => {
             <b>{plural(listos.length, "certificado listo para reclamar", "certificados listos para reclamar")}</b>
             <div class="sm muted">{listos.map((f) => f.nombre).join(", ")}</div>
           </span>
-          <button type="button" class="btn" onClick$={() => { tema.value = ""; abierto.value = listos[0].r.id; st.reclamando = listos[0].r.id; setTimeout(() => document.getElementById(listos[0].r.id)?.scrollIntoView({ block: "start" }), 60); }}>
+          <button type="button" class="btn" onClick$={() => { tema.value = ""; abierto.value = listos[0].r.id; st.reclamando = listos[0].r.id; }}>
             <Icon name="award" size={14} /> Reclamar certificado
           </button>
         </div>
@@ -391,6 +462,19 @@ export default component$(() => {
         ))}
       </div>
       <div class="list">{visibles.map(fila)}</div>
+
+      <dialog
+        ref={dlg}
+        class="rec-modal"
+        aria-labelledby="rec-modal-t"
+        data-testid="modal-curso"
+        onClose$={cerrado}
+        onClick$={(e, el) => {
+          if (e.target === el) el.close();
+        }}
+      >
+        {elegido && modal(elegido)}
+      </dialog>
     </>
   );
 });
