@@ -1,5 +1,6 @@
 import { component$, useSignal, useVisibleTask$, type QRL } from "@builder.io/qwik";
 import { api } from "~/lib/api";
+import { claseEnVivo } from "~/lib/live";
 import { Icon } from "~/components/icon";
 
 // Aviso global «Clase en vivo»: cuando el instructor inicia el LIVE de una clase que el usuario puede ver,
@@ -33,8 +34,10 @@ export const LiveAviso = component$(() => {
 });
 
 // Acceso al modo LIVE dentro de la página de la clase.
-// Si la clase tiene teoría escrita (pestaña «Contenido»), el alumno la puede leer sin esperar a que empiece el LIVE.
-export const LiveEntrada = component$((props: { lesson: string; staff: boolean; teoria?: boolean; onTeoria$?: QRL<() => void> }) => {
+// El alumno entra cuando quiere: con el instructor, sigue sus escenas; sin él, las pasa a su ritmo. Una clase
+// sin escenas propias se recorre por sus pasos (components/live-paso.tsx). Si tiene teoría escrita (pestaña
+// «Contenido»), también la puede leer desde aquí.
+export const LiveEntrada = component$((props: { lesson: string; staff: boolean; pasos?: boolean; teoria?: boolean; onTeoria$?: QRL<() => void> }) => {
   const hay = useSignal(false); // la clase tiene escenas LIVE
   const enVivo = useSignal(false);
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -44,7 +47,7 @@ export const LiveEntrada = component$((props: { lesson: string; staff: boolean; 
       try {
         const [esc, est] = await Promise.all([api.liveEscenas(props.lesson), api.liveEstado(props.lesson)]);
         hay.value = (esc ?? []).length > 0;
-        enVivo.value = est.estado === "en_vivo";
+        enVivo.value = claseEnVivo(est);
       } catch {
         /* sin LIVE para esta clase */
       }
@@ -53,7 +56,7 @@ export const LiveEntrada = component$((props: { lesson: string; staff: boolean; 
     const t = setInterval(mirar, 10000);
     cleanup(() => clearInterval(t));
   });
-  if (!hay.value) return null;
+  if (!hay.value && (props.staff || !(props.pasos || props.teoria))) return null;
   const href = `/live/${encodeURIComponent(props.lesson)}/`;
   return (
     <div class={`live-entrada card${enVivo.value ? " en-vivo" : ""}`}>
@@ -64,21 +67,17 @@ export const LiveEntrada = component$((props: { lesson: string; staff: boolean; 
             ? "Entra para seguir las escenas, abrir tu terminal y tu visor."
             : props.staff
               ? "Abre el control para iniciar la clase y llevar a todos de escena en escena."
-              : props.teoria
-                ? "Mientras el instructor no inicie la clase en vivo, lee aquí la teoría de la sesión a tu ritmo. Cuando empiece, tendrás un aviso en cualquier pantalla."
-                : "Se abre aquí cuando el instructor inicie la clase. Tendrás un aviso en cualquier pantalla."}
+              : "Entra cuando quieras y avanza a tu ritmo, con tu terminal y tu visor al lado."}
         </div>
       </div>
       {!enVivo.value && !props.staff && props.teoria && props.onTeoria$ && (
-        <button type="button" class="btn" onClick$={() => props.onTeoria$?.()}>
+        <button type="button" class="btn ghost" onClick$={() => props.onTeoria$?.()}>
           <Icon name="book" size={14} /> Leer la teoría
         </button>
       )}
-      {(enVivo.value || props.staff) && (
-        <a class="btn ok" href={href}>
-          <Icon name="play" size={14} /> {props.staff ? (enVivo.value ? "Abrir el control" : "Abrir el control del LIVE") : "Entrar al LIVE"}
-        </a>
-      )}
+      <a class="btn ok" href={href}>
+        <Icon name="play" size={14} /> {props.staff ? (enVivo.value ? "Abrir el control" : "Abrir el control del LIVE") : "Entrar al LIVE"}
+      </a>
     </div>
   );
 });

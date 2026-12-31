@@ -1,7 +1,7 @@
 import { $, component$, useContext, useStore, useVisibleTask$ } from "@builder.io/qwik";
 import { type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
-import { api, errMsg, requireLogin, type EscenaLive, type LiveEstado, type Me, type ParejaLive, type PresenteLive } from "~/lib/api";
-import { abrirStream, type ConexionLive } from "~/lib/live";
+import { api, errMsg, requireLogin, type EscenaLive, type Lesson, type LiveEstado, type Me, type ParejaLive, type PresenteLive } from "~/lib/api";
+import { abrirStream, guiaDeClase, type ConexionLive } from "~/lib/live";
 import { SessionContext, isStaff } from "~/lib/session";
 import { pathId, setTitle } from "~/lib/url";
 import { ErrorState, Loading } from "~/components/ui";
@@ -14,6 +14,7 @@ interface LiveState {
   me: Me | null;
   estado: LiveEstado | null;
   escenas: EscenaLive[];
+  clase: Lesson | null; // solo si la clase no tiene escenas: el alumno la recorre por sus pasos
   error: string;
   conectados: number;
   presentes: PresenteLive[];
@@ -27,7 +28,7 @@ interface LiveState {
 
 export default component$(() => {
   const session = useContext(SessionContext);
-  const st = useStore<LiveState>({ me: null, estado: null, escenas: [], error: "", conectados: 0, presentes: [], aviso: "", pareja: null, skillNueva: "", vistaAlumno: false, conexion: "conectando", muro: "" });
+  const st = useStore<LiveState>({ me: null, estado: null, escenas: [], clase: null, error: "", conectados: 0, presentes: [], aviso: "", pareja: null, skillNueva: "", vistaAlumno: false, conexion: "conectando", muro: "" });
 
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(async ({ track }) => {
@@ -42,13 +43,11 @@ export default component$(() => {
       return;
     }
     try {
-      st.estado = await api.liveEstado(id);
-    } catch (e) {
-      if (!requireLogin(e)) st.error = errMsg(e);
-      return;
-    }
-    try {
-      st.escenas = (await api.liveEscenas(id)) ?? [];
+      // Las escenas van antes que el estado: la pantalla se pinta con el estado y ya sabe cuál mostrar.
+      const [estado, escenas] = await Promise.all([api.liveEstado(id), api.liveEscenas(id)]);
+      st.escenas = escenas ?? [];
+      if (st.escenas.length === 0) st.clase = await api.lesson(id).catch(() => null);
+      st.estado = estado;
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
       return;
@@ -108,7 +107,7 @@ export default component$(() => {
       {staff && !st.vistaAlumno ? (
         <LiveControl lesson={id} estado={st.estado} escenas={st.escenas} conectados={st.conectados} presentes={st.presentes} muro={st.muro} onVista$={cambiarVista} />
       ) : (
-        <LiveAlumno lesson={id} estado={st.estado} aviso={st.aviso} pareja={st.pareja} escenas={st.escenas} skillNueva={st.skillNueva} staff={staff} onVista$={cambiarVista} conexion={st.conexion} conectados={st.conectados} muro={st.muro} />
+        <LiveAlumno lesson={id} estado={st.estado} aviso={st.aviso} pareja={st.pareja} escenas={st.clase ? guiaDeClase(st.clase) : st.escenas} clase={st.clase} skillNueva={st.skillNueva} staff={staff} onVista$={cambiarVista} conexion={st.conexion} conectados={st.conectados} muro={st.muro} />
       )}
     </div>
   );

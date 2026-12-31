@@ -33,8 +33,6 @@ interface St {
   cursos: Record<string, Course>;
   ejemplos: Record<string, ExampleSummary[]>;
   reclamos: Record<string, Question>;
-  /** Clases con láminas (escenas LIVE); se averigua al abrir el curso. */
-  laminas: Record<string, boolean>;
   certs: Certificate[];
   ocupado: string;
   reclamando: string;
@@ -113,7 +111,7 @@ export default component$(() => {
   useStyles$(CSS);
   const session = useContext(SessionContext);
   const st = useStore<St>({
-    filas: null, error: "", sinPase: false, cursos: {}, ejemplos: {}, reclamos: {}, laminas: {}, certs: [], ocupado: "", reclamando: "", ultima: null,
+    filas: null, error: "", sinPase: false, cursos: {}, ejemplos: {}, reclamos: {}, certs: [], ocupado: "", reclamando: "", ultima: null,
   });
   const tema = useSignal("");
   const abierto = useSignal("");
@@ -155,16 +153,6 @@ export default component$(() => {
       if (e instanceof ApiError && e.status === 403) st.sinPase = true;
       else st.error = errMsg(e);
     }
-  });
-
-  // Al abrir un curso (o al entrar en él) se mira qué clases traen láminas.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(async ({ track }) => {
-    const id = track(() => abierto.value);
-    const faltan = publicadas(track(() => st.cursos[id])).filter((l) => st.laminas[l.id] === undefined);
-    if (faltan.length === 0) return;
-    const hay = await porTandas(faltan, 4, async (l) => [l.id, ((await api.liveEscenas(l.id).catch(() => null)) ?? []).length > 0] as const);
-    st.laminas = { ...st.laminas, ...Object.fromEntries(hay) };
   });
 
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -314,7 +302,7 @@ export default component$(() => {
                           </span>
                           <span class="acc">
                             <Link class={`btn sm ${i === sigue ? "" : "ghost"}`} href={`/lessons/${l.id}/`}><Icon name="book" size={14} /> Abrir clase</Link>
-                            {st.laminas[l.id] && <Link class="btn ghost sm" href={`/pase/laminas/?clase=${encodeURIComponent(l.id)}`}><Icon name="slides" size={14} /> Láminas</Link>}
+                            <a class="btn ghost sm" href={`/live/${encodeURIComponent(l.id)}/`}><Icon name="play" size={14} /> LIVE</a>
                             {grab && <a class="btn ghost sm" href={grab.url} target="_blank" rel="noopener noreferrer"><Icon name="video" size={14} /> Grabación</a>}
                             {grab?.passcode && <Copy text={grab.passcode} />}
                           </span>
@@ -418,7 +406,7 @@ export default component$(() => {
       />
 
       <ol class="rec-como">
-        <li><span><b>Abre una clase.</b> Lee, mira la grabación o pasa las láminas.</span></li>
+        <li><span><b>Abre una clase.</b> Lee, mira la grabación o entra al LIVE y avanza a tu ritmo.</span></li>
         <li><span><b>Marca cada paso que hagas.</b> Con todos, ganas la medalla de esa clase.</span></li>
         <li><span><b>Junta las medallas del curso</b> y reclama tu certificado.</span></li>
       </ol>

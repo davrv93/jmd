@@ -1,6 +1,6 @@
 import { $, component$, type QRL, useContext, useSignal, useStore, useVisibleTask$ } from "@builder.io/qwik";
 import { SalaEspera } from "~/components/sala-espera";
-import { api, type EscenaLive, type LiveEstado, type ParejaLive } from "~/lib/api";
+import { api, type EscenaLive, type Lesson, type LiveEstado, type ParejaLive } from "~/lib/api";
 import { SessionContext, toast } from "~/lib/session";
 import { Icon } from "~/components/icon";
 import { Terminal } from "~/components/terminal";
@@ -8,9 +8,10 @@ import { LiveDsh } from "~/components/live-dsh";
 import { LiveVisor, type EstadoProyectos } from "~/components/live-visor";
 import { ChipPrueba, MisSkills, type PruebaSkill } from "~/components/mis-skills";
 import { Copy } from "~/components/ui";
-import { avisarEscena, temaActual, urlEscena, type ConexionLive } from "~/lib/live";
+import { avisarEscena, claseEnVivo, escenaDelAlumno, esGuia, guardarSitio, leerSitio, PASO, temaActual, urlEscena, type ConexionLive } from "~/lib/live";
 import { contar, moneda } from "~/lib/mario";
 import { LiveMuro } from "~/components/live-muro";
+import { LivePaso } from "~/components/live-paso";
 import { OpinionClase } from "~/components/opiniones";
 
 // Pestañas del panel de trabajo (a la derecha o abajo de la escena, como el panel de un editor).
@@ -107,6 +108,7 @@ export const LiveAlumno = component$(
     onVista$?: QRL<(alumno: boolean) => void>;
     conexion?: ConexionLive;
     conectados?: number;
+    clase?: Lesson | null; // la clase, cuando no tiene escenas: se recorre por sus pasos
     muro?: string; // "<escena>|<n>": el muro de esa escena cambió (evento «muro» del stream)
   }) => {
     const session = useContext(SessionContext);
@@ -115,6 +117,9 @@ export const LiveAlumno = component$(
     const modo = useSignal(props.estado.modo);
     const mensaje = useSignal(props.estado.mensaje);
     const local = useSignal(""); // escena local en modo libre
+    // Sin instructor (clase sin iniciar o ya cerrada) o sin escenas propias, el alumno la recorre solo.
+    const solo = !claseEnVivo(props.estado) || !!props.clase;
+    const estuvoVivo = useSignal(!solo); // el instructor la llevó en vivo mientras esta pantalla estaba abierta
     const completa = useSignal(false);
     const tema = useSignal("");
     const rutaVisor = useSignal("");
@@ -154,6 +159,13 @@ export const LiveAlumno = component$(
       modo.value = props.estado.modo;
       mensaje.value = props.estado.mensaje;
       // En modo guiado la escena del instructor arrastra a todos; en libre cada uno sigue donde estaba.
+      if (!claseEnVivo(props.estado) || props.clase) {
+        // Al cerrarse la clase, se queda en la escena donde iba; al entrar solo, sigue donde la dejó.
+        if (!local.value) local.value = estuvoVivo.value ? props.estado.escena : leerSitio(props.lesson);
+        if (!props.escenas?.some((x) => x.id === local.value)) local.value = "";
+        return;
+      }
+      estuvoVivo.value = true;
       if (props.estado.modo !== "libre") local.value = "";
     });
 
@@ -209,7 +221,8 @@ export const LiveAlumno = component$(
     // Latido: cada 15 s dice al instructor que sigo aquí y en qué escena (el servidor olvida a los de 40 s).
     // eslint-disable-next-line qwik/no-use-visible-task
     useVisibleTask$(({ track, cleanup }) => {
-      const esc = track(() => local.value || escena.value);
+      const esc = track(() => escenaDelAlumno(local.value, escena.value, !claseEnVivo(props.estado) || !!props.clase, props.escenas));
+      if (local.value) guardarSitio(props.lesson, local.value);
       const enviar = () => {
         api.liveLatido(props.lesson, esc).catch(() => undefined);
       };
@@ -221,6 +234,11 @@ export const LiveAlumno = component$(
     // Lo que ya logré, al entrar o recargar.
     // eslint-disable-next-line qwik/no-use-visible-task
     useVisibleTask$(async () => {
+      if (props.clase) {
+        const hechos = props.clase.progress.steps;
+        logres.ids = Object.keys(hechos).filter((k) => hechos[k]).map((k) => PASO + k);
+        return;
+      }
       try {
         const r = await api.liveLogres(props.lesson);
         logres.ids = r.escenas ?? [];
@@ -233,7 +251,11 @@ export const LiveAlumno = component$(
 
     const logre = $(async (id: string, hecho: boolean) => {
       try {
-        const r = await api.liveLogre(props.lesson, id, hecho);
+        if (esGuia(id)) {
+          const pr = await api.setProgress(props.lesson, id.slice(PASO.length), hecho);
+          if (hecho) toast(session, pr.done === pr.total ? "Hiciste todos los pasos de esta clase." : `Paso hecho: ${pr.done} de ${pr.total}`);
+        }
+        const r: { puntos?: number; suma?: number } = esGuia(id) ? {} : await api.liveLogre(props.lesson, id, hecho);
         if (r.puntos !== undefined) {
           puntaje.total = r.puntos;
           puntaje.suma = r.suma ?? puntaje.suma;
@@ -309,7 +331,7 @@ export const LiveAlumno = component$(
     const dshVistas = useStore<{ ids: string[] }>({ ids: [] });
     // eslint-disable-next-line qwik/no-use-visible-task
     useVisibleTask$(({ track }) => {
-      const id = track(() => local.value || escena.value);
+      const id = track(() => escenaDelAlumno(local.value, escena.value, !claseEnVivo(props.estado) || !!props.clase, props.escenas));
       const e = (props.escenas ?? []).find((x) => x.id === id);
       if (!e?.dsh || movil.value || panel.value || dshVistas.ids.includes(id)) return;
       dshVistas.ids = [...dshVistas.ids, id];
@@ -626,7 +648,9 @@ export const LiveAlumno = component$(
 
     const lista = props.escenas ?? [];
     // El alumno siempre puede adelantar o retroceder por su cuenta; «A la del instructor» lo devuelve.
-    const efectiva = local.value || escena.value;
+    const efectiva = escenaDelAlumno(local.value, escena.value, solo, lista);
+    const guia = esGuia(efectiva);
+    const libre = solo || modo.value === "libre";
     const idx = lista.findIndex((x) => x.id === efectiva);
     const actual = idx >= 0 ? lista[idx] : undefined;
     // Lo que se pinta de la escena va en valores sueltos: un {actual.titulo} en el JSX quedaba atado al objeto
@@ -665,7 +689,9 @@ export const LiveAlumno = component$(
         ? { cls: "ambar", txt: "Reconectando…", det: "Se perdió la conexión con la clase; se reintenta sola." }
         : conexion === "conectando"
           ? { cls: "gris", txt: "Conectando…", det: "Abriendo la conexión en tiempo real con la clase." }
-          : props.estado.estado === "en_vivo"
+          : solo
+            ? { cls: "verde", txt: "A tu ritmo", det: "Entraste sin instructor: recorre la clase con Anterior y Siguiente." }
+            : props.estado.estado === "en_vivo"
             ? { cls: "verde", txt: "En vivo", det: "Conectado: ves la escena que muestra el instructor al instante." }
             : props.estado.estado === "cerrada"
               ? { cls: "gris", txt: "Clase cerrada", det: "El instructor cerró el LIVE." }
@@ -719,7 +745,7 @@ export const LiveAlumno = component$(
             </div>
           )}
           {(!e.comandos || !e.comandos.some((c) => c.cmd)) && (!e.tareas || e.tareas.length === 0) && (
-            <p class="live-vacio">Mira la escena y sigue al instructor. No tienes nada que escribir.</p>
+            <p class="live-vacio">{solo ? "Lee la escena y pasa a la siguiente cuando quieras. No tienes nada que escribir." : "Mira la escena y sigue al instructor. No tienes nada que escribir."}</p>
           )}
         </>
       );
@@ -800,7 +826,7 @@ export const LiveAlumno = component$(
           </div>
           {ladoEscenas.value ? (
             <div class="lv-lado-cuerpo lv-lista-escenas">
-              <p class="lv-lista-nota">Toca una para verla; «A la del instructor» te devuelve a la de la clase.</p>
+              <p class="lv-lista-nota">{solo ? "Toca una para verla." : "Toca una para verla; «A la del instructor» te devuelve a la de la clase."}</p>
               <div class="live-escenas" role="list">
                 {lista.map((e, i) => (
                   <button
@@ -809,12 +835,12 @@ export const LiveAlumno = component$(
                     class="live-escena"
                     role="listitem"
                     aria-current={e.id === efectiva ? "true" : undefined}
-                    title={e.id === escena.value ? "La escena que muestra el instructor" : undefined}
-                    onClick$={() => (local.value = e.id === escena.value ? "" : e.id)}
+                    title={!solo && e.id === escena.value ? "La escena que muestra el instructor" : undefined}
+                    onClick$={() => (local.value = !solo && e.id === escena.value ? "" : e.id)}
                   >
                     <span class="live-escena-num">{i + 1}</span>
                     <span class="live-escena-titulo">{e.titulo}</span>
-                    {e.id === escena.value && <Icon name="escena" size={14} />}
+                    {!solo && e.id === escena.value && <Icon name="escena" size={14} />}
                   </button>
                 ))}
               </div>
@@ -863,7 +889,7 @@ export const LiveAlumno = component$(
               </div>
               {lista.length > 0 && (
                 <div class="live-nav-local" role="group" aria-label="Avanza a tu ritmo">
-                  {modo.value === "libre" && (
+                  {libre && (
                     <span class="live-libre" title="Modo libre: avanza a tu ritmo con las flechas">
                       Libre
                     </span>
@@ -874,7 +900,7 @@ export const LiveAlumno = component$(
                   <button type="button" class="lv-ico-btn" aria-label="Escena siguiente" title="Escena siguiente" disabled={siguiente === efectiva} onClick$={() => (local.value = siguiente)}>
                     <Icon name="chevronRight" size={16} />
                   </button>
-                  {local.value && local.value !== escena.value && (
+                  {!solo && local.value && local.value !== escena.value && (
                     <button type="button" class="btn ghost sm lv-volver" onClick$={() => (local.value = "")}>
                       A la del instructor
                     </button>
@@ -882,8 +908,8 @@ export const LiveAlumno = component$(
                 </div>
               )}
               <div class="lv-escena-acc">
-                {efectiva && <LiveMuro lesson={props.lesson} escena={efectiva} senal={props.muro} />}
-                {!props.staff && <OpinionClase lesson={props.lesson} cerrada={props.estado.estado === "cerrada"} />}
+                {efectiva && !guia && <LiveMuro lesson={props.lesson} escena={efectiva} senal={props.muro} />}
+                {!props.staff && <OpinionClase lesson={props.lesson} cerrada={props.estado.estado === "cerrada" && estuvoVivo.value} />}
                 {conDsh && (
                   <>
                     <button type="button" class="btn sm lv-dsh" data-testid="abrir-dsh" title="Abre DeepSeek Harness en el panel, al lado de la escena" onClick$={() => abrirPestana("agente")}>
@@ -894,9 +920,10 @@ export const LiveAlumno = component$(
                     </a>
                   </>
                 )}
+                {/* Con clave propia: sin ella, Qwik reutiliza el botón vecino y «Lo logré» sale con su forma. */}
                 {conLogre &&
                   (logrado ? (
-                    <span class="live-logrado" role="status">
+                    <span key="anotado" class="live-logrado" role="status">
                       <Icon name="check" size={14} /> ¡Anotado!
                       {deshacerDe.value === aid && (
                         <button type="button" class="btn ghost sm" onClick$={() => logre(aid, false)}>
@@ -905,11 +932,12 @@ export const LiveAlumno = component$(
                       )}
                     </span>
                   ) : (
-                    <button type="button" ref={btnLogre} class="btn sm ok lv-logre" onClick$={() => logre(aid, true)}>
+                    <button key="logre" type="button" ref={btnLogre} class="btn sm ok lv-logre" onClick$={() => logre(aid, true)}>
                       <Icon name="check" size={14} /> Lo logré
                     </button>
                   ))}
                 <button
+                  key="completa"
                   type="button"
                   class="lv-ico-btn"
                   aria-label={completa.value ? "Salir de pantalla completa" : "Pantalla completa"}
@@ -934,7 +962,9 @@ export const LiveAlumno = component$(
               </p>
             )}
             <div class="lv-escena-cuerpo">
-              {efectiva ? (
+              {guia && props.clase ? (
+                <LivePaso key={efectiva} l={props.clase} escena={efectiva} hecho={logrado} />
+              ) : efectiva ? (
                 <iframe
                   key={efectiva + tema.value}
                   ref={marco}
@@ -948,8 +978,8 @@ export const LiveAlumno = component$(
               ) : (
                 <SalaEspera>
                 <div class="live-vacio" data-testid="live-vacio">
-                  <b>La clase en vivo aún no empieza</b>
-                  <span>Cuando el instructor la inicie, la primera escena aparecerá aquí sola; no hace falta recargar.</span>
+                  <b>{solo ? "Esta clase todavía no tiene contenido" : "La clase en vivo aún no empieza"}</b>
+                  <span>Cuando el instructor inicie el LIVE, la primera escena aparecerá aquí sola; no hace falta recargar.</span>
                   <span>
                     Mientras tanto: abre la <b>Terminal</b><span class="pista-tecla"> ({tecla.terminal})</span> y comprueba que tu entorno responde, o revisa los pasos de la clase.
                   </span>
@@ -959,7 +989,7 @@ export const LiveAlumno = component$(
                 </div>
                 </SalaEspera>
               )}
-              {!visible.value && <div class="live-cortina">El instructor está preparando la siguiente escena</div>}
+              {!visible.value && !solo && <div class="live-cortina">El instructor está preparando la siguiente escena</div>}
               {puntaje.golpe > 0 && (
                 <div class="mario-escena" key={`g${puntaje.golpe}`} aria-hidden="true">
                   <div class="mario-bloque">?</div>
@@ -1111,8 +1141,8 @@ export const LiveAlumno = component$(
             <span>{numero ? `Escena ${numero}` : "Sin escena"}</span>
             {titulo && <span class="lv-ei-t lv-ocultable">{titulo}</span>}
           </span>
-          <span class="lv-ei lv-ocultable" title={modo.value === "libre" ? "Modo libre: avanzas a tu ritmo" : "Modo guiado: la escena la pone el instructor"}>
-            {modo.value === "libre" ? "Modo libre" : "Modo guiado"}
+          <span class="lv-ei lv-ocultable" title={libre ? "Modo libre: avanzas a tu ritmo" : "Modo guiado: la escena la pone el instructor"}>
+            {libre ? "Modo libre" : "Modo guiado"}
           </span>
           {lista.length > 0 && (
             <span class="lv-ei lv-ei-nav" role="group" aria-label="Adelantar o retroceder la escena">
@@ -1124,7 +1154,7 @@ export const LiveAlumno = component$(
                 <span class="lv-ocultable">Siguiente</span>
                 <Icon name="chevronRight" size={13} />
               </button>
-              {local.value && local.value !== escena.value && (
+              {!solo && local.value && local.value !== escena.value && (
                 <button type="button" class="lv-nav-btn lv-nav-volver" title="Volver a la escena que muestra el instructor" onClick$={() => (local.value = "")}>
                   A la del instructor
                 </button>
@@ -1145,6 +1175,7 @@ export const LiveAlumno = component$(
             </span>
           )}
           {actual &&
+            !solo &&
             compuerta !== "ninguna" &&
             (logrado || (compuerta === "presentes" && conexion === "conectado") ? (
               <span class="lv-ei lv-ocultable" title={`La clase avanza cuando el ${umbral} % cumple esta escena`}>
@@ -1163,12 +1194,12 @@ export const LiveAlumno = component$(
                 Compuerta: {compuerta === "presentes" ? "estar conectado" : "evidencia"}
               </span>
             ))}
-          <span class="lv-ei lv-sem" title="Así te ve el instructor: verde cumpliste, ámbar trabajando, gris sin conexión" aria-label={`Tu semáforo: ${sem.txt}`}>
+          {!solo && <span class="lv-ei lv-sem" title="Así te ve el instructor: verde cumpliste, ámbar trabajando, gris sin conexión" aria-label={`Tu semáforo: ${sem.txt}`}>
             <i class={`semaforo ${sem.cls}`} aria-hidden="true" />
             <span class="lv-ocultable-xs" aria-hidden="true">
               {sem.txt}
             </span>
-          </span>
+          </span>}
           <span class="mario-score" role="status" aria-label={`Puntaje de «Lo logré»: ${puntaje.total}`} title="Puntaje de «Lo logré»" key={`s${puntaje.golpe}`}>
             <span class="mario-score-moneda" aria-hidden="true" />
             <span class="mario-score-x" aria-hidden="true">
