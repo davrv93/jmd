@@ -1,6 +1,7 @@
 import { component$, useContext, useSignal, useStore, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, requireLogin, type Horario } from "~/lib/api";
+import { alDia } from "~/lib/copia";
 import { SessionContext, isStaff } from "~/lib/session";
 import { setTitle } from "~/lib/url";
 import { Icon } from "~/components/icon";
@@ -19,9 +20,10 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      const h = await api.horario();
-      ahora.value = Date.now();
-      st.h = h;
+      await alDia("horario", api.horario, (h) => {
+        ahora.value = Date.now();
+        st.h = h;
+      });
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }

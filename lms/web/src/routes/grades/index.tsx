@@ -1,6 +1,7 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, fmtDate, linkedinAddUrl, rel, requireLogin, STATUS, type Certificate, type Course, type Grade } from "~/lib/api";
+import { alDia } from "~/lib/copia";
 import { SessionContext, isStaff, toast } from "~/lib/session";
 import { getParam, setParams, setTitle } from "~/lib/url";
 import { Icon } from "~/components/icon";
@@ -191,21 +192,19 @@ const TANDA = 4;
 export default component$(() => {
   useStyles$(CSS);
   const session = useContext(SessionContext);
-  const st = useStore<{ list: Grade[] | null; certs: Certificate[]; cursos: Course[]; error: string }>({ list: null, certs: [], cursos: [], error: "" }, { deep: false }); // llegan completos y no se editan
+  const st = useStore<{ list: Grade[] | null; certs: Certificate[]; cursos: Course[] | null; error: string }>({ list: null, certs: [], cursos: null, error: "" }, { deep: false }); // llegan completos y no se editan
   const tope = useSignal(TANDA);
   const tab = useSignal("habilidades");
 
   const load = $(async () => {
     st.error = "";
     try {
-      const [list, certs] = await Promise.all([api.grades(), api.misCertificados().catch(() => [] as Certificate[])]);
-      // El personal ve todos los cursos: para él, solo los cursos donde tiene algo.
-      const conCert = new Set(certs.map((c) => c.course_id));
       const staff = isStaff(session.me);
-      const cursos = await api.coursesFull((c) => !staff || conCert.has(c.id));
-      st.certs = certs;
-      st.cursos = cursos;
-      st.list = list;
+      const notas = alDia("notas", api.grades, (l) => (st.list = l));
+      await alDia("certificados", api.misCertificados, (c) => (st.certs = c)).catch(() => undefined);
+      // El personal ve todos los cursos: para él, solo los cursos donde tiene algo.
+      const conCert = new Set(st.certs.map((c) => c.course_id));
+      await Promise.all([notas, alDia(staff ? "cursos-con-logros" : "cursos", () => api.coursesFull((c) => !staff || conCert.has(c.id)), (l) => (st.cursos = staff ? l.filter((c) => conCert.has(c.id)) : l))]);
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }
@@ -223,7 +222,7 @@ export default component$(() => {
   // Con muchos cursos, los primeros salen enseguida y los demás se agregan por tandas, sin trabar la página.
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ track, cleanup }) => {
-    const hay = track(() => st.cursos.length);
+    const hay = track(() => st.cursos?.length ?? 0);
     const van = track(() => tope.value);
     if (van >= hay) return;
     const t = setTimeout(() => (tope.value = van + TANDA), 60);
@@ -231,7 +230,7 @@ export default component$(() => {
   });
 
   if (st.error) return <ErrorState message={st.error} retry$={load} />;
-  if (st.list === null) return <Loading lines={5} />;
+  if (st.list === null || st.cursos === null) return <Loading lines={5} />;
 
   const list = st.list;
   const graded = list.filter((g) => g.score != null);

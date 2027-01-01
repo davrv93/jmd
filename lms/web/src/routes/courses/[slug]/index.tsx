@@ -1,6 +1,7 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, type DocumentHead, type StaticGenerateHandler } from "@builder.io/qwik-city";
 import { api, errMsg, fmtDate, LEVEL, rel, requireLogin, STATUS, type Certificate, type Course, type EjercicioResumen, type ExampleSummary } from "~/lib/api";
+import { leerCopia } from "~/lib/copia";
 import { SessionContext, isStaff } from "~/lib/session";
 import { getParam, pathId, setParams, setTitle } from "~/lib/url";
 import { modToken, PHASE_BY_ID } from "~/lib/kolb";
@@ -27,13 +28,21 @@ export default component$(() => {
     st.error = "";
     const slug = pathId("courses");
     try {
-      st.c = await api.course(slug);
+      // La lista de «Mis cursos» ya trae este curso: con ella la ficha sale al instante mientras llega la de verdad.
+      const pedido = api.course(slug);
+      const ejercicios = api.ejercicios(slug).catch(() => [] as EjercicioResumen[]);
+      const copia = st.c?.slug === slug ? null : leerCopia<Course[]>("cursos")?.find((c) => c.slug === slug || c.id === slug);
+      if (copia) {
+        st.c = copia;
+        setTitle(copia.title);
+      }
+      st.c = await pedido;
       setTitle(st.c.title);
-      st.ex = await api.examples(st.c.id).catch(() => []);
-      // Si el curso no tiene ejercicios (o el servidor aún no los conoce), no se muestra la pestaña.
-      st.ej = await api.ejercicios(st.c.slug).catch(() => [] as EjercicioResumen[]);
       // Solo el número, para la pestaña; la lista la carga la sección al abrirla.
       api.opinionesCurso(st.c.id).then((o) => (st.opiniones = o.total)).catch(() => {});
+      // Si el curso no tiene ejercicios (o el servidor aún no los conoce), no se muestra la pestaña.
+      ejercicios.then((e) => (st.ej = e));
+      (st.c.examples_total === 0 ? Promise.resolve([]) : api.examples(st.c.id).catch(() => [])).then((e) => (st.ex = e));
       // ¿Ya pasó la última clase? Con eso la cabecera cambia de «avance» a «cierre». Si el horario
       // falla, la página sigue como curso en marcha.
       const cid = st.c.id;

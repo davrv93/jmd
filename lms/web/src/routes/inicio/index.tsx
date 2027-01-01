@@ -1,6 +1,7 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, proximaClase, requireLogin, STATUS, type Catalogo, type Certificate, type Course, type Horario, type HorarioClase } from "~/lib/api";
+import { alDia, cursosYHorario } from "~/lib/copia";
 import { SessionContext } from "~/lib/session";
 import { setTitle } from "~/lib/url";
 import { avanceCurso, faltan, fDia, fHora, fLarga, identidadDe, nombreDe } from "~/lib/marca";
@@ -42,11 +43,9 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      const [horario, lista] = await Promise.all([api.horario().catch(() => null), api.coursesFull()]);
-      st.horario = horario;
-      api.misCertificados().then((c) => (st.certs = c)).catch(() => undefined);
-      api.catalogo().then((c) => (st.catalogo = c)).catch(() => undefined);
-      st.cursos = lista;
+      void alDia("catalogo", api.catalogo, (c) => (st.catalogo = c)).catch(() => undefined);
+      void alDia("certificados", api.misCertificados, (c) => (st.certs = c)).catch(() => undefined);
+      await cursosYHorario((h) => (st.horario = h), (l) => (st.cursos = l));
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }

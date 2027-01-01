@@ -48,6 +48,27 @@ func roleIn(p *Principal) string {
 // courses: contrato GET /api/v1/courses → [{id, slug, title, role}].
 func (s *Server) courses(w http.ResponseWriter, r *http.Request, p *Principal) {
 	out := []map[string]any{}
+	// Con ?detalle=1, cada curso como en /courses/{id}: «Mis cursos» no tiene que pedirlos uno por uno.
+	if r.URL.Query().Get("detalle") == "1" {
+		done, err := s.DB.ProgressCount(r.Context(), p.ID)
+		if err != nil {
+			internal(w, err)
+			return
+		}
+		for _, c := range s.Content.Get().Courses() {
+			if !s.canSeeCourse(p, c) {
+				continue
+			}
+			v, err := s.courseView(r, p, c, done)
+			if err != nil {
+				internal(w, err)
+				return
+			}
+			out = append(out, v)
+		}
+		writeJSON(w, 200, out)
+		return
+	}
 	for _, c := range s.Content.Get().Courses() {
 		if !s.canSeeCourse(p, c) {
 			continue
@@ -84,6 +105,16 @@ func (s *Server) course(w http.ResponseWriter, r *http.Request, p *Principal) {
 		internal(w, err)
 		return
 	}
+	v, err := s.courseView(r, p, c, done)
+	if err != nil {
+		internal(w, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+// courseView arma el detalle de un curso para quien lo pide; done: pasos hechos por sesión.
+func (s *Server) courseView(r *http.Request, p *Principal, c *content.Course, done map[string]int) (map[string]any, error) {
 	modules := []map[string]any{}
 	for _, m := range c.Modules {
 		lessons := []map[string]any{}
@@ -105,16 +136,15 @@ func (s *Server) course(w http.ResponseWriter, r *http.Request, p *Principal) {
 	}
 	assignments, err := s.assignmentList(r, p, c.ID)
 	if err != nil {
-		internal(w, err)
-		return
+		return nil, err
 	}
-	writeJSON(w, 200, map[string]any{
+	return map[string]any{
 		"id": c.ID, "slug": c.Slug, "title": c.Title, "description": c.Description, "role": roleIn(p),
 		"modules": modules, "assignments": assignments, "examples_total": len(s.visibleExamples(p, c.ID)),
 		"proyecto_final": c.ProyectoFinal, "requisitos": c.Requisitos, "dedicacion": c.Dedicacion,
 		"portada": c.PortadaPath != "",
 		"nombre":  c.Nombre(), "grupo": grupoDeCurso(c), "area": c.Area(), "identidad": identidadVista(c),
-	})
+	}, nil
 }
 
 // coursePortada: GET /api/v1/courses/{id}/portada (autenticado). La portada del curso (course.yaml

@@ -1,6 +1,7 @@
 import { component$, useContext, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
-import { api, crucesPendientes, errMsg, proximaClase, requireLogin, type Certificate, type Course, type Horario, type HorarioClase, type LessonSummary } from "~/lib/api";
+import { api, crucesPendientes, errMsg, proximaClase, requireLogin, type Certificate, type Course, type Horario, type HorarioClase, type Lesson, type LessonSummary } from "~/lib/api";
+import { alDia, cursosYHorario, guardarCopia, leerCopia } from "~/lib/copia";
 import { SessionContext, isStaff } from "~/lib/session";
 import { setTitle } from "~/lib/url";
 import { avanceCurso, fDia, fHora, identidadDe, nombreDe } from "~/lib/marca";
@@ -17,7 +18,8 @@ import CSS from "./mis-cursos.css?inline";
 interface AhoraCurso {
   curso: Course;
   leccion: LessonSummary;
-  paso: PasoActual | null;
+  /** undefined: todavía no llega (se le guarda el sitio); null: no hay paso pendiente. */
+  paso: PasoActual | null | undefined;
 }
 
 /** La clase en la que va el alumno: la primera publicada sin terminar (o la última publicada). */
@@ -108,20 +110,30 @@ export default component$(() => {
 
   const load = $(async () => {
     st.error = "";
+    // El curso «de ahora»: el que tiene avance sin terminar; si no hay, el primero.
+    const elegir = (cursos: Course[], certs: Certificate[]) => {
+      const abiertos = cursos.map((c) => ({ c, a: pctPasos(c) })).filter((x) => x.a > 0 && x.a < 100).sort((x, y) => y.a - x.a);
+      const c = abiertos[0]?.c ?? cursos[0];
+      const l = c ? claseActual(c, certs) : null;
+      if (!c || !l) st.ahora = null;
+      else if (st.ahora?.leccion.id !== l.id) {
+        const copia = leerCopia<Lesson>("ahora");
+        st.ahora = { curso: c, leccion: l, paso: copia?.id === l.id ? pasoActual(copia) : undefined };
+      } else st.ahora = { ...st.ahora, curso: c, leccion: l };
+    };
     try {
-      const lista = api.coursesFull();
-      // Si falla el horario, la página sigue: solo faltan la próxima fecha de cada curso y los cruces.
-      api.horario().then((h) => (st.horario = h)).catch(() => undefined);
-      const certs = api.misCertificados().catch(() => [] as Certificate[]);
-      st.courses = await lista;
-      st.certs = await certs;
-      // El curso «de ahora»: el que tiene avance sin terminar; si no hay, el primero.
-      const abiertos = st.courses.filter((x) => { const a = pctPasos(x); return a > 0 && a < 100; }).sort((x, y) => pctPasos(y) - pctPasos(x));
-      const c = abiertos[0] ?? st.courses[0];
-      const l = c ? claseActual(c, st.certs) : null;
-      if (c && l) {
-        const det = await api.lesson(l.id).catch(() => null);
-        st.ahora = { curso: c, leccion: l, paso: det ? pasoActual(det) : null };
+      const certs = alDia("certificados", api.misCertificados, (c) => (st.certs = c)).catch(() => undefined);
+      const lista = await cursosYHorario((h) => (st.horario = h), (l) => {
+        st.courses = l;
+        elegir(l, st.certs);
+      });
+      await certs;
+      elegir(lista, st.certs);
+      const a = st.ahora;
+      if (a) {
+        const det = await api.lesson(a.leccion.id).catch(() => null);
+        if (det) guardarCopia("ahora", det);
+        st.ahora = { ...a, paso: det ? pasoActual(det) : null };
       }
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
@@ -135,7 +147,7 @@ export default component$(() => {
     track(() => session.loaded);
     if (!session.loaded) return;
     // Aviso para alumnos que aún no confirmaron su nombre y correo para el certificado.
-    if (session.me?.roles.includes("student")) api.misDatosCert().then((d) => (st.faltaCert = !d.completo)).catch(() => undefined);
+    if (session.me?.roles.includes("student")) void alDia("datos", async () => (await api.misDatosCert()).completo, (ok) => (st.faltaCert = !ok)).catch(() => undefined);
     await load();
   });
 
@@ -173,6 +185,7 @@ export default component$(() => {
       {st.error && <ErrorState message={st.error} retry$={load} />}
       {!st.error && st.courses === null && <Loading lines={3} />}
 
+      {ah && ah.paso === undefined && <div class="ahora mc-espera" aria-busy="true" aria-label="Cargando tu siguiente paso" />}
       {ah && ah.paso && (
         <Ahora
           etiqueta={`${claseN(ah.curso, ah.leccion.id)} · paso ${ah.paso.n} de ${ah.paso.total} · ${nombreDe(ah.curso)}`}

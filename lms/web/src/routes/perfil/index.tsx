@@ -5,6 +5,7 @@ import { setTitle } from "~/lib/url";
 import { Icon } from "~/components/icon";
 import { Loading } from "~/components/ui";
 import { api, type Certificate, type Horario } from "~/lib/api";
+import { alDia } from "~/lib/copia";
 import { CaminoBloque, pasosCamino } from "~/components/camino-bloque";
 import { ControlSinVoz } from "~/components/videos-clase";
 
@@ -42,8 +43,8 @@ export default component$(() => {
   useVisibleTask$(() => {
     session.help = "perfil";
     setTitle("Perfil");
-    api.horario().then((h) => (st.horario = h)).catch(() => undefined);
-    api.misCertificados().then((c) => (st.certs = c)).catch(() => undefined);
+    void alDia("horario", api.horario, (h) => (st.horario = h)).catch(() => undefined);
+    void alDia("certificados", api.misCertificados, (c) => (st.certs = c)).catch(() => undefined);
   });
   const me = session.me;
   if (!me) return <Loading lines={4} />;

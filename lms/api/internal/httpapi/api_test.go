@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -565,6 +566,15 @@ func TestExamples(t *testing.T) {
 	}
 	if r = e.call("GET", "/api/v1/courses", ptok, false, nil, ""); r.list[0]["examples_total"].(float64) != 2 {
 		t.Fatalf("examples_total del instructor: %s", r.raw)
+	}
+
+	// Con detalle=1 la lista trae, en una respuesta, lo mismo que cada curso por separado.
+	for _, quien := range []string{tok, ptok} {
+		uno := e.call("GET", "/api/v1/courses/curso", quien, false, nil, "")
+		todos := e.call("GET", "/api/v1/courses?detalle=1", quien, false, nil, "")
+		if todos.code != 200 || len(todos.list) == 0 || !reflect.DeepEqual(any(todos.list[0]), any(uno.body)) {
+			t.Fatalf("detalle=1: %d %s ≠ %s", todos.code, todos.raw, uno.raw)
+		}
 	}
 
 	// Fuera de la cohorte, ni la lista ni el detalle.

@@ -1,31 +1,14 @@
 import { LiveAviso } from "~/components/live-entrada";
 import { component$, Fragment, Slot, useContextProvider, useSignal, useStore, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useLocation, useNavigate } from "@builder.io/qwik-city";
-import { api, ApiError } from "~/lib/api";
+import { api, ApiError, type Me } from "~/lib/api";
 import { SessionContext, initials, isStaff, type Session } from "~/lib/session";
 import { HELP, SHORTCUTS } from "~/lib/help";
 import { PHASES } from "~/lib/kolb";
-import { atlas, DEFS_ATLAS, polvo, viaLactea } from "~/lib/atlas";
-import { conGsap } from "~/lib/movimiento";
+import { borrarCopias, guardarCopia, leerCopia } from "~/lib/copia";
 import { Icon } from "~/components/icon";
+import { CieloEntrada } from "~/components/cielo";
 import { MimeFlotante } from "~/components/tutor";
-
-// El cielo se calcula una vez (determinista) y va como SVG en línea: sin peticiones ni JS.
-// Estilo de atlas estelar (lib/atlas.ts): las tres figuras de la marca —la estrella del logo arriba
-// a la derecha, el arpa a la izquierda y las letras JMD abajo a la derecha— y cuatro asterismos
-// reales tenues. Las figuras se «escriben» una vez al cargar, con CSS. Dentro de la app el cielo
-// queda tenue y quieto, para que el scroll no pague repintados.
-const CIELO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS_ATLAS}${viaLactea(9, 520, 1600, 1000)}${polvo(41, 260, 1600, 1000)}${[
-  atlas.osa(330, 96, 1, 8),
-  atlas.casiopea(560, 905, 1.05, -6),
-  atlas.orion(1150, 430, 1.05, 4),
-  atlas.cruz(1480, 540, 1, 10),
-  atlas.arpa(170, 300, 1.3, -4, { dibujar: true }),
-  atlas.logo(1360, 200, 0.95, { dibujar: true }),
-  // Solo en el login del celular: el cielo se recorta al centro y las demás figuras quedan fuera.
-  atlas.logo(800, 880, 0.6, { dibujar: true, clase: "solo-movil" }),
-  atlas.jmd(800, 680, 1.2, { clase: "jmd-fondo", dibujar: true }),
-].join("")}</svg>`;
 
 // «admin», «instructor», «student» son nombres internos; en el menú se leen en castellano y juntos.
 const ROL: Record<string, string> = { admin: "Administrador", instructor: "Instructor", student: "Alumno" };
@@ -35,10 +18,11 @@ function rolLegible(roles: string[]): string {
   return r.length === 1 ? r[0] : `${r.slice(0, -1).join(", ")} e ${r[r.length - 1].toLowerCase()}`;
 }
 
-/** Recuerda si en este navegador hay sesión: con ella, root.tsx pide los datos de la página por adelantado. */
-function dentro(si: boolean) {
+/** Recuerda a dónde entra quien tiene sesión en este navegador (root.tsx lo lee antes de pintar). Vacío: salió, y se borra lo suyo. */
+function dentro(a: string) {
+  if (!a) borrarCopias();
   try {
-    if (si) localStorage.setItem("lms.dentro", "1");
+    if (a) localStorage.setItem("lms.dentro", a);
     else localStorage.removeItem("lms.dentro");
   } catch {
     /* sin almacenamiento: la página pide los datos como siempre */
@@ -70,29 +54,6 @@ export default component$(() => {
   const nav = useNavigate();
   const menu = useSignal(false);
   const tema = useSignal<Tema>("dark");
-  const cieloRef = useSignal<HTMLElement>();
-
-  // Cielo animado con GSAP (lib/cielo-anim.ts): entrada en el login y ambiente tenue en la app. Se
-  // rehace al cambiar de página para pasar de una intensidad a otra.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track, cleanup }) => {
-    const ruta = track(() => loc.url.pathname);
-    let parar: (() => void) | void;
-    let vivo = true;
-    void conGsap((gsap) => {
-      if (!vivo || !cieloRef.value) return;
-      const login = ruta === "/";
-      void import("~/lib/cielo-anim").then((m) => {
-        if (!vivo || !cieloRef.value) return;
-        const extras = login ? Array.from(document.querySelectorAll(".jmd-svg")) : [];
-        parar = m.animarCielo(gsap, cieloRef.value, extras, login);
-      });
-    });
-    cleanup(() => {
-      vivo = false;
-      parar?.();
-    });
-  });
 
   // Tema guardado por el usuario (root.tsx ya lo aplicó antes de pintar; aquí solo se lee).
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -118,13 +79,26 @@ export default component$(() => {
 
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(async () => {
+    // Con la copia de la última visita la página arranca ya; la respuesta del servidor confirma quién es.
+    const antes = leerCopia<Me>("me");
+    if (antes) {
+      session.me = antes;
+      session.loaded = true;
+    }
     try {
-      session.me = await api.me();
-      dentro(true);
+      const me = await api.me();
+      if (antes && antes.id !== me.id) borrarCopias();
+      if (JSON.stringify(me) !== JSON.stringify(antes)) session.me = me;
+      guardarCopia("me", me);
+      dentro(isStaff(me) ? "/instructor/agenda/" : "/inicio/");
     } catch (e) {
-      if (!(e instanceof ApiError && e.status === 401)) console.error(e);
-      session.me = null;
-      if (e instanceof ApiError && e.status === 401) dentro(false);
+      if (e instanceof ApiError && e.status === 401) {
+        session.me = null;
+        dentro("");
+      } else {
+        console.error(e);
+        if (!antes) session.me = null;
+      }
     }
     session.loaded = true;
   });
@@ -174,7 +148,7 @@ export default component$(() => {
     try {
       const r = await api.logout();
       session.me = null;
-      dentro(false);
+      dentro("");
       location.href = r.end_session_url ? r.end_session_url : "/";
     } catch (e) {
       console.error(e);
@@ -189,7 +163,7 @@ export default component$(() => {
 
   return (
     <>
-      <div ref={cieloRef} class={`cielo${isLogin ? "" : " tenue"}`} dangerouslySetInnerHTML={CIELO} />
+      {isLogin ? <CieloEntrada /> : <div class="cielo tenue" />}
       <header class="top" style={isLive ? "display:none" : undefined} aria-hidden={isLive ? "true" : undefined}>
         <div class="in">
           <Link class="brand" href={me ? (isStaff(me) ? "/instructor/agenda/" : "/inicio/") : "/"}>

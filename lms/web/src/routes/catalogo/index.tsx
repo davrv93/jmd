@@ -1,6 +1,7 @@
 import { component$, useContext, useSignal, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
 import { api, errMsg, requireLogin, type Catalogo } from "~/lib/api";
+import { alDia } from "~/lib/copia";
 import { SessionContext } from "~/lib/session";
 import { getParam, setParams, setTitle } from "~/lib/url";
 import { AREAS, nombreArea } from "~/lib/marca";
@@ -32,7 +33,7 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      st.cat = await api.catalogo();
+      await alDia("catalogo", api.catalogo, (c) => (st.cat = c));
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }

@@ -22,13 +22,18 @@ errorOnDuplicatesPkgDeps(devDependencies, dependencies);
  */
 function enlacesSinPrecarga(): Plugin {
   const buscar = "if (!isDev && anchorRef.value) {\n      handlePrefetch?.(void 0, anchorRef.value);\n    }";
+  // Los del menú principal sí, con el navegador libre: son cuatro y en el celular no hay puntero que avise.
+  const soloMenu = `if (!isDev && anchorRef.value?.closest(".nav")) {
+      const el = anchorRef.value;
+      (globalThis.requestIdleCallback ?? setTimeout)(() => handlePrefetch?.(void 0, el));
+    }`;
   return {
     name: "enlaces-sin-precarga",
     enforce: "pre",
     transform(code, id) {
       if (!/qwik-city[\\/]lib[\\/]index\.qwik\.mjs$/.test(id.split("?")[0])) return;
       if (!code.includes(buscar)) throw new Error("enlaces-sin-precarga: cambió el componente Link de Qwik City; revisa vite.config.ts");
-      return { code: code.replace(buscar, ""), map: null };
+      return { code: code.replace(buscar, soloMenu), map: null };
     },
   };
 }
@@ -37,7 +42,7 @@ function enlacesSinPrecarga(): Plugin {
  * Junta el código por página. Qwik parte cada función en su archivo y una lección pedía unos 125; así son unos pocos:
  * lo común a todas las páginas, lo de cada ruta y lo de cada componente grande.
  */
-const COMUN = /\/src\/(root|routes\/layout|components\/(icon|ui|help-tip|portada|live-entrada|router-head\/router-head)|lib\/(api|session|url|help|kolb|marca|atlas|movimiento|live))\.tsx?/;
+const COMUN = /\/src\/(root|routes\/layout|components\/(icon|ui|help-tip|portada|live-entrada|router-head\/router-head)|lib\/(api|session|url|help|kolb|marca|copia|movimiento|live))\.tsx?/;
 function grupo(ruta: string): string | undefined {
   const id = ruta.replace(/\\/g, "/");
   if (COMUN.test(id) || id.includes("/qwik-city/lib/") || id.includes("@qwik-city-plan")) return "comun";
