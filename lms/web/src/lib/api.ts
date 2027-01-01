@@ -848,6 +848,11 @@ export const api = {
   logout: () => req<{ ok: boolean; end_session_url?: string }>("POST", "/api/v1/auth/logout", {}),
   me: () => req<Me>("GET", "/api/v1/me"),
   courses: () => req<CourseSummary[]>("GET", "/api/v1/courses"),
+  // Todos mis cursos con sus sesiones. El LMS en Rust los da en una sola petición; el de Go ignora «detalle» y se piden uno por uno.
+  coursesFull: async (): Promise<Course[]> => {
+    const l = await req<(Course | CourseSummary)[]>("GET", "/api/v1/courses?detalle=1");
+    return Promise.all(l.map((c) => ("modules" in c ? (c as Course) : req<Course>("GET", `/api/v1/courses/${encodeURIComponent(c.slug)}`))));
+  },
   course: (id: string) => req<Course>("GET", `/api/v1/courses/${encodeURIComponent(id)}`),
   lesson: (id: string) => req<Lesson>("GET", `/api/v1/lessons/${encodeURIComponent(id)}`),
   setProgress: (lesson: string, step: string, done: boolean) =>

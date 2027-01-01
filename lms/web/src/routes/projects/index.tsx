@@ -27,13 +27,13 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      const list = await api.courses();
+      const list = await api.coursesFull();
       // Un solo curso: directo a su detalle (conserva la búsqueda).
       if (list.length === 1 && !q.value) {
         location.replace(`/projects/${encodeURIComponent(list[0].slug)}/${location.search}`);
         return;
       }
-      const cursos = await Promise.all(list.map((c) => api.course(c.slug)));
+      const cursos = list;
       const ejs = await Promise.all(cursos.map((c) => api.examples(c.id).catch(() => [] as ExampleSummary[])));
       st.ej = Object.fromEntries(cursos.map((c, i) => [c.id, ejs[i]]));
       st.cursos = cursos;

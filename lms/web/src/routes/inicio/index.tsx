@@ -42,11 +42,11 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      const [horario, lista] = await Promise.all([api.horario().catch(() => null), api.courses()]);
+      const [horario, lista] = await Promise.all([api.horario().catch(() => null), api.coursesFull()]);
       st.horario = horario;
       api.misCertificados().then((c) => (st.certs = c)).catch(() => undefined);
       api.catalogo().then((c) => (st.catalogo = c)).catch(() => undefined);
-      st.cursos = await Promise.all(lista.map((c) => api.course(c.slug)));
+      st.cursos = lista;
     } catch (e) {
       if (!requireLogin(e)) st.error = errMsg(e);
     }

@@ -59,11 +59,11 @@ export default component$(() => {
   const load = $(async () => {
     st.error = "";
     try {
-      const list = await api.courses();
+      const lista = api.coursesFull();
       // Si falla el horario, la página sigue: solo faltan la próxima fecha de cada curso y los cruces.
       api.horario().then((h) => (st.horario = h)).catch(() => undefined);
       const certs = api.misCertificados().catch(() => [] as Certificate[]);
-      st.courses = await Promise.all(list.map((c) => api.course(c.slug)));
+      st.courses = await lista;
       st.certs = await certs;
       // El curso «de ahora»: el que tiene avance sin terminar; si no hay, el primero.
       const abiertos = st.courses.filter((x) => { const a = pctPasos(x); return a > 0 && a < 100; }).sort((x, y) => pctPasos(y) - pctPasos(x));
