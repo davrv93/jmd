@@ -1,0 +1,347 @@
+{
+ "curso": "docker-vs-podman",
+ "corte": 1,
+ "llevas": [
+  "Arrancar un contenedor con los permisos justos",
+  "Lograr que vuelva solo si se cae o se reinicia el servidor",
+  "Elegir Docker o Podman con tus números y tu contexto"
+ ],
+ "pulso": {
+  "pregunta": "¿Cómo elegiste la última herramienta que usas en tu trabajo?",
+  "opciones": [
+   {
+    "t": "La que ya usaba mi equipo",
+    "r": "Es una razón legítima: cambiar cuesta. Hoy la pondrás por escrito junto a las demás."
+   },
+   {
+    "t": "Leí opiniones y comparativas",
+    "r": "Sirven para hacer la lista. Para decidir, falta medir en tu propio equipo."
+   },
+   {
+    "t": "Probé varias y comparé",
+    "r": "Ese es el camino de hoy, con una receta para que la prueba sea justa."
+   },
+   {
+    "t": "Fue la primera que encontré",
+    "r": "Nos pasa a todos. Ahora tendrás una forma corta de revisar si sigue siendo la correcta."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué permiso le *quitarías*?",
+  "contexto": "El servicio de notas de Academia Norte atiende en el puerto 8000 y crea archivos temporales en `/tmp`. Su propio código no cambia nunca mientras funciona.",
+  "pregunta": "¿Qué puedes quitarle sin que deje de trabajar?",
+  "opciones": [
+   {
+    "t": "Poder escribir en su propio código"
+   },
+   {
+    "t": "El espacio de `/tmp` para archivos temporales",
+    "r": "Lo necesita para sus temporales: fallaría al primer uso."
+   },
+   {
+    "t": "El puerto 8000",
+    "r": "Por ahí recibe las consultas. Sin él nadie entra."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Si no necesita cambiar su código, que no pueda. Así, quien logre entrar tampoco podrá dejar nada modificado. Esa es la idea de dar solo lo que se usa.",
+  "muro": "¿Qué permiso tiene hoy una app tuya que en realidad no necesita?",
+  "ejemplo": "Mi app puede…, y solo debería…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Con `--read-only`, tu app falla al guardar las fotos que suben los alumnos en `/app/fotos`. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Quito `--read-only` para que escriba donde quiera",
+     "r": "Abres todo el sistema de archivos por una sola carpeta."
+    },
+    {
+     "t": "Monto un volumen solo en `/app/fotos`"
+    },
+    {
+     "t": "Corro el contenedor como root",
+     "r": "Root tampoco escribe en un sistema de solo lectura, y sumas un riesgo."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La escritura se permite donde hace falta y en ningún otro lugar."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Creaste el servicio con Quadlet. Cierras tu sesión del servidor y la app se apaga. ¿Qué faltó?",
+   "opciones": [
+    {
+     "t": "Publicar otro puerto",
+     "r": "El puerto no decide cuándo se apaga."
+    },
+    {
+     "t": "Construir la imagen de nuevo",
+     "r": "La imagen estaba bien: funcionaba hasta que saliste."
+    },
+    {
+     "t": "Activar la permanencia del usuario con `loginctl enable-linger`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Los servicios de un usuario suelen terminar con su sesión. La permanencia los mantiene en marcha."
+  },
+  {
+   "tras": 5,
+   "pregunta": "En tus tres corridas, Docker promedia 0.41 s y Podman 0.43 s. ¿Qué escribes en tu decisión?",
+   "opciones": [
+    {
+     "t": "Que el arranque no decide"
+    },
+    {
+     "t": "Que gana Docker, porque arranca más rápido",
+     "r": "Son dos centésimas: lo mismo que cambia Docker de una corrida a otra."
+    },
+    {
+     "t": "Que la prueba salió mal y hay que inventar otra",
+     "r": "Un empate también es un resultado."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Cuando los números casi coinciden, pesan el equipo, los permisos y la forma de desplegar."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Permisos mínimos",
+   "d": "Dar al contenedor solo lo que usa y retirar lo demás.",
+   "caso": "El servicio atendía igual después de quitarle todas las capacidades"
+  },
+  {
+   "t": "Solo lectura",
+   "d": "El contenedor no puede cambiar sus archivos; lo temporal va aparte.",
+   "caso": "Un intruso intenta modificar el código de la app y recibe un error"
+  },
+  {
+   "t": "Socket de Docker",
+   "d": "La puerta para dar órdenes al daemon. Tenerla equivale a ser root.",
+   "caso": "Un panel web puede crear contenedores nuevos en todo el servidor"
+  },
+  {
+   "t": "Política de reinicio",
+   "d": "La regla con la que el daemon de Docker vuelve a levantar un contenedor.",
+   "caso": "Pusiste `unless-stopped` y la app volvió sola tras un corte de luz"
+  },
+  {
+   "t": "Quadlet",
+   "d": "Un archivo corto que systemd convierte en servicio para Podman.",
+   "caso": "Escribes `notas.container` y luego lo inicias con `systemctl --user`"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Este arranque abre demasiado",
+   "instruccion": "Es el comando de una página pública que solo muestra notas. Toca las tres opciones que pondrían en riesgo el servidor.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "docker run -d --name notas \\"
+    },
+    {
+     "t": "  --restart unless-stopped \\",
+     "r": "Bien: vuelve sola si se cae."
+    },
+    {
+     "t": "  --user root \\",
+     "mal": true,
+     "r": "Va `--user 1000`: un usuario sin privilegios."
+    },
+    {
+     "t": "  --privileged \\",
+     "mal": true,
+     "r": "Entrega casi todo el equipo. Se quita, y se agrega `--cap-drop all`."
+    },
+    {
+     "t": "  --read-only --tmpfs /tmp \\",
+     "r": "Bien: nada se modifica y lo temporal tiene su lugar."
+    },
+    {
+     "t": "  -v /var/run/docker.sock:/var/run/docker.sock \\",
+     "mal": true,
+     "r": "Con esa puerta, quien entre a la página controla el servidor. Una web de notas no la necesita."
+    },
+    {
+     "t": "  -p 8080:8000 \\",
+     "r": "Bien: un puerto alto hacia el de la app."
+    },
+    {
+     "t": "  notas:1",
+     "r": "Bien: una versión concreta."
+    }
+   ],
+   "explica": "Si una opción no tiene una razón escrita, sobra."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "Saca tu propio promedio",
+   "instruccion": "Tres corridas de la misma imagen tardaron 0.60, 0.54 y 0.57 segundos en arrancar. ¿Cuál es el promedio?",
+   "respuesta": 0.57,
+   "tolerancia": 0.001,
+   "unidad": "segundos",
+   "pista": "Suma los tres tiempos y divide entre tres.",
+   "explica": "0.60 + 0.54 + 0.57 = 1.71, y 1.71 ÷ 3 = 0.57. Fíjate también en cuánto varían entre sí: aquí, hasta 0.06 segundos."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Encuentras la clave de la base escrita en el `Dockerfile` de una imagen que ya se publicó. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Borro la línea y construyo otra vez, con la misma clave",
+     "r": "La imagen anterior ya la mostró: esa clave dejó de ser secreta."
+    },
+    {
+     "t": "Arranco el contenedor en solo lectura",
+     "r": "Eso impide escribir, no leer lo que trae la imagen."
+    },
+    {
+     "t": "Cambio la clave y la entrego al arrancar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Una clave publicada se reemplaza. La nueva no se escribe en la receta: cualquiera que baje la imagen podría leerla."
+  },
+  {
+   "pregunta": "Tu equipo usa a diario tres herramientas que esperan el daemon de Docker. Lees que Podman no lo necesita. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Peso lo que costaría migrar esas tres y lo anoto"
+    },
+    {
+     "t": "Migro hoy: sin daemon es mejor",
+     "r": "Quizá, pero tres herramientas podrían dejar de funcionar."
+    },
+    {
+     "t": "Lo descarto sin probar",
+     "r": "Te perderías saber si en un servidor nuevo sí conviene."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Ninguna respuesta vale para todos. Un veredicto útil dice qué se gana, qué cuesta y por qué."
+  },
+  {
+   "pregunta": "Mediste Docker en el servidor y Podman en tu laptop. Podman salió más lento. ¿Qué concluyes?",
+   "opciones": [
+    {
+     "t": "Que Podman es lento",
+     "r": "También cambiaste de máquina, y eso pesa más."
+    },
+    {
+     "t": "Nada: falta medirlos en el mismo equipo"
+    },
+    {
+     "t": "Que basta con medir Podman otra vez en la laptop",
+     "r": "Seguirías comparando dos máquinas distintas."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Para comparar dos cosas, lo demás debe quedar igual: misma imagen, mismo equipo, varias corridas."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Comprueba que *el candado cierra*",
+   "sub": "Intentas escribir donde no se debe y donde sí. Con Podman, cambia `docker` por `podman`.",
+   "min": 8,
+   "necesitas": [
+    "Docker o Podman instalado",
+    "Internet para bajar la imagen la primera vez"
+   ],
+   "pasos": [
+    {
+     "t": "Escribe en un contenedor sin protección",
+     "d": "No muestra nada: pudo crear el archivo dentro del contenedor.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker run --rm docker.io/library/python:3.12-slim python -c \"open('/prueba.txt','w')\"",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Repite con los permisos justos",
+     "d": "Ahora debe terminar en error: no puede escribir ahí.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker run --rm --user 1000 --cap-drop all --security-opt no-new-privileges --read-only --tmpfs /tmp docker.io/library/python:3.12-slim python -c \"open('/prueba.txt','w')\"",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Escribe en el espacio temporal",
+     "d": "Con las mismas protecciones, `/tmp` sí funciona y verás «listo».",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker run --rm --user 1000 --cap-drop all --security-opt no-new-privileges --read-only --tmpfs /tmp docker.io/library/python:3.12-slim python -c \"open('/tmp/prueba.txt','w'); print('listo')\"",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "Viste el mismo programa con y sin la puerta abierta."
+  },
+  {
+   "titulo": "Mide y escribe *tu veredicto*",
+   "sub": "En una sola máquina, con la misma imagen. Si tienes una app propia en contenedor, úsala.",
+   "min": 15,
+   "necesitas": [
+    "Docker y Podman en el mismo equipo",
+    "Una hoja de cálculo o papel"
+   ],
+   "pasos": [
+    {
+     "t": "Calienta",
+     "d": "Corre una vez cada comando del paso siguiente y descarta el tiempo: puede incluir la descarga."
+    },
+    {
+     "t": "Mide tres veces con cada herramienta",
+     "d": "Repite cambiando `docker` por `podman`. Anota el tiempo total.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "time docker run --rm docker.io/library/python:3.12-slim python -c \"pass\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Measure-Command { docker run --rm docker.io/library/python:3.12-slim python -c \"pass\" }",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Mira la memoria",
+     "d": "Con un contenedor tuyo encendido en cada herramienta.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker stats --no-stream\npodman stats --no-stream",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Mira lo que no es velocidad",
+     "d": "¿Qué herramientas tuyas esperan el daemon? ¿Tu servidor usa systemd? ¿Quién lo va a mantener?"
+    },
+    {
+     "t": "Escribe la decisión",
+     "d": "Una frase con su motivo. Dentro de unos meses agradecerás haberla escrito.",
+     "copia": {
+      "titulo": "Tu veredicto",
+      "texto": "Promedio de arranque, Docker:\nPromedio de arranque, Podman:\nMemoria, Docker y Podman:\nLo que más pesa en mi caso:\nElijo ___ porque ___.\nCambiaría de opinión si ___."
+     }
+    }
+   ],
+   "listo": "Tienes un veredicto que puedes defender con datos tuyos."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Cuál elegiste y cuál fue la razón que más pesó?",
+  "ejemplo": "Elegí…, porque en mi caso…"
+ }
+}

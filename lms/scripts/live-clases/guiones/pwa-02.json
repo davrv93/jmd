@@ -1,0 +1,424 @@
+{
+ "id": "pwa-02",
+ "curso": "PWA: app móvil ágil",
+ "titulo": "Sin señal: caché, datos locales y avisos",
+ "pronuncia": {
+  "PWA": "pe doble u a",
+  "manifest": "mánifest",
+  "service worker": "sérvis uórker",
+  "Safari": "safari",
+  "Chrome": "crom",
+  "IndexedDB": "indexed de be",
+  "JSON": "yeison"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Sin señal: *caché, datos locales y avisos*",
+   "pregunta": "¿Qué pasa cuando marcas una entrega en un sótano sin señal?",
+   "vp": 1,
+   "voz": [
+    "Hola. Julio entrega bidones en un edificio donde el teléfono se queda sin internet.",
+    "Toca «entregado», la pantalla falla y la dueña cree que nunca llegó.",
+    "Haremos que la ruta abra sin conexión, que la entrega espere y que sepas qué no puedes prometer."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El service worker se pone *en medio*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.4,
+     "y": 3,
+     "t": "App de Julio",
+     "objeto": "celular",
+     "color": "violeta"
+    },
+    {
+     "id": "w",
+     "x": 5.6,
+     "y": 3,
+     "t": "Service worker",
+     "objeto": "engranaje",
+     "color": "oro"
+    },
+    {
+     "id": "r",
+     "x": 10.2,
+     "y": 1,
+     "t": "Red",
+     "objeto": "nube",
+     "color": "azul"
+    },
+    {
+     "id": "c",
+     "x": 10.2,
+     "y": 5,
+     "t": "Caché",
+     "objeto": "caja",
+     "color": "verde"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "w"
+    },
+    {
+     "de": "w",
+     "a": "r"
+    },
+    {
+     "de": "w",
+     "a": "c"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "a",
+      "w"
+     ],
+     "t": "pide"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "w",
+      "c",
+      "a"
+     ],
+     "t": "copia",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "r",
+     "t": "sin señal",
+     "color": "rojo",
+     "apaga": true
+    }
+   ],
+   "voz": [
+    "El service worker vive aparte de la página y se sitúa entre ella y la red.",
+    "Cuando la app pide un archivo, él decide de dónde sale.",
+    "Sin señal, responde con la copia guardada en la caché.",
+    "Solo puede entregar lo que se guardó antes de perder la conexión."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Guarda al instalar, *responde al pedir*",
+   "archivo": "sw.js",
+   "codigo": "const CACHE = \"ruta-v1\";\nconst BASE = [\"/\", \"/app.js\", \"/ruta.json\"];\nself.addEventListener(\"install\", e => {\n  e.waitUntil(caches.open(CACHE)\n    .then(c => c.addAll(BASE)));\n});\nself.addEventListener(\"fetch\", e => {\n  if (e.request.method !== \"GET\") return;\n  e.respondWith(caches.match(e.request)\n    .then(copia => copia || fetch(e.request)));\n});",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      6
+     ],
+     "nota": "Al instalarse guarda los archivos base"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      7,
+      11
+     ],
+     "nota": "Ante cada petición GET decide qué devolver",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Primero la copia; si no hay, la red",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Al instalarse, el programa guarda la página, el código y la ruta. Si un archivo falla, la instalación entera falla.",
+    "Después intercepta las peticiones de lectura.",
+    "Esta estrategia busca primero la copia, y solo si falta va a internet."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Copia primero tiene *un precio*",
+   "a": {
+    "t": "Primero la caché",
+    "color": "ambar",
+    "puntos": [
+     {
+      "t": "Abre al instante y sin señal",
+      "v": 0
+     },
+     {
+      "t": "Puede mostrar la ruta de ayer",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Primero la red",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Trae la ruta más nueva",
+      "v": 2
+     },
+     {
+      "t": "Sin señal, usa la última guardada",
+      "v": 3
+     }
+    ]
+   },
+   "veredicto": {
+    "t": "Archivos fijos: caché. Datos que cambian: red",
+    "v": 3.6
+   },
+   "voz": [
+    "La copia es rápida y funciona en el sótano.",
+    "Pero si la dueña agregó una parada, Julio podría no verla.",
+    "Para datos que cambian, conviene pedir primero a la red.",
+    "Y cuando no hay señal, mostrar la última copia, indicando de qué hora es."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Las entregas *esperan en el teléfono*",
+   "pilas": [
+    {
+     "t": "Pendientes",
+     "color": "oro"
+    },
+    {
+     "t": "En servidor",
+     "color": "verde"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      1,
+      0
+     ]
+    },
+    {
+     "v": 1.5,
+     "valores": [
+      3,
+      0
+     ]
+    },
+    {
+     "v": 2.4,
+     "valores": [
+      0,
+      3
+     ]
+    }
+   ],
+   "unidad": "und",
+   "pie": "Ejemplo con tres entregas.",
+   "voz": [
+    "Guardar archivos no basta: la entrega es un dato nuevo que sale del teléfono.",
+    "En el sótano, Julio marca tres, y cada una se anota con su identificador.",
+    "Cuando vuelve la señal, pasan al servidor y la cola queda vacía."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Borra *solo lo confirmado*",
+   "archivo": "cola.js",
+   "codigo": "const leer = () =>\n  JSON.parse(localStorage.getItem(\"cola\") || \"[]\");\n\nasync function enviarPendientes() {\n  for (const entrega of leer()) {\n    const r = await fetch(\"/entregas\", {\n      method: \"POST\",\n      body: JSON.stringify(entrega) });\n    if (!r.ok) return;\n    const resto = leer().filter(x => x.id !== entrega.id);\n    localStorage.setItem(\"cola\", JSON.stringify(resto));\n  }\n}\naddEventListener(\"online\", enviarPendientes);",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "La cola vive en el teléfono"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      9
+     ],
+     "nota": "Se envía y, si falla, *se queda*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Solo entonces sale de la cola",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "Se reintenta al volver la conexión"
+    }
+   ],
+   "pie": "Llama también a enviarPendientes() al abrir la app.",
+   "voz": [
+    "Para pocas entregas basta el almacenamiento local; para muchas, usa IndexedDB.",
+    "Cada una se manda, y ante un error se conserva.",
+    "Únicamente la respuesta correcta permite quitarla.",
+    "El servidor debe ignorar identificadores repetidos, porque un reintento puede llegar dos veces."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El permiso se pide *tras un toque*",
+   "archivo": "avisos.js",
+   "codigo": "boton.onclick = async () => {\n  const permiso =\n    await Notification.requestPermission();\n  if (permiso !== \"granted\") return;\n\n  const sw = await navigator.serviceWorker.ready;\n  sw.showNotification(\"Ruta actualizada\", {\n    body: \"Hay una parada nueva\" });\n};",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      3
+     ],
+     "nota": "Se pide cuando Julio *toca el botón*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      4
+     ],
+     "nota": "Si dice que no, se respeta",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      6,
+      8
+     ],
+     "nota": "El aviso sale a través del service worker",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Pide permiso después de un gesto, explicando para qué servirá el aviso.",
+    "Si lo rechaza, la app debe seguir funcionando igual.",
+    "Este aviso nace con la app en marcha. Con ella cerrada, necesitas Web Push desde un servidor."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Lo que una PWA *no te garantiza*",
+   "columnas": [
+    "Límite",
+    "Qué haces"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Datos borrables",
+      "Enviar cuanto antes"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "El worker se duerme",
+      "No usar temporizadores"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Sin envío de fondo",
+      "Reintentar al abrir"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Push en iPhone",
+      "Instalar primero"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Sé honesto con la dueña. El navegador puede borrar datos guardados si falta espacio.",
+    "Además, ese programa se detiene cuando no trabaja, así que no sirve de reloj.",
+    "El envío en segundo plano no existe en todos los navegadores.",
+    "Y en iPhone, las notificaciones push exigen la app añadida a la pantalla de inicio."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Publicas cambios, pero Julio *sigue viendo la versión anterior*. ¿Qué falta?",
+   "opciones": [
+    "Nada: el celular está roto",
+    "Nuevo nombre de caché y activar el nuevo worker",
+    "Pedir permiso de avisos"
+   ],
+   "correcta": 1,
+   "respuesta": "La caché no caduca sola: *versiónala* y borra la vieja al activar.",
+   "voz": [
+    {
+     "t": "Te toca. Subiste una mejora y su teléfono muestra lo de antes. ¿Por qué?",
+     "pausa": 5
+    },
+    "La copia sigue mandando. Cambia la versión, limpia la anterior y cierra la app para que entre."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Archivos fijos en caché, datos frescos de la red",
+     "v": 0
+    },
+    {
+     "t": "Cola local y borrar solo lo confirmado",
+     "v": 0.6
+    },
+    {
+     "t": "Permiso con un gesto y límites claros",
+     "v": 1
+    },
+    {
+     "t": "Tarea: activa el modo avión y anota qué falla en una web tuya",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Para terminar: sin señal se trabaja con lo que guardaste antes.",
+    "Lo pendiente espera su turno, y los avisos dependen de permisos y del navegador.",
+    "Pon tu teléfono en modo avión, abre una web tuya y apunta qué deja de funcionar. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

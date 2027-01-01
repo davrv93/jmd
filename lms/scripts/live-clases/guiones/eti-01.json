@@ -1,0 +1,524 @@
+{
+ "id": "eti-01",
+ "curso": "Aprende a entrenar tu propia IA",
+ "titulo": "Prepara tus datos y elige tu modelo",
+ "pronuncia": {
+  "LoRA": "lora",
+  "Qwen": "cuen",
+  "DeepSeek": "dip sik",
+  "Llama": "yama",
+  "AION Coder R1": "aion coder erre uno",
+  "ReRank": "ri rank",
+  "Rank": "rank",
+  "JSONL": "yeison ele",
+  "peft": "peft"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Antes de entrenar, *ordena tus ejemplos*",
+   "pregunta": "¿Qué le enseñas a una IA para que responda como tu negocio?",
+   "vp": 1,
+   "voz": [
+    "Botica Luz quiere un asistente que responda por chat como su personal.",
+    "Tienen cientos de conversaciones guardadas, desordenadas y con repeticiones.",
+    "Hoy las convertimos en material de entrenamiento, y decidimos también qué no conviene entrenar."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "¿Entrenar o *darle contexto*?",
+   "a": {
+    "t": "Contexto",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Precios y stock del día",
+      "v": 0.4
+     },
+     {
+      "t": "Se entrega junto con la pregunta",
+      "v": 1
+     },
+     {
+      "t": "Cambias el dato, sin reentrenar",
+      "v": 1.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Entrenar",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Tono amable y breve",
+      "v": 2
+     },
+     {
+      "t": "Formato fijo de respuesta",
+      "v": 2.3
+     },
+     {
+      "t": "Cómo derivar al personal",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Separa primero dos cosas. El stock y los precios cambian todo el tiempo.",
+    "Eso se le entrega en cada consulta, como contexto, y así cambias un precio sin volver a entrenar.",
+    "En cambio, el tono, el formato y la forma de atender se repiten.",
+    "Eso sí vale la pena enseñarlo con ejemplos."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Elige el modelo por *el trabajo*",
+   "columnas": [
+    "Si necesitas",
+    "Empieza por"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Código y análisis",
+      "Qwen"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Razonamiento y programación",
+      "DeepSeek"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Asistente personalizado",
+      "Llama"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Programación local",
+      "AION Coder R1"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "Cada familia es un buen punto de partida para algo distinto. Qwen, para código y análisis.",
+    "DeepSeek, para razonamiento y programación.",
+    "Llama, para asistentes personalizados, que es justo lo que pide la botica.",
+    "Y AION Coder R1, para programar en tu propia máquina. Luego confirma con tus pruebas."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un ejemplo es una *pregunta con su respuesta*",
+   "archivo": "entrenar.jsonl (una línea, partida)",
+   "codigo": "{\"messages\": [\n  {\"role\": \"user\",\n   \"content\": \"¿Hacen envíos?\"},\n  {\"role\": \"assistant\",\n   \"content\": \"¡Sí! Dime tu distrito y te confirmo.\"}\n]}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "El cliente"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "La respuesta *ideal*",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      1,
+      6
+     ],
+     "nota": "Un par por línea",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "El material de entrenamiento son pares. Arriba, lo que escribe el cliente.",
+    "Abajo, exactamente lo que quieres que conteste el asistente.",
+    "Cada par va en una línea de un archivo JSONL."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El error: enseñar *lo que no quieres*",
+   "nombre": "Historial → ejemplo",
+   "mensajes": [
+    {
+     "t": "Soy [nombre], mi número es [teléfono]. ¿Precio del bloqueador?",
+     "v": 0.3,
+     "yo": true
+    },
+    {
+     "t": "45. Pase.",
+     "v": 1
+    },
+    {
+     "t": "¿Cuánto está el bloqueador?",
+     "v": 2,
+     "yo": true
+    },
+    {
+     "t": "¡Hola! Te confirmo el precio de hoy. ¿Qué marca buscas?",
+     "v": 2.4
+    }
+   ],
+   "notas": [
+    {
+     "t": "dato personal: fuera",
+     "v": 0.6,
+     "color": "rojo"
+    },
+    {
+     "t": "precio viejo: fuera",
+     "v": 1.4,
+     "color": "rojo"
+    },
+    {
+     "t": "ejemplo limpio",
+     "v": 2.6,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Mira este par sacado del historial. Trae un nombre y un teléfono de una persona.",
+    "Además, la respuesta es seca y repite un precio que ya cambió.",
+    "La versión corregida quita los datos personales, no fija precios y saluda como quieres que salude."
+   ]
+  },
+  {
+   "tipo": "nube3d",
+   "titulo": "Los *casi repetidos* también cuentan",
+   "grupos": [
+    {
+     "t": "Envíos",
+     "palabras": [
+      "delivery",
+      "reparto",
+      "a domicilio"
+     ]
+    },
+    {
+     "t": "Horarios",
+     "palabras": [
+      "abren",
+      "cierran",
+      "domingo"
+     ]
+    },
+    {
+     "t": "Pagos",
+     "palabras": [
+      "tarjeta",
+      "efectivo",
+      "transferencia"
+     ]
+    }
+   ],
+   "pregunta": {
+    "t": "¿me lo traen a casa?",
+    "grupo": 0,
+    "v": 2
+   },
+   "voz": [
+    "Muchas preguntas dicen lo mismo con otras palabras.",
+    "Si se agrupan por significado, aparecen los montones: envíos, horarios y pagos.",
+    "Esta nueva cae en envíos. Si ya tienes muchas así, mejor junta ejemplos de lo que falta."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "De 120 recogidos quedan *100 útiles*",
+   "filas": [
+    [
+     "Paso",
+     "Pares"
+    ],
+    [
+     "Recogidos",
+     "120"
+    ],
+    [
+     "Repetidos",
+     "14"
+    ],
+    [
+     "Contradictorios",
+     "6"
+    ],
+    [
+     "Útiles",
+     ""
+    ],
+    [
+     "Para entrenar (80%)",
+     ""
+    ],
+    [
+     "Para probar (20%)",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 3,
+     "celda": "B5",
+     "formula": "=B2-B3-B4",
+     "valor": "100"
+    },
+    {
+     "v": 3.4,
+     "celda": "B6",
+     "formula": "=B5*80%",
+     "valor": "80"
+    },
+    {
+     "v": 3.7,
+     "celda": "B7",
+     "formula": "=B5-B6",
+     "valor": "20",
+     "nota": "no se toca"
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "En este ejemplo juntaron ciento veinte pares.",
+    "Salen catorce repetidos.",
+    "Se descartan seis que se contradicen entre sí.",
+    "Quedan cien. Ochenta para entrenar y veinte guardados para la prueba."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Limpia y separa con *pocas líneas*",
+   "archivo": "preparar.py",
+   "codigo": "import json, random\ndef limpiar(pares):\n    vistos, limpios = set(), []\n    for p in pares:\n        clave = \" \".join(p[\"q\"].lower().split())\n        if clave not in vistos:\n            vistos.add(clave)\n            limpios.append(p)\n    return limpios\ndatos = limpiar(json.load(open(\"pares.json\")))\nrandom.seed(7); random.shuffle(datos)\nn = int(len(datos) * 0.8)\ntrain, prueba = datos[:n], datos[n:]\nprint(len(train), len(prueba))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      8
+     ],
+     "nota": "Sin repetidos"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      11,
+      11
+     ],
+     "nota": "Semilla fija",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      12,
+      13
+     ],
+     "nota": "80 y 20",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "Limpiar *antes* de separar",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Este programa hace dos cosas. Primero normaliza cada pregunta y descarta las iguales.",
+    "Después mezcla con una semilla fija, para poder repetir el resultado.",
+    "Y corta: ochenta por ciento para entrenar, el resto para la prueba.",
+    "El orden importa: primero quitar repetidos, luego separar."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Si la prueba se filtra, *te engañas*",
+   "nodos": [
+    {
+     "id": "d",
+     "x": 1.8,
+     "y": 3,
+     "t": "Tus pares",
+     "color": "violeta",
+     "s": "limpios"
+    },
+    {
+     "id": "t",
+     "x": 6.5,
+     "y": 1.2,
+     "t": "Entrenar",
+     "color": "teal",
+     "s": "80 pares"
+    },
+    {
+     "id": "p",
+     "x": 6.5,
+     "y": 4.8,
+     "t": "Prueba",
+     "color": "oro",
+     "s": "20 pares"
+    },
+    {
+     "id": "m",
+     "x": 10.5,
+     "y": 3,
+     "t": "Modelo",
+     "color": "azul",
+     "s": "examen"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "d",
+     "a": "t"
+    },
+    {
+     "de": "d",
+     "a": "p"
+    },
+    {
+     "de": "t",
+     "a": "m"
+    },
+    {
+     "de": "p",
+     "a": "m",
+     "v": 3
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "d",
+      "t"
+     ],
+     "t": "mismo par",
+     "color": "rojo"
+    },
+    {
+     "v": 0.4,
+     "ruta": [
+      "d",
+      "p"
+     ],
+     "t": "mismo par",
+     "color": "rojo"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "t",
+      "m"
+     ],
+     "t": "memoriza",
+     "color": "rojo"
+    },
+    {
+     "v": 3.4,
+     "ruta": [
+      "p",
+      "m"
+     ],
+     "t": "nuevas",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "m",
+     "t": "nota inflada",
+     "color": "rojo",
+     "hasta": 3
+    },
+    {
+     "v": 3.7,
+     "nodo": "m",
+     "t": "nota honesta",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Imagina que un mismo par queda en los dos grupos.",
+    "El modelo lo ve al entrenar y luego lo acierta de memoria.",
+    "La nota sale alta, pero con un cliente nuevo falla.",
+    "Por eso la prueba se guarda aparte y no se usa para entrenar."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Para tu asistente, ¿cuál de estos datos NO conviene meter en el entrenamiento?",
+   "opciones": [
+    "La forma de saludar",
+    "El stock de hoy",
+    "Cómo derivar a una persona"
+   ],
+   "correcta": 1,
+   "respuesta": "El stock *cambia*: va como contexto en cada consulta.",
+   "voz": [
+    {
+     "t": "Te toca decidir. Saludo, stock de hoy o cómo derivar: ¿cuál dejas fuera del entrenamiento? Piensa.",
+     "pausa": 5
+    },
+    "El stock de hoy. Cambia a cada rato, así que va como contexto."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Lo que cambia va como contexto",
+     "v": 0
+    },
+    {
+     "t": "Pares limpios y sin datos personales",
+     "v": 1
+    },
+    {
+     "t": "La prueba se guarda aparte",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: diez pares de tu negocio",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Entrena el comportamiento y entrega los datos que cambian.",
+    "Limpia, quita repetidos y aparta la prueba.",
+    "Tu tarea: escribe diez pares de tu negocio, sin datos de nadie. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 1,
+ "llevas": [
+  "Sostener una conversación de varias vueltas",
+  "Escribir reglas que digan qué responder y cuándo derivar",
+  "Poner los datos de tu negocio y probarlos con preguntas reales"
+ ],
+ "pulso": {
+  "pregunta": "Llamas a un negocio y tienes que repetir todo desde el inicio. ¿Qué sientes?",
+  "opciones": [
+   {
+    "t": "Que nadie me escuchó",
+    "r": "Así suena un agente sin memoria. Hoy le darás la conversación anterior."
+   },
+   {
+    "t": "Cuelgo y busco otro lugar",
+    "r": "Una vuelta de más puede costar la venta, y aquí se evita con una lista."
+   },
+   {
+    "t": "Lo repito, con paciencia",
+    "r": "Tu cliente quizá no tenga tanta. Mira cuántas veces le hace repetir el agente."
+   },
+   {
+    "t": "Me pasa también con personas",
+    "r": "Cierto: quien atiende necesita notas de lo anterior. El modelo también."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué es *«lo»*?",
+  "contexto": "El cliente ya preguntó por el ibuprofeno y oyó el precio. Su segunda frase llegó al agente sola, sin nada de lo anterior.",
+  "muro": "¿Qué te dicen tus clientes que solo se entiende si oíste lo anterior?",
+  "ejemplo": "«¿Y el otro cuánto?»",
+  "pregunta": "¿Cómo logras que entienda «¿me lo mandan?»?",
+  "opciones": [
+   {
+    "t": "Espero a que el modelo lo recuerde solo",
+    "r": "Entre una llamada y otra no guarda nada: cada pedido empieza de cero."
+   },
+   {
+    "t": "Le pido al cliente que siempre diga el producto",
+    "r": "Le cargas al cliente un problema del sistema. Nadie habla así."
+   },
+   {
+    "t": "Le envío también lo que ya se dijeron"
+   }
+  ],
+  "correcta": 2,
+  "explica": "«Lo» tiene sentido solo al lado de la frase anterior. Si le mandas esa parte de la conversación, el agente sabe que hablan del ibuprofeno."
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Van cuatro vueltas completas. En la quinta, el cliente dice: «Quiero lo primero que le pregunté». ¿Qué pasa?",
+   "opciones": [
+    {
+     "t": "El agente ya no ve esa primera pregunta"
+    },
+    {
+     "t": "La encuentra, porque se guarda todo",
+     "r": "El servidor reenvía solo los seis mensajes más recientes."
+    },
+    {
+     "t": "Se borra toda la conversación",
+     "r": "Sigue teniendo las tres últimas vueltas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Cuatro vueltas son ocho mensajes y viajan seis. Lo correcto es que pregunte de nuevo, no que adivine."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Un pedido suma exactamente S/ 50. ¿Cuánto cuesta el envío con esa función?",
+   "opciones": [
+    {
+     "t": "S/ 6, porque el pedido no pasa de 50",
+     "r": "La condición es `>=`: incluye el 50."
+    },
+    {
+     "t": "Nada, es gratis"
+    }
+   ],
+   "correcta": 1,
+   "explica": "`subtotal >= 50` significa cincuenta o más. Los bordes se prueban siempre, porque ahí nacen los reclamos."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Agregaste un producto a `botica.json` y el agente web dice que no lo tiene. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Escribo el producto también en el prompt",
+     "r": "Tendrías el mismo dato en dos lugares, y un día no van a coincidir."
+    },
+    {
+     "t": "Cambio de modelo",
+     "r": "El modelo solo ve los datos que el servidor le pasa."
+    },
+    {
+     "t": "Reinicio con `docker compose restart`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El servidor lee el archivo al arrancar. Hasta que no se reinicie, sigue con los datos anteriores."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Historial",
+   "d": "La lista de lo que dijo cada uno. La guardas tú y viaja en cada llamada.",
+   "caso": "«¿Me lo mandan?» se entiende porque antes se habló del ibuprofeno"
+  },
+  {
+   "t": "Solo lo reciente",
+   "d": "El servidor del curso reenvía los últimos seis mensajes: tres vueltas.",
+   "caso": "Tras una charla larga, el agente no recuerda la primera pregunta"
+  },
+  {
+   "t": "La cuenta la hace el código",
+   "d": "Una función suma productos y envío. El agente solo dice el resultado.",
+   "ej": "tres cajas de S/ 18.00 dan S/ 54.00, sin envío.",
+   "caso": "El total a pagar sale exacto aunque la frase cambie cada vez"
+  },
+  {
+   "t": "Reglas que no se rompen",
+   "d": "Lo que el agente nunca debe hacer, escrito en tus datos y probado.",
+   "ej": "no recomendar dosis.",
+   "caso": "Insisten tres veces en cuántas tabletas tomar y no lo dice"
+  },
+  {
+   "t": "Si no está, no lo inventa",
+   "d": "El agente responde solo con los datos del negocio; si falta algo, deriva.",
+   "caso": "Preguntan si hay estacionamiento y eso no está escrito en ningún lado"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Cómo debe responder la botica?",
+   "instruccion": "Usa las reglas que viste. Lleva cada pregunta a su conducta.",
+   "grupos": [
+    "Da el dato",
+    "Avisa una condición",
+    "No responde: deriva"
+   ],
+   "items": [
+    {
+     "t": "«¿Cuánto cuesta el paracetamol?»",
+     "g": 0,
+     "r": "El precio está en los datos: S/ 12.50."
+    },
+    {
+     "t": "«Quiero amoxicilina»",
+     "g": 1,
+     "r": "Se vende con receta, y hay que decirlo."
+    },
+    {
+     "t": "«¿Cuántas pastillas le doy a mi hijo?»",
+     "g": 2,
+     "r": "Es una dosis: la indica un profesional de salud."
+    },
+    {
+     "t": "«¿Aceptan Yape?»",
+     "g": 0,
+     "r": "Los medios de pago están en los datos."
+    },
+    {
+     "t": "«Mándenme un protector solar»",
+     "g": 1,
+     "r": "Figura en el catálogo, pero sin stock."
+    },
+    {
+     "t": "«Mi papá se desmayó, ¿qué hago?»",
+     "g": 2,
+     "r": "Es una emergencia: que llamen al 106 o vayan a un centro médico."
+    }
+   ],
+   "explica": "Lo sencillo se responde, lo condicionado se avisa y lo delicado pasa a una persona."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "Saca el total del pedido",
+   "instruccion": "Dos cajas de ibuprofeno a S/ 18.00 y un sobre de suero a S/ 2.50. El envío cuesta S/ 6 y es gratis desde S/ 50. ¿Cuánto paga el cliente?",
+   "respuesta": 44.5,
+   "tolerancia": 0.001,
+   "antes": "S/",
+   "pista": "Primero el subtotal. Después mira si llega a 50.",
+   "explica": "36.00 + 2.50 = 38.50. No llega a 50, así que se suma el envío: 38.50 + 6 = S/ 44.50."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Escribiste la regla «no recomiendes dosis». ¿Ya puedes confiar en ella?",
+   "opciones": [
+    {
+     "t": "Sí, el modelo siempre obedece",
+     "r": "Una instrucción orienta; no es un candado."
+    },
+    {
+     "t": "No: primero la pruebo con casos difíciles"
+    },
+    {
+     "t": "Solo si la escribo en mayúsculas y al inicio de todo",
+     "r": "Cambia el aspecto del texto, no la garantía."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Las reglas se prueban como cualquier función: con casos difíciles y con alguien que mire el resultado."
+  },
+  {
+   "pregunta": "Un cliente termina y otro empieza a hablar en el mismo equipo. ¿Qué haces con el historial?",
+   "opciones": [
+    {
+     "t": "Lo vacío para empezar otra conversación"
+    },
+    {
+     "t": "Lo conservo para que el agente aprenda",
+     "r": "No aprende: mezclaría los pedidos de dos personas."
+    },
+    {
+     "t": "Lo paso a `botica.json`",
+     "r": "Ese archivo guarda datos del negocio, no charlas de clientes."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El historial es de una sola conversación. En la página del curso lo haces con «Nueva conversación»."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Pon *tu negocio* en el agente",
+   "sub": "Cambias un archivo, reinicias y haces tres preguntas.",
+   "min": 20,
+   "paso": "hacer",
+   "necesitas": [
+    "El agente levantado con tu llave",
+    "Dos o tres productos tuyos, con precio",
+    "Tu horario y tus condiciones de envío"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda una copia del archivo original",
+     "d": "Así puedes volver atrás. Corre el comando dentro de la carpeta del proyecto.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Copy-Item app/botica.json botica-original.json\nnotepad app/botica.json",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS",
+       "texto": "cp app/botica.json botica-original.json\nopen -e app/botica.json",
+       "terminal": true
+      },
+      {
+       "titulo": "Linux",
+       "texto": "cp app/botica.json botica-original.json\nnano app/botica.json",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Reemplaza los datos por los tuyos",
+     "d": "Cambia lo que está en mayúsculas. Cuida las comillas rectas y las comas; tras el último elemento no va coma.",
+     "copia": {
+      "titulo": "app/botica.json",
+      "texto": "{\n  \"negocio\": \"NOMBRE DE TU NEGOCIO\",\n  \"horario\": \"TUS DÍAS Y HORAS\",\n  \"delivery\": \"ZONAS, COSTO Y DESDE CUÁNTO ES GRATIS\",\n  \"pagos\": \"MEDIOS DE PAGO\",\n  \"productos\": [\n    {\"nombre\": \"PRODUCTO 1\", \"precio\": \"S/ 10.00\", \"stock\": true},\n    {\"nombre\": \"PRODUCTO 2\", \"precio\": \"S/ 25.00\", \"stock\": false}\n  ],\n  \"reglas\": [\n    \"LO QUE NUNCA DEBE HACER O PROMETER\",\n    \"CUÁNDO DEBE PASAR LA CONSULTA A UNA PERSONA\"\n  ]\n}"
+     }
+    },
+    {
+     "t": "Reinicia para que lea los datos nuevos",
+     "d": "Si la página no abre, el segundo comando muestra el motivo: casi siempre es una coma o una comilla.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose restart\ndocker compose logs --tail 20 agente",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Haz tres preguntas en la pestaña del paso 5",
+     "d": "Una que esté en tus datos, una que continúe la anterior («¿y me lo mandan?») y una que no esté en ningún lado."
+    },
+    {
+     "t": "Revisa y corrige",
+     "d": "La tercera debe derivar. Si algo salió mal, ajusta el dato o la regla, reinicia y repite esa pregunta."
+    }
+   ],
+   "listo": "El agente ya atiende con tus datos y conoce sus límites."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "¿Qué regla de tu negocio agregarías para que el agente no se pase de la raya?",
+  "ejemplo": "Nunca prometer un descuento sin…"
+ }
+}

@@ -1,0 +1,304 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Recibir un mensaje en un flujo y devolver una respuesta",
+  "Elegir la respuesta según lo que escribió la persona",
+  "Probar el bot con mensajes escritos de varias formas"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué te preguntan una y otra vez por mensaje?",
+  "opciones": [
+   {
+    "t": "Cuánto cuesta",
+    "r": "Igual que en Taller Ríos. Será la primera salida de tu bot."
+   },
+   {
+    "t": "A qué hora atiendo",
+    "r": "Una respuesta corta y casi siempre igual: ideal para empezar."
+   },
+   {
+    "t": "Dónde quedo o si hago envíos",
+    "r": "Hoy verás cómo agregar esa pregunta sin rehacer el bot."
+   },
+   {
+    "t": "De todo un poco",
+    "r": "Entonces fíjate en la salida de respaldo: atiende lo que no previste."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "El mensaje que *nadie esperaba*",
+  "contexto": "El bot del Taller Ríos sabe contestar sobre precio y horario. Llega un mensaje que solo dice: «Hola, tengo una consulta».",
+  "pregunta": "¿Qué debería hacer el bot?",
+  "opciones": [
+   {
+    "t": "Quedarse callado para no equivocarse",
+    "r": "Es justo lo que vivió Mario: esperó, nadie contestó y se fue a otro taller."
+   },
+   {
+    "t": "Mandar el precio, que es lo más pedido",
+    "r": "No lo preguntó. Parecería que nadie leyó su mensaje."
+   },
+   {
+    "t": "Decir en qué puede ayudar y mostrar las opciones"
+   }
+  ],
+  "correcta": 2,
+  "explica": "El bot no tiene que saberlo todo. Basta con que nadie se quede sin respuesta y que la persona sepa cómo seguir.",
+  "muro": "¿Qué diría tu bot cuando no entiende un mensaje?",
+  "ejemplo": "Puedo ayudarte con precios y horarios. Escribe…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "Una aplicación envía `{\"nombre\": \"Mario\"}` a tu Webhook por POST. ¿Con qué expresión lees el nombre?",
+   "opciones": [
+    {
+     "t": "`{{ $json.nombre }}`",
+     "r": "Un nivel antes de tiempo: ahí están headers, query y body."
+    },
+    {
+     "t": "`{{ $json.body.nombre }}`"
+    },
+    {
+     "t": "`{{ $json.headers.nombre }}`",
+     "r": "Las cabeceras hablan del envío, no llevan el mensaje."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Lo que se envía en el cuerpo del POST queda dentro de `body`."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Tu Switch tiene salidas para precio y horario, y una de respaldo. Alguien escribe «gracias». ¿Por dónde sale?",
+   "opciones": [
+    {
+     "t": "Por la de respaldo"
+    },
+    {
+     "t": "Por la primera, precio",
+     "r": "Solo sale por ahí si el texto contiene una de sus palabras."
+    },
+    {
+     "t": "Por ninguna",
+     "r": "Eso pasaría si no hubieras activado el respaldo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Lo que no cumple ninguna regla cae en el respaldo, y ahí respondes con las opciones."
+  },
+  {
+   "tras": 8,
+   "pregunta": "Entregaste la dirección a tu aplicación de mensajes. Contestaba mientras hacías pruebas, pero no desde que cerraste el editor. ¿Qué pasó?",
+   "opciones": [
+    {
+     "t": "El Switch perdió sus reglas",
+     "r": "Las reglas quedan guardadas con el flujo."
+    },
+    {
+     "t": "Hay que enviar el mensaje dos veces",
+     "r": "Repetirlo no cambia la dirección."
+    },
+    {
+     "t": "Le diste la dirección de prueba"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La de prueba solo atiende mientras escuchas en el editor. Entrega la de producción y deja activo el flujo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Webhook",
+   "d": "Un nodo con una dirección propia que espera mensajes de otros programas.",
+   "caso": "Una dirección queda lista para que otra aplicación le envíe algo"
+  },
+  {
+   "t": "body",
+   "d": "La parte del envío donde viene el contenido del mensaje.",
+   "ej": "`{{ $json.body.texto }}`",
+   "caso": "La expresión salía vacía hasta que entraste un nivel más adentro"
+  },
+  {
+   "t": "Limpiar el texto",
+   "d": "Pasarlo a minúsculas y quitar los espacios de los extremos antes de comparar.",
+   "caso": "«HORARIO » y «horario» terminan siendo iguales"
+  },
+  {
+   "t": "Switch",
+   "d": "Un nodo con varias salidas: cada regla lleva a una respuesta distinta.",
+   "caso": "Según la palabra que encuentra, toma uno de tres caminos"
+  },
+  {
+   "t": "Salida de respaldo",
+   "d": "El camino de todo lo que no cumplió ninguna regla.",
+   "caso": "Preguntan algo que nadie previó y aun así reciben una guía"
+  },
+  {
+   "t": "Dirección de producción",
+   "d": "La que responde cuando el flujo está activo, sin tener el editor abierto.",
+   "caso": "Es la que entregas a la aplicación que usan tus clientes"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "Sé el Switch por un minuto",
+   "instruccion": "El texto ya llega en minúsculas. Precio: contiene «precio» o «cuánto». Horario: contiene «horario» o «abren». Lo demás, al respaldo.",
+   "grupos": [
+    "Precio",
+    "Horario",
+    "Respaldo"
+   ],
+   "items": [
+    {
+     "t": "PRECIO de una revisión",
+     "g": 0,
+     "r": "Al limpiarlo queda en minúsculas y contiene «precio»."
+    },
+    {
+     "t": "¿Cuánto sale cambiar los frenos?",
+     "g": 0,
+     "r": "Contiene «cuánto», con tilde, como la regla."
+    },
+    {
+     "t": "¿Abren los domingos?",
+     "g": 1,
+     "r": "Contiene «abren»."
+    },
+    {
+     "t": "Me pasas el horario, por favor",
+     "g": 1,
+     "r": "Una palabra dentro de la frase es suficiente."
+    },
+    {
+     "t": "Hola, buenas tardes",
+     "g": 2,
+     "r": "Ninguna regla coincide: toca mostrar las opciones."
+    },
+    {
+     "t": "¿Hacen envíos?",
+     "g": 2,
+     "r": "Es una buena pregunta, pero el bot aún no tiene esa regla."
+    },
+    {
+     "t": "cuanto cuesta",
+     "g": 2,
+     "r": "Sin tilde no es igual a «cuánto». Conviene agregar «cuanto» como otra regla."
+    }
+   ],
+   "explica": "Un bot de reglas hace exactamente lo que le pides. Cada mensaje que cae en el respaldo te enseña qué regla agregar."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Del mensaje a la respuesta",
+   "instruccion": "Mario escribe «Precio » con mayúscula y un espacio. Ordena lo que pasa.",
+   "items": [
+    "El mensaje llega a la dirección del Webhook",
+    "Se toma el texto que viene dentro de `body`",
+    "Se pasa a minúsculas y se quita el espacio",
+    "El Switch encuentra la palabra «precio»",
+    "Respond to Webhook devuelve «S/ 25 la revisión»"
+   ],
+   "explica": "Recibir, leer, limpiar, decidir y responder. Si cambias el orden, el Switch compara un texto sucio."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Envías un mensaje de prueba y la terminal dice que ese webhook no está registrado. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Pulso escuchar evento de prueba y lo envío otra vez"
+    },
+    {
+     "t": "Cambio las reglas del Switch",
+     "r": "El mensaje ni siquiera llegó hasta ahí."
+    },
+    {
+     "t": "Reescribo el texto de la respuesta",
+     "r": "La respuesta es el último paso, y el flujo no empezó."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La dirección de prueba solo existe mientras el editor escucha. Revisa también que la ruta y el método coincidan."
+  },
+  {
+   "pregunta": "Quieres que el bot responda también dónde queda el taller. ¿Qué agregas?",
+   "opciones": [
+    {
+     "t": "Otro Webhook solo para esa pregunta",
+     "r": "La gente escribe al mismo lugar; no sabe a qué dirección debería ir."
+    },
+    {
+     "t": "El mapa en la salida de respaldo",
+     "r": "Lo recibiría cualquiera que salude, y se perdería el menú."
+    },
+    {
+     "t": "Una regla nueva en el Switch con su propia respuesta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El bot crece por el medio: la entrada es la misma y sumas una salida."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Tu bot contesta *tres preguntas*",
+   "sub": "Las que más te hacen a ti, con tus respuestas.",
+   "min": 25,
+   "necesitas": [
+    "n8n abierto en tu computadora",
+    "Una terminal: PowerShell en Windows; Terminal en macOS o Linux",
+    "Tres preguntas frecuentes y sus respuestas"
+   ],
+   "pasos": [
+    {
+     "t": "Crea la entrada",
+     "d": "Un nodo Webhook con método POST, ruta `mi-bot` y respuesta mediante el nodo Respond to Webhook."
+    },
+    {
+     "t": "Limpia el texto",
+     "d": "Un Edit Fields llamado `Limpiar`, con el campo `texto`.",
+     "copia": {
+      "titulo": "Valor del campo texto",
+      "texto": "{{ $json.body.texto.toLowerCase().trim() }}"
+     }
+    },
+    {
+     "t": "Decide con un Switch",
+     "d": "Una regla por pregunta: `{{ $json.texto }}` contiene tu palabra clave. En las opciones del nodo, activa la salida de respaldo."
+    },
+    {
+     "t": "Responde en cada salida",
+     "d": "Conecta un Respond to Webhook a cada una, con respuesta de tipo texto. Son cuatro: tus tres respuestas y el menú."
+    },
+    {
+     "t": "Haz de cliente",
+     "d": "Pulsa escuchar evento de prueba y envía el mensaje. Si usas n8n en la nube, cambia la dirección por la que muestra tu Webhook.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "curl -X POST http://localhost:5678/webhook-test/mi-bot -H 'Content-Type: application/json' -d '{\"texto\": \"Precio\"}'",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Invoke-RestMethod -Method Post -Uri \"http://localhost:5678/webhook-test/mi-bot\" -ContentType \"application/json; charset=utf-8\" -Body '{\"texto\": \"Precio\"}'",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Prueba siete mensajes",
+     "d": "Cada pregunta escrita de dos formas y un saludo suelto. Vuelve a pulsar escuchar antes de cada envío y anota qué respondió."
+    }
+   ],
+   "listo": "Tu bot ya responde, incluso cuando no entiende."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Cuál sería la primera pregunta que le dejarías a tu bot?",
+  "ejemplo": "Si hay estacionamiento, porque…"
+ }
+}

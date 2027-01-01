@@ -1,0 +1,370 @@
+{
+ "id": "eti-02",
+ "curso": "Aprende a entrenar tu propia IA",
+ "titulo": "Entrena con LoRA",
+ "pronuncia": {
+  "LoRA": "lora",
+  "Qwen": "cuen",
+  "DeepSeek": "dip sik",
+  "Llama": "yama",
+  "AION Coder R1": "aion coder erre uno",
+  "ReRank": "ri rank",
+  "Rank": "rank",
+  "JSONL": "yeison ele",
+  "peft": "peft"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "LoRA: aprender *sin reescribir el modelo*",
+   "pregunta": "¿Cómo enseñas tu estilo a un modelo enorme sin cambiarlo entero?",
+   "vp": 1,
+   "voz": [
+    "Botica Luz ya tiene ochenta pares para entrenar y veinte guardados.",
+    "El modelo tiene una cantidad enorme de números, y ajustarlos todos cuesta mucha memoria de video.",
+    "LoRA propone algo más liviano: congelar el original y entrenar un añadido pequeño."
+   ]
+  },
+  {
+   "tipo": "red3d",
+   "titulo": "El modelo queda *congelado*",
+   "capas": [
+    4,
+    6,
+    6,
+    3
+   ],
+   "nombres": [
+    "Entrada",
+    "Capa",
+    "Capa",
+    "Salida"
+   ],
+   "resalta": {
+    "v": 2,
+    "capa": 2,
+    "t": "aquí aprende"
+   },
+   "voz": [
+    "Un modelo es una red con muchas capas conectadas.",
+    "Con LoRA, sus pesos originales no se tocan. Se leen para calcular, pero nunca se corrigen.",
+    "En ciertas capas se agrega un camino chico, y solo ese camino aprende."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Dos matrices *angostas* en lugar de una grande",
+   "capas": [
+    {
+     "t": "W original",
+     "s": "1000 × 1000 · congelada",
+     "v": 0,
+     "color": "azul"
+    },
+    {
+     "t": "A",
+     "s": "8 × 1000 · se entrena",
+     "v": 1,
+     "color": "teal"
+    },
+    {
+     "t": "B",
+     "s": "1000 × 8 · se entrena",
+     "v": 2,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Toma una capa con una tabla de pesos de mil por mil.",
+    "Al lado se pone una matriz A, de solo ocho filas por mil columnas.",
+    "Luego una matriz B, de mil filas por ocho columnas.",
+    "Multiplicadas, B por A dan una corrección del mismo tamaño que la original, así que se pueden sumar."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "La capa usa *la original más el ajuste*",
+   "lineas": [
+    {
+     "t": "W' = W + (α / r) · B · A",
+     "v": 0
+    },
+    {
+     "t": "α = 16  →  α / r = 2",
+     "s": "valores de ejemplo",
+     "v": 1
+    },
+    {
+     "t": "r = 8",
+     "s": "rango del adaptador",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La capa nueva es la original, más el producto de B por A.",
+    "Ese ajuste se multiplica por un factor, alfa dividido entre erre.",
+    "Erre es el rango: el ancho angosto, ocho en nuestro caso. Alfa regula cuánto pesa el ajuste."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Cuenta los números que *sí entrenas*",
+   "filas": [
+    [
+     "Entrada",
+     "Salida",
+     "r",
+     "Completa",
+     "LoRA"
+    ],
+    [
+     "1000",
+     "1000",
+     "8",
+     "",
+     ""
+    ],
+    [
+     "4096",
+     "4096",
+     "8",
+     "",
+     ""
+    ],
+    [
+     "4096",
+     "4096",
+     "16",
+     "",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 0.5,
+     "celda": "D2",
+     "formula": "=A2*B2",
+     "valor": "1,000,000"
+    },
+    {
+     "v": 1.5,
+     "celda": "E2",
+     "formula": "=C2*(A2+B2)",
+     "valor": "16,000",
+     "nota": "1.6 %"
+    },
+    {
+     "v": 2,
+     "celda": "D3",
+     "formula": "=A3*B3",
+     "valor": "16,777,216"
+    },
+    {
+     "v": 2.5,
+     "celda": "E3",
+     "formula": "=C3*(A3+B3)",
+     "valor": "65,536"
+    },
+    {
+     "v": 3,
+     "celda": "D4",
+     "formula": "=A4*B4",
+     "valor": "16,777,216"
+    },
+    {
+     "v": 3.5,
+     "celda": "E4",
+     "formula": "=C4*(A4+B4)",
+     "valor": "131,072"
+    }
+   ],
+   "pie": "Pesos de una sola capa, sin contar sesgos.",
+   "voz": [
+    "Entrenar la tabla completa de mil por mil son un millón de números.",
+    "Con LoRA son ocho mil de A más ocho mil de B: dieciséis mil.",
+    "En una capa de cuatro mil noventa y seis, la diferencia crece todavía más.",
+    "Si subes el rango a dieciséis, el adaptador se duplica."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Entrenar el adaptador con *tus pares*",
+   "archivo": "entrenar.py",
+   "codigo": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom trl import SFTConfig, SFTTrainer\nBASE = \"ruta/de/tu/modelo\"\ndatos = load_dataset(\"json\", split=\"train\",\n                     data_files=\"entrenar.jsonl\")\nlora = LoraConfig(r=8, lora_alpha=16,\n                  task_type=\"CAUSAL_LM\")\ncfg = SFTConfig(output_dir=\"salida\",\n                num_train_epochs=3)\ntrainer = SFTTrainer(model=BASE, args=cfg,\n    train_dataset=datos, peft_config=lora)\ntrainer.train()\ntrainer.save_model(\"adaptador-luz\")",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Tus 80 pares"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      7,
+      8
+     ],
+     "nota": "El adaptador",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      13
+     ],
+     "nota": "Entrena",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "Solo el añadido"
+    }
+   ],
+   "voz": [
+    "Con las bibliotecas trl y peft, primero cargas tu archivo de entrenamiento.",
+    "Defines LoRA: rango ocho y alfa dieciséis.",
+    "El entrenador recibe el modelo base, los datos y esa configuración.",
+    "Al terminar guardas solo el adaptador, que es un archivo mucho más chico."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Compara *antes y después* con las mismas preguntas",
+   "columnas": [
+    "Sobre 20 preguntas",
+    "Base",
+    "Con LoRA"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Tono de la botica",
+      "7",
+      "18"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Deriva cuando toca",
+      "9",
+      "17"
+     ],
+     "v": 2.5
+    },
+    {
+     "celdas": [
+      "Precio del día sin contexto",
+      "0",
+      "0"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "v": 3.3
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Ahora usas las veinte preguntas que guardaste. Primero responde el modelo base.",
+    "Después, el mismo modelo con tu adaptador.",
+    "En este ejemplo el tono mejora mucho, y la derivación al personal también.",
+    "Pero el precio de hoy sigue fallando: eso nunca fue trabajo del entrenamiento."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "El error: *memorizar* en vez de aprender",
+   "datos": [
+    {
+     "t": "Vistas, 3 vueltas",
+     "n": 88,
+     "v": 0,
+     "color": "teal"
+    },
+    {
+     "t": "Nuevas, 3 vueltas",
+     "n": 85,
+     "v": 0.5,
+     "color": "verde"
+    },
+    {
+     "t": "Vistas, 30",
+     "n": 100,
+     "v": 1,
+     "color": "oro"
+    },
+    {
+     "t": "Nuevas, 30",
+     "n": 60,
+     "v": 2,
+     "color": "rojo"
+    }
+   ],
+   "unidad": "%",
+   "fuente": "Cifras de ejemplo",
+   "voz": [
+    "Alguien entrena treinta vueltas para que mejore más.",
+    "Con las preguntas vistas acierta las ochenta.",
+    "Con las nuevas cae, porque repite frases que aprendió de memoria.",
+    "El arreglo: menos vueltas, ejemplos más variados y mirar siempre la prueba."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Una capa de 2000 × 2000 y rango 4. ¿Cuántos números entrena LoRA en esa capa?",
+   "opciones": [
+    "16 000",
+    "8 000",
+    "4 000 000"
+   ],
+   "correcta": 0,
+   "respuesta": "4 × 2000 de A, más 2000 × 4 de B: *16 000*.",
+   "voz": [
+    {
+     "t": "Calcula tú. Capa de dos mil por dos mil, con rango cuatro. ¿Cuántos números se entrenan? Haz la cuenta.",
+     "pausa": 5
+    },
+    "Dieciséis mil: ocho mil de la matriz A y ocho mil de la B."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "LoRA entrena dos matrices pequeñas",
+     "v": 0
+    },
+    {
+     "t": "No sirve para datos que cambian",
+     "v": 0.6
+    },
+    {
+     "t": "Compara con preguntas nuevas",
+     "v": 1
+    },
+    {
+     "t": "Tarea: cinco preguntas de prueba",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El original se queda quieto y aprende un añadido pequeño.",
+    "Compara antes y después con preguntas que el modelo no vio.",
+    "Tu tarea: elige cinco preguntas de prueba y escribe la respuesta que esperas. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

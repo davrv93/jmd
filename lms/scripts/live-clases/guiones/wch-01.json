@@ -1,0 +1,423 @@
+{
+ "id": "wch-01",
+ "curso": "Dashboards y BI con IA · ClickHouse",
+ "titulo": "De tu archivo a datos en los que puedes confiar",
+ "pronuncia": {
+  "ClickHouse": "clic jáus",
+  "Docker": "dóker",
+  "CSV": "ce ese uve",
+  "SQL": "ese cu ele",
+  "DISTINCT": "distínct"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "El total cuadra *y la tabla sigue mal*",
+   "pregunta": "¿Cuándo puedes confiar en un archivo que te mandaron?",
+   "vp": 2,
+   "voz": [
+    "Hola. Te llega el archivo de ventas de cuatro boticas, con más de seis mil filas.",
+    "Hoy lo cargas en ClickHouse, una base hecha para analizar, y lo limpias con ayuda de la IA.",
+    "Y aprenderás a comprobar que quedó bien. Ojo: la primera prueba no alcanza."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Cuatro filas del archivo, *cuatro trampas*",
+   "columnas": [
+    "Fecha",
+    "Sede",
+    "Categoría",
+    "Margen"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "01/01/2026",
+      "Lima Centro",
+      "Dermocosmética",
+      "0.48"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "2026-01-01",
+      "surco",
+      "Medicamentos",
+      "0.307"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "2026-01-01",
+      "Surco",
+      "BEBÉS",
+      "0.357"
+     ],
+     "v": 1.5
+    },
+    {
+     "celdas": [
+      "2026-01-01",
+      "Arequipa",
+      "Cuidado personal",
+      "(vacío)"
+     ],
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Son ventas del mismo día. Pero la primera escribe la fecha al revés que las demás.",
+    "Surco aparece en minúsculas y en mayúsculas. Para la base serían dos sedes. Con bebés pasa igual.",
+    "A la última le falta el margen. Y hay una trampa que aquí no se ve: filas enteras repetidas."
+   ],
+   "pie": "Filas del archivo del curso, sin las columnas de unidades y venta. Los datos son ficticios."
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Tus datos viven *debajo del contenedor*",
+   "capas": [
+    {
+     "t": "Tu computadora",
+     "s": "Windows, macOS o Linux",
+     "v": 0
+    },
+    {
+     "t": "Volumen",
+     "s": "aquí quedan los datos",
+     "v": 1,
+     "color": "verde"
+    },
+    {
+     "t": "Contenedor",
+     "s": "ClickHouse encendido",
+     "v": 2
+    },
+    {
+     "t": "Puerto 8123",
+     "s": "la puerta de entrada",
+     "v": 3
+    },
+    {
+     "t": "Tu navegador",
+     "s": "la consola SQL",
+     "v": 3.5
+    }
+   ],
+   "voz": [
+    "Docker te deja usar ClickHouse sin instalarlo pieza por pieza en tu computadora.",
+    "Los datos se guardan en un volumen, que es como un disco aparte.",
+    "Encima corre el contenedor. Si lo borras y lo creas de nuevo, encuentra sus datos en el volumen.",
+    "El puerto es la puerta por donde entra tu navegador. En este proyecto solo abre desde tu propia máquina."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Apágalo y comprueba que *nada se pierde*",
+   "donde": "PowerShell o Terminal, en la carpeta del proyecto",
+   "lineas": [
+    {
+     "c": "docker compose up -d",
+     "v": 0
+    },
+    {
+     "c": "docker compose ps",
+     "v": 0.5
+    },
+    {
+     "s": "clickhouse   Up (healthy)   127.0.0.1:8123->8123/tcp",
+     "color": "ok",
+     "v": 0.7
+    },
+    {
+     "c": "docker compose down",
+     "v": 1
+    },
+    {
+     "c": "docker compose up -d",
+     "v": 1.4
+    },
+    {
+     "n": "# tus tablas siguen ahí: el volumen no se tocó",
+     "v": 1.8
+    },
+    {
+     "n": "# con -v también se borra el volumen, con todos tus datos:",
+     "v": 2
+    },
+    {
+     "c": "docker compose down -v",
+     "v": 2.3
+    }
+   ],
+   "voz": [
+    "Un comando enciende todo. Espera a que ClickHouse diga healthy, que significa listo para trabajar.",
+    "Luego apaga y vuelve a encender. Tus tablas aparecen igual que antes.",
+    "Cuidado con la opción menos ve: borra también el volumen. Úsala solo si de verdad quieres empezar de cero."
+   ],
+   "pie": "Salida resumida."
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Cada columna *con su tipo*",
+   "archivo": "03-crear-ventas-crudas.sql",
+   "codigo": "CREATE TABLE IF NOT EXISTS ventas_crudas (\n  fecha     String,\n  sede      LowCardinality(String),\n  categoria LowCardinality(String),\n  unidades  UInt32,\n  venta     Decimal(12, 2),\n  margen    Nullable(Decimal(6, 3))\n) ENGINE = MergeTree ORDER BY tuple();",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Texto por ahora: hay dos formatos",
+     "color": "oro"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "Soles exactos, dos decimales",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      7
+     ],
+     "nota": "Puede faltar, y se nota",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "La fecha entra como texto, porque llega escrita de dos maneras. Se convierte al limpiar.",
+    "El dinero va en decimal exacto. Así el control puede cuadrar al céntimo.",
+    "Y el margen acepta nulos. Un margen que falta no es un margen de cero."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Pide el perfil: *cinco problemas contados*",
+   "donde": "PowerShell o Terminal",
+   "lineas": [
+    {
+     "c": "docker compose run --rm herramientas sql.py sql/sesion-1/04-perfil.sql",
+     "v": 0
+    },
+    {
+     "s": "filas           6144",
+     "v": 1
+    },
+    {
+     "s": "fechas_dd_mm     502",
+     "color": "mal",
+     "v": 1.3
+    },
+    {
+     "s": "categorias        10   (son 5)",
+     "color": "mal",
+     "v": 1.6
+    },
+    {
+     "s": "margen_vacio     111",
+     "color": "mal",
+     "v": 2
+    },
+    {
+     "s": "repetidas         64",
+     "color": "mal",
+     "v": 2.3
+    },
+    {
+     "n": "# y las sedes: más nombres que boticas reales",
+     "v": 2.6
+    }
+   ],
+   "voz": [
+    "Revisar seis mil filas a ojo no funciona. Una consulta cuenta los problemas por ti.",
+    "De seis mil ciento cuarenta y cuatro filas, quinientas dos traen la fecha al revés. Y hay diez categorías donde deberían ser cinco.",
+    "Faltan ciento once márgenes y sobran sesenta y cuatro filas. Ahora sabes qué arreglar, y cuánto."
+   ],
+   "pie": "Resultados del archivo del curso, puestos en vertical."
+  },
+  {
+   "tipo": "chat",
+   "titulo": "La IA recibe *el perfil, no tus ventas*",
+   "nombre": "Tu asistente de IA",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Te paso el perfil de mi tabla, no los datos. Propón reglas de limpieza con su SQL.",
+     "v": 0
+    },
+    {
+     "t": "502 fechas usan dd/mm/aaaa: las convierto a fecha real.",
+     "v": 1
+    },
+    {
+     "t": "Hay 64 filas idénticas repetidas: dejo una de cada una.",
+     "v": 1.5
+    },
+    {
+     "yo": true,
+     "t": "¿Y los 111 márgenes vacíos?",
+     "v": 2
+    },
+    {
+     "t": "Se quedan vacíos. No hay con qué saber su valor.",
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "El perfil trae conteos y nombres distintos. Con eso la IA propone reglas sin ver tus filas.",
+    "Cada regla dice qué problema resuelve, y trae una consulta para comprobarla.",
+    "Lo que falta no se inventa. Si alguien pide rellenar con el promedio, estaría fabricando datos."
+   ],
+   "pie": "Conversación resumida a partir de las reglas del curso."
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "El control: *una resta que debe dar cero*",
+   "filas": [
+    [
+     "Concepto",
+     "Soles"
+    ],
+    [
+     "Venta cruda",
+     "5614988.76"
+    ],
+    [
+     "Filas repetidas",
+     "52878.08"
+    ],
+    [
+     "Debe quedar",
+     ""
+    ],
+    [
+     "Venta limpia",
+     "5562110.68"
+    ],
+    [
+     "Diferencia",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 1,
+     "celda": "B4",
+     "formula": "=B2-B3",
+     "valor": "5562110.68"
+    },
+    {
+     "v": 2,
+     "celda": "B6",
+     "formula": "=B5-B4",
+     "valor": "0.00"
+    }
+   ],
+   "voz": [
+    "Antes de limpiar, anota cuánto suma el archivo y cuánto suman las filas repetidas.",
+    "Al quitarlas debe quedar exactamente esta cantidad. Es una predicción, antes de mirar el resultado.",
+    "Suma la tabla limpia y compara. La diferencia es cero: cuadra."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Cuadra, *y todavía hay un error*",
+   "a": {
+    "t": "Regla de la IA",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "BEBÉS pasa a «BebÉs»",
+      "v": 0
+     },
+     {
+      "t": "Queda separado de «Bebés»",
+      "v": 0.5
+     },
+     {
+      "t": "El total igual cuadra",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Regla corregida",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "BEBÉS pasa a «Bebés»",
+      "v": 2
+     },
+     {
+      "t": "Cinco categorías de 1216 filas",
+      "v": 2.4
+     },
+     {
+      "t": "El total también cuadra",
+      "v": 2.7
+     }
+    ]
+   },
+   "voz": [
+    "Mira las categorías. La regla de la IA no supo bajar la E con tilde, y bebés quedó partido en dos.",
+    "¿Por qué cuadró? Porque cambiar un nombre no cambia la suma.",
+    "Con una función que entiende tildes quedan cinco categorías parejas. Por eso revisas dos cosas: el total y los nombres."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Cargaste el archivo *dos veces* sin querer. ¿Qué número te avisa primero?",
+   "opciones": [
+    "El número de filas",
+    "El número de categorías",
+    "La cantidad de fechas distintas"
+   ],
+   "correcta": 0,
+   "respuesta": "Hay *12 288 filas* en vez de 6144. Las categorías y las fechas distintas siguen iguales.",
+   "voz": [
+    {
+     "t": "El comando de carga se ejecutó dos veces. ¿Dónde se nota?",
+     "pausa": 5
+    },
+    "En el conteo: doce mil doscientas ochenta y ocho filas, justo el doble. Por eso siempre cuentas después de cargar."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Primero el perfil, después las reglas",
+     "v": 0
+    },
+    {
+     "t": "La IA propone y *tú compruebas*",
+     "v": 0.6
+    },
+    {
+     "t": "Total y nombres: dos revisiones, no una",
+     "v": 1
+    },
+    {
+     "t": "Tarea: tu tabla limpia que cuadra",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Cuenta los problemas antes de arreglarlos, y deja que la IA escriba las reglas.",
+    "Después comprueba el total y también los nombres.",
+    "Tu tarea: deja lista tu tabla limpia, con el control en cero. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

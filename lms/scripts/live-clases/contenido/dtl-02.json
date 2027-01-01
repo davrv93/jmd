@@ -1,0 +1,369 @@
+{
+ "curso": "deepseek-turbo-local",
+ "corte": 1,
+ "llevas": [
+  "Levantar un modelo como servicio que solo atiende a tu computadora",
+  "Conectar clientes con formato de OpenAI y de Anthropic",
+  "Reconocer y declarar lo que el modelo local no puede hacer"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué documento tuyo nunca pegarías en un chat de internet?",
+  "opciones": [
+   {
+    "t": "Contratos o papeles de clientes",
+    "r": "Es el caso del Estudio Rivas. Hoy verás cómo consultarlos sin que salgan del equipo."
+   },
+   {
+    "t": "El código de mi trabajo",
+    "r": "A muchos equipos les pasa. Un servidor local le da ayuda a tu editor sin enviar el código fuera."
+   },
+   {
+    "t": "Mis cuentas o datos personales",
+    "r": "Buen criterio. Aun en local, cuida quién puede entrar a tu equipo."
+   },
+   {
+    "t": "Hasta ahora lo pego todo",
+    "r": "Vale la pena pensarlo una vez más. Al final tendrás una alternativa para lo delicado."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Se cae el internet *en la oficina*",
+  "contexto": "El Estudio Rivas ya descargó su modelo y lo tiene encendido en una computadora. Un programa de esa misma máquina le hace preguntas. De pronto, la oficina se queda sin internet.",
+  "pregunta": "¿Qué pasa con la siguiente pregunta?",
+  "opciones": [
+   {
+    "t": "El modelo responde igual"
+   },
+   {
+    "t": "Falla: todo modelo de IA necesita internet",
+    "r": "Lo necesitan los que viven en la nube. Este ya está en el disco."
+   },
+   {
+    "t": "Solo repite respuestas que dio antes",
+    "r": "No guarda respuestas hechas: las calcula de nuevo cada vez, con lo que tiene en el equipo."
+   }
+  ],
+  "correcta": 0,
+  "explica": "El modelo está en el disco, y el programa le habla por una dirección de la propia máquina. Internet hizo falta para descargarlo, no para usarlo.",
+  "muro": "¿Dónde te serviría una IA que funcione sin conexión?",
+  "ejemplo": "En mis viajes a…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Un programa hecho para OpenAI busca la respuesta en `choices`, pero lo apuntaste a la ruta `/v1/messages`. ¿Qué verá?",
+   "opciones": [
+    {
+     "t": "La respuesta, aunque con otro nombre",
+     "r": "El programa no adivina nombres: busca exactamente el suyo."
+    },
+    {
+     "t": "La respuesta traducida al inglés",
+     "r": "El formato no tiene que ver con el idioma."
+    },
+    {
+     "t": "No la encuentra: allí el texto viene en `content`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Las dos rutas contestan, cada una con su forma. El cliente y la ruta deben hablar el mismo formato."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Recibes trozos: «El », «pago », «vence.» y luego `[DONE]`. ¿Qué hace tu cliente?",
+   "opciones": [
+    {
+     "t": "Se queda con el último trozo",
+     "r": "Mostraría solo «vence.»: cada trozo trae un pedazo nuevo."
+    },
+    {
+     "t": "Une los trozos y termina al ver la señal"
+    },
+    {
+     "t": "Pide la respuesta tres veces más",
+     "r": "Ya la tiene completa; solo llegó por partes."
+    }
+   ],
+   "correcta": 1,
+   "explica": "En un flujo, cada línea suma. La señal final avisa que no viene nada más."
+  },
+  {
+   "tras": 6,
+   "pregunta": "El modelo pide usar una herramienta `enviar_correo` que tu programa no tiene. ¿Qué respondes?",
+   "opciones": [
+    {
+     "t": "Que esa herramienta no existe"
+    },
+    {
+     "t": "Que el correo se envió, para no frenar la charla",
+     "r": "El usuario creería algo que nunca ocurrió."
+    },
+    {
+     "t": "Ejecuto la herramienta con el nombre más parecido",
+     "r": "Podrías borrar o enviar algo que nadie pidió."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Lo que no se puede hacer se dice. Una acción fingida es peor que un error."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "127.0.0.1",
+   "d": "La dirección de tu propia máquina. Lo que atiende ahí no se ve desde otros equipos.",
+   "caso": "Tu celular, en la misma red, no logra entrar al servidor; tu laptop sí"
+  },
+  {
+   "t": "Dirección base",
+   "d": "La parte fija de la ruta que se escribe en los ajustes del cliente. Él agrega el resto.",
+   "caso": "El error 404 muestra una ruta con `/v1/v1`"
+  },
+  {
+   "t": "Formato de mensajes",
+   "d": "La forma que pide cada API: dónde va la instrucción de sistema y dónde vuelve el texto.",
+   "caso": "El servidor contesta bien, pero tu programa no halla el texto donde lo busca"
+  },
+  {
+   "t": "Streaming",
+   "d": "La respuesta llega por trozos y el cliente los va uniendo.",
+   "caso": "Las primeras palabras aparecen antes de que el modelo termine la frase"
+  },
+  {
+   "t": "Validar herramientas",
+   "d": "Revisar que la acción pedida exista y traiga sus datos completos antes de ejecutarla.",
+   "caso": "El modelo pide `borrar_todo`, y tu programa contesta que no lo conoce"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿De qué formato es?",
+   "instruccion": "Coloca cada detalle en el formato al que pertenece.",
+   "grupos": [
+    "OpenAI",
+    "Anthropic",
+    "Los dos"
+   ],
+   "items": [
+    {
+     "t": "La instrucción de sistema va en un campo aparte, `system`",
+     "g": 1,
+     "r": "En el otro formato es un mensaje más de la lista."
+    },
+    {
+     "t": "El texto de vuelta está en `choices`",
+     "g": 0,
+     "r": "Dentro de la primera opción, en `message`."
+    },
+    {
+     "t": "El pedido lleva una lista `messages`",
+     "g": 2,
+     "r": "Ahí se parecen, y por eso es fácil confundirlos."
+    },
+    {
+     "t": "`max_tokens` es obligatorio",
+     "g": 1,
+     "r": "Ese formato lo exige en cada pedido."
+    },
+    {
+     "t": "Se pide a `/v1/chat/completions`",
+     "g": 0,
+     "r": "La otra ruta es `/v1/messages`."
+    },
+    {
+     "t": "La respuesta es una lista de bloques en `content`",
+     "g": 1,
+     "r": "Hay que recorrer los bloques y tomar los de texto."
+    },
+    {
+     "t": "Puede entregar la respuesta en flujo",
+     "g": 2,
+     "r": "Ambos lo permiten, aunque los trozos tienen forma distinta."
+    }
+   ],
+   "explica": "Se parecen lo suficiente para confundir y difieren lo suficiente para fallar."
+  },
+  {
+   "tipo": "caza",
+   "titulo": "Revisa la instalación del estudio",
+   "instruccion": "Nada debe salir de la oficina ni fingirse. Toca las cuatro decisiones que hay que corregir.",
+   "lineas": [
+    {
+     "t": "Servidor: `llama-server -m modelo.gguf --host 0.0.0.0`",
+     "mal": true,
+     "r": "Así escucha en todas las redes. Para uso propio va `127.0.0.1`."
+    },
+    {
+     "t": "Clave del cliente: `local`",
+     "r": "Está bien: el servidor es tuyo y suele aceptar cualquier texto."
+    },
+    {
+     "t": "Cliente Anthropic, dirección base: `http://127.0.0.1:8080/v1`",
+     "mal": true,
+     "r": "El cliente agrega `/v1` solo. Queda `http://127.0.0.1:8080`."
+    },
+    {
+     "t": "Pedido Anthropic: `max_tokens` en 300",
+     "r": "Está bien: ese formato lo exige."
+    },
+    {
+     "t": "Si el modelo pide una herramienta desconocida, se ejecuta la más parecida",
+     "mal": true,
+     "r": "Se rechaza y se avisa. Adivinar puede borrar archivos."
+    },
+    {
+     "t": "Si un contrato no cabe en la ventana, se recorta sin decir nada",
+     "mal": true,
+     "r": "Se avisa. Si no, el resumen omitiría cláusulas y nadie lo sabría."
+    },
+    {
+     "t": "Acceso desde otra sede: túnel cifrado con autenticación",
+     "r": "Está bien: así la puerta sigue cerrada para el resto."
+    }
+   ],
+   "explica": "Una puerta bien cerrada, una dirección exacta y cero acciones fingidas."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Cambiaste el host a `0.0.0.0` para probar desde el celular y ya terminaste. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Lo dejo: es mi red de casa",
+     "r": "Cualquier equipo conectado a esa red puede usarlo, también el de una visita."
+    },
+    {
+     "t": "Vuelvo a `127.0.0.1` y reinicio el servidor"
+    },
+    {
+     "t": "Cambio el nombre del modelo para que no lo encuentren",
+     "r": "El nombre no cierra la puerta."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La puerta se abre solo mientras hace falta. Para un acceso estable desde fuera se usa un túnel con autenticación."
+  },
+  {
+   "pregunta": "Le pasas un contrato de 200 páginas y el modelo resume solo las primeras. ¿Qué le dices al usuario?",
+   "opciones": [
+    {
+     "t": "Que el documento no cupo completo, y qué parte se leyó"
+    },
+    {
+     "t": "Nada: el resumen se ve bien",
+     "r": "Se ve bien y le falta casi todo. Eso es lo peligroso."
+    },
+    {
+     "t": "Que el contrato no tiene más cláusulas",
+     "r": "Sería afirmar algo que nadie revisó."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Un límite declarado se puede resolver, por ejemplo por partes. Un límite escondido se convierte en un error ajeno."
+  },
+  {
+   "pregunta": "Tu motor solo ofrece `/v1/chat/completions` y tu editor habla el formato de Anthropic. ¿Qué opción tiene sentido?",
+   "opciones": [
+    {
+     "t": "Poner el editor en `/v1/chat/completions` y listo",
+     "r": "Enviará y esperará otra forma de mensaje."
+    },
+    {
+     "t": "Subir la cantidad de tokens",
+     "r": "El problema es la forma del pedido, no su tamaño."
+    },
+    {
+     "t": "Usar un adaptador o un motor que tenga `/v1/messages`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Hace falta alguien que traduzca entre los dos formatos, o un motor que ofrezca ambas rutas."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Haz *dos pedidos* a tu propio servidor",
+   "sub": "Uno completo y uno en flujo. Los pedidos van en archivos, así el comando es igual de simple en cualquier sistema.",
+   "min": 15,
+   "necesitas": [
+    "llama.cpp y un modelo descargado (de la clase anterior)",
+    "Dos ventanas de terminal en la misma carpeta"
+   ],
+   "pasos": [
+    {
+     "t": "Enciende el servidor, solo para ti",
+     "d": "Cambia el nombre por el de tu archivo y espera a que diga que está escuchando.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "llama-server -m modelo.gguf --host 127.0.0.1",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda los dos pedidos",
+     "d": "Son iguales salvo por `stream`.",
+     "copia": [
+      {
+       "titulo": "completo.json",
+       "texto": "{\"messages\": [{\"role\": \"user\", \"content\": \"Explica en dos frases qué es un contrato.\"}]}"
+      },
+      {
+       "titulo": "flujo.json",
+       "texto": "{\"stream\": true, \"messages\": [{\"role\": \"user\", \"content\": \"Explica en dos frases qué es un contrato.\"}]}"
+      }
+     ]
+    },
+    {
+     "t": "Pide la respuesta completa",
+     "d": "Busca el texto dentro de `choices`.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "curl http://127.0.0.1:8080/v1/chat/completions -H \"Content-Type: application/json\" -d \"@completo.json\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "curl.exe http://127.0.0.1:8080/v1/chat/completions -H \"Content-Type: application/json\" -d \"@completo.json\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Ahora pídela en flujo",
+     "d": "Mira llegar las líneas `data:` y busca la señal final.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "curl -N http://127.0.0.1:8080/v1/chat/completions -H \"Content-Type: application/json\" -d \"@flujo.json\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "curl.exe -N http://127.0.0.1:8080/v1/chat/completions -H \"Content-Type: application/json\" -d \"@flujo.json\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Conecta un cliente",
+     "d": "En DeepSeek Harness u otro, busca los ajustes del proveedor y escribe tres datos. Si obtienes un 404 con `/v1/v1`, quita el `/v1` del final.",
+     "copia": {
+      "titulo": "Tus tres datos",
+      "texto": "Dirección base: http://127.0.0.1:8080\nModelo: el nombre que muestre tu servidor\nClave: local"
+     }
+    },
+    {
+     "t": "Haz la prueba sin internet",
+     "d": "Desconecta la red unos segundos y repite el pedido completo. Si responde, todo ocurre en tu equipo. Al terminar, detén el servidor con Ctrl + C."
+    }
+   ],
+   "listo": "Tu computadora ya atiende a tus programas."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué programa tuyo conectarías primero a un modelo en tu equipo?",
+  "ejemplo": "Mi editor, para…"
+ }
+}

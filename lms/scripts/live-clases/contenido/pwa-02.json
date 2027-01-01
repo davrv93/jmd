@@ -1,0 +1,334 @@
+{
+ "curso": "pwa-app-movil",
+ "corte": 1,
+ "llevas": [
+  "Abrir tu app sin conexión con una copia guardada",
+  "Guardar en el teléfono lo que no se pudo enviar y mandarlo después",
+  "Decidir qué puedes prometer y qué no en una PWA"
+ ],
+ "pulso": {
+  "pregunta": "¿Dónde te quedas sin señal más seguido?",
+  "opciones": [
+   {
+    "t": "En sótanos o ascensores",
+    "r": "Igual que Julio. Hoy su entrega deja de perderse ahí."
+   },
+   {
+    "t": "En el camino, entre una zona y otra",
+    "r": "La app tiene que aguantar esos cortes sin que la persona haga nada."
+   },
+   {
+    "t": "En mi propia casa o local",
+    "r": "Entonces podrás probar esto sin salir a buscar un sótano."
+   },
+   {
+    "t": "Casi nunca me pasa",
+    "r": "A tus usuarios quizá sí. El modo avión te deja ver lo que ven ellos."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Sin señal, *¿qué le dices a Julio?*",
+  "contexto": "Julio deja los bidones en un sótano y toca «entregado». El teléfono no tiene internet, así que la dueña no puede recibir el aviso en ese momento.",
+  "pregunta": "¿Qué debería mostrar la pantalla?",
+  "opciones": [
+   {
+    "t": "«Error. Inténtalo más tarde»",
+    "r": "Julio tendría que acordarse, y va camino a otra calle."
+   },
+   {
+    "t": "«Entregado», con la misma marca verde de cualquier otro día",
+    "r": "La dueña aún no lo sabe. La pantalla estaría afirmando algo que no pasó."
+   },
+   {
+    "t": "«Guardado. Se enviará cuando vuelva la señal»"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Es verdad, tranquiliza y no le pide nada más a Julio. La app se encarga de enviarlo cuando pueda.",
+  "muro": "¿Qué dato de tu trabajo no se puede perder aunque se corte internet?",
+  "ejemplo": "El pedido que tomo en la mesa, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Una tienda muestra el precio del día. ¿Qué estrategia le conviene a ese dato?",
+   "opciones": [
+    {
+     "t": "Primero la red, con la copia de respaldo"
+    },
+    {
+     "t": "Primero la copia, siempre, para que abra rápido",
+     "r": "Sería rápido, pero podría mostrar el precio de ayer sin avisar."
+    },
+    {
+     "t": "No guardar nada",
+     "r": "Sin señal, la pantalla quedaría vacía."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Lo que cambia se pide a la red. Sin señal se muestra la última copia, y su hora le dice a la persona cuánto confiar."
+  },
+  {
+   "tras": 4,
+   "pregunta": "El servidor recibió la entrega, pero la respuesta se perdió en el camino. El teléfono la envía otra vez. ¿Qué evita contarla doble sin perder ninguna?",
+   "opciones": [
+    {
+     "t": "Que Julio borre la app",
+     "r": "Perdería también las otras entregas pendientes."
+    },
+    {
+     "t": "Que el servidor reconozca el identificador"
+    },
+    {
+     "t": "Que el teléfono nunca envíe dos veces lo mismo",
+     "r": "Entonces se perderían las que de verdad no llegaron."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Reintentar es seguro solo si el servidor sabe que esa entrega ya la tiene."
+  },
+  {
+   "tras": 5,
+   "pregunta": "¿En qué momento conviene pedir permiso para enviar avisos?",
+   "opciones": [
+    {
+     "t": "Apenas se abre la página",
+     "r": "Nadie sabe todavía para qué son, y muchos dirán que no."
+    },
+    {
+     "t": "Unos segundos después de abrir la página",
+     "r": "Sigue siendo una ventana que nadie pidió."
+    },
+    {
+     "t": "Cuando la persona toca «Avísame»"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Primero el motivo, después el permiso. Si dice que no, la app sigue funcionando."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Service worker",
+   "d": "Un programa entre la página y la red que decide de dónde sale cada archivo.",
+   "caso": "No hay señal y aun así la pantalla de la ruta abre"
+  },
+  {
+   "t": "Versión de la caché",
+   "d": "Un nombre que cambias cuando publicas archivos nuevos, para dejar atrás la copia vieja.",
+   "caso": "Renombras «ruta-v1» a «ruta-v2» y los teléfonos reciben el cambio"
+  },
+  {
+   "t": "Cola de pendientes",
+   "d": "Datos guardados en el teléfono que esperan para enviarse.",
+   "caso": "Tres entregas aguardan en el celular de Julio hasta que salga del sótano"
+  },
+  {
+   "t": "Identificador único",
+   "d": "Un código propio de cada entrega, que no se repite.",
+   "caso": "Llegan dos avisos iguales y el servidor cuenta uno"
+  },
+  {
+   "t": "Web Push",
+   "d": "Avisos que envía un servidor y que no necesitan la página abierta.",
+   "caso": "La app está cerrada y suena «Hay una parada nueva»"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "El viaje de una entrega sin señal",
+   "instruccion": "Ordena lo que ocurre desde que Julio toca el botón en el sótano.",
+   "items": [
+    "Julio toca «entregado»",
+    "La entrega se anota en la cola con su identificador",
+    "Vuelve la señal",
+    "La app envía la entrega al servidor",
+    "El servidor confirma que la recibió",
+    "La entrega sale de la cola"
+   ],
+   "pista": "Nada sale de la cola sin una confirmación.",
+   "explica": "Guardar primero y borrar al final. Si algo falla en medio, la entrega sigue en el teléfono."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Primero la copia o primero la red?",
+   "instruccion": "Elige para cada cosa de la app de Julio.",
+   "grupos": [
+    "Primero la copia",
+    "Primero la red"
+   ],
+   "items": [
+    {
+     "t": "El logo de Agua Manantial",
+     "g": 0,
+     "r": "casi nunca cambia y se ve al instante."
+    },
+    {
+     "t": "La lista de paradas de hoy",
+     "g": 1,
+     "r": "la dueña puede agregar una en cualquier momento."
+    },
+    {
+     "t": "El archivo con los estilos de la página",
+     "g": 0,
+     "r": "es fijo hasta que publiques otra versión."
+    },
+    {
+     "t": "Cuántos bidones quedan en el almacén",
+     "g": 1,
+     "r": "un número viejo haría prometer lo que no hay."
+    },
+    {
+     "t": "El código de la pantalla",
+     "g": 0,
+     "r": "permite abrir la app sin señal; se renueva al cambiar de versión."
+    },
+    {
+     "t": "El mensaje de la clienta que cambió su pedido",
+     "g": 1,
+     "r": "si llega tarde, Julio entrega lo que no era."
+    }
+   ],
+   "explica": "Lo fijo, de la copia. Lo que cambia durante el día, de la red, con la copia como respaldo."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Julio sale del sótano y el servidor responde con un error 500 a su entrega. ¿Qué hace la app?",
+   "opciones": [
+    {
+     "t": "La borra, porque ya la intentó enviar",
+     "r": "Se perdería: el servidor no confirmó que la tenga."
+    },
+    {
+     "t": "La deja en la cola y lo intenta más tarde"
+    },
+    {
+     "t": "Le pide a Julio que la escriba en papel y la borra",
+     "r": "Es justo lo que la app debía reemplazar."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Solo una respuesta correcta permite quitarla de la cola."
+  },
+  {
+   "pregunta": "Renombraste `app.js` y olvidaste cambiarlo en la lista de archivos que guarda el service worker nuevo. ¿Qué pasa al instalarlo?",
+   "opciones": [
+    {
+     "t": "Guarda los demás archivos y salta ese",
+     "r": "`addAll` no salta ninguno: o están todos, o falla."
+    },
+    {
+     "t": "La app se borra del teléfono",
+     "r": "La app sigue ahí; lo que falla es la versión nueva."
+    },
+    {
+     "t": "La instalación falla entera"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Si falta uno, no se guarda ninguno hasta que corrijas la lista. Revisa esa lista cada vez que cambies nombres."
+  },
+  {
+   "pregunta": "La dueña quiere que las entregas guardadas en el teléfono sean su único registro del mes. ¿Qué le dices?",
+   "opciones": [
+    {
+     "t": "Que no: el navegador puede borrar lo guardado"
+    },
+    {
+     "t": "Que sí, porque el teléfono tiene espacio de sobra",
+     "r": "El espacio no es el único problema: esos datos pueden borrarse."
+    },
+    {
+     "t": "Que Julio no apague el teléfono",
+     "r": "Apagarlo no es lo que borra los datos del navegador."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Las entregas deben llegar al servidor cuanto antes. El teléfono es la sala de espera, no el archivo."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Corta la señal y *que no se pierda nada*",
+   "sub": "Apagar tu propio servidor hará de sótano. Los archivos son cortos y funcionan tal cual.",
+   "min": 20,
+   "necesitas": [
+    "Python 3",
+    "Chrome, Edge o Firefox",
+    "Una carpeta nueva y un editor de texto"
+   ],
+   "pasos": [
+    {
+     "t": "Crea el servidor de práctica",
+     "d": "Recibe las entregas y reconoce las repetidas. Las recuerda solo mientras está encendido.",
+     "copia": {
+      "titulo": "servidor.py",
+      "texto": "import json\nfrom http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\n\nvistos = set()\n\nclass Ruta(SimpleHTTPRequestHandler):\n    def do_POST(self):\n        largo = int(self.headers.get(\"Content-Length\", 0))\n        entrega = json.loads(self.rfile.read(largo))\n        nueva = entrega[\"id\"] not in vistos\n        vistos.add(entrega[\"id\"])\n        print(\"ENTREGA\", entrega[\"casa\"], \"nueva\" if nueva else \"repetida, la ignoro\")\n        self.send_response(200)\n        self.end_headers()\n\nprint(\"Abre http://localhost:8000\")\nThreadingHTTPServer((\"127.0.0.1\", 8000), Ruta).serve_forever()"
+     }
+    },
+    {
+     "t": "Crea la página y el service worker en la misma carpeta",
+     "d": "La página guarda cada entrega en la cola antes de intentar enviarla.",
+     "copia": [
+      {
+       "titulo": "index.html",
+       "texto": "<!doctype html>\n<html lang=\"es\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Ruta Manantial</title>\n<h1>Ruta de hoy</h1>\n<button>Los Cedros 120</button>\n<button>Las Flores 45</button>\n<button>El Sol 300</button>\n<p>Pendientes en este teléfono: <b id=\"n\">0</b></p>\n<script>\nconst leer = () => JSON.parse(localStorage.getItem(\"cola\") || \"[]\");\nconst guardar = (c) => {\n  localStorage.setItem(\"cola\", JSON.stringify(c));\n  document.getElementById(\"n\").textContent = c.length;\n};\nasync function enviarPendientes() {\n  for (const entrega of leer()) {\n    try {\n      const r = await fetch(\"/entregas\", { method: \"POST\", body: JSON.stringify(entrega) });\n      if (!r.ok) return;\n    } catch { return; }\n    guardar(leer().filter((x) => x.id !== entrega.id));\n  }\n}\ndocument.querySelectorAll(\"button\").forEach((b) => {\n  b.onclick = () => {\n    guardar([...leer(), { id: crypto.randomUUID(), casa: b.textContent }]);\n    b.disabled = true;\n    enviarPendientes();\n  };\n});\nguardar(leer());\naddEventListener(\"online\", enviarPendientes);\nenviarPendientes();\nif (\"serviceWorker\" in navigator) navigator.serviceWorker.register(\"/sw.js\");\n</script>\n</html>"
+      },
+      {
+       "titulo": "sw.js",
+       "texto": "const CACHE = \"ruta-v1\";\nconst BASE = [\"/\"];\nself.addEventListener(\"install\", (e) => {\n  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)));\n});\nself.addEventListener(\"fetch\", (e) => {\n  if (e.request.method !== \"GET\") return;\n  e.respondWith(caches.match(e.request).then((copia) => copia || fetch(e.request)));\n});"
+      }
+     ]
+    },
+    {
+     "t": "Enciende el servidor y marca una entrega",
+     "d": "Entra a `http://localhost:8000` y toca la primera dirección. En la terminal aparece la entrega y los pendientes quedan en 0.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 servidor.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "python servidor.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Apágalo y recarga la página",
+     "d": "En la terminal, Ctrl + C. Recarga de forma normal: la pantalla abre igual, desde la copia."
+    },
+    {
+     "t": "Marca dos entregas sin servidor",
+     "d": "Los pendientes suben a 2. Cierra la pestaña y vuelve a abrirla: siguen ahí."
+    },
+    {
+     "t": "Enciende el servidor y recarga",
+     "d": "Los pendientes vuelven a 0 y la terminal muestra las dos entregas.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 servidor.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "python servidor.py",
+       "terminal": true
+      }
+     ]
+    }
+   ],
+   "listo": "Nada se perdió, y nadie tuvo que acordarse."
+  }
+ ],
+ "cierre": {
+  "muro": "Pon tu teléfono en modo avión y abre una web tuya: ¿qué deja de funcionar primero?",
+  "ejemplo": "El formulario, porque…"
+ }
+}

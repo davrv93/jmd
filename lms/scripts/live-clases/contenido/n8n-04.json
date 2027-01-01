@@ -1,0 +1,369 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Hacer que tu bot agregue una fila y consulte otra en una hoja",
+  "Responder también cuando la búsqueda no encuentra nada",
+  "Guardar las claves como credenciales, fuera de los nodos"
+ ],
+ "pulso": {
+  "pregunta": "¿Dónde terminan las reservas o pedidos que te llegan por mensaje?",
+  "opciones": [
+   {
+    "t": "Se quedan en el chat",
+    "r": "Así empezó Patitas: la promesa vivía en la conversación y recepción no la veía."
+   },
+   {
+    "t": "En un cuaderno o una agenda",
+    "r": "Funciona mientras alguien se acuerde de pasarlos. Hoy esa fila se escribe sola."
+   },
+   {
+    "t": "En una hoja de cálculo que lleno a mano",
+    "r": "Tienes la mitad hecha: el bot escribirá en esa misma hoja."
+   },
+   {
+    "t": "En un sistema propio",
+    "r": "La idea es la misma: el bot guarda, consulta y usa una credencial para entrar."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "«Listo, *quedas apuntada*»",
+  "contexto": "Carla pidió un baño para Toby, el bot contestó «quedas apuntada» y, al llegar, nadie sabía de la cita. El bot no falló: hizo lo único que sabía hacer, responder.",
+  "pregunta": "¿Cuándo debería el bot decir «quedas apuntada»?",
+  "opciones": [
+   {
+    "t": "Cuando la cita ya esté guardada"
+   },
+   {
+    "t": "Apenas llega el mensaje, para ser rápido",
+    "r": "Es lo que pasó con Toby: una respuesta rápida sobre algo que nadie anotó."
+   },
+   {
+    "t": "Cuando Carla vuelva a preguntar",
+    "r": "Ella ya cree que tiene su cita; no tiene por qué volver a escribir."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Primero se guarda y después se confirma. Así la frase del bot dice algo que ya es cierto.",
+  "muro": "¿Qué dato de tus clientes se te ha perdido en un chat?",
+  "ejemplo": "La dirección de una entrega, cuando…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "El Webhook recibe `talla` en el cuerpo y hay otros nodos antes de la hoja. ¿Qué pones en la columna talla?",
+   "opciones": [
+    {
+     "t": "La palabra `talla`",
+     "r": "Todas las filas dirían «talla», sin el dato."
+    },
+    {
+     "t": "`{{ $json.talla }}`",
+     "r": "Eso mira el nodo de justo antes, y además se salta el cuerpo."
+    },
+    {
+     "t": "`{{ $('Webhook').item.json.body.talla }}`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Nombras el nodo que tiene el dato y entras por `body`, que es donde llega lo enviado por POST."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Activaste Always Output Data, pero no pusiste el IF. Piden un servicio que no está en la lista. ¿Qué puede pasar?",
+   "opciones": [
+    {
+     "t": "El bot responde con el precio en blanco"
+    },
+    {
+     "t": "Se borra la pestaña Precios",
+     "r": "Consultar no modifica la hoja."
+    },
+    {
+     "t": "La búsqueda se repite sin parar hasta hallar algo",
+     "r": "Corre una vez y entrega un elemento vacío."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La opción hace que el flujo siga; el IF decide qué decir cuando lo que sigue viene vacío."
+  },
+  {
+   "tras": 8,
+   "pregunta": "Le envías tu flujo exportado a una colega. ¿Qué hace ella para usar la hoja?",
+   "opciones": [
+    {
+     "t": "Nada: tu permiso viaja dentro del archivo",
+     "r": "El secreto no se exporta; solo el nombre y el identificador de la credencial."
+    },
+    {
+     "t": "Crea su propia credencial"
+    },
+    {
+     "t": "Te pide tu contraseña",
+     "r": "Nunca hace falta compartirla: cada quien entra con su propio permiso."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El flujo dice qué credencial usa, pero no lleva el secreto. Aun así, revisa el archivo antes de enviarlo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Append Row",
+   "d": "La operación que agrega una fila al final, sin tocar las anteriores.",
+   "caso": "Llega otra reserva y aparece debajo de la de Toby"
+  },
+  {
+   "t": "Get Row(s) con filtro",
+   "d": "La operación que trae las filas donde una columna coincide con lo que buscas.",
+   "caso": "Antes de contestar, el bot averigua cuánto cuesta un baño"
+  },
+  {
+   "t": "Encabezados",
+   "d": "La primera fila de la pestaña. n8n la usa como nombres de columna.",
+   "caso": "Alguien cambió «dia» por «fecha» en la primera fila y los datos ya no calzan"
+  },
+  {
+   "t": "Always Output Data",
+   "d": "Ajuste que entrega un elemento vacío cuando no hubo resultados.",
+   "caso": "No se encontró nada y aun así el siguiente paso se ejecuta"
+  },
+  {
+   "t": "Credencial",
+   "d": "El permiso o la clave, guardado cifrado y con un nombre que se entiende.",
+   "caso": "Renuevas una clave en un solo lugar y cinco nodos siguen funcionando"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Nino no aparece en la hoja",
+   "instruccion": "Este nodo debe anotar cada cita nueva en la pestaña Citas. Toca los tres errores.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "Credencial: Hoja Patitas"
+    },
+    {
+     "t": "Operación: Get Row(s)",
+     "mal": true,
+     "r": "Esa consulta. Para anotar usa Append Row."
+    },
+    {
+     "t": "Documento: Patitas"
+    },
+    {
+     "t": "Pestaña: Precios",
+     "mal": true,
+     "r": "Las reservas van en la pestaña Citas."
+    },
+    {
+     "t": "mascota: {{ $('Webhook').item.json.body.mascota }}"
+    },
+    {
+     "t": "servicio: vacuna",
+     "mal": true,
+     "r": "Texto fijo: toda cita diría vacuna. Usa la expresión con body.servicio."
+    },
+    {
+     "t": "dia: {{ $('Webhook').item.json.body.dia }}"
+    }
+   ],
+   "explica": "Operación, pestaña y expresiones: son las tres cosas que conviene releer cuando una fila no aparece donde esperabas."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Hoja o credencial?",
+   "instruccion": "Decide dónde guarda Patitas cada cosa.",
+   "grupos": [
+    "En la hoja",
+    "En una credencial"
+   ],
+   "items": [
+    {
+     "t": "El nombre de la mascota",
+     "g": 0,
+     "r": "Es un dato de la cita: recepción necesita leerlo."
+    },
+    {
+     "t": "El precio del baño",
+     "g": 0,
+     "r": "Va en la pestaña Precios, donde la dueña lo cambia sin tocar el flujo."
+    },
+    {
+     "t": "La clave del sistema del proveedor",
+     "g": 1,
+     "r": "Quien la tenga entra como si fuera Patitas."
+    },
+    {
+     "t": "El permiso para entrar a la hoja",
+     "g": 1,
+     "r": "Es un acceso, no un dato de la cita."
+    },
+    {
+     "t": "El día de la reserva",
+     "g": 0,
+     "r": "Es parte de la cita."
+    },
+    {
+     "t": "El token del servicio de mensajes",
+     "g": 1,
+     "r": "Un token abre una puerta igual que una clave."
+    }
+   ],
+   "explica": "Si sirve para trabajar, va en la hoja. Si sirve para entrar, va en una credencial."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Piden peluquería y la tabla no tiene ese servicio. ¿Qué mensaje debería salir?",
+   "opciones": [
+    {
+     "t": "«Peluquería cuesta S/ 0, te esperamos cuando gustes»",
+     "r": "Un vacío no es un precio. Alguien llegaría esperando que sea gratis."
+    },
+    {
+     "t": "Ninguno, hasta que agregues el servicio",
+     "r": "La persona se quedaría esperando, como en el caso de Carla."
+    },
+    {
+     "t": "«No tengo ese precio; una persona te lo confirma»"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Decir que no lo sabes, y qué sigue, es una respuesta completa."
+  },
+  {
+   "pregunta": "Descubres que exportaste un flujo con una clave pegada en un nodo y ya lo enviaste. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Genero una nueva y la guardo como credencial"
+    },
+    {
+     "t": "Borro la clave del nodo y sigo usando la misma",
+     "r": "La copia que enviaste todavía la tiene."
+    },
+    {
+     "t": "Le pido a esa persona que no la use",
+     "r": "Puede hacerte caso, pero el archivo sigue circulando."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una clave que salió de tus manos se reemplaza. La nueva vive en la credencial, y el nodo solo la nombra."
+  },
+  {
+   "pregunta": "La dueña teme que la cita de hoy borre la de ayer. Usas Append Row. ¿Qué le dices?",
+   "opciones": [
+    {
+     "t": "Que tiene razón y haga copias cada noche",
+     "r": "Las copias ayudan siempre, pero esta operación no reemplaza filas."
+    },
+    {
+     "t": "Que cada cita se agrega debajo"
+    },
+    {
+     "t": "Que use una hoja distinta por día",
+     "r": "No hace falta: complicaría buscar después."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Añadir una fila no modifica las que ya existen."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Responde *cuando no hay resultados*",
+   "sub": "Con una lista escrita en el propio flujo: no necesitas cuentas ni permisos.",
+   "min": 15,
+   "necesitas": [
+    "n8n abierto",
+    "Dos servicios tuyos con su precio"
+   ],
+   "pasos": [
+    {
+     "t": "Crea la lista de precios",
+     "d": "Un disparador manual y, después, un nodo Code en JavaScript llamado `Precios`.",
+     "copia": {
+      "titulo": "Nodo Precios",
+      "texto": "return [\n  { json: { servicio: \"baño\", precio: 40 } },\n  { json: { servicio: \"consulta\", precio: 60 } },\n];"
+     }
+    },
+    {
+     "t": "Busca un servicio que no está",
+     "d": "Un nodo Filter: `{{ $json.servicio }}` es igual a `peluquería`. Detrás, un IF que pregunte si `{{ $json.precio }}` existe."
+    },
+    {
+     "t": "Ejecuta y mira dónde se detiene",
+     "d": "El filtro entrega cero elementos y el IF no llega a correr. Ese es el silencio que recibe el cliente."
+    },
+    {
+     "t": "Activa Always Output Data",
+     "d": "Está en los ajustes del nodo Filter. Ejecuta otra vez: ahora el IF corre y sale por falso."
+    },
+    {
+     "t": "Escribe las dos respuestas",
+     "d": "Un Edit Fields en cada rama: una da el precio, la otra dice que una persona lo confirmará. Prueba con `peluquería` y con `baño`.",
+     "copia": {
+      "titulo": "Rama verdadera",
+      "texto": "El servicio {{ $json.servicio }} cuesta S/ {{ $json.precio }}"
+     }
+    }
+   ],
+   "listo": "Tu flujo ya sabe decir «eso no lo tengo»."
+  },
+  {
+   "titulo": "Anota *una reserva* en tu hoja",
+   "sub": "Con datos inventados, para probar tranquilo.",
+   "min": 20,
+   "necesitas": [
+    "Una cuenta de Google",
+    "Una hoja con la pestaña Citas y los encabezados mascota, servicio y dia",
+    "Una terminal"
+   ],
+   "pasos": [
+    {
+     "t": "Recibe la reserva",
+     "d": "Un nodo Webhook con método POST y ruta `citas`."
+    },
+    {
+     "t": "Conecta tu hoja",
+     "d": "Agrega Google Sheets y crea la credencial. En la nube de n8n basta con iniciar sesión. En tu propia instalación hay que preparar antes un acceso en Google: sigue la guía enlazada en la ventana de la credencial."
+    },
+    {
+     "t": "Configura la fila nueva",
+     "d": "Operación Append Row, tu documento y la pestaña Citas. Asigna cada columna con su expresión.",
+     "copia": {
+      "titulo": "Columnas",
+      "texto": "mascota:  {{ $('Webhook').item.json.body.mascota }}\nservicio: {{ $('Webhook').item.json.body.servicio }}\ndia:      {{ $('Webhook').item.json.body.dia }}"
+     }
+    },
+    {
+     "t": "Envía una reserva de prueba",
+     "d": "Pulsa escuchar evento de prueba y ejecuta el comando.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "curl -X POST http://localhost:5678/webhook-test/citas -H 'Content-Type: application/json' -d '{\"mascota\": \"Toby\", \"servicio\": \"baño\", \"dia\": \"domingo\"}'",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Invoke-RestMethod -Method Post -Uri \"http://localhost:5678/webhook-test/citas\" -ContentType \"application/json; charset=utf-8\" -Body '{\"mascota\": \"Toby\", \"servicio\": \"baño\", \"dia\": \"domingo\"}'",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Revisa la hoja y repite",
+     "d": "Busca la fila nueva. Envía otra reserva y comprueba que la primera sigue ahí."
+    }
+   ],
+   "listo": "La cita ya no depende de la memoria de nadie."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué tres columnas tendría la hoja de tu bot?",
+  "ejemplo": "Cliente, producto y…"
+ }
+}

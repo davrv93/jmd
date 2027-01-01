@@ -1,0 +1,473 @@
+{
+ "id": "cq-01",
+ "curso": "Culqi: pasarela de pagos y tienda web",
+ "titulo": "Un botón de pago en tu tienda, con las llaves en su sitio",
+ "pronuncia": {
+  "Culqi": "Culqui",
+  "webhook": "web juk",
+  "token": "tóken",
+  "email": "imeil",
+  "Yape": "Yape",
+  "pk_test": "llave pública",
+  "3590": "tres mil quinientos noventa"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cobra en tu web *sin tocar* la tarjeta",
+   "pregunta": "¿Cómo pones un botón de pago sin guardar números de tarjeta en tu sistema?",
+   "vp": 1,
+   "voz": [
+    "Hola. Tienda Luna vende tazas pintadas por su propia página.",
+    "Cada venta termina igual: te paso la cuenta, mándame la captura.",
+    "Hoy pones un botón de pago con Culqi, y practicas sin dinero real."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Cobrar por mensajes *cansa y pierde ventas*",
+   "nombre": "Tienda Luna",
+   "mensajes": [
+    {
+     "t": "Quiero la taza. ¿Aceptan tarjeta?",
+     "v": 0
+    },
+    {
+     "yo": true,
+     "t": "Deposita a esta cuenta y manda captura.",
+     "v": 1
+    },
+    {
+     "t": "Mmm, lo veo luego.",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Una clienta quiere la taza y pide pagar con tarjeta.",
+    "La respuesta es una cuenta bancaria.",
+    "Se hace tarde, deja la conversación y la venta se enfría."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Los datos de la tarjeta *van directo a Culqi*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.4,
+     "y": 1.4,
+     "t": "Clienta",
+     "objeto": "persona",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "q",
+     "x": 6,
+     "y": 1.4,
+     "t": "Culqi",
+     "objeto": "nube",
+     "color": "teal",
+     "v": 0
+    },
+    {
+     "id": "w",
+     "x": 1.4,
+     "y": 4.8,
+     "t": "Tu web",
+     "objeto": "pc",
+     "color": "azul",
+     "v": 1
+    },
+    {
+     "id": "s",
+     "x": 8.8,
+     "y": 4.8,
+     "t": "Tu servidor",
+     "objeto": "servidor",
+     "color": "oro",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "q"
+    },
+    {
+     "de": "q",
+     "a": "w"
+    },
+    {
+     "de": "w",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "q"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "c",
+      "q"
+     ],
+     "t": "tarjeta"
+    },
+    {
+     "v": 1.1,
+     "ruta": [
+      "q",
+      "w"
+     ],
+     "t": "token",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "w",
+      "s"
+     ],
+     "t": "token",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "s",
+      "q"
+     ],
+     "t": "cargo",
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Así funciona una pasarela. La clienta escribe su tarjeta en un formulario de Culqi.",
+    "Culqi devuelve un token, un código que representa esa tarjeta sin revelarla.",
+    "Tu web lo envía a tu servidor.",
+    "Y es tu servidor quien pide el cargo, que es el cobro de verdad."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dos llaves, y *cada una en su lugar*",
+   "a": {
+    "t": "Llave pública (pk_test)",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Va en la página",
+      "v": 1
+     },
+     {
+      "t": "Crea tokens",
+      "v": 1.4
+     },
+     {
+      "t": "No puede hacer cargos",
+      "v": 1.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Llave secreta (sk_test)",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Solo en el servidor",
+      "v": 2
+     },
+     {
+      "t": "Crea y consulta cargos",
+      "v": 2.3
+     },
+     {
+      "t": "Se guarda en una variable de entorno",
+      "v": 2.7
+     }
+    ]
+   },
+   "voz": [
+    "En tu cuenta de Culqi, en el ambiente de prueba, encuentras dos llaves.",
+    "La pública viaja en el navegador y sirve para crear el token.",
+    "La secreta permite cobrar, así que vive solo en tu servidor, fuera del código que publicas."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El botón abre el *formulario de pago*",
+   "url": "tienda-luna.example/taza",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Taza pintada · S/ 35.90",
+     "v": 0
+    },
+    {
+     "tipo": "boton",
+     "t": "Pagar",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Correo",
+     "v": 2
+    },
+    {
+     "tipo": "campo",
+     "t": "Tarjeta de prueba",
+     "v": 2.3
+    },
+    {
+     "tipo": "aviso",
+     "t": "Ambiente de prueba: no se mueve dinero",
+     "v": 2.7
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 1
+    },
+    {
+     "v": 2,
+     "bloque": 2,
+     "escribe": "Correo: ana@example.com"
+    },
+    {
+     "v": 2.3,
+     "bloque": 3,
+     "escribe": "Tarjeta de prueba: •••• ••••"
+    }
+   ],
+   "voz": [
+    "En la página de la taza agregas el botón de pagar.",
+    "Al pulsarlo se abre el formulario de Culqi.",
+    "Allí van el correo y la tarjeta. Usa solo las tarjetas de prueba que publica Culqi en su documentación."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "El monto se envía en *céntimos*",
+   "lineas": [
+    {
+     "t": "S/ 35.90 × 100",
+     "v": 1
+    },
+    {
+     "t": "amount = *3590*",
+     "s": "entero, sin punto decimal",
+     "v": 1.5
+    },
+    {
+     "t": "amount = 35  →  S/ 0.35",
+     "s": "error",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Un detalle que rompe cobros. La API no espera soles con decimales, sino céntimos enteros.",
+    "Treinta y cinco soles con noventa se envían como tres mil quinientos noventa.",
+    "Si mandas treinta y cinco, pides treinta y cinco céntimos."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El navegador envía solo *token y producto*",
+   "archivo": "pagina.js",
+   "codigo": "async function alRecibirToken(token, email) {\n  const r = await fetch(\"/cobrar\", {\n    method: \"POST\",\n    headers: {\"Content-Type\": \"application/json\"},\n    body: JSON.stringify({\n      token, email, producto: \"taza\"\n    })\n  });\n  const res = await r.json();\n  alert(res.mensaje);\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "La llama el formulario de Culqi"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      7
+     ],
+     "nota": "Sin monto",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Cuando el formulario entrega el token, tu página lo manda a tu servidor.",
+    "Fíjate en lo que no viaja: el precio.",
+    "Solo van el token, el nombre del producto y el correo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Tu servidor pone el precio y *crea el cargo*",
+   "archivo": "cobro.py",
+   "codigo": "import os, requests\nPRECIOS = {\"taza\": 3590}   # céntimos\n\ndef cobrar(token, producto, email):\n    llave = os.environ[\"CULQI_SK\"]\n    r = requests.post(\n        \"https://api.culqi.com/v2/charges\",\n        headers={\"Authorization\": \"Bearer \" + llave},\n        json={\"amount\": PRECIOS[producto],\n              \"currency_code\": \"PEN\",\n              \"email\": email,\n              \"source_id\": token},\n        timeout=30)\n    return r.status_code == 201",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "El precio es tuyo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "La secreta, del entorno",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      12
+     ],
+     "nota": "Los cuatro datos",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "201: cargo creado",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "En el servidor está la lista de precios, ya en céntimos.",
+    "La llave secreta se lee del entorno, nunca del código.",
+    "El cargo lleva monto, moneda, correo y el token como origen.",
+    "Un código doscientos uno significa que se creó el cobro."
+   ],
+   "pie": "Si el banco pide una verificación extra, revisa ese paso en la documentación."
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Cada capa *sabe solo lo necesario*",
+   "capas": [
+    {
+     "t": "Culqi",
+     "s": "tarjeta y cobro",
+     "v": 2,
+     "color": "teal"
+    },
+    {
+     "t": "Tu servidor",
+     "s": "precio y llave secreta",
+     "v": 1,
+     "color": "oro"
+    },
+    {
+     "t": "Navegador",
+     "s": "página y llave pública",
+     "v": 0,
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "Ordenado por capas: el navegador muestra la tienda y lleva la llave pública.",
+    "Tu servidor decide el precio y guarda la secreta.",
+    "Culqi custodia la tarjeta y resuelve el cobro."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Prueba lo que *sale bien y lo que no*",
+   "columnas": [
+    "Prueba",
+    "El servidor recibe",
+    "Tu tienda"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Tarjeta aprobada",
+      "201",
+      "confirma la compra"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Tarjeta rechazada",
+      "error con motivo",
+      "pide otro medio"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Formulario cerrado",
+      "nada",
+      "no hay venta"
+     ],
+     "v": 2.6
+    }
+   ],
+   "voz": [
+    "Antes de celebrar, prueba los dos finales.",
+    "Con una tarjeta de prueba aprobada, avisas que el pago entró.",
+    "Con una rechazada, muestras el motivo y dejas intentar otra vez. Nunca entregues la taza solo porque el formulario se cerró."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Una camisa cuesta *S/ 80*. ¿Qué número va en amount?",
+   "opciones": [
+    "80",
+    "800",
+    "8000"
+   ],
+   "correcta": 2,
+   "respuesta": "Ochenta por cien: *8000* céntimos.",
+   "voz": [
+    {
+     "t": "Practica el cálculo. La camisa cuesta ochenta soles. ¿Qué número envías como monto? Pausa.",
+     "pausa": 5
+    },
+    "Ocho mil, porque se multiplica por cien. Con ochenta a secas cobrarías ochenta céntimos."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El navegador crea el token; el servidor cobra",
+     "v": 0
+    },
+    {
+     "t": "Montos en *céntimos*",
+     "v": 0.6
+    },
+    {
+     "t": "La llave secreta y el precio viven en tu servidor",
+     "v": 1
+    },
+    {
+     "t": "Tarea: un pago de prueba aprobado y uno rechazado",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Token en el navegador, cargo en tu servidor.",
+    "La secreta se queda dentro, y el precio lo decides tú.",
+    "Tu tarea: cobra un producto tuyo en modo de prueba, con un pago aprobado y uno rechazado. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

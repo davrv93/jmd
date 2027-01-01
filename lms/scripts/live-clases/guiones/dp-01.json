@@ -1,0 +1,395 @@
+{
+ "id": "dp-01",
+ "curso": "Docker vs Podman: el versus DevOps",
+ "titulo": "La misma imagen con dos herramientas",
+ "pronuncia": {
+  "Docker": "dóquer",
+  "Podman": "pódman",
+  "Dockerfile": "dóquer fail",
+  "Compose": "compóus",
+  "compose": "compóus",
+  "rootless": "rut les",
+  "root": "rut",
+  "daemon": "dímon",
+  "Quadlet": "cuádlet",
+  "systemd": "sístem de",
+  "SELinux": "ese e linux",
+  "PostgreSQL": "póstgres cu ele",
+  "API": "a pe i"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Un proyecto, *Docker y Podman*",
+   "pregunta": "¿Tu API puede correr igual en tu laptop y en la de tu compañero?",
+   "vp": 1,
+   "voz": [
+    "Hola. Bodega Sol tiene una pequeña API que consulta precios.",
+    "En una computadora responde, y en la otra falla por tener otra versión de Python.",
+    "La meteremos en un contenedor y la levantaremos con las dos herramientas."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El clásico: *en mi máquina funciona*",
+   "nombre": "Equipo Bodega Sol",
+   "mensajes": [
+    {
+     "t": "En mi laptop la API de precios no arranca.",
+     "v": 0
+    },
+    {
+     "yo": true,
+     "t": "Qué raro, aquí funciona perfecto.",
+     "v": 0.5
+    },
+    {
+     "t": "Yo tengo otra versión de Python.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Te paso todo dentro de una imagen.",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El error no está en tu código, sino en lo que lo rodea.",
+    "Cada equipo instaló su propio intérprete y sus propias librerías.",
+    "Una imagen empaqueta ese entorno y viaja junto con la aplicación."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La receta es la misma: *un Dockerfile*",
+   "archivo": "Dockerfile",
+   "codigo": "FROM docker.io/library/python:3.12-slim\n\nWORKDIR /app\nCOPY app.py .\n\nUSER 1000\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      8
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Registro + imagen + etiqueta",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Sirve para *los dos*",
+     "color": "verde"
+    }
+   ],
+   "pie": "app.py es un servidor mínimo que escucha en 0.0.0.0, puerto 8000.",
+   "voz": [
+    "Este archivo dice de qué base partes, qué copias y qué comando arranca.",
+    "El nombre de la base va completo, con su registro, para que nadie tenga que adivinarlo.",
+    "Docker lo lee y Podman también; no necesitas otra receta."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Una imagen se arma *por capas*",
+   "capas": [
+    {
+     "t": "Base python:3.12-slim",
+     "s": "se reutiliza",
+     "v": 1,
+     "color": "azul"
+    },
+    {
+     "t": "Carpeta /app",
+     "s": "WORKDIR",
+     "v": 1.5,
+     "color": "violeta"
+    },
+    {
+     "t": "Tu app.py",
+     "s": "lo que más cambia",
+     "v": 2,
+     "color": "oro"
+    },
+    {
+     "t": "Contenedor",
+     "s": "capa para escribir",
+     "v": 3,
+     "color": "teal"
+    }
+   ],
+   "voz": [
+    "La imagen se construye en capas, una sobre otra.",
+    "Abajo queda el sistema con Python y encima la carpeta de trabajo.",
+    "Tu código va casi arriba.",
+    "Si cambias solo el código, las capas de abajo se reutilizan y construir es más corto."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Constrúyela y córrela con *Docker*",
+   "donde": "Terminal · Docker",
+   "lineas": [
+    {
+     "c": "docker build -t precios .",
+     "v": 0
+    },
+    {
+     "c": "docker run -d --name api -p 8000:8000 precios",
+     "v": 1
+    },
+    {
+     "c": "curl localhost:8000/precio/arroz",
+     "v": 2
+    },
+    {
+     "s": "{\"producto\": \"arroz\", \"precio\": 4.5}",
+     "v": 2.4,
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Con Docker, primero construyes y le pones un nombre.",
+    "Luego la corres, publicando el puerto ocho mil.",
+    "Una consulta desde tu máquina devuelve el precio."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Con *Podman*, casi las mismas órdenes",
+   "donde": "Terminal · Podman",
+   "lineas": [
+    {
+     "c": "podman build -t precios .",
+     "v": 0
+    },
+    {
+     "c": "podman run -d --name api -p 8001:8000 precios",
+     "v": 1
+    },
+    {
+     "c": "podman images",
+     "v": 2
+    },
+    {
+     "s": "REPOSITORY                TAG",
+     "v": 2.2
+    },
+    {
+     "s": "localhost/precios         latest",
+     "v": 2.4,
+     "color": "av"
+    },
+    {
+     "s": "docker.io/library/python  3.12-slim"
+    }
+   ],
+   "pie": "Salida de ejemplo. En Windows y macOS, antes: podman machine init y start.",
+   "voz": [
+    "Ahora cambia la palabra docker por podman.",
+    "Construyes igual y lo corres en otro puerto, porque el ocho mil sigue ocupado.",
+    "En el listado, la imagen aparece con el prefijo localhost: así marca lo construido en tu equipo."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La diferencia está *por debajo*",
+   "nodos": [
+    {
+     "id": "d",
+     "x": 1.5,
+     "y": 1.2,
+     "t": "docker",
+     "color": "azul",
+     "objeto": "pc",
+     "v": 1
+    },
+    {
+     "id": "dm",
+     "x": 5.5,
+     "y": 1.2,
+     "t": "dockerd",
+     "color": "azul",
+     "objeto": "engranaje",
+     "v": 1
+    },
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 1.2,
+     "t": "contenedor",
+     "color": "azul",
+     "objeto": "caja",
+     "v": 1
+    },
+    {
+     "id": "p",
+     "x": 1.5,
+     "y": 4.8,
+     "t": "podman",
+     "color": "violeta",
+     "objeto": "pc",
+     "v": 2
+    },
+    {
+     "id": "c2",
+     "x": 10,
+     "y": 4.8,
+     "t": "contenedor",
+     "color": "violeta",
+     "objeto": "caja",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "d",
+     "a": "dm"
+    },
+    {
+     "de": "dm",
+     "a": "c1"
+    },
+    {
+     "de": "p",
+     "a": "c2"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.3,
+     "ruta": [
+      "d",
+      "dm",
+      "c1"
+     ],
+     "t": "run",
+     "color": "azul"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "p",
+      "c2"
+     ],
+     "t": "run"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1.6,
+     "nodo": "dm",
+     "t": "siempre activo",
+     "color": "azul"
+    },
+    {
+     "v": 3,
+     "nodo": "c2",
+     "t": "usuario normal",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Parecen gemelos, pero trabajan distinto.",
+    "El comando docker le habla a un servicio siempre encendido, el daemon, y él maneja los contenedores.",
+    "Podman no usa ese servicio central: tu propio comando lanza el contenedor.",
+    "Además, Podman corre sin root de forma natural; en Docker, ese modo se configura aparte."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El tropiezo: *cada uno guarda lo suyo*",
+   "donde": "Terminal",
+   "lineas": [
+    {
+     "n": "Imagen construida solo con Docker: precios:v2",
+     "v": 0
+    },
+    {
+     "c": "podman run precios:v2",
+     "v": 0.6
+    },
+    {
+     "s": "Error: no la encuentra en tu equipo",
+     "v": 1,
+     "color": "mal"
+    },
+    {
+     "c": "docker save -o precios.tar precios:v2",
+     "v": 2
+    },
+    {
+     "c": "podman load -i precios.tar",
+     "v": 2.3
+    },
+    {
+     "s": "Loaded image: docker.io/library/precios:v2",
+     "v": 2.6,
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo, resumida. Sin el nombre completo, Podman puede preguntar el registro.",
+   "voz": [
+    "Aquí cae mucha gente. Construiste con Docker e intentas correr esa imagen con Podman.",
+    "No la encuentra, porque cada herramienta tiene su propio almacén.",
+    "Puedes pasarla como archivo, o mejor, subirla a un registro que ambos consulten."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "En Podman escribes solo *«python:3.12-slim»* y duda de dónde bajarla. ¿Cómo lo evitas?",
+   "opciones": [
+    "Reinicio la computadora",
+    "Escribo el nombre con su registro",
+    "Uso siempre mayúsculas"
+   ],
+   "correcta": 1,
+   "respuesta": "El nombre completo, *docker.io/library/…*, dice de qué registro viene.",
+   "voz": [
+    {
+     "t": "Te toca. Pides una imagen por su nombre corto y Podman no sabe de dónde. ¿Qué cambias? Pausa.",
+     "pausa": 5
+    },
+    "Escribes el nombre completo, con el registro adelante, y la duda desaparece."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Un mismo Dockerfile sirve para ambos",
+     "v": 0
+    },
+    {
+     "t": "Docker usa un daemon; Podman no lo necesita",
+     "v": 1
+    },
+    {
+     "t": "Cada uno tiene su almacén de imágenes",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: construye tu proyecto con los dos y anota diferencias",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Llévate esto: la receta se comparte entre las dos herramientas.",
+    "Lo que cambia es quién ejecuta los contenedores y dónde quedan las imágenes.",
+    "Tu tarea: toma un programa tuyo, constrúyelo con ambos y apunta qué fue distinto. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

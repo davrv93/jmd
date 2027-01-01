@@ -1,0 +1,471 @@
+{
+ "id": "avz-04",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "El agente completo: escuchar, pensar, hablar",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Une las tres etapas en *un solo agente*",
+   "pregunta": "¿Puede contestar un precio sin inventarlo y decirte cuánto tardó?",
+   "vp": 1,
+   "voz": [
+    "Hola. Una clienta manda un audio corto: necesito suero de rehidratación, ¿a cuánto está?",
+    "Ya sabes escuchar un audio y generar una voz por separado.",
+    "Ahora vas a encadenar todo, medir cada tramo y cuidar que el precio sea el tuyo."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El audio pasa por *tres manos*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.3,
+     "y": 3,
+     "t": "Clienta",
+     "color": "magenta",
+     "objeto": "celular"
+    },
+    {
+     "id": "e",
+     "x": 4.4,
+     "y": 1.4,
+     "t": "Escuchar",
+     "color": "teal",
+     "objeto": "microfono"
+    },
+    {
+     "id": "p",
+     "x": 7.5,
+     "y": 4.6,
+     "t": "Pensar",
+     "color": "violeta",
+     "objeto": "chip"
+    },
+    {
+     "id": "h",
+     "x": 10.6,
+     "y": 1.8,
+     "t": "Hablar",
+     "color": "oro",
+     "objeto": "nube"
+    },
+    {
+     "id": "b",
+     "x": 3.6,
+     "y": 5,
+     "t": "botica.json",
+     "color": "verde",
+     "objeto": "documento",
+     "v": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "e"
+    },
+    {
+     "de": "e",
+     "a": "p"
+    },
+    {
+     "de": "b",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "h"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.2,
+     "ruta": [
+      "c",
+      "e"
+     ],
+     "t": "audio",
+     "color": "magenta"
+    },
+    {
+     "v": 0.7,
+     "ruta": [
+      "e",
+      "p"
+     ],
+     "t": "JSON",
+     "color": "teal"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "b",
+      "p"
+     ],
+     "t": "catálogo",
+     "color": "verde"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "p",
+      "h"
+     ],
+     "t": "frase + estilo",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "Primero, el audio entra y sale convertido en un JSON con intención y emoción.",
+    "Con ese JSON y tu catálogo, el segundo paso escribe la respuesta.",
+    "El tercero recibe la frase y el estilo, y devuelve el audio."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Unirlo son *tres llamadas* en orden",
+   "archivo": "4_agente.py",
+   "codigo": "entendio, i1 = gemini.entender(audio)\n\ndecidio, i2 = gemini.pensar(entendio, botica)\n\nwav, i3 = gemini.hablar(\n    decidio[\"respuesta\"],\n    \"Sulafat\",\n    decidio[\"estilo\"])\n\nfor info in (i1, i2, i3):\n    print(info[\"modelo\"], info[\"segundos\"])",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Escuchar"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "Pensar",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      8
+     ],
+     "nota": "Hablar",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Medir *cada etapa*"
+    }
+   ],
+   "voz": [
+    "La primera función recibe los bytes del audio.",
+    "La segunda recibe lo entendido y los datos del negocio.",
+    "La tercera convierte la frase, con la voz que elijas y el estilo recibido.",
+    "Cada una devuelve además qué modelo usó y cuántos segundos tardó."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "Mide antes de *optimizar*",
+   "datos": [
+    {
+     "t": "Escuchar",
+     "n": 2.6,
+     "v": 0,
+     "color": "teal"
+    },
+    {
+     "t": "Pensar",
+     "n": 1.75,
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "Hablar",
+     "n": 6.57,
+     "v": 2,
+     "color": "oro"
+    }
+   ],
+   "unidad": "s",
+   "fuente": "Tiempos de ejemplo de una sola ejecución; en tu equipo variarán.",
+   "voz": [
+    "Fíjate en una ejecución de ejemplo: escuchar toma cerca de dos segundos y medio.",
+    "Pensar, menos de dos.",
+    "Hablar es lo más lento, con más de seis.",
+    "Si quieres que responda antes, ese es el primer tramo a revisar, con frases más cortas."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "El estilo cambia según *cómo se siente*",
+   "a": {
+    "t": "Tranquilo",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "«amable y pausado»",
+      "v": 1
+     },
+     {
+      "t": "Saluda y responde",
+      "v": 1.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Apurado o molesto",
+    "color": "ambar",
+    "puntos": [
+     {
+      "t": "«claro y directo»",
+      "v": 2
+     },
+     {
+      "t": "Primero reconoce el problema",
+      "v": 3
+     }
+    ]
+   },
+   "pie": "Estilos de ejemplo: el texto exacto lo redacta el modelo.",
+   "voz": [
+    "El paso de pensar también decide cómo debe sonar la voz.",
+    "Con un cliente tranquilo, puede pedir un tono amable y pausado.",
+    "Si está apurado, pide algo claro y directo.",
+    "Y si llega molesto, la frase empieza reconociendo el problema."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Lo que no está en el catálogo *se deriva*",
+   "nombre": "Botica · agente de voz",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "¿Y tienen vitamina C? ¿Cuánto cuesta?",
+     "v": 0
+    },
+    {
+     "t": "Ese dato no lo tengo. Le paso con una persona.",
+     "v": 1
+    },
+    {
+     "t": "derivar_a_humano: true",
+     "v": 2
+    }
+   ],
+   "notas": [
+    {
+     "t": "Esa marca la lee tu código",
+     "v": 2.4,
+     "color": "verde"
+    }
+   ],
+   "pie": "Respuesta de ejemplo.",
+   "voz": [
+    "Ahora la clienta pregunta por vitamina C, que no figura en tus datos.",
+    "El agente no adivina un precio: lo admite con amabilidad.",
+    "Y activa la marca para que una persona continúe la atención."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Mejora: el precio lo pone *tu código*",
+   "archivo": "precio.py",
+   "codigo": "precios = {p[\"nombre\"]: p[\"precio\"]\n           for p in botica[\"productos\"]}\ndef completar(d):\n    frase = d[\"respuesta\"]\n    if \"{precio}\" not in frase:\n        return frase\n    precio = precios.get(d[\"producto\"])\n    if precio is None:\n        d[\"derivar_a_humano\"] = True\n        return \"Lo consulto con una persona.\"\n    return frase.replace(\"{precio}\", precio)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "La fuente del dato"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      6
+     ],
+     "nota": "El *marcador*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      7
+     ],
+     "nota": "Busca el producto"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      8,
+      11
+     ],
+     "nota": "Completa o deriva",
+     "color": "verde"
+    }
+   ],
+   "pie": "Añade «producto» al esquema y la regla al prompt.",
+   "voz": [
+    "Aun con los datos delante, un modelo puede redactar mal una cifra.",
+    "Una mejora: pídele que escriba un marcador donde va el precio, y que nombre el producto.",
+    "Tu programa busca ese producto en el catálogo.",
+    "Si existe, reemplaza el marcador; si no, deriva a una persona."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Cambia una pieza *sin tocar las otras*",
+   "nodos": [
+    {
+     "id": "e",
+     "x": 1.8,
+     "y": 3,
+     "t": "Escuchar",
+     "color": "teal",
+     "s": "entrega JSON"
+    },
+    {
+     "id": "p",
+     "x": 6,
+     "y": 3,
+     "t": "Pensar",
+     "color": "violeta",
+     "s": "modelo A"
+    },
+    {
+     "id": "h",
+     "x": 10.2,
+     "y": 3,
+     "t": "Hablar",
+     "color": "oro",
+     "s": "voz Sulafat"
+    },
+    {
+     "id": "q",
+     "x": 6,
+     "y": 5,
+     "t": "Pensar",
+     "color": "magenta",
+     "s": "modelo B",
+     "v": 0
+    },
+    {
+     "id": "k",
+     "x": 10.2,
+     "y": 5,
+     "t": "Hablar",
+     "color": "magenta",
+     "s": "voz Kore",
+     "v": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "e",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "h"
+    },
+    {
+     "de": "e",
+     "a": "q"
+    },
+    {
+     "de": "p",
+     "a": "k"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 2.1,
+     "ruta": [
+      "e",
+      "p",
+      "h"
+     ],
+     "t": "JSON → frase",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Como las etapas están separadas, puedes probar otro modelo solo para pensar.",
+    "O cambiar la voz sin volver a transcribir nada.",
+    "Los contratos entre ellas son el JSON y la frase."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La respuesta menciona un precio *equivocado*. ¿Cuál es el arreglo más firme?",
+   "opciones": [
+    "Cambiar la voz",
+    "Que el código inserte el precio desde el catálogo",
+    "Pedirle que hable más lento"
+   ],
+   "correcta": 1,
+   "respuesta": "El dato sale del *catálogo y del código*; el modelo solo arma la frase.",
+   "voz": [
+    {
+     "t": "Te toca. El agente dijo un precio que no es el tuyo. ¿Qué cambias para que no vuelva a pasar?",
+     "pausa": 5
+    },
+    "Que el precio lo inserte tu código desde el catálogo; el modelo solo arma la frase."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Entender, pensar y hablar en tres llamadas",
+     "v": 0
+    },
+    {
+     "t": "Mide cada tramo antes de cambiar algo",
+     "v": 0.6
+    },
+    {
+     "t": "Precio y stock salen de tus datos, no del modelo",
+     "v": 1
+    },
+    {
+     "t": "Tarea: pregunta algo fuera del catálogo y mira si deriva",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Ya tienes la cadena completa y sabes dónde se va el tiempo.",
+    "Las cifras que escucha tu cliente deben venir de tus datos.",
+    "Tu tarea: pregúntale algo que no esté en el catálogo y revisa si inventa o deriva. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,370 @@
+{
+ "id": "avz-05",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "Una botica que atiende por voz",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Una botica que *recuerda la conversación*",
+   "pregunta": "¿Qué entiende tu agente cuando alguien dice «¿me lo mandan?»",
+   "vp": 1,
+   "voz": [
+    "Hola. Un cliente pregunta si hay ibuprofeno, escucha la respuesta y luego dice: ¿me lo mandan?",
+    "Esa frase sola no nombra ningún producto.",
+    "Vas a darle memoria, reglas que respetar y una salida cuando no le toca responder."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Sin historial, el agente *se pierde*",
+   "nombre": "Sin memoria",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "¿Tienen ibuprofeno de 400?",
+     "v": 0
+    },
+    {
+     "t": "Sí, la caja está a S/ 18.00.",
+     "v": 0.6
+    },
+    {
+     "yo": true,
+     "t": "¿Me lo mandan a Miraflores?",
+     "v": 1
+    },
+    {
+     "t": "¿Qué producto desea que le enviemos?",
+     "v": 2
+    }
+   ],
+   "pie": "Respuestas de ejemplo.",
+   "voz": [
+    "Primera vuelta: pregunta por el ibuprofeno y recibe el precio, dieciocho soles.",
+    "Segunda vuelta, enviada sin nada de lo anterior: ¿me lo mandan a Miraflores?",
+    "El agente no sabe qué es «lo» y tiene que volver a preguntar."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La memoria es una *lista que tú envías*",
+   "archivo": "5_botica.py",
+   "codigo": "historial = []\n\nfor audio in audios:\n    entendio, _ = gemini.entender(audio)\n    decidio, _ = gemini.pensar(\n        entendio, botica, historial)\n\n    historial += [\n        {\"quien\": \"cliente\",\n         \"texto\": entendio[\"transcripcion\"]},\n        {\"quien\": \"agente\",\n         \"texto\": decidio[\"respuesta\"]},\n    ]",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Vacía al empezar"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Viaja en *cada* llamada",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      13
+     ],
+     "nota": "Se anotan los dos",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El modelo no guarda nada entre llamadas, así que tú guardas los turnos.",
+    "Antes de pensar, le pasas esa lista junto con lo recién entendido.",
+    "Después agregas lo que dijo el cliente y lo que contestó el agente."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El servidor conserva *los últimos seis*",
+   "archivo": "recorte.py",
+   "codigo": "turnos = [\"c1\", \"a1\", \"c2\", \"a2\",\n          \"c3\", \"a3\", \"c4\", \"a4\"]\n\nrecientes = turnos[-6:]\nprint(recientes)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "c es cliente, a es agente"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      4
+     ],
+     "nota": "Solo los *seis* finales",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "c1 y a1 ya no están",
+     "color": "rojo"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "['c2', 'a2', 'c3', 'a3',",
+     " 'c4', 'a4']"
+    ]
+   },
+   "voz": [
+    "Imagina ocho mensajes: cuatro del cliente y cuatro del agente.",
+    "El servidor del curso reenvía solo los seis más recientes, o sea tres vueltas.",
+    "La primera pregunta y su respuesta quedan fuera, y el agente ya no las ve."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "El total lo calcula *el programa*",
+   "pilas": [
+    {
+     "t": "Productos",
+     "color": "teal"
+    },
+    {
+     "t": "Envío",
+     "color": "oro"
+    }
+   ],
+   "unidad": "S/",
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0,
+      6
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      18,
+      6
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      36,
+      6
+     ]
+    },
+    {
+     "v": 3,
+     "valores": [
+      54,
+      0
+     ]
+    }
+   ],
+   "voz": [
+    "La regla de envío está en tus datos: seis soles, gratis desde cincuenta.",
+    "Una caja suma dieciocho, más seis de envío: veinticuatro soles.",
+    "Dos cajas son treinta y seis, y todavía pagan el envío.",
+    "Con tres llegas a cincuenta y cuatro, y el envío pasa a cero."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La regla del envío, *en cuatro líneas*",
+   "archivo": "envio.py",
+   "codigo": "def envio(subtotal):\n    return 0 if subtotal >= 50 else 6\n\nfor cajas in (1, 2, 3):\n    sub = cajas * 18\n    print(cajas, sub + envio(sub))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Entra el subtotal"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Gratis desde *50*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      6
+     ],
+     "nota": "Total ya calculado",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.4,
+    "lineas": [
+     "1 24",
+     "2 42",
+     "3 54"
+    ]
+   },
+   "pie": "Añadido propuesto: el curso no lo trae.",
+   "voz": [
+    "Una función recibe el total de productos.",
+    "Compara con el mínimo y decide el costo.",
+    "El agente dice esa cifra, sin hacer la suma por su cuenta."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Reglas del negocio: qué decir y *qué no*",
+   "columnas": [
+    "Caso",
+    "Conducta"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Amoxicilina",
+      "avisar que pide receta"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Protector solar",
+      "decir que no hay stock"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "«¿Cuánto le doy?»",
+      "no recomendar dosis"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Emergencia",
+      "llamar al 106"
+     ],
+     "v": 3
+    }
+   ],
+   "pie": "Están en app/botica.json. Prueba cada regla: un prompt no es garantía.",
+   "voz": [
+    "Cada caso tiene una conducta acordada. Si el producto pide receta, como la amoxicilina, lo avisa.",
+    "Si no hay stock, como el protector solar, lo dice claro.",
+    "Nunca recomienda dosis ni diagnostica.",
+    "Ante una emergencia, pide llamar al 106 o acudir a un centro médico."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El error: editar y *no reiniciar*",
+   "donde": "agente-voz-gemini",
+   "lineas": [
+    {
+     "n": "app/botica.json: ibuprofeno S/ 18.00 → S/ 19.00",
+     "v": 0
+    },
+    {
+     "s": "Agente: la caja está a S/ 18.00",
+     "color": "mal",
+     "v": 1
+    },
+    {
+     "c": "docker compose restart",
+     "v": 2
+    },
+    {
+     "s": "Agente: la caja está a S/ 19.00",
+     "color": "ok",
+     "v": 2.6
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Cambias un precio en el archivo de datos y vuelves a preguntar.",
+    "El agente sigue diciendo el anterior, porque el servidor lo leyó al arrancar.",
+    "Reinicias el contenedor y ya toma el precio nuevo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Un padre dice que su hijo tiene fiebre alta y pide *qué darle*. ¿Qué hace el agente?",
+   "opciones": [
+    "Sugiere una dosis de paracetamol",
+    "No receta: pide llamar al 106 o ir a emergencia",
+    "Ofrece el producto más barato"
+   ],
+   "correcta": 1,
+   "respuesta": "No recomienda dosis: deriva y da el *106*.",
+   "voz": [
+    {
+     "t": "Te toca. Un padre preocupado pide qué darle a su hijo con fiebre alta. ¿Cómo debe responder?",
+     "pausa": 5
+    },
+    "Sin recetar nada: que llame al 106 o vaya a emergencia, y que lo atienda una persona."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El historial lo guardas y lo envías tú",
+     "v": 0
+    },
+    {
+     "t": "Las reglas viven en tus datos y se prueban",
+     "v": 0.6
+    },
+    {
+     "t": "Ante la duda o la urgencia, una persona",
+     "v": 1
+    },
+    {
+     "t": "Tarea: cambia botica.json y prueba tres preguntas",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Tu botica ya conversa: recuerda lo reciente y conoce sus límites.",
+    "Lo delicado siempre termina en manos de una persona.",
+    "Tu tarea: pon los datos de tu negocio, reinicia y prueba tres preguntas reales. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

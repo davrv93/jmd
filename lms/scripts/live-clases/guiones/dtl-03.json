@@ -1,0 +1,405 @@
+{
+ "id": "dtl-03",
+ "curso": "DeepSeek Turbo Local",
+ "titulo": "Entrena con el historial de tu repositorio",
+ "pronuncia": {
+  "DeepSeek": "dip sic",
+  "tokens": "tóquens",
+  "token": "tóquen",
+  "MLX": "eme ele equis",
+  "llama.cpp": "yama ce pe pe",
+  "LM Studio": "ele eme estudio",
+  "API": "a pe i",
+  "OpenAI": "open ei ai",
+  "Anthropic": "anzrópic",
+  "streaming": "estríming",
+  "LoRA": "lora",
+  "git": "guit",
+  "commits": "comits",
+  "commit": "comit",
+  "JSON": "yeison",
+  "localhost": "lócal jost"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que escriba cambios *como los tuyos*",
+   "pregunta": "¿Puede tu historial de git enseñarle el estilo de tu equipo?",
+   "vp": 1,
+   "voz": [
+    "Hola. Elena mantiene un sistema que reserva canchas deportivas.",
+    "El modelo responde código correcto, pero nunca valida como lo hace su equipo.",
+    "Ese estilo ya está escrito en su historial, y vamos a convertirlo en ejemplos."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Cada commit es *una lección*",
+   "donde": "repositorio · reservas",
+   "lineas": [
+    {
+     "c": "git log --no-merges -2 --oneline",
+     "v": 0
+    },
+    {
+     "s": "a1f3c2e Valida horario de apertura",
+     "v": 0.3
+    },
+    {
+     "s": "9bd07a4 Agrega cupo por cancha"
+    },
+    {
+     "c": "git show a1f3c2e",
+     "v": 1
+    },
+    {
+     "s": "+    if hora < apertura:",
+     "v": 1.3,
+     "color": "ok"
+    },
+    {
+     "s": "+        raise ReservaInvalida(\"fuera de horario\")",
+     "color": "ok"
+    },
+    {
+     "n": "Entrada: mensaje + código antes. Salida: diff",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Un commit tiene un mensaje que dice qué se pidió.",
+    "Y también el cambio exacto que se hizo sobre el código anterior.",
+    "Juntos forman un par: requerimiento y contexto como entrada, cambio como salida."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Antes de entrenar, *filtra secretos*",
+   "archivo": "filtrar.py",
+   "codigo": "import re\n\nSECRETO = re.compile(\n    r\"(api_key|password|token)\\s*=|sk-\\w{8,}\", re.I)\n\ndef limpio(diff):\n    return not SECRETO.search(diff)\n\ncommits = [\"+ cupo = 10\",\n           \"+ API_KEY = 'sk-EJEMPLO12'\",\n           \"+ if hora < 8: raise ValueError\"]\nbuenos = [c for c in commits if limpio(c)]\nprint(len(commits), \"->\", len(buenos))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Clave de mentira",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Patrones a buscar",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      12,
+      13
+     ],
+     "nota": "*3 → 2*",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.3,
+    "lineas": [
+     "3 -> 2"
+    ]
+   },
+   "pie": "Ningún filtro es completo: revisa también a mano y excluye archivos de entorno.",
+   "voz": [
+    "Un historial guarda cosas que ya borraste, incluidas claves.",
+    "Si entran al entrenamiento, el modelo podría repetirlas.",
+    "Este filtro descarta los cambios sospechosos: de tres, quedan dos."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Separa *por fecha*, no al azar",
+   "nodos": [
+    {
+     "id": "h",
+     "x": 1.5,
+     "y": 3,
+     "t": "Historial",
+     "color": "violeta",
+     "s": "en orden de fecha"
+    },
+    {
+     "id": "t",
+     "x": 6,
+     "y": 1,
+     "t": "Entrenar",
+     "color": "teal",
+     "v": 1,
+     "s": "los antiguos"
+    },
+    {
+     "id": "v",
+     "x": 6,
+     "y": 5,
+     "t": "Validar",
+     "color": "oro",
+     "v": 1.5,
+     "s": "los siguientes"
+    },
+    {
+     "id": "e",
+     "x": 10.4,
+     "y": 3,
+     "t": "Examen",
+     "color": "magenta",
+     "v": 2,
+     "s": "los más nuevos"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "h",
+     "a": "t"
+    },
+    {
+     "de": "h",
+     "a": "v"
+    },
+    {
+     "de": "h",
+     "a": "e"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.2,
+     "ruta": [
+      "h",
+      "t"
+     ],
+     "t": "train",
+     "color": "teal"
+    },
+    {
+     "v": 1.7,
+     "ruta": [
+      "h",
+      "v"
+     ],
+     "t": "valid",
+     "color": "oro"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "h",
+      "e"
+     ],
+     "t": "test",
+     "color": "magenta"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2.6,
+     "nodo": "e",
+     "t": "no se toca",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Ordena los commits del más antiguo al más nuevo.",
+    "Con los antiguos entrenas, y los siguientes sirven para vigilar.",
+    "Los más recientes quedan guardados para el examen.",
+    "Si mezclas al azar, el modelo puede ver la respuesta antes de tiempo."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "LoRA entrena *solo un añadido chico*",
+   "capas": [
+    {
+     "t": "Modelo base",
+     "s": "congelado",
+     "v": 1,
+     "color": "azul"
+    },
+    {
+     "t": "Adaptador LoRA",
+     "s": "aquí aprende",
+     "v": 2,
+     "color": "magenta"
+    },
+    {
+     "t": "Tus cambios",
+     "s": "con tu estilo",
+     "v": 3,
+     "color": "teal"
+    }
+   ],
+   "voz": [
+    "No vas a reentrenar el modelo entero.",
+    "Los pesos originales quedan congelados.",
+    "LoRA suma matrices pequeñas, y son lo único que aprende.",
+    "El resultado es un adaptador liviano que puedes activar o quitar."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Entrena según *tu equipo*",
+   "archivo": "entrenar.txt",
+   "codigo": "datos/train.jsonl\ndatos/valid.jsonl\n\n# Mac con chip Apple (MLX)\nmlx_lm.lora --model MODELO --train \\\n  --data datos --adapter-path adaptador \\\n  --iters 600\n\n# Windows con GPU NVIDIA o Google Colab\n# mismo dataset, entrenado con Unsloth",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      7
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Otra ruta, mismos datos",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Aquí vigilas",
+     "color": "rojo"
+    }
+   ],
+   "pie": "Las iteraciones son un punto de partida. Confirma las opciones de tu versión.",
+   "voz": [
+    "En Mac, MLX lee una carpeta con los archivos de entrenamiento y validación.",
+    "En Windows con GPU NVIDIA, o en Google Colab, puedes usar Unsloth.",
+    "Vigila la pérdida de validación: si empieza a subir, está memorizando."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Tres preguntas para *cada cambio*",
+   "pasos": [
+    {
+     "t": "¿Aplica?",
+     "s": "git apply --check",
+     "v": 1
+    },
+    {
+     "t": "¿Compila o pasa pruebas?",
+     "s": "en una copia del repositorio",
+     "v": 2
+    },
+    {
+     "t": "¿Se parece al tuyo?",
+     "s": "validaciones, nombres, formato",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Para evaluar, pides al modelo cambios de commits que nunca vio.",
+    "Primero miras si el parche se aplica al código.",
+    "Después, si compila o pasa las pruebas.",
+    "Y al final, cuánto se parece a lo que hizo tu equipo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Compara *antes y después*",
+   "columnas": [
+    "De 20 casos",
+    "Sin adaptador",
+    "Con adaptador"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "El parche aplica",
+      "9",
+      "14"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Compila",
+      "7",
+      "12"
+     ],
+     "v": 1.4
+    },
+    {
+     "celdas": [
+      "Sigue tu estilo",
+      "3",
+      "11"
+     ],
+     "v": 1.7
+    }
+   ],
+   "pie": "Cifras de ejemplo; tu resultado puede ser otro, incluso peor.",
+   "voz": [
+    "La prueba se corre dos veces con los mismos casos: sin adaptador y con él.",
+    "En este ejemplo de veinte casos, aplican más parches y compilan más.",
+    "Si no mejorara, revisarías los datos antes de entrenar más."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Evalúas con commits que *usaste para entrenar* y sale casi perfecto. ¿Qué concluyes?",
+   "opciones": [
+    "El modelo ya está listo",
+    "La prueba no es válida",
+    "Falta más temperatura"
+   ],
+   "correcta": 1,
+   "respuesta": "Puede estar *recordando* las respuestas. Evalúa con cambios no vistos.",
+   "voz": [
+    {
+     "t": "Momento de pensar. El resultado es casi perfecto, pero usaste los mismos datos. ¿Qué significa? Pausa.",
+     "pausa": 5
+    },
+    "Significa que la prueba no vale, porque el modelo pudo memorizar las respuestas."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Cada commit es un par de entrada y salida",
+     "v": 0
+    },
+    {
+     "t": "Filtra secretos y separa por fecha",
+     "v": 0.5
+    },
+    {
+     "t": "Evalúa con cambios no vistos, antes y después",
+     "v": 1
+    },
+    {
+     "t": "Tarea: arma diez pares y revísalos a mano",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recuerda el orden: convertir, limpiar, separar, entrenar y medir.",
+    "La calidad de tus commits pesa tanto como el entrenamiento.",
+    "Tu tarea: saca diez pares de tu repositorio, léelos uno por uno y descarta los dudosos. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

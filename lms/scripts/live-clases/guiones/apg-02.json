@@ -1,0 +1,435 @@
+{
+ "id": "apg-02",
+ "curso": "Auditoría de PostgreSQL con IA",
+ "titulo": "La caja congelada y el reporte lento",
+ "pronuncia": {
+  "PostgreSQL": "póstgres cu ele",
+  "SQL": "ese cu ele",
+  "EXPLAIN ANALYZE": "explein ánalais",
+  "EXPLAIN": "explein",
+  "ANALYZE": "ánalais",
+  "BUFFERS": "báfers",
+  "Seq Scan": "sec escán",
+  "B-tree": "bi tri",
+  "DeepSeek": "dip sic",
+  "JSON": "yeison",
+  "CONCURRENTLY": "concárrentli",
+  "lock_timeout": "lok táimaut",
+  "pg_stat_activity": "pe ge estat activiti"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Lento o *bloqueado*: no se arreglan igual",
+   "pregunta": "¿Por qué una caja se queda colgada si la base casi no trabaja?",
+   "vp": 1,
+   "voz": [
+    "Hola. En Botica Luz hay dos quejas el mismo día.",
+    "El reporte diario tarda y una caja se queda colgada al vender.",
+    "Parecen lo mismo, pero una es de lectura y la otra es de espera."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Una función sobre la columna *esconde el índice*",
+   "donde": "psql · Botica Luz",
+   "lineas": [
+    {
+     "c": "EXPLAIN (ANALYZE, BUFFERS)",
+     "v": 0
+    },
+    {
+     "c": "SELECT sum(total) FROM ventas"
+    },
+    {
+     "c": "WHERE date(creado_en) = '2025-03-15';"
+    },
+    {
+     "s": "Seq Scan on ventas (cost=0.00..12264.00 rows=2628)",
+     "v": 1,
+     "color": "mal"
+    },
+    {
+     "s": "  (actual time=3.571..17.928 rows=1440 loops=1)"
+    },
+    {
+     "s": "  Filter: (date(creado_en) = '2025-03-15')",
+     "v": 2,
+     "color": "av"
+    },
+    {
+     "s": "  Rows Removed by Filter: 524160"
+    },
+    {
+     "s": "  Buffers: shared hit=4380",
+     "v": 2.4,
+     "color": "mal"
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Empecemos por el reporte. La columna de fecha ya tiene un índice.",
+    "Sin embargo, el plan lee la tabla entera.",
+    "El filtro convierte cada fecha y hora en fecha, fila por fila, y el índice guarda la columna sin convertir."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La misma pregunta, *escrita como rango*",
+   "archivo": "reporte.sql",
+   "codigo": "SELECT sum(total) FROM ventas\nWHERE creado_en >= '2025-03-15'\n  AND creado_en <  '2025-03-16';\n\nIndex Scan using ventas_fecha_idx\n  (cost=0.42..66.20 rows=1489)\n  (actual time=0.013..0.105 rows=1440)\n  Buffers: shared hit=13 read=7",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      3
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "Sin función sobre la columna",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      8
+     ],
+     "nota": "13 + 7 = *20 páginas*",
+     "color": "verde"
+    }
+   ],
+   "pie": "Salida de ejemplo, recortada.",
+   "voz": [
+    "No hace falta otro índice, sino reescribir la condición.",
+    "Pides desde el inicio del quince hasta antes del dieciséis.",
+    "Ahora PostgreSQL entra al índice y toca veinte páginas en lugar de miles."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La caja dos *espera a la caja uno*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.5,
+     "y": 1.2,
+     "t": "Caja 1",
+     "color": "teal",
+     "objeto": "pc"
+    },
+    {
+     "id": "b",
+     "x": 1.5,
+     "y": 4.8,
+     "t": "Caja 2",
+     "color": "magenta",
+     "objeto": "pc"
+    },
+    {
+     "id": "f",
+     "x": 6.5,
+     "y": 3,
+     "t": "Fila del stock",
+     "color": "oro",
+     "objeto": "caja"
+    },
+    {
+     "id": "p",
+     "x": 10.5,
+     "y": 1.2,
+     "t": "Pago",
+     "color": "azul",
+     "objeto": "celular",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "f"
+    },
+    {
+     "de": "b",
+     "a": "f"
+    },
+    {
+     "de": "a",
+     "a": "p"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "a",
+      "f"
+     ],
+     "t": "UPDATE",
+     "color": "teal"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "b",
+      "f"
+     ],
+     "t": "UPDATE",
+     "color": "magenta"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "a",
+      "p"
+     ],
+     "t": "cobrando"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1,
+     "nodo": "f",
+     "t": "tomada por caja 1",
+     "color": "ambar"
+    },
+    {
+     "v": 2.4,
+     "nodo": "b",
+     "t": "esperando",
+     "color": "rojo"
+    },
+    {
+     "v": 3.4,
+     "nodo": "a",
+     "t": "sin confirmar",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Vamos con la caja. La primera abre una transacción y descuenta el stock de un producto.",
+    "Mientras no confirme, esa fila queda tomada.",
+    "La segunda quiere descontar el mismo producto y se pone en cola.",
+    "Si la primera espera el pago con la transacción abierta, todos esperan."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Pregunta a la base *quién bloquea a quién*",
+   "donde": "psql · otra sesión",
+   "lineas": [
+    {
+     "c": "SELECT pid, wait_event_type,",
+     "v": 0
+    },
+    {
+     "c": "  pg_blocking_pids(pid) AS lo_bloquea"
+    },
+    {
+     "c": "FROM pg_stat_activity"
+    },
+    {
+     "c": "WHERE state <> 'idle';"
+    },
+    {
+     "s": "pid | wait_event_type | lo_bloquea",
+     "v": 1
+    },
+    {
+     "s": "101 | Client          | {}"
+    },
+    {
+     "s": "108 | Lock            | {101}",
+     "v": 1.5,
+     "color": "mal"
+    },
+    {
+     "n": "Primero averigua qué hace el 101",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo, recortada.",
+   "voz": [
+    "En un atasco así no adivinas: consultas la actividad en vivo.",
+    "Aquí el proceso ciento ocho espera un candado.",
+    "La función de bloqueos señala al culpable: el proceso ciento uno."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "La cura: *transacciones cortas*",
+   "a": {
+    "t": "Se cuelga",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Abrir la transacción",
+      "v": 0
+     },
+     {
+      "t": "Descontar stock",
+      "v": 0.3
+     },
+     {
+      "t": "Esperar al cliente y al pago",
+      "v": 0.6
+     },
+     {
+      "t": "Confirmar mucho después",
+      "v": 0.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Fluye",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Cobrar primero",
+      "v": 1
+     },
+     {
+      "t": "Abrir, descontar y confirmar",
+      "v": 1.5
+     },
+     {
+      "t": "Filas siempre en el mismo orden",
+      "v": 2
+     }
+    ]
+   },
+   "pie": "Si el cobro va primero, prevé la devolución cuando no haya stock.",
+   "voz": [
+    "El problema no fue el candado, que protege tu stock. Fue retenerlo demasiado.",
+    "Cobra fuera de la transacción y deja dentro solo los cambios en la base.",
+    "Si dos operaciones toman varias filas, hazlo en el mismo orden y evitas el abrazo mortal."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Pon un límite a *la espera*",
+   "donde": "psql · Caja 2",
+   "lineas": [
+    {
+     "c": "SET lock_timeout = '2s';",
+     "v": 1
+    },
+    {
+     "c": "UPDATE stock SET n = n - 1",
+     "v": 1.2
+    },
+    {
+     "c": "WHERE id = 7;"
+    },
+    {
+     "s": "ERROR:  canceling statement due to lock timeout",
+     "v": 1.6,
+     "color": "mal"
+    },
+    {
+     "n": "Haz ROLLBACK y reintenta la venta entera",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Además, conviene que ninguna venta espere sin fin.",
+    "Con lock_timeout en dos segundos, la sesión deja de esperar y recibe un error claro.",
+    "Tu programa puede avisar y reintentar la venta completa, ya sin riesgo de dejarla a medias."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Crear un índice también *puede bloquear*",
+   "a": {
+    "t": "CREATE INDEX",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Se puede leer",
+      "v": 1
+     },
+     {
+      "t": "Insertar y actualizar esperan",
+      "v": 1.4
+     }
+    ]
+   },
+   "b": {
+    "t": "… CONCURRENTLY",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Las escrituras continúan",
+      "v": 2
+     },
+     {
+      "t": "Tarda más",
+      "v": 2.4
+     },
+     {
+      "t": "Fuera de BEGIN",
+      "v": 2.7
+     }
+    ]
+   },
+   "pie": "Si falla, queda un índice inválido: bórralo y repite.",
+   "voz": [
+    "Un último cuidado cuando agregas índices en una base que está vendiendo.",
+    "La forma normal deja leer, pero frena las escrituras hasta terminar.",
+    "Con CONCURRENTLY las ventas siguen, aunque tarda más y no va dentro de una transacción."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Una caja espera y la CPU del servidor está casi libre. ¿Qué revisas *primero*?",
+   "opciones": [
+    "Comprar más memoria",
+    "Quién la bloquea",
+    "Crear más índices"
+   ],
+   "correcta": 1,
+   "respuesta": "Poca CPU y una sesión esperando apuntan a un *candado*, no a falta de potencia.",
+   "voz": [
+    {
+     "t": "Caso rápido: el servidor está tranquilo, pero una venta no avanza. ¿Qué miras primero? Pausa.",
+     "pausa": 5
+    },
+    "Miras quién la bloquea, porque una sesión en espera no se arregla con más potencia."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Sin funciones sobre la columna indexada",
+     "v": 0
+    },
+    {
+     "t": "pg_blocking_pids muestra quién bloquea",
+     "v": 1
+    },
+    {
+     "t": "Transacciones cortas y espera con límite",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: provoca un bloqueo en una base de prueba y libéralo",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recuerda la diferencia: leer de más y esperar de más se diagnostican distinto.",
+    "Para lo primero mira el plan; para lo segundo, la actividad y los candados.",
+    "Tu tarea: abre dos sesiones en una base de prueba, provoca la espera y obsérvala desde una tercera. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

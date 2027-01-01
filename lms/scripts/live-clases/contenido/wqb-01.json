@@ -1,0 +1,421 @@
+{
+ "curso": "web-qa-bots",
+ "corte": 2,
+ "llevas": [
+  "Soltar cuatro bots que usan una tienda como personas distintas",
+  "Leer un fallo por su evidencia y decidir si es real",
+  "Convertir ese fallo en una prueba que lo reproduce"
+ ],
+ "pulso": {
+  "pregunta": "¿Cómo te enteras, casi siempre, de un error en un sistema?",
+  "opciones": [
+   {
+    "t": "Me avisa un cliente o un compañero",
+    "r": "Es lo más común, y ya llegó tarde. Hoy el que tropieza primero es un bot."
+   },
+   {
+    "t": "Lo encuentro usando el sistema",
+    "r": "Eso mismo harán los bots: usarlo. Con la ventaja de que anotan cada paso."
+   },
+   {
+    "t": "Lo detectan las pruebas automáticas",
+    "r": "Muy bien. Hoy sumas los casos que a nadie se le ocurrió escribir."
+   },
+   {
+    "t": "A veces nunca me entero",
+    "r": "Como un total mal calculado que nadie reclama. Justo de eso trata el caso."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué le pasó *al precio*?",
+  "contexto": "El café tiene 10 % de descuento y ya con él cuesta S/ 17.01. Al poner cantidad 4, la pantalla pasa a cobrar S/ 15.31 por cada uno. La regla de la tienda dice: el descuento se aplica una sola vez.",
+  "pregunta": "¿Cuál es la explicación más probable?",
+  "opciones": [
+   {
+    "t": "Hay un precio especial por llevar cuatro",
+    "r": "La tienda no tiene esa regla: solo un 10 % que se aplica una vez."
+   },
+   {
+    "t": "Es un redondeo",
+    "r": "Un redondeo mueve céntimos. Aquí faltan S/ 6.80 en la venta."
+   },
+   {
+    "t": "Al cambiar la cantidad, el 10 % se volvió a aplicar"
+   }
+  ],
+  "correcta": 2,
+  "explica": "El 10 % de 17.01 es 1.70, y 17.01 menos 1.70 da 15.31. El recálculo partió del precio ya rebajado en lugar del precio de lista.",
+  "muro": "¿Qué hace la gente en tu sistema que nadie probaría?",
+  "ejemplo": "Abren dos pestañas y…"
+ },
+ "pausas": [
+  {
+   "tras": 4,
+   "pregunta": "Un bot reserva una cita para ayer y el sistema la acepta. ¿Quién dice que eso está mal?",
+   "opciones": [
+    {
+     "t": "El bot, porque se da cuenta",
+     "r": "El bot solo hizo clic y escribió una fecha."
+    },
+    {
+     "t": "El oráculo, con la regla «solo fechas futuras»"
+    },
+    {
+     "t": "La captura de pantalla",
+     "r": "Guarda lo que pasó, pero no dice si era correcto."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Sin una regla contra la cual comparar, el recorrido termina sin novedad y el fallo pasa de largo."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Varios bots prestan libros en una biblioteca. Uno avisa: «hay 12 préstamos y yo hice 3». ¿Qué corriges?",
+   "opciones": [
+    {
+     "t": "La regla, para que cuente los de todos"
+    },
+    {
+     "t": "La biblioteca, para que muestre solo 3 préstamos",
+     "r": "Romperías un total que está bien: hubo 12 préstamos."
+    },
+    {
+     "t": "El bot, para que preste 12 libros él solo",
+     "r": "Seguiría comparando dos cosas distintas en cuanto otro bot preste uno."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El total es de todos y la regla lo compara con uno solo. Es el mismo falso positivo de la tienda."
+  },
+  {
+   "tras": 8,
+   "pregunta": "¿Por qué la prueba exige S/ 68.04 si la pantalla muestra S/ 61.24?",
+   "opciones": [
+    {
+     "t": "Porque debe pasar en verde hoy",
+     "r": "Con el defecto presente, lo sano es que falle."
+    },
+    {
+     "t": "Porque el bot escribió ese número",
+     "r": "El bot escribió la cantidad. El 68.04 sale de la regla de la tienda."
+    },
+    {
+     "t": "Porque la prueba dice lo que debía pasar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Si exigiera lo que hoy se ve, protegería el error."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Usuario sintético",
+   "d": "Un bot que usa el sistema como una persona: mueve el cursor, escribe, duda y se equivoca.",
+   "ej": "Beto, que hace doble clic y vuelve atrás.",
+   "caso": "Nadie real compró anoche, pero hubo doce recorridos completos"
+  },
+  {
+   "t": "Oráculo",
+   "d": "La regla que compara lo que pasó con lo que debía pasar.",
+   "ej": "subtotal = precio × cantidad.",
+   "caso": "«Si la nota pasa de 20, algo anda mal», dice la regla"
+  },
+  {
+   "t": "Falso positivo",
+   "d": "Una alarma sin fallo: la regla estaba mal hecha o comparaba otra cosa.",
+   "ej": "reporte-no-cuadra con cuatro bots en una tienda.",
+   "caso": "Suena la alarma del auto porque pasó un camión"
+  },
+  {
+   "t": "Semilla",
+   "d": "El número que fija el azar de los bots para repetir los mismos recorridos.",
+   "caso": "Mañana quieres ver exactamente el mismo recorrido de hoy"
+  },
+  {
+   "t": "Evidencia",
+   "d": "Captura, pasos y peticiones: lo necesario para entender el fallo sin adivinar.",
+   "caso": "Quien arregla abre la foto y la lista de clics, sin preguntarte nada"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Falla la tienda o falla la regla?",
+   "instruccion": "Los bots dejaron seis avisos. Decide dónde está el problema de cada uno.",
+   "grupos": [
+    "Fallo de la tienda",
+    "Falso positivo del oráculo"
+   ],
+   "items": [
+    {
+     "t": "Pagan S/ 8 por un total de S/ 17.01 y la venta se registra",
+     "g": 0,
+     "r": "Un pago corto no debería registrarse."
+    },
+    {
+     "t": "Se compara el reporte de toda la tienda con las ventas de un solo bot",
+     "g": 1,
+     "r": "Son dos cosas distintas: la resta nunca dará cero."
+    },
+    {
+     "t": "El precio con promo baja cada vez que cambias la cantidad",
+     "g": 0,
+     "r": "El descuento se aplica una sola vez."
+    },
+    {
+     "t": "Se marca error porque la tienda rechazó un pago corto",
+     "g": 1,
+     "r": "Rechazarlo es lo correcto: la regla debía esperarlo."
+    },
+    {
+     "t": "El catálogo muestra −2 unidades de un producto",
+     "g": 0,
+     "r": "Un stock negativo indica que se vendió lo que no había."
+    },
+    {
+     "t": "Se marca error si un cliente entra, mira y no compra",
+     "g": 1,
+     "r": "Mirar sin comprar es un uso normal."
+    }
+   ],
+   "explica": "Antes de pedir un arreglo, pregunta qué comparó la regla. Si compara mal, se corrige la regla."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Del recorrido a la prueba en rojo",
+   "instruccion": "Ordena el camino de un fallo.",
+   "items": [
+    "El bot recorre la tienda con su personalidad",
+    "El oráculo compara lo que pasó con la regla",
+    "Se guarda la ficha con captura, pasos y peticiones",
+    "Lees la ficha y confirmas que el fallo es real",
+    "Escribes una prueba con esos mismos pasos",
+    "La corres y falla por el mismo motivo"
+   ],
+   "explica": "La lectura va en medio: así no escribes pruebas para alarmas falsas."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tienes una línea para contar el fallo a quien lo arreglará. ¿Cuál le sirve más?",
+   "opciones": [
+    {
+     "t": "«Los totales salen mal a veces»",
+     "r": "Tendría que empezar por adivinar cuándo."
+    },
+    {
+     "t": "«Café en promo, cantidad 4: muestra S/ 61.24 y debía dar S/ 68.04»"
+    },
+    {
+     "t": "«Revisa la pantalla de ventas, es urgente: hay clientes reclamando»",
+     "r": "Dice dónde mirar, pero no qué está mal."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Trae la situación, lo que se vio y lo que se esperaba. Con eso se puede repetir."
+  },
+  {
+   "pregunta": "Ayer los bots hallaron un fallo y quieres volver a verlo. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Suelto más bots a la vez",
+     "r": "Serían otros recorridos, quizá lejos de ese fallo."
+    },
+    {
+     "t": "Cambio la semilla hasta que aparezca",
+     "r": "Podría tardar mucho: cada semilla es otro recorrido."
+    },
+    {
+     "t": "Uso la misma semilla de ayer"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La semilla fija lo que hará cada bot. Con la misma, repiten el recorrido."
+  },
+  {
+   "pregunta": "Con 300 pruebas en verde, ¿para qué soltar bots?",
+   "opciones": [
+    {
+     "t": "Para pisar combinaciones que nadie imaginó"
+    },
+    {
+     "t": "Para reemplazar las 300 pruebas",
+     "r": "Las pruebas cuidan lo conocido en cada cambio; los bots buscan lo que falta."
+    },
+    {
+     "t": "Para que el sistema responda más rápido",
+     "r": "Los bots buscan fallos, no aceleran nada."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Las pruebas cubren lo que ya imaginaste. Los bots traen casos nuevos, que luego se vuelven pruebas."
+  }
+ ],
+ "practicas": [
+  {
+   "paso": "levantar",
+   "titulo": "Levanta la tienda y *suelta los bots*",
+   "sub": "Los comandos son los mismos en Windows, macOS y Linux.",
+   "min": 20,
+   "necesitas": [
+    "Docker Desktop abierto (en Linux también sirve Docker Engine con Compose)",
+    "Git",
+    "Espacio libre: la imagen de los bots baja cerca de 2 GB la primera vez"
+   ],
+   "pasos": [
+    {
+     "t": "Descarga el repositorio",
+     "d": "Trae la tienda, los bots, el robot y el vigía.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git clone https://github.com/davrv93/qa-bots-ejemplos.git\ncd qa-bots-ejemplos",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Crea tu archivo `.env`",
+     "d": "Ábrelo en tu editor y cambia las claves de ejemplo del principio por otras tuyas. Ese archivo no se sube a Git.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "cp .env.example .env",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Copy-Item .env.example .env",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Levanta Tienda Sol",
+     "d": "Abre `http://127.0.0.1:3000` y entra con `cajero` y `cajero123`, la cuenta ficticia de la tienda.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Suma los bots",
+     "d": "La primera vez demora varios minutos. Si un puerto está ocupado, cámbialo en `.env`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile explora up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Inicia los cuatro bots",
+     "d": "Abre `http://127.0.0.1:3300`, deja la semilla 7, no marques «tienda corregida» y pulsa «Iniciar 4 bots»."
+    },
+    {
+     "t": "Espera el primer fallo",
+     "d": "Mira el panel «Fallos registrados» mientras trabajan."
+    }
+   ],
+   "listo": "Hay al menos un fallo en el panel, y no lo encontraste tú."
+  },
+  {
+   "paso": "leer",
+   "titulo": "Lee *un fallo* como si fueras a arreglarlo",
+   "sub": "Captura, pasos y peticiones. Antes de creerle, haz la cuenta.",
+   "min": 8,
+   "necesitas": [
+    "El panel de los bots con al menos un fallo"
+   ],
+   "pasos": [
+    {
+     "t": "Abre un fallo y busca la regla rota",
+     "d": "Elige uno de promoción o de pago. Lee qué se vio y qué se esperaba."
+    },
+    {
+     "t": "Sigue los pasos hasta el fallo",
+     "d": "Compáralos con la captura: ¿en qué clic cambió algo?"
+    },
+    {
+     "t": "Haz la cuenta tú",
+     "d": "Precio por cantidad, o pago contra total. ¿Te da lo que esperaba el oráculo?"
+    },
+    {
+     "t": "Abre ahora un `reporte-no-cuadra`",
+     "d": "¿Qué ventas suma el reporte y cuáles suma el bot? Decide si falla la tienda o la regla."
+    },
+    {
+     "t": "Escribe tu explicación",
+     "d": "Dos líneas en el hilo de la clase.",
+     "copia": {
+      "titulo": "Plantilla",
+      "texto": "Regla rota: …\nLo habría sufrido … (qué persona), al … (haciendo qué).\n¿Tienda u oráculo?: … porque …"
+     }
+    }
+   ],
+   "listo": "Sabes qué se rompió, a quién le habría pasado y si la alarma era real."
+  },
+  {
+   "paso": "reproducir",
+   "titulo": "Convierte el fallo en *una prueba en rojo*",
+   "sub": "Con ayuda de tu asistente de código, sin arreglar nada todavía.",
+   "min": 18,
+   "necesitas": [
+    "Node.js instalado (versión LTS)",
+    "Tu asistente de código abierto en la carpeta del repositorio",
+    "La tienda levantada y los bots detenidos: la prueba reinicia los datos"
+   ],
+   "pasos": [
+    {
+     "t": "Prepara Playwright, una sola vez",
+     "d": "En Linux, si faltan librerías del sistema, usa `npx playwright install --with-deps chromium`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "cd pruebas\nnpm install\nnpx playwright install chromium",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Descarga la prueba generada por el bot",
+     "d": "Está dentro de la ficha del fallo, en el botón «spec de Playwright»."
+    },
+    {
+     "t": "Pide la prueba a tu asistente",
+     "d": "Pega al final la ficha y la prueba que descargaste.",
+     "copia": {
+      "titulo": "Pedido para tu asistente",
+      "texto": "Te paso la ficha de un fallo que encontró un bot (regla, pasos, peticiones y la spec generada).\nConviértela en una prueba de Playwright en pruebas/specs/promo.spec.ts que use los Page Objects de pruebas/pages/ y siga las reglas de pruebas/AGENTS.md.\nLa prueba debe FALLAR hoy por el mismo motivo que vio el bot. No arregles la app.\nExplícame en dos líneas qué afirma la prueba.\n\nFicha del fallo:\n"
+     }
+    },
+    {
+     "t": "Córrela dentro de la carpeta `pruebas`",
+     "d": "Cambia el nombre si tu archivo se llama distinto.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "BASE_URL=http://127.0.0.1:3000 npx playwright test specs/promo.spec.ts --project=chromium",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:BASE_URL=\"http://127.0.0.1:3000\"; npx playwright test specs/promo.spec.ts --project=chromium",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Compara el motivo",
+     "d": "Lo esperado y lo recibido deben ser los de la ficha. Si falla por otra cosa, como no encontrar un botón, todavía no reproduce el fallo."
+    }
+   ],
+   "listo": "Tu prueba falla por la misma razón que vio el bot."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "explica": "oraculo"
+ },
+ "cierre": {
+  "muro": "¿Qué quinta personalidad soltarías en tu sistema?",
+  "ejemplo": "Alguien que lee todo dos veces y…"
+ }
+}

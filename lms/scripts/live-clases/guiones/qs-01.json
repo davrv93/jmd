@@ -1,0 +1,428 @@
+{
+ "id": "qs-01",
+ "curso": "Quantum Searcher: el verdadero ahorrador de tokens",
+ "titulo": "Buscar en tu código: TF-IDF, embeddings y sentido",
+ "pronuncia": {
+  "TF-IDF": "te efe i de efe",
+  "TF": "te efe",
+  "IDF": "i de efe",
+  "AST": "a ese te",
+  "embeddings": "embedins",
+  "tokens": "tóquens",
+  "token": "tóquen",
+  "grep": "grep"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Dale al agente *solo lo que necesita*",
+   "pregunta": "¿Cómo encuentras los archivos que importan sin mandarle todo el proyecto?",
+   "vp": 1,
+   "voz": [
+    "Hola. Quieres corregir el descuento de Bodega Sol y le pides ayuda a un agente.",
+    "El proyecto tiene muchos archivos y el agente abre uno tras otro.",
+    "Vamos a construir un buscador que le entregue primero los correctos."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Leer todo *gasta contexto*",
+   "pilas": [
+    {
+     "t": "Todo",
+     "color": "rojo"
+    },
+    {
+     "t": "Lo necesario",
+     "color": "verde"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      12000,
+      0
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      12000,
+      1500
+     ]
+    }
+   ],
+   "unidad": "tokens",
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Cada archivo que el agente abre entra a su contexto y se mide en tokens.",
+    "Si lee el proyecto entero, en este ejemplo gasta doce mil.",
+    "Si recibe solo los dos archivos que tocan el descuento, gasta mil quinientos."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "TF: cuánto *pesa la palabra* en el archivo",
+   "filas": [
+    [
+     "Archivo",
+     "Veces",
+     "Palabras",
+     "TF"
+    ],
+    [
+     "precios.py",
+     "4",
+     "20",
+     ""
+    ],
+    [
+     "boleta.py",
+     "5",
+     "50",
+     ""
+    ],
+    [
+     "stock.py",
+     "0",
+     "40",
+     ""
+    ],
+    [
+     "usuarios.py",
+     "0",
+     "30",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 2,
+     "celda": "D2",
+     "formula": "=B2/C2",
+     "valor": "0.200"
+    },
+    {
+     "v": 3,
+     "celda": "D3",
+     "formula": "=B3/C3",
+     "valor": "0.100"
+    },
+    {
+     "v": 3.5,
+     "celda": "D4",
+     "formula": "=B4/C4",
+     "valor": "0.000"
+    },
+    {
+     "v": 3.5,
+     "celda": "D5",
+     "formula": "=B5/C5",
+     "valor": "0.000"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 1,
+     "rango": "B2:B3",
+     "nota": "la palabra «descuento»"
+    }
+   ],
+   "voz": [
+    "La primera idea se llama frecuencia del término: veces que aparece, dividido entre las palabras del archivo.",
+    "La boleta nombra el descuento cinco veces y precios solo cuatro.",
+    "Aun así precios gana: cuatro de veinte palabras es un quinto.",
+    "Cinco de cincuenta es apenas un décimo."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "IDF: lo raro *vale más*",
+   "lineas": [
+    {
+     "t": "IDF = ln(archivos / con la palabra)",
+     "v": 1
+    },
+    {
+     "t": "descuento: ln(4 / 2) = 0.693",
+     "v": 2
+    },
+    {
+     "t": "en todos: ln(4 / 4) = 0",
+     "v": 3
+    },
+    {
+     "t": "precios.py: 0.2 × 0.693 = 0.139",
+     "v": 3.6
+    }
+   ],
+   "voz": [
+    "La segunda idea mira todos los archivos a la vez.",
+    "Divides el total de archivos entre los que contienen la palabra, y sacas el logaritmo.",
+    "Descuento está en dos de cuatro: da cero coma sesenta y nueve.",
+    "Si una palabra aparece en todos, el resultado es cero: no sirve para elegir."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El peso final, *en pocas líneas*",
+   "archivo": "tfidf.py",
+   "codigo": "import math\ndocs = {\"precios\":  {\"descuento\": 4, \"cupon\": 2},\n        \"boleta\":   {\"descuento\": 5},\n        \"stock\":    {}, \"usuarios\": {}}\nlargo = {\"precios\": 20, \"boleta\": 50,\n         \"stock\": 40, \"usuarios\": 30}\n\ndef peso(palabra, archivo):\n    tf = docs[archivo].get(palabra, 0) / largo[archivo]\n    df = sum(palabra in d for d in docs.values())\n    return tf * math.log(len(docs) / df) if df else 0.0\n\nfor p in [\"descuento\", \"cupon\", \"rebaja\"]:\n    print(p, round(peso(p, \"precios\"), 3))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      9,
+      11
+     ],
+     "nota": "TF por IDF"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "En cuántos archivos está",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      13,
+      14
+     ],
+     "nota": "Tres consultas",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "descuento 0.139",
+     "cupon 0.139",
+     "rebaja 0.0"
+    ]
+   },
+   "voz": [
+    "Juntas ambas ideas multiplicando, y eso es TF-IDF.",
+    "La función cuenta en cuántos archivos está la palabra.",
+    "Para descuento en precios sale cero coma ciento treinta y nueve.",
+    "Cupón está en un solo archivo, así que pesa lo mismo con la mitad de apariciones. Rebaja no existe: cero."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "Comparar la consulta: *similitud coseno*",
+   "datos": [
+    {
+     "t": "precios.py",
+     "n": 0.95,
+     "v": 2,
+     "color": "verde",
+     "txt": "0.95"
+    },
+    {
+     "t": "boleta.py",
+     "n": 0.45,
+     "v": 3,
+     "color": "oro",
+     "txt": "0.45"
+    },
+    {
+     "t": "stock.py",
+     "n": 0,
+     "v": 3.5,
+     "color": "rojo",
+     "txt": "0.00"
+    }
+   ],
+   "unidad": "similitud",
+   "fuente": "Calculado con las frecuencias de la lección",
+   "voz": [
+    "Ahora buscas «descuento cupón». Cada texto se vuelve una lista de pesos.",
+    "La similitud coseno mide si dos listas apuntan hacia el mismo lado, de cero a uno.",
+    "Precios obtiene cero coma noventa y cinco, porque tiene las dos palabras.",
+    "La boleta llega a cero coma cuarenta y cinco: solo tiene una."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El punto ciego: *otra palabra, cero*",
+   "nombre": "Buscador",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "rebaja",
+     "v": 0
+    },
+    {
+     "t": "0 archivos encontrados",
+     "v": 0.6
+    },
+    {
+     "yo": true,
+     "t": "¡Pero si existe! Se llama descuento",
+     "v": 1
+    }
+   ],
+   "notas": [
+    {
+     "t": "Compara letras, no sentido",
+     "v": 1.5,
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Un compañero busca «rebaja» y el buscador no devuelve nada.",
+    "El código habla de descuento, y TF-IDF compara palabras, no significados.",
+    "Necesitas algo que entienda que ambas quieren decir lo mismo."
+   ]
+  },
+  {
+   "tipo": "nube3d",
+   "titulo": "Los embeddings *acercan significados*",
+   "grupos": [
+    {
+     "t": "Precio menor",
+     "palabras": [
+      "descuento",
+      "rebaja",
+      "oferta"
+     ]
+    },
+    {
+     "t": "Almacén",
+     "palabras": [
+      "stock",
+      "inventario",
+      "kardex"
+     ]
+    },
+    {
+     "t": "Acceso",
+     "palabras": [
+      "usuario",
+      "clave",
+      "sesión"
+     ]
+    }
+   ],
+   "pregunta": {
+    "t": "¿rebaja?",
+    "grupo": 0,
+    "v": 3
+   },
+   "voz": [
+    "Un modelo de embeddings convierte cada texto en una lista de números.",
+    "Los textos de sentido parecido quedan cerca: descuento, rebaja y oferta forman un barrio.",
+    "Stock e inventario forman otro.",
+    "Si buscas rebaja, caes junto a precios, aunque el archivo nunca use esa palabra."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Usa *las dos* búsquedas",
+   "a": {
+    "t": "TF-IDF",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Encuentra nombres exactos",
+      "v": 1
+     },
+     {
+      "t": "Barato, sin modelo",
+      "v": 1.4
+     },
+     {
+      "t": "No entiende sinónimos",
+      "v": 1.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Embeddings",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Entiende la intención",
+      "v": 2
+     },
+     {
+      "t": "Necesita un modelo",
+      "v": 2.4
+     },
+     {
+      "t": "Puede traer algo solo parecido",
+      "v": 2.8
+     }
+    ]
+   },
+   "veredicto": {
+    "t": "Híbrido: exactitud y sentido",
+    "v": 3
+   },
+   "voz": [
+    "Cada método falla donde el otro acierta.",
+    "TF-IDF es exacto y barato: ideal para el nombre de una función.",
+    "Los embeddings entienden preguntas dichas con otras palabras.",
+    "Un buscador híbrido suma ambos puntajes y deja pocos candidatos."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Buscas la función *aplicar_cupon* por su nombre exacto. ¿Qué método la encuentra con menos riesgo?",
+   "opciones": [
+    "TF-IDF",
+    "Solo embeddings",
+    "Abrir todos los archivos"
+   ],
+   "correcta": 0,
+   "respuesta": "Un nombre exacto es raro y preciso: *IDF alto*. Los embeddings pueden traer vecinos parecidos.",
+   "voz": [
+    {
+     "t": "Te toca. Conoces el nombre exacto de la función que buscas. ¿Qué método eliges? Pausa.",
+     "pausa": 5
+    },
+    "Gana TF-IDF: ese nombre casi no se repite, así que pesa mucho y apunta directo al archivo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "TF: peso dentro del archivo",
+     "v": 0
+    },
+    {
+     "t": "IDF: *lo raro distingue*",
+     "v": 0.5
+    },
+    {
+     "t": "Coseno ordena; embeddings entienden sinónimos",
+     "v": 1
+    },
+    {
+     "t": "Tarea: tres consultas de tu proyecto, con nombre y con sinónimo",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Cuenta la palabra, premia la rara y ordena por similitud.",
+    "Suma embeddings cuando la pregunta use otras palabras.",
+    "Tu tarea: busca tres cosas en tu proyecto, primero por nombre y luego con un sinónimo, y compara. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+id: 08b-pruebalo
+titulo: "Carga, limpia y haz que cuadre"
+fase: experimentacion
+paso: ""
+duracion_min: 20
+lo_logre: true
+evidencia: ninguna
+compuerta: ninguna
+comandos:
+  - titulo: "Terminal"
+    cmd: "docker compose run --rm herramientas sql.py sql/sesion-1/03-crear-ventas-crudas.sql\ndocker compose run --rm herramientas cargar.py ventas_crudas datos/ventas-sucio.csv"
+  - titulo: "Terminal"
+    cmd: "docker compose run --rm herramientas sql.py sql/sesion-1/04-perfil.sql\ndocker compose run --rm herramientas perfil_sql.py ventas_crudas"
+  - titulo: "Terminal"
+    cmd: "docker compose run --rm herramientas aplicar_sql.py\ndocker compose run --rm herramientas sql.py sql/sesion-1/04-verificar-limpieza.sql"
+  - titulo: "Terminal"
+    cmd: "docker compose run --rm herramientas aplicar_sql.py --correccion datos/correccion-humana.json\ndocker compose run --rm herramientas sql.py sql/sesion-1/04-verificar-limpieza.sql"

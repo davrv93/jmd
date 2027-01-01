@@ -1,0 +1,403 @@
+{
+ "id": "sci-04",
+ "curso": "SCIENTIA para docentes y revisores",
+ "titulo": "¿Cómo se revisan treinta trabajos con un criterio justo?",
+ "pronuncia": {
+  "SCIENTIA": "Siencia",
+  "IA": "i a",
+  "CSV": "ce ese uve",
+  "Word": "Uord",
+  "PDF": "pe de efe",
+  "DOI": "de o i"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Treinta trabajos y *un mismo criterio*",
+   "pregunta": "¿Cómo revisas un curso entero sin tratar peor a unos que a otros?",
+   "vp": 1,
+   "voz": [
+    "Hola. Tienes treinta trabajos en una carpeta y poco tiempo.",
+    "Revisar solo los que te dan mala espina ya es un trato desigual.",
+    "Vas a pasarlos todos por el mismo proceso y decidir con un protocolo escrito."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Primero, *todos de una sola vez*",
+   "donde": "carpeta scientia-ai-r1",
+   "lineas": [
+    {
+     "n": "trabajos/: T-01.docx … T-30.docx",
+     "v": 0
+    },
+    {
+     "c": "uv run scientia lote trabajos/ --csv tabla.csv",
+     "v": 1
+    },
+    {
+     "n": "Con similitud entre trabajos:",
+     "v": 2
+    },
+    {
+     "c": "uv run scientia lote trabajos/ --csv tabla.csv --similitud"
+    }
+   ],
+   "pie": "En la página también puedes subir varios archivos o una carpeta.",
+   "voz": [
+    "Nombra los archivos con códigos, sin nombres de estudiantes.",
+    "Un solo comando recorre la carpeta y escribe una tabla con una fila por documento.",
+    "La opción de similitud compara además los trabajos entre sí."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Lee la tabla por *grupos*",
+   "filas": [
+    [
+     "Grupo",
+     "Trabajos"
+    ],
+    [
+     "50 % o más",
+     "4"
+    ],
+    [
+     "Menos de 50 %",
+     "18"
+    ],
+    [
+     "Fuera de lo medido",
+     "8"
+    ],
+    [
+     "Total",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 3,
+     "celda": "B5",
+     "formula": "=SUMA(B2:B4)",
+     "valor": "30"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 0,
+     "rango": "A2:B2",
+     "color": "ambar"
+    },
+    {
+     "v": 2,
+     "rango": "A4:B4",
+     "color": "violeta"
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Un resultado de ejemplo: cuatro trabajos marcan cincuenta por ciento o más.",
+    "Dieciocho quedan por debajo.",
+    "Ocho están fuera de lo medido y no llevan número utilizable.",
+    "Suman treinta, y ninguno está juzgado todavía."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "Con treinta, las falsas alarmas *son esperables*",
+   "lineas": [
+    {
+     "t": "30 × 10 % = *3 señalados*",
+     "s": "todos serían falsos",
+     "v": 1
+    },
+    {
+     "t": "1 − 0.9^30 ≈ 96 %",
+     "s": "al menos uno, si fueran independientes",
+     "v": 2
+    }
+   ],
+   "pie": "Ejemplo: la tasa del diez por ciento es supuesta.",
+   "voz": [
+    "Imagina que nadie usó IA y que el detector marca mal a diez de cada cien.",
+    "En treinta trabajos esperarías unos tres señalados.",
+    "Y la posibilidad de al menos uno ronda el noventa y seis por ciento."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Ordena para *leer*, no para sancionar",
+   "columnas": [
+    "Trabajo",
+    "Texto",
+    "Archivo",
+    "Citas"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "T-07",
+      "72 %",
+      "muchas sesiones",
+      "en orden"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "T-14",
+      "18 %",
+      "muchas sesiones",
+      "2 sin hallar"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "T-21",
+      "fuera de lo medido",
+      "una sesión",
+      "en orden"
+     ],
+     "v": 3
+    }
+   ],
+   "pie": "Resumen propio de ejemplo; la tabla del lote trae un veredicto por trabajo.",
+   "voz": [
+    "La tabla se puede ordenar y descargar. Úsala para decidir qué leer con más calma.",
+    "Aquí un trabajo tiene porcentaje alto, pero archivo y citas en orden.",
+    "Otro tiene porcentaje bajo y dos referencias que no aparecen.",
+    "El segundo también necesita conversación."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dos trabajos parecidos: *lee los pasajes*",
+   "a": {
+    "t": "Puede ser válido",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Misma fuente, citada por ambos",
+      "v": 2
+     },
+     {
+      "t": "Definiciones del curso",
+      "v": 2.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Pide explicación",
+    "color": "ambar",
+    "puntos": [
+     {
+      "t": "Párrafos iguales sin cita",
+      "v": 3
+     },
+     {
+      "t": "Mismo error en los dos",
+      "v": 3.4
+     }
+    ]
+   },
+   "pie": "Se compara solo tu lote y la biblioteca del proyecto.",
+   "voz": [
+    "La comparación busca fragmentos parecidos solo dentro del lote y de tu biblioteca.",
+    "No revisa internet ni otras instituciones.",
+    "Una coincidencia puede venir de una fuente común, bien citada.",
+    "Si ambos copian sin citar, eso sí pide explicación."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Un protocolo *escrito antes*",
+   "pasos": [
+    {
+     "t": "Reglas claras antes de la entrega",
+     "v": 0
+    },
+    {
+     "t": "El mismo proceso para todos",
+     "v": 1
+    },
+    {
+     "t": "Leer y conversar",
+     "v": 2
+    },
+    {
+     "t": "Decidir con evidencias y registrar",
+     "s": "ningún resultado es prueba única",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Anuncia las reglas sobre uso de IA antes de que entreguen.",
+    "Pasa todos los trabajos por los mismos pasos.",
+    "Lee lo señalado y conversa con el autor.",
+    "Decide solo con evidencias que no dependan del porcentaje, y deja registro."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La decisión junta *varias miradas*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.6,
+     "y": 0.6,
+     "t": "Porcentaje",
+     "color": "ambar",
+     "objeto": "chip",
+     "v": 0
+    },
+    {
+     "id": "a",
+     "x": 5,
+     "y": 3,
+     "t": "Archivo y citas",
+     "color": "teal",
+     "objeto": "carpeta",
+     "v": 1
+    },
+    {
+     "id": "e",
+     "x": 1.6,
+     "y": 5.4,
+     "t": "Su explicación",
+     "color": "verde",
+     "objeto": "persona",
+     "v": 2
+    },
+    {
+     "id": "d",
+     "x": 9.8,
+     "y": 3,
+     "t": "Tu decisión",
+     "color": "violeta",
+     "objeto": "documento"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "d"
+    },
+    {
+     "de": "a",
+     "a": "d"
+    },
+    {
+     "de": "e",
+     "a": "d"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "p",
+      "d"
+     ],
+     "t": "señal",
+     "color": "ambar"
+    },
+    {
+     "v": 1.5,
+     "ruta": [
+      "a",
+      "d"
+     ],
+     "t": "datos",
+     "color": "teal"
+    },
+    {
+     "v": 2.4,
+     "ruta": [
+      "e",
+      "d"
+     ],
+     "t": "respuestas",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El porcentaje entra como una señal para mirar.",
+    "La huella del archivo y las citas aportan datos distintos.",
+    "La explicación del estudiante pesa mucho, porque muestra si domina lo que entregó."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Cómo abrir la conversación *sin acusar*",
+   "nombre": "Conversación con un estudiante",
+   "mensajes": [
+    {
+     "t": "No: «el programa dice que usaste IA».",
+     "v": 0
+    },
+    {
+     "t": "Sí: «¿cómo llegaste a esta conclusión?»",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Le muestro mis notas y el primer borrador.",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Evita empezar diciendo que la herramienta lo delató.",
+    "Mejor pide que te explique una parte concreta.",
+    "Escucha, y deja que muestre sus borradores o notas."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Un trabajo marca *88 %* y no encuentras nada más. ¿Qué haces?",
+   "opciones": [
+    "Sancionar por el porcentaje",
+    "Conversar y, sin otra evidencia, no sancionar",
+    "Ocultar el resultado y aprobar sin leer"
+   ],
+   "correcta": 1,
+   "respuesta": "El porcentaje es una *señal*: sin más evidencia no hay sanción.",
+   "voz": [
+    {
+     "t": "Te toca. Solo tienes un ochenta y ocho por ciento, nada más. ¿Qué haces?",
+     "pausa": 5
+    },
+    "Lees, conversas con el autor y, si no aparece otra evidencia, no sancionas."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Todos pasan por el mismo proceso",
+     "v": 0
+    },
+    {
+     "t": "Espera falsas alarmas cuando revisas en lote",
+     "v": 0.6
+    },
+    {
+     "t": "Ningún resultado es prueba única",
+     "v": 1
+    },
+    {
+     "t": "Tarea: revisa un curso tuyo con tu protocolo escrito",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Un criterio justo se escribe antes y se aplica igual.",
+    "La herramienta ordena la lectura; la decisión sigue siendo tuya.",
+    "Tu tarea: revisa un curso tuyo con el protocolo y anota qué cambiarías. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

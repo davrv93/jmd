@@ -1,0 +1,380 @@
+{
+ "curso": "docker-vs-podman",
+ "corte": 1,
+ "llevas": [
+  "Describir una app y su base en un solo archivo",
+  "Conectar contenedores por nombre y conservar los datos",
+  "Resolver los dos tropiezos de trabajar sin root"
+ ],
+ "pulso": {
+  "pregunta": "¿Alguna vez perdiste datos por apagar o reinstalar algo?",
+  "opciones": [
+   {
+    "t": "Sí, y me dolió",
+    "r": "Entonces presta atención a los volúmenes: deciden qué sobrevive y qué no."
+   },
+   {
+    "t": "Casi, tenía una copia",
+    "r": "Una buena costumbre. Un volumen no la reemplaza, pero te evita varios sustos."
+   },
+   {
+    "t": "No, pero me preocupa",
+    "r": "Al final de la clase vas a borrar y recuperar un dato a propósito, sin riesgo."
+   },
+   {
+    "t": "No guardo nada importante ahí",
+    "r": "Hoy quizá no. Una base de datos en contenedor cambia eso el primer día de uso."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Y si nadie hubiera *puesto el volumen*?",
+  "contexto": "El archivo de Taller Ríos guarda la base en un volumen llamado `datos`. Imagina el mismo archivo sin esas líneas. Después de un mes de reparaciones, alguien elimina el contenedor de la base para crear uno más nuevo.",
+  "pregunta": "¿Qué pasa con el mes de trabajo?",
+  "opciones": [
+   {
+    "t": "Se queda en la imagen de PostgreSQL",
+    "r": "La imagen no cambia con el uso: es la misma que bajaste."
+   },
+   {
+    "t": "Se pierde junto con el contenedor"
+   },
+   {
+    "t": "Lo guarda la aplicación web",
+    "r": "La web solo pregunta y muestra. Los registros estaban en la base."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Lo que un contenedor escribe en su propia capa se va con él. El volumen vive aparte: el contenedor se cambia y los datos siguen en su sitio.",
+  "muro": "¿Qué dato de tu negocio o proyecto debe sobrevivir a todo?",
+  "ejemplo": "La lista de…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "La web funciona en `localhost:8080`, y desde tu laptop no logras entrar a la base. ¿Es un error?",
+   "opciones": [
+    {
+     "t": "Sí: falta publicar el puerto de la base",
+     "r": "Solo si de verdad necesitas entrar desde fuera. La web no lo necesita."
+    },
+    {
+     "t": "Sí: la red de Compose está caída",
+     "r": "Si lo estuviera, la web tampoco llegaría a la base."
+    },
+    {
+     "t": "No: la base solo atiende a la red del proyecto"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La web la encuentra por su nombre, `db`. Mantenerla sin puerto público es una protección."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Vas a apagar todo el fin de semana y quieres encontrar las reparaciones el lunes. ¿Qué escribes?",
+   "opciones": [
+    {
+     "t": "`docker compose down`"
+    },
+    {
+     "t": "`docker compose down -v`",
+     "r": "La `-v` borra también los volúmenes."
+    },
+    {
+     "t": "Ninguno: bajar siempre borra",
+     "r": "Los contenedores se recrean, y el volumen con nombre se queda."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Bajar elimina los contenedores y la red. El volumen con nombre se conserva, salvo que pidas lo contrario."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Podman, como usuario normal en Linux, rechaza `-p 443:8443`. ¿Cuál es la salida más simple?",
+   "opciones": [
+    {
+     "t": "Ejecutarlo todo como root",
+     "r": "Resuelve el puerto y pierdes la protección que buscabas."
+    },
+    {
+     "t": "Publicar en un puerto alto, como el 8443"
+    },
+    {
+     "t": "Cambiar el puerto de dentro a 443",
+     "r": "El reservado es el de tu equipo, el de la izquierda."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Los puertos menores de 1024 están reservados. Uno alto funciona sin permisos especiales."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Compose",
+   "d": "Un archivo que describe todos los servicios y los levanta con una sola orden.",
+   "caso": "Alguien nuevo escribe un comando y tiene la app y la base andando"
+  },
+  {
+   "t": "Nombre de servicio",
+   "d": "Así se llaman los contenedores entre sí dentro de su red.",
+   "caso": "La app encuentra su base escribiendo `db`, sin conocer ninguna IP"
+  },
+  {
+   "t": "Volumen con nombre",
+   "d": "Un espacio que vive fuera del contenedor y guarda lo que importa.",
+   "caso": "Cambias el contenedor de la base y las reparaciones siguen ahí"
+  },
+  {
+   "t": "Rootless",
+   "d": "Correr contenedores como usuario común, sin permisos de administrador.",
+   "caso": "El puerto 80 te responde «permission denied» y el 8080 no"
+  },
+  {
+   "t": "Dueños traducidos",
+   "d": "En rootless, el usuario de dentro equivale a otro número fuera.",
+   "caso": "La app no puede escribir en `./fotos`, aunque la carpeta es tuya"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Revisa el archivo antes de subirlo",
+   "instruccion": "Este archivo va a un repositorio público y se levanta con Podman, como usuario normal en Linux. Hay tres líneas que corregir.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "web:"
+    },
+    {
+     "t": "  build: .",
+     "r": "Bien: construye con el Dockerfile de la carpeta."
+    },
+    {
+     "t": "  ports: [\"80:8000\"]",
+     "mal": true,
+     "r": "Sin root, el 80 está reservado. Va `8080:8000`."
+    },
+    {
+     "t": "  environment:"
+    },
+    {
+     "t": "    DB_HOST: localhost",
+     "mal": true,
+     "r": "Dentro de web, localhost es web. La base se llama `db`."
+    },
+    {
+     "t": "db:"
+    },
+    {
+     "t": "  image: docker.io/library/postgres:17",
+     "r": "Bien: nombre completo, con registro y versión."
+    },
+    {
+     "t": "  environment:"
+    },
+    {
+     "t": "    POSTGRES_PASSWORD: taller2",
+     "mal": true,
+     "r": "La clave quedaría publicada. Va `${CLAVE}`, leída de un `.env` que no se sube."
+    },
+    {
+     "t": "  volumes: [\"datos:/var/lib/postgresql/data\"]",
+     "r": "Bien: los datos quedan fuera del contenedor."
+    }
+   ],
+   "explica": "Puerto alto, nombre de servicio y clave fuera del archivo: tres cambios de una línea."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Sobrevive o se pierde?",
+   "instruccion": "Decide qué pasa con cada dato.",
+   "grupos": [
+    "Sobrevive",
+    "Se pierde"
+   ],
+   "items": [
+    {
+     "t": "Una reparación guardada en la base, tras `compose down` y `up`",
+     "g": 0,
+     "r": "Está en el volumen con nombre, que no se borra."
+    },
+    {
+     "t": "La misma reparación, tras `compose down -v`",
+     "g": 1,
+     "r": "La `-v` pidió borrar los volúmenes."
+    },
+    {
+     "t": "Una foto en `./fotos`, montada desde tu equipo, al borrar el contenedor",
+     "g": 0,
+     "r": "El archivo está en tu carpeta; el contenedor solo la usaba."
+    },
+    {
+     "t": "Una foto guardada en una carpeta sin montar, tras `compose down`",
+     "g": 1,
+     "r": "Estaba en la capa del contenedor y se fue con él."
+    },
+    {
+     "t": "Un programa que instalaste a mano dentro del contenedor, al recrearlo",
+     "g": 1,
+     "r": "El nuevo nace de la imagen. Si hace falta, va en el Dockerfile."
+    },
+    {
+     "t": "La base completa, después de reiniciar tu computadora",
+     "g": 0,
+     "r": "El volumen está en el disco. Solo hay que volver a levantar los servicios."
+    }
+   ],
+   "explica": "Pregúntate dónde vive el dato: en un volumen, en tu carpeta o en la capa del contenedor."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "`podman compose up -d` responde que no encuentra un proveedor de Compose. ¿Qué falta?",
+   "opciones": [
+    {
+     "t": "Instalar uno, como `docker-compose` o `podman-compose`"
+    },
+    {
+     "t": "Escribir otro archivo, en formato de Podman",
+     "r": "Lee el mismo `compose.yaml`."
+    },
+    {
+     "t": "Ser administrador",
+     "r": "No es un problema de permisos."
+    }
+   ],
+   "correcta": 0,
+   "explica": "En Podman, ese subcomando es un intermediario: le pasa el trabajo a un proveedor que debes tener instalado."
+  },
+  {
+   "pregunta": "En un equipo con SELinux, el contenedor no puede leer `./fotos`. Alguien propone añadir `:Z` montando toda tu carpeta personal. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Lo hago: así no fallará ninguna carpeta",
+     "r": "Cambiaría las etiquetas de todos tus archivos y podría romper otros programas."
+    },
+    {
+     "t": "Desactivo SELinux",
+     "r": "Apagas una protección de todo el equipo por una carpeta."
+    },
+    {
+     "t": "Uso `:Z`, pero solo en `./fotos`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La marca cambia la etiqueta de lo que montas. Se usa en carpetas dedicadas al contenedor, nunca en las del sistema ni en la tuya completa."
+  },
+  {
+   "pregunta": "Quieres probar la app con la base vacía, sin perder lo que ya tienes. ¿Qué opción es la más cuidadosa?",
+   "opciones": [
+    {
+     "t": "`compose down -v` y volver a subir",
+     "r": "Queda vacía, sí, pero tus datos se fueron."
+    },
+    {
+     "t": "Copiar el proyecto y usar allí otro volumen"
+    },
+    {
+     "t": "Borrar los registros uno por uno",
+     "r": "Terminarías sin datos igual, y con más trabajo."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Un volumen distinto te da una base nueva y deja intacta la tuya."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Guarda un dato, *bájalo todo* y recupéralo",
+   "sub": "Una base PostgreSQL y Adminer, una página para verla. Todo con imágenes ya hechas.",
+   "min": 20,
+   "necesitas": [
+    "Docker con Compose, o Podman con un proveedor de Compose",
+    "Una carpeta nueva",
+    "Internet para bajar las imágenes la primera vez"
+   ],
+   "pasos": [
+    {
+     "t": "Crea los dos archivos",
+     "d": "Con Podman, en los pasos siguientes escribe `podman compose` en lugar de `docker compose`.",
+     "copia": [
+      {
+       "titulo": "compose.yaml",
+       "texto": "services:\n  web:\n    image: docker.io/library/adminer\n    ports: [\"8080:8080\"]\n  db:\n    image: docker.io/library/postgres:17\n    environment:\n      POSTGRES_PASSWORD: ${CLAVE}\n    volumes:\n      - datos:/var/lib/postgresql/data\nvolumes:\n  datos:"
+      },
+      {
+       "titulo": ".env",
+       "texto": "CLAVE=clave-de-practica"
+      }
+     ]
+    },
+    {
+     "t": "Levanta el conjunto y guarda una reparación",
+     "d": "Si la base aún está arrancando, espera unos segundos y repite el segundo comando.",
+     "copia": [
+      {
+       "titulo": "Levantar",
+       "texto": "docker compose up -d",
+       "terminal": true
+      },
+      {
+       "titulo": "Guardar",
+       "texto": "docker compose exec db psql -U postgres -c \"CREATE TABLE reparaciones AS SELECT 'licuadora' AS equipo\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Entra desde el navegador",
+     "d": "Abre `http://localhost:8080`. Elige PostgreSQL, usuario `postgres` y la clave de tu `.env`. En servidor escribe `db`, no `localhost`: la que se conecta es la página, desde su contenedor."
+    },
+    {
+     "t": "Bájalo, súbelo y busca tu dato",
+     "d": "Dale unos segundos a la base antes de consultar. La licuadora debe seguir ahí.",
+     "copia": [
+      {
+       "titulo": "Bajar y subir",
+       "texto": "docker compose down\ndocker compose up -d",
+       "terminal": true
+      },
+      {
+       "titulo": "Consultar",
+       "texto": "docker compose exec db psql -U postgres -c \"SELECT equipo FROM reparaciones\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Ahora bórralo a propósito",
+     "d": "Es un dato de práctica. Con `-v` la base nace vacía, y la consulta dirá que la tabla no existe.",
+     "copia": [
+      {
+       "titulo": "Bajar borrando el volumen y subir",
+       "texto": "docker compose down -v\ndocker compose up -d",
+       "terminal": true
+      },
+      {
+       "titulo": "Consultar",
+       "texto": "docker compose exec db psql -U postgres -c \"SELECT equipo FROM reparaciones\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Limpia",
+     "d": "Baja el conjunto y quédate con la carpeta: es tu plantilla para la próxima app.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose down -v",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "Ya sabes qué orden conserva tus datos y cuál los borra."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué nota le dejarías a tu equipo junto al comando `down -v`?",
+  "ejemplo": "Antes de usarlo, revisa…"
+ }
+}

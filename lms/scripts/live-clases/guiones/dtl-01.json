@@ -1,0 +1,483 @@
+{
+ "id": "dtl-01",
+ "curso": "DeepSeek Turbo Local",
+ "titulo": "Más tokens por segundo, misma respuesta",
+ "pronuncia": {
+  "DeepSeek": "dip sic",
+  "tokens": "tóquens",
+  "token": "tóquen",
+  "MLX": "eme ele equis",
+  "llama.cpp": "yama ce pe pe",
+  "LM Studio": "ele eme estudio",
+  "API": "a pe i",
+  "OpenAI": "open ei ai",
+  "Anthropic": "anzrópic",
+  "streaming": "estríming",
+  "LoRA": "lora",
+  "git": "guit",
+  "commits": "comits",
+  "commit": "comit",
+  "JSON": "yeison",
+  "localhost": "lócal jost"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Tu modelo local, *sin tanta espera*",
+   "pregunta": "¿Se puede generar más rápido sin cambiar lo que responde?",
+   "vp": 1,
+   "voz": [
+    "Hola. Marco mantiene el sistema de una ferretería y usa DeepSeek en su laptop.",
+    "Le pide reescribir una función y las palabras salen de a poco.",
+    "Vas a ver una técnica para acelerar y, sobre todo, cómo comprobar si de verdad sirvió."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Normalmente sale *un token por vuelta*",
+   "nodos": [
+    {
+     "id": "m",
+     "x": 1.8,
+     "y": 3,
+     "t": "Memoria",
+     "color": "azul",
+     "s": "los pesos"
+    },
+    {
+     "id": "c",
+     "x": 6,
+     "y": 3,
+     "t": "Una pasada",
+     "color": "violeta",
+     "s": "del modelo"
+    },
+    {
+     "id": "t",
+     "x": 10.2,
+     "y": 3,
+     "t": "1 token",
+     "color": "teal"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "m",
+     "a": "c"
+    },
+    {
+     "de": "c",
+     "a": "t"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "m",
+      "c"
+     ],
+     "t": "pesos",
+     "color": "azul"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "c",
+      "t"
+     ],
+     "t": "items",
+     "color": "teal"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "m",
+      "c"
+     ],
+     "t": "pesos otra vez",
+     "color": "azul"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3.2,
+     "nodo": "c",
+     "t": "esperando memoria",
+     "color": "ambar"
+    }
+   ],
+   "voz": [
+    "Un token es un pedacito de texto.",
+    "Para producir cada uno, el modelo lee de memoria sus pesos, que ocupan muchísimo.",
+    "Saca un solo token y vuelve a empezar.",
+    "El cálculo suele esperar a esa lectura."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Proponer varios y *verificarlos juntos*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.4,
+     "y": 3,
+     "t": "Proponente",
+     "color": "teal",
+     "objeto": "chip"
+    },
+    {
+     "id": "m",
+     "x": 6,
+     "y": 3,
+     "t": "Modelo grande",
+     "color": "violeta",
+     "objeto": "robot"
+    },
+    {
+     "id": "r",
+     "x": 10.6,
+     "y": 3,
+     "t": "Respuesta",
+     "color": "verde",
+     "objeto": "documento",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "m"
+    },
+    {
+     "de": "m",
+     "a": "r"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.2,
+     "ruta": [
+      "p",
+      "m"
+     ],
+     "t": "3 tokens",
+     "color": "teal"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "m",
+      "r"
+     ],
+     "t": "2 aceptados",
+     "color": "verde"
+    },
+    {
+     "v": 3.5,
+     "ruta": [
+      "m",
+      "r"
+     ],
+     "t": "+1 propio",
+     "color": "violeta"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "m",
+     "t": "verifica de una vez",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "La decodificación especulativa cambia el reparto del trabajo.",
+    "Alguien barato adivina varios tokens seguidos.",
+    "El modelo grande los revisa todos en una sola pasada.",
+    "Acepta los que coinciden con lo que él habría escrito, y corrige en el primer fallo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La forma más simple: *copiar n-gramas*",
+   "archivo": "ngramas.py",
+   "codigo": "def proponer(previo, ultimo, k=3):\n    for i in range(len(previo) - 2, -1, -1):\n        if previo[i] == ultimo:\n            return previo[i + 1:i + 1 + k]\n    return []\n\nprevio = \"def total ( items ) : suma\".split()\nprint(proponer(previo, \"(\"))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      4
+     ],
+     "nota": "Busca hacia atrás y copia",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      8
+     ],
+     "nota": "Propone 3 sin modelo",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.3,
+    "lineas": [
+     "['items', ')', ':']"
+    ]
+   },
+   "pie": "Versión didáctica: separa por espacios, no por tokens reales.",
+   "voz": [
+    "No siempre hace falta otro modelo para adivinar.",
+    "Buscas si la última palabra ya apareció antes y propones lo que seguía entonces.",
+    "Cuando editas código, muchas líneas se repiten casi iguales, así que acierta seguido."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Se acepta *hasta el primer error*",
+   "columnas": [
+    "Posición",
+    "Propuesto",
+    "Modelo",
+    "¿Entra?"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "1",
+      "items",
+      "items",
+      "Sí"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "2",
+      ")",
+      ")",
+      "Sí"
+     ],
+     "v": 1.4
+    },
+    {
+     "celdas": [
+      "3",
+      ":",
+      "->",
+      "No: usa el suyo"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "col": 4,
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Ahora compara la propuesta con lo que el modelo quiere escribir.",
+    "Los dos primeros coinciden y entran de golpe.",
+    "El tercero no: el modelo quería anotar el tipo de retorno.",
+    "Pone el suyo y descarta el resto, así que la salida no se desvía."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "N-gramas o *modelo borrador*",
+   "a": {
+    "t": "N-gramas",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Sin descargar otro modelo",
+      "v": 1
+     },
+     {
+      "t": "Brilla al editar lo que ya existe",
+      "v": 1.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Modelo borrador",
+    "color": "violeta",
+    "puntos": [
+     {
+      "t": "Puede acertar en texto nuevo",
+      "v": 2.4
+     },
+     {
+      "t": "Ocupa memoria adicional",
+      "v": 2.7
+     },
+     {
+      "t": "Debe ser compatible",
+      "v": 2.2
+     }
+    ]
+   },
+   "voz": [
+    "Hay dos proponentes comunes, y cada uno conviene en tareas distintas.",
+    "Copiar fragmentos casi no gasta memoria, pero solo ayuda si el texto se repite.",
+    "Un borrador es un modelo pequeño que comparte vocabulario con el grande; adivina más, a cambio de memoria."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Actívalo en *Mac o Windows*",
+   "archivo": "comandos.txt",
+   "codigo": "# Mac con chip Apple (MLX)\nmlx_lm.generate --model GRANDE \\\n  --draft-model CHICO \\\n  --prompt \"Agrega tipos a esta función\"\n\n# Windows (llama.cpp)\nllama-server -m grande.gguf -md chico.gguf\n\n# Confirma en tu versión:\nllama-server --help",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      4
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Modelo y borrador",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Verifica las opciones",
+     "color": "verde"
+    }
+   ],
+   "pie": "GRANDE y CHICO son los nombres de tus modelos.",
+   "voz": [
+    "En Mac con chip Apple, la herramienta de MLX acepta un modelo borrador.",
+    "En Windows puedes usar el servidor de llama punto cpp con esa misma idea.",
+    "Las opciones cambian entre versiones, así que revisa la ayuda antes de copiar."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Mide *sin engañarte*",
+   "columnas": [
+    "Control",
+    "Qué anotas"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Calentamiento",
+      "se descarta"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "3 corridas o más",
+      "tokens por segundo"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Temperatura 0",
+      "mismo pedido"
+     ],
+     "v": 1.4
+    },
+    {
+     "celdas": [
+      "Comparar salidas",
+      "¿son iguales?"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Tokens aceptados",
+      "cuántos acertó"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 4,
+     "col": 2,
+     "v": 2.4
+    }
+   ],
+   "voz": [
+    "El error típico es comparar una sola corrida: la primera además carga el modelo.",
+    "Calienta, repite varias veces y usa el mismo pedido con temperatura cero.",
+    "Luego compara los textos: si cambian, no estás midiendo lo mismo.",
+    "En texto poco predecible, acelerar puede no notarse o incluso ir más lento."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Le pides un *cuento totalmente nuevo* usando solo n-gramas. ¿Qué esperas?",
+   "opciones": [
+    "Acelera muchísimo",
+    "Ayuda poco o nada",
+    "Cambia el tema del cuento"
+   ],
+   "correcta": 1,
+   "respuesta": "Hay poco que copiar: *pocas propuestas aceptadas*, poca ganancia.",
+   "voz": [
+    {
+     "t": "Ahora decides tú. Pides un texto original y solo copias fragmentos previos. ¿Cuánto ayuda? Pausa.",
+     "pausa": 5
+    },
+    "Poco o nada, porque casi no hay repetición que aprovechar."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Proponer barato y verificar en una pasada",
+     "v": 0
+    },
+    {
+     "t": "Sirve si las propuestas se aceptan",
+     "v": 1
+    },
+    {
+     "t": "Mide con calentamiento, repeticiones y salidas iguales",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: mide una edición y un texto nuevo, con y sin",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La idea es sencilla: alguien adivina y el modelo confirma.",
+    "Cuánto ganas depende de tu equipo y tu tarea, y solo se sabe midiendo.",
+    "Tu tarea: prueba una edición de código y un texto libre, con y sin la técnica. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

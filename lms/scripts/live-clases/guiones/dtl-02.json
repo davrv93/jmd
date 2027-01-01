@@ -1,0 +1,435 @@
+{
+ "id": "dtl-02",
+ "curso": "DeepSeek Turbo Local",
+ "titulo": "Tu servidor local para dos formatos de API",
+ "pronuncia": {
+  "DeepSeek": "dip sic",
+  "tokens": "tóquens",
+  "token": "tóquen",
+  "MLX": "eme ele equis",
+  "llama.cpp": "yama ce pe pe",
+  "LM Studio": "ele eme estudio",
+  "API": "a pe i",
+  "OpenAI": "open ei ai",
+  "Anthropic": "anzrópic",
+  "streaming": "estríming",
+  "LoRA": "lora",
+  "git": "guit",
+  "commits": "comits",
+  "commit": "comit",
+  "JSON": "yeison",
+  "localhost": "lócal jost"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Tu modelo como *API en tu equipo*",
+   "pregunta": "¿Puede tu editor usar un modelo sin enviar el código a internet?",
+   "vp": 1,
+   "voz": [
+    "Hola. En el Estudio Rivas los documentos no pueden salir de la oficina.",
+    "Quieren que sus programas hablen con un modelo que corre en la misma computadora.",
+    "Vamos a levantarlo como servicio y a conectar clientes de dos estilos."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Todo ocurre *dentro de tu computadora*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.4,
+     "y": 1,
+     "t": "Cliente OpenAI",
+     "color": "teal",
+     "objeto": "pc",
+     "v": 1
+    },
+    {
+     "id": "b",
+     "x": 1.4,
+     "y": 5,
+     "t": "Cliente Anthropic",
+     "color": "oro",
+     "objeto": "pc",
+     "v": 2
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 3,
+     "t": "127.0.0.1",
+     "color": "violeta",
+     "objeto": "servidor"
+    },
+    {
+     "id": "m",
+     "x": 10.4,
+     "y": 3,
+     "t": "DeepSeek",
+     "color": "azul",
+     "objeto": "chip"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "s"
+    },
+    {
+     "de": "b",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "m"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.3,
+     "ruta": [
+      "a",
+      "s",
+      "m"
+     ],
+     "t": "pedido",
+     "color": "teal"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "b",
+      "s",
+      "m"
+     ],
+     "t": "pedido",
+     "color": "oro"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "s",
+     "t": "solo local",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El motor carga el modelo y abre una puerta local, la dirección de tu propia máquina.",
+    "Un cliente con formato de OpenAI envía su pedido a esa puerta.",
+    "Otro con formato de Anthropic hace lo mismo por una ruta distinta.",
+    "Nada de ese tráfico sale a internet."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Primer pedido, *formato OpenAI*",
+   "donde": "Terminal",
+   "lineas": [
+    {
+     "c": "llama-server -m modelo.gguf --host 127.0.0.1",
+     "v": 0
+    },
+    {
+     "c": "curl 127.0.0.1:8080/v1/chat/completions \\",
+     "v": 1
+    },
+    {
+     "c": "  -H 'Content-Type: application/json' \\"
+    },
+    {
+     "c": "  -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Resume: pago vence\"}]}'"
+    },
+    {
+     "s": "\"choices\": [{\"message\": {\"role\": \"assistant\",",
+     "v": 2,
+     "color": "ok"
+    },
+    {
+     "s": "   \"content\": \"El pago está por vencer.\"}}]"
+    }
+   ],
+   "pie": "Respuesta de ejemplo, recortada. En Mac, mlx_lm.server ofrece el formato OpenAI.",
+   "voz": [
+    "Levantas el servidor y le haces una pregunta desde otra ventana.",
+    "El formato de OpenAI usa una lista de mensajes.",
+    "La respuesta llega dentro de la primera opción."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Parecidos, pero *no iguales*",
+   "a": {
+    "t": "/v1/chat/completions",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Sistema: un mensaje más",
+      "v": 1
+     },
+     {
+      "t": "Texto en choices → message",
+      "v": 2
+     }
+    ]
+   },
+   "b": {
+    "t": "/v1/messages",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Sistema: campo «system»",
+      "v": 1
+     },
+     {
+      "t": "«max_tokens» obligatorio",
+      "v": 1.5
+     },
+     {
+      "t": "Texto en content → bloques",
+      "v": 2
+     }
+    ]
+   },
+   "veredicto": {
+    "t": "No todos los motores ofrecen las dos rutas",
+    "v": 3
+   },
+   "voz": [
+    "Anthropic cambia detalles que rompen un cliente si mezclas ambos estilos.",
+    "La instrucción de sistema va aparte, y debes indicar un máximo de tokens.",
+    "El texto de vuelta viene en una lista de bloques de contenido.",
+    "Comprueba que tu motor ofrezca esa ruta, o pon un adaptador."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Conecta tu cliente: *tres datos*",
+   "url": "Ajustes del cliente",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "DeepSeek Harness u otro",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Dirección base: http://127.0.0.1:8080",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Modelo: deepseek-local",
+     "v": 0.4
+    },
+    {
+     "tipo": "campo",
+     "t": "Clave: local",
+     "v": 1
+    },
+    {
+     "tipo": "boton",
+     "t": "Probar",
+     "v": 2.5
+    },
+    {
+     "tipo": "texto",
+     "t": "404: se pidió /v1/v1/messages",
+     "v": 2.9
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2,
+     "bloque": 1,
+     "escribe": "Dirección base: http://127.0.0.1:8080/v1"
+    },
+    {
+     "v": 2.7,
+     "bloque": 4
+    },
+    {
+     "v": 3.05,
+     "bloque": 1,
+     "escribe": "Dirección base: http://127.0.0.1:8080"
+    },
+    {
+     "v": 3.75,
+     "bloque": 4
+    }
+   ],
+   "voz": [
+    "Casi todo cliente pide una dirección base, un nombre de modelo y una clave.",
+    "La clave suele ser un texto cualquiera, porque el servidor es tuyo.",
+    "Ojo con la dirección: algunos clientes agregan solos la versión de la ruta.",
+    "Si la repites, obtienes un error de no encontrado; quítala y prueba otra vez."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Con *streaming* la respuesta va llegando",
+   "donde": "Terminal · formato OpenAI",
+   "lineas": [
+    {
+     "c": "curl -N 127.0.0.1:8080/v1/chat/completions ...",
+     "v": 0
+    },
+    {
+     "n": "con \"stream\": true"
+    },
+    {
+     "s": "data: {\"choices\":[{\"delta\":{\"content\":\"El \"}}]}",
+     "v": 1
+    },
+    {
+     "s": "data: {\"choices\":[{\"delta\":{\"content\":\"pago \"}}]}",
+     "v": 1.3
+    },
+    {
+     "s": "data: {\"choices\":[{\"delta\":{\"content\":\"vence.\"}}]}",
+     "v": 1.6
+    },
+    {
+     "s": "data: [DONE]",
+     "v": 2.3,
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo, recortada.",
+   "voz": [
+    "Pides respuesta en flujo y los trozos aparecen uno tras otro.",
+    "Cada línea trae un pedazo nuevo, no el texto completo.",
+    "Tu cliente los une hasta ver la señal de final."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "El error: *abrir la puerta de más*",
+   "a": {
+    "t": "--host 0.0.0.0",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Escucha en todas las redes",
+      "v": 0
+     },
+     {
+      "t": "Otros equipos pueden entrar",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "--host 127.0.0.1",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Solo tu computadora",
+      "v": 2
+     },
+     {
+      "t": "Remoto: túnel autenticado",
+      "v": 2.5
+     }
+    ]
+   },
+   "voz": [
+    "Alguien cambia la dirección a ceros para probar desde su celular y lo deja así.",
+    "Ahora cualquiera en la red puede usar el modelo.",
+    "Vuelve a la dirección local; si necesitas acceso remoto, usa un túnel cifrado con autenticación."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Las herramientas *no se fingen*",
+   "archivo": "herramientas.py",
+   "codigo": "CONOCIDAS = {\"leer_archivo\": [\"ruta\"]}\n\ndef validar(nombre, args):\n    if nombre not in CONOCIDAS:\n        return \"herramienta desconocida\"\n    faltan = [a for a in CONOCIDAS[nombre]\n              if a not in args]\n    return f\"faltan {faltan}\" if faltan else \"ok\"\n\nprint(validar(\"borrar_todo\", {}))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "Nombre inventado",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      8
+     ],
+     "nota": "Se rechaza",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.3,
+    "lineas": [
+     "herramienta desconocida"
+    ]
+   },
+   "voz": [
+    "Un modelo local pequeño a veces escribe algo que parece una llamada a herramienta.",
+    "Si tu programa la ejecuta sin revisar, puede inventar archivos o datos.",
+    "Acepta solo nombres conocidos con argumentos completos; si no, responde que no pudo.",
+    "Lo mismo con textos largos: si no caben en la ventana, avisa en vez de recortar callado."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Tu cliente Anthropic recibe *404* en una ruta con «v1/v1». ¿Qué arreglas?",
+   "opciones": [
+    "Reinicio el modelo",
+    "Quito el /v1 de la dirección base",
+    "Subo la temperatura"
+   ],
+   "correcta": 1,
+   "respuesta": "El cliente ya agrega /v1: la dirección base va *sin él*.",
+   "voz": [
+    {
+     "t": "Caso práctico. Aparece un error de no encontrado y la ruta repite la versión. ¿Qué corriges? Pausa.",
+     "pausa": 5
+    },
+    "Borras la versión de la dirección base, porque el cliente la añade por su cuenta."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Servidor en 127.0.0.1: nada sale de tu equipo",
+     "v": 0
+    },
+    {
+     "t": "OpenAI y Anthropic piden formatos distintos",
+     "v": 0.5
+    },
+    {
+     "t": "Valida herramientas y avisa los límites",
+     "v": 1
+    },
+    {
+     "t": "Tarea: un pedido normal y uno con streaming",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Guarda estas ideas: puerta local y el formato correcto para cada cliente.",
+    "Lo que el modelo no puede hacer se declara, no se simula.",
+    "Tu tarea: levanta tu servidor y haz un pedido completo y otro en flujo. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

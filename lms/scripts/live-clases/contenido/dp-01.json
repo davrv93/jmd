@@ -1,0 +1,341 @@
+{
+ "curso": "docker-vs-podman",
+ "corte": 1,
+ "llevas": [
+  "Empaquetar una app con su entorno en una imagen",
+  "Construirla y correrla con Docker y con Podman",
+  "Pasar una imagen de una herramienta a la otra"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué haces cuando un programa funciona en tu equipo y en otro no?",
+  "opciones": [
+   {
+    "t": "Comparo versiones hasta encontrar la diferencia",
+    "r": "Funciona, pero cuesta horas. Hoy el entorno viaja junto con el programa."
+   },
+   {
+    "t": "Reinstalo todo y cruzo los dedos",
+    "r": "A todos nos ha tocado. Veamos cómo dejar de depender de lo que cada equipo tenga instalado."
+   },
+   {
+    "t": "Ya uso contenedores",
+    "r": "Entonces compara: casi todo lo que sabes sirve igual en la otra herramienta."
+   },
+   {
+    "t": "Le digo a la persona que use mi computadora",
+    "r": "Un contenedor hace algo parecido: le lleva tu entorno, sin prestarle tu laptop."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué tiene que *instalar la otra laptop*?",
+  "contexto": "La API de Bodega Sol pide Python 3.12. En la otra laptop hay una versión más antigua, que otro programa todavía necesita. Le envías la app dentro de una imagen.",
+  "pregunta": "¿Qué tendrá que hacer esa persona con su Python?",
+  "opciones": [
+   {
+    "t": "Actualizarlo a la 3.12 antes de empezar",
+    "r": "Rompería el otro programa, y la imagen ya trae la versión que necesita."
+   },
+   {
+    "t": "Desinstalarlo para que no choquen",
+    "r": "No chocan: el del contenedor está aparte."
+   },
+   {
+    "t": "Nada: la imagen trae el suyo"
+   }
+  ],
+  "correcta": 2,
+  "explica": "La imagen lleva su propio Python y sus librerías. El de la laptop queda como estaba, y cada programa usa el que le corresponde.",
+  "muro": "¿Qué programa tuyo sería un dolor instalar en otra computadora?",
+  "ejemplo": "Mi sistema de…, porque pide…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Cambias una línea de `app.py` y vuelves a construir. ¿Qué se rehace?",
+   "opciones": [
+    {
+     "t": "Todo, desde la base con Python",
+     "r": "Esa capa no cambió, así que se reutiliza."
+    },
+    {
+     "t": "La capa de tu código y lo que venga encima"
+    },
+    {
+     "t": "Nada: la imagen se actualiza sola",
+     "r": "Una imagen no cambia por sí misma. Hay que construirla otra vez."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Por eso lo que más cambia se copia al final: las capas de abajo quedan listas."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Docker ya usa el puerto 8000 y quieres correr la misma imagen con Podman a la vez. ¿Qué escribes?",
+   "opciones": [
+    {
+     "t": "`-p 8001:8000`"
+    },
+    {
+     "t": "`-p 8000:8001`",
+     "r": "Pide el 8000 de tu equipo, que está ocupado, y apunta a un puerto donde la app no escucha."
+    },
+    {
+     "t": "`-p 8000:8000`, porque son herramientas distintas",
+     "r": "El puerto es de tu computadora: solo lo usa uno a la vez."
+    }
+   ],
+   "correcta": 0,
+   "explica": "A la izquierda va el puerto de tu equipo, que cambias. A la derecha, el de la app, que sigue en el 8000."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Apagas el servicio de Docker en un servidor. ¿Qué pasa con el comando `docker ps`?",
+   "opciones": [
+    {
+     "t": "Funciona: el comando se basta solo",
+     "r": "El comando solo transmite el pedido al servicio."
+    },
+    {
+     "t": "Muestra los contenedores de Podman",
+     "r": "Cada herramienta ve lo suyo."
+    },
+    {
+     "t": "No puede responder: no tiene con quién hablar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "`docker` le habla al daemon. `podman` no depende de un servicio central para hacer su trabajo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Imagen",
+   "d": "El paquete con tu programa y su entorno. No cambia: se construye una nueva.",
+   "caso": "Le pasas a otra persona un solo archivo y no tiene que instalar Python"
+  },
+  {
+   "t": "Contenedor",
+   "d": "Una imagen en marcha, con una capa propia para escribir.",
+   "caso": "De un mismo paquete levantas dos copias, en los puertos 8000 y 8001"
+  },
+  {
+   "t": "Dockerfile",
+   "d": "La receta: de qué base partes, qué copias y qué comando arranca.",
+   "caso": "Lees ocho líneas y ya sabes con qué está hecho el servicio"
+  },
+  {
+   "t": "Daemon",
+   "d": "El servicio siempre encendido que maneja los contenedores de Docker.",
+   "caso": "Se detiene un servicio del sistema y el comando deja de contestar"
+  },
+  {
+   "t": "Registro",
+   "d": "El lugar de donde se bajan y a donde se suben las imágenes.",
+   "caso": "Escribes `docker.io/library/` delante del nombre para que no haya dudas"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Docker, Podman o los dos?",
+   "instruccion": "Coloca cada frase donde corresponde.",
+   "grupos": [
+    "Docker",
+    "Podman",
+    "Los dos"
+   ],
+   "items": [
+    {
+     "t": "Construye a partir de un `Dockerfile`",
+     "g": 2,
+     "r": "La receta es la misma para ambos."
+    },
+    {
+     "t": "El comando le habla a un servicio siempre encendido",
+     "g": 0,
+     "r": "Ese servicio es el daemon, `dockerd`."
+    },
+    {
+     "t": "Tu propio comando lanza el contenedor, sin servicio central",
+     "g": 1,
+     "r": "Por eso se dice que trabaja sin daemon."
+    },
+    {
+     "t": "Publica un puerto con `-p 8000:8000`",
+     "g": 2,
+     "r": "Mismas opciones y mismo orden: tu equipo, dos puntos, la app."
+    },
+    {
+     "t": "Marca con `localhost/` lo que construyes en tu equipo",
+     "g": 1,
+     "r": "Así distingue lo tuyo de lo que bajó de un registro."
+    },
+    {
+     "t": "Para correr sin root hay que configurar ese modo aparte",
+     "g": 0,
+     "r": "Se puede, pero no es su forma habitual de instalarse."
+    },
+    {
+     "t": "Guarda las imágenes en su propio almacén",
+     "g": 2,
+     "r": "Los dos lo hacen, cada uno en el suyo. Por eso no se ven entre sí."
+    }
+   ],
+   "explica": "Comparten la receta y casi todos los comandos. Cambian quién ejecuta y dónde se guarda."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Lleva una imagen de Docker a Podman",
+   "instruccion": "La otra computadora no tiene internet. Ordena el traslado.",
+   "items": [
+    "Construyes `precios:v2` con Docker",
+    "`docker save` la guarda en `precios.tar`",
+    "Copias `precios.tar` a la otra computadora",
+    "`podman load` la mete en el almacén de Podman",
+    "`podman run` la pone en marcha"
+   ],
+   "explica": "Con internet de por medio suele ser más cómodo un registro: una sube y la otra baja."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Construiste con Docker y `podman run precios:v2` dice que no la encuentra. ¿Cuál es la causa?",
+   "opciones": [
+    {
+     "t": "El `Dockerfile` está mal escrito",
+     "r": "Con ese archivo Docker ya construyó sin problema."
+    },
+    {
+     "t": "Falta reiniciar la computadora",
+     "r": "Reiniciar no copia imágenes de un almacén a otro."
+    },
+    {
+     "t": "Está en el almacén de Docker, no en el de Podman"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Cada herramienta busca en lo suyo. Se pasa como archivo, se sube a un registro o se construye otra vez."
+  },
+  {
+   "pregunta": "Tu app escucha solo en `127.0.0.1` dentro del contenedor. Publicas el puerto y el navegador no carga. ¿Qué cambias?",
+   "opciones": [
+    {
+     "t": "Que la app escuche en `0.0.0.0`"
+    },
+    {
+     "t": "El puerto de mi equipo, por ejemplo al 8001",
+     "r": "Cambia la puerta de fuera, y la app sigue sin atender a nadie más que a sí misma."
+    },
+    {
+     "t": "El nombre de la imagen",
+     "r": "El nombre no decide dónde escucha la app."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Dentro del contenedor, `127.0.0.1` es el propio contenedor. Con `0.0.0.0` atiende también lo que llega por el puerto publicado."
+  },
+  {
+   "pregunta": "Alguien de tu equipo propone mantener un `Dockerfile` para Docker y otro para Podman. ¿Qué le dices?",
+   "opciones": [
+    {
+     "t": "Buena idea: cada herramienta tiene su idioma",
+     "r": "Ambas leen el mismo formato."
+    },
+    {
+     "t": "Con uno alcanza: los dos lo leen"
+    },
+    {
+     "t": "Mejor sin receta, armando cada contenedor a mano",
+     "r": "Nadie podría repetir lo que hiciste."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Dos recetas iguales terminan siendo distintas. Una sola se mantiene y se prueba con ambas."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Corre *la misma app* con las dos herramientas",
+   "sub": "Una API de precios de verdad, en dos archivos pequeños. Si solo tienes una herramienta, haz los pasos con esa.",
+   "min": 20,
+   "necesitas": [
+    "Docker, Podman o ambos, instalados",
+    "Una carpeta vacía",
+    "Internet para bajar la base la primera vez"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda la app como `app.py`",
+     "d": "Responde el precio de dos productos. Cambia la lista por la tuya.",
+     "copia": {
+      "titulo": "app.py",
+      "texto": "import json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nPRECIOS = {\"arroz\": 4.5, \"azucar\": 3.8}\n\nclass Api(BaseHTTPRequestHandler):\n    def do_GET(self):\n        producto = self.path.split(\"/\")[-1]\n        hay = producto in PRECIOS\n        datos = {\"producto\": producto, \"precio\": PRECIOS.get(producto)}\n        self.send_response(200 if hay else 404)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps(datos).encode())\n\nHTTPServer((\"0.0.0.0\", 8000), Api).serve_forever()"
+     }
+    },
+    {
+     "t": "Guarda la receta como `Dockerfile`",
+     "d": "Sin extensión, en la misma carpeta.",
+     "copia": {
+      "titulo": "Dockerfile",
+      "texto": "FROM docker.io/library/python:3.12-slim\n\nWORKDIR /app\nCOPY app.py .\n\nUSER 1000\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]"
+     }
+    },
+    {
+     "t": "Constrúyela y córrela con Docker",
+     "d": "Abre `http://localhost:8000/precio/arroz` en el navegador.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker build -t precios .\ndocker run -d --name api -p 8000:8000 precios",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Repite con Podman, en otro puerto",
+     "d": "En Windows y macOS, prepara antes su máquina. Después abre `http://localhost:8001/precio/arroz`.",
+     "copia": [
+      {
+       "titulo": "Solo Windows y macOS, la primera vez",
+       "texto": "podman machine init\npodman machine start",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows, macOS y Linux",
+       "texto": "podman build -t precios .\npodman run -d --name api -p 8001:8000 precios",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Compara lo que ve cada una",
+     "d": "Busca tu imagen en los dos listados y fíjate en el nombre con que aparece.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker images\npodman images",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Limpia y anota las diferencias",
+     "d": "Estos comandos eliminan los dos contenedores de prueba. Las imágenes quedan.",
+     "copia": [
+      {
+       "titulo": "Windows, macOS y Linux",
+       "texto": "docker rm -f api\npodman rm -f api",
+       "terminal": true
+      },
+      {
+       "titulo": "Tu registro",
+       "texto": "Comando que fue igual:\nAlgo que fue distinto:\nEn cuál me sentí más a gusto y por qué:"
+      }
+     ]
+    }
+   ],
+   "listo": "Una receta, dos herramientas y la misma respuesta."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué programa tuyo meterías primero en un contenedor?",
+  "ejemplo": "La página de…, porque…"
+ }
+}

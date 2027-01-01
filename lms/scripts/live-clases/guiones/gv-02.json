@@ -1,0 +1,373 @@
+{
+ "id": "gv-02",
+ "curso": "Generación de voces con IA",
+ "titulo": "Un diálogo de dos voces listo para tu video",
+ "pronuncia": {
+  "WAV": "guav",
+  "MP3": "eme pe tres",
+  "IA": "i a",
+  "IGV": "i ge ve",
+  "S/ 25.50": "veinticinco soles con cincuenta",
+  "ffmpeg": "efe efe empeg",
+  "SRT": "ese erre te",
+  "SynthID": "sinz ai di",
+  "LUFS": "lufs",
+  "24 000": "veinticuatro mil",
+  "22 050": "veintidós mil cincuenta"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Dos personajes, *un solo audio* sin saltos",
+   "pregunta": "¿Cómo armas una conversación cuando cada línea sale en un archivo distinto?",
+   "vp": 1,
+   "voz": [
+    "Hola. Vivero Alba quiere un video corto donde un cliente pregunta y alguien responde.",
+    "Cada frase se genera por separado, y al juntarlas algo suena raro.",
+    "Vamos a armar el diálogo, detectar el fallo y dejarlo listo para editar."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Primero define *quién habla y cómo*",
+   "columnas": [
+    "Personaje",
+    "Carácter",
+    "Voz"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Teo",
+      "Curioso, habla rápido",
+      "Catálogo 1"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Alba",
+      "Tranquila y clara",
+      "Catálogo 2"
+     ],
+     "v": 1
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 1,
+     "col": 3,
+     "v": 2
+    },
+    {
+     "fila": 2,
+     "col": 3,
+     "v": 2
+    }
+   ],
+   "pie": "Nombres de voz de ejemplo.",
+   "voz": [
+    "Antes de generar nada, ponle ficha a cada personaje. Teo es el cliente: curioso y rápido.",
+    "Alba responde con calma y claridad.",
+    "Usa voces distintas del catálogo, para que se reconozcan sin ver la pantalla.",
+    "Y no imites a una persona real sin su permiso por escrito."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un guion con *turnos numerados*",
+   "archivo": "dialogo.csv",
+   "codigo": "turno,personaje,animo,texto\n01,Teo,curioso,¿Esta planta aguanta sombra?\n02,Alba,serena,Sí. Prefiere luz suave.\n03,Teo,dudoso,¿Cada cuánto la riego?\n04,Alba,amable,Toca la tierra antes.",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      5
+     ],
+     "nota": "Un turno por línea"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "El número da el *orden*"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "El ánimo no se pronuncia",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Escribe el diálogo como una lista de turnos. Cada línea lleva número, personaje y texto.",
+    "El número ordena los archivos.",
+    "Las frases son cortas, porque así se regenera una sola sin rehacer el resto.",
+    "La indicación de ánimo queda en otra columna, fuera de lo que se lee."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El fallo: archivos con *distinto formato*",
+   "donde": "Unir sin mirar el formato",
+   "lineas": [
+    {
+     "n": "teo.wav: 24 000 Hz · alba.wav: 22 050 Hz",
+     "v": 0
+    },
+    {
+     "c": "ffmpeg -f concat -i lista.txt -c copy junto.wav",
+     "v": 1
+    },
+    {
+     "c": "ffprobe -show_entries format=duration junto.wav",
+     "v": 2
+    },
+    {
+     "s": "duration=3.837500",
+     "color": "mal"
+    },
+    {
+     "n": "Esperado: 2 + 2 = 4 segundos",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Teo salió de una herramienta a veinticuatro mil muestras por segundo, y Alba de otra, a veintidós mil cincuenta.",
+    "Cada audio dura dos segundos. Los unes copiando, sin convertir.",
+    "El total debería ser cuatro, pero sale menos: la segunda voz suena acelerada y más aguda.",
+    "No apareció ningún error rojo que te avise."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El arreglo: *igualar y luego unir*",
+   "donde": "Igualar formato",
+   "lineas": [
+    {
+     "c": "ffmpeg -i alba.wav -ar 24000 -ac 1 alba24.wav",
+     "v": 0
+    },
+    {
+     "c": "ffmpeg -f concat -i lista.txt -c copy junto.wav",
+     "v": 1
+    },
+    {
+     "c": "ffprobe -show_entries format=duration junto.wav",
+     "v": 2
+    },
+    {
+     "s": "duration=4.000000",
+     "color": "ok"
+    },
+    {
+     "n": "lista.txt ahora nombra alba24.wav",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Convierte primero todos los archivos a la misma frecuencia y en un solo canal.",
+    "Después une las copias convertidas.",
+    "Ahora la duración da cuatro segundos, y Alba recupera su voz.",
+    "Los originales quedan intactos por si quieres volver."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Las duraciones dan *la línea de tiempo*",
+   "filas": [
+    [
+     "Turno",
+     "Dura (s)",
+     "Pausa (s)",
+     "Empieza (s)"
+    ],
+    [
+     "01 Teo",
+     "2.6",
+     "0.4",
+     "0"
+    ],
+    [
+     "02 Alba",
+     "1.8",
+     "0.4",
+     ""
+    ],
+    [
+     "03 Teo",
+     "3.1",
+     "0.4",
+     ""
+    ],
+    [
+     "04 Alba",
+     "2.2",
+     "0",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 1,
+     "celda": "D3",
+     "formula": "=D2+B2+C2",
+     "valor": "3.0"
+    },
+    {
+     "v": 2,
+     "celda": "D4",
+     "formula": "=D3+B3+C3",
+     "valor": "5.2"
+    },
+    {
+     "v": 2.5,
+     "celda": "D5",
+     "formula": "=D4+B4+C4",
+     "valor": "8.7"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 3,
+     "rango": "B5:D5",
+     "nota": "8.7 + 2.2 = 10.9 s"
+    }
+   ],
+   "pie": "Duraciones de ejemplo.",
+   "voz": [
+    "Con los archivos listos, anota cuánto dura cada turno y la pausa que le sigue.",
+    "El turno dos empieza donde termina el primero, más su pausa: a los tres segundos.",
+    "Repite la suma hacia abajo, y sabrás en qué segundo entra cada voz.",
+    "El diálogo completo termina en diez coma nueve segundos."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Mezcla por capas, con *la voz al frente*",
+   "capas": [
+    {
+     "t": "Ruido de sala",
+     "s": "continuo y suave",
+     "v": 0,
+     "color": "azul"
+    },
+    {
+     "t": "Voces",
+     "s": "una por turno",
+     "v": 1,
+     "color": "teal"
+    },
+    {
+     "t": "Música",
+     "s": "baja al hablar",
+     "v": 2,
+     "color": "violeta"
+    },
+    {
+     "t": "Subtítulos",
+     "s": "mismos tiempos",
+     "v": 3,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "En tu editor, piensa en capas. Abajo va un fondo muy suave de sala, continuo de principio a fin.",
+    "Encima, las voces en sus tiempos.",
+    "Si hay música, que baje cuando alguien habla.",
+    "Y arriba, los subtítulos con los mismos inicios de tu tabla."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Subtítulos que *calzan con la voz*",
+   "archivo": "video.srt",
+   "codigo": "1\n00:00:00,000 --> 00:00:02,600\n¿Esta planta aguanta sombra?\n\n2\n00:00:03,000 --> 00:00:04,800\nSí. Prefiere luz suave.\n\n3\n00:00:05,200 --> 00:00:08,300\n¿Cada cuánto la riego?",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Turno 2: entra en *3,000*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "3,0 + 1,8 = 4,8"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Lo que sigue depende de lo anterior",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El archivo de subtítulos usa esos tiempos. El segundo turno entra a los tres segundos.",
+    "Sale cuando acaba su audio, casi dos segundos después.",
+    "Si regeneras una línea y cambia su duración, recalcula las siguientes.",
+    "Luego mira el video entero una vez."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Regeneraste el turno 02 y ahora dura 2,4 segundos en lugar de 1,8. ¿Qué pasa con el turno 03?",
+   "opciones": [
+    "Sigue empezando en 5,2",
+    "Ahora empieza en 5,8",
+    "Se acorta solo para caber"
+   ],
+   "correcta": 1,
+   "respuesta": "Sube 0,6: *3,0 + 2,4 + 0,4 = 5,8*. Los que siguen también se corren.",
+   "voz": [
+    {
+     "t": "Te toca. El segundo turno creció seis décimas. ¿Cuándo entra el tercero? Calcula durante la pausa.",
+     "pausa": 5
+    },
+    "En cinco coma ocho. Todo lo que viene después se desplaza lo mismo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Cada personaje con su voz y su ficha",
+     "v": 0
+    },
+    {
+     "t": "Igualar formato antes de unir",
+     "v": 0.5
+    },
+    {
+     "t": "Avisar que las *voces son sintéticas*",
+     "v": 1
+    },
+    {
+     "t": "Tarea: cuatro turnos con subtítulos",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recapitulando: fichas de personaje, turnos numerados, mismo formato y tiempos calculados.",
+    "Indica en el video que las voces son sintéticas.",
+    "Tu tarea: un diálogo propio de cuatro turnos con su archivo de subtítulos. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,455 @@
+{
+ "id": "dr2-03",
+ "curso": "Ingeniería de Requerimientos · Implementa módulos con IA",
+ "titulo": "La IA construye, tú compruebas criterio por criterio",
+ "pronuncia": {
+  "Event Storming": "ivent estorming",
+  "Shape Up": "shéip ap",
+  "hotspot": "jot espot",
+  "hotspots": "jot espots",
+  "pitch": "pich",
+  "breadboard": "bred bord",
+  "no-gos": "no gous",
+  "no-go": "no gou",
+  "IA": "i a",
+  "tokens": "tókens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "La IA construye, *tú compruebas*",
+   "pregunta": "El agente dice «todo funciona». ¿Cómo lo sabes tú?",
+   "vp": 1,
+   "voz": [
+    "Hola. Lavandería Sol ya tiene su pitch de avisos y unos criterios escritos.",
+    "Un agente de código construye el módulo, y al terminar dice que quedó bien.",
+    "Tu trabajo ahora es otro: comprobarlo en la pantalla."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "«Todo funciona» *no es una prueba*",
+   "nombre": "Agente de código",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Construye el módulo de avisos.",
+     "v": 0
+    },
+    {
+     "t": "Listo. Todo funciona.",
+     "v": 1
+    },
+    {
+     "t": "También agregué un reporte mensual.",
+     "v": 1.5
+    },
+    {
+     "yo": true,
+     "t": "¿Probaste un pedido sin número?",
+     "v": 2
+    },
+    {
+     "t": "Debería funcionar.",
+     "v": 2.6
+    }
+   ],
+   "voz": [
+    "Le pides el módulo de avisos con una sola frase.",
+    "Responde que todo funciona, y que sumó un reporte que nadie pidió.",
+    "Preguntas por un caso incómodo, y la respuesta es: debería funcionar."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "La pantalla cuenta *otra historia*",
+   "url": "modulo-avisos/index.html",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Pedidos listos",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "L-21 · Ana",
+     "d": "con número",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "L-22 · Luis",
+     "d": "sin número",
+     "v": 0.4
+    },
+    {
+     "tipo": "boton",
+     "t": "Avisar a Luis",
+     "v": 1
+    },
+    {
+     "tipo": "aviso",
+     "t": "No aparece ningún mensaje",
+     "v": 2
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "Abres el módulo y buscas el pedido de Luis, que no dejó número.",
+    "Tocas avisar, tal como lo haría la recepcionista.",
+    "No pasa nada. El criterio pedía leer: falta el número."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Un encargo *con límites*",
+   "pasos": [
+    {
+     "t": "El pitch y los criterios, completos",
+     "s": "son el contrato",
+     "v": 0
+    },
+    {
+     "t": "«Construye solo esto»",
+     "s": "lo demás es no-go",
+     "v": 1
+    },
+    {
+     "t": "Un panel para preparar cada «Dado»",
+     "s": "pedido sin número, pedido de siete días",
+     "v": 2
+    },
+    {
+     "t": "«Dame pasos para probar»",
+     "s": "en lugar de promesas",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Un buen encargo no dice haz el sistema: entrega el pitch y los criterios completos.",
+    "Pone un límite claro, para que no aparezca un reporte sorpresa.",
+    "Pide un panel de pruebas, con botones que preparan cada situación.",
+    "Y pide los pasos para probar cada criterio, porque quien decide si cumple eres tú."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Tres resultados posibles, *no dos*",
+   "columnas": [
+    "Criterio",
+    "Lo que vi",
+    "Resultado"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "C1 aviso normal",
+      "Se abre el chat",
+      "Cumple"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "C2 sin número",
+      "No pasa nada",
+      "No cumple"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "C3 siete días",
+      "No pude cambiar la fecha",
+      "No probado"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 2,
+     "col": 3,
+     "v": 2.3
+    },
+    {
+     "fila": 3,
+     "col": 3,
+     "v": 3.3
+    }
+   ],
+   "voz": [
+    "Por cada criterio preparas el dado, haces el cuando y miras el entonces.",
+    "El aviso normal abre el chat con el código, así que cumple.",
+    "Sin número no aparece el mensaje: no cumple.",
+    "La lista de siete días no la pudiste preparar. Anotar no probado es honesto y dice qué falta."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El error vive *en el borde*",
+   "archivo": "no-recogidos.js",
+   "codigo": "// antes: falla justo el día 7\nconst antes = (pedidos, hoy) =>\n  pedidos.filter(p =>\n    !p.entregado && hoy - p.listo > 7);\n\n// después: \"7 días o más\"\nconst despues = (pedidos, hoy) =>\n  pedidos.filter(p =>\n    !p.entregado && hoy - p.listo >= 7);",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      4
+     ],
+     "nota": "Con 7 días justos, no aparece",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      9
+     ],
+     "nota": "Un signo igual lo corrige",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Ya con el panel, preparas una bolsa con siete días justos, y no aparece.",
+    "El código pide más de siete, y por eso ese día queda fuera.",
+    "El criterio decía siete días o más: la comparación tiene que incluir el siete."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Una corrección precisa, *en una frase*",
+   "donde": "prueba de C3 · hoy es el día 10",
+   "lineas": [
+    {
+     "n": "corrección enviada al agente",
+     "v": 0
+    },
+    {
+     "s": "C3: L-21 lleva 7 días y no sale. Incluye el 7.",
+     "color": "av",
+     "v": 0
+    },
+    {
+     "c": "node probar.js",
+     "v": 1
+    },
+    {
+     "s": "L-21  listo día 3  → en la lista",
+     "color": "ok",
+     "v": 2
+    },
+    {
+     "s": "L-24  listo día 5  → aún no",
+     "color": "ok",
+     "v": 2
+    },
+    {
+     "s": "L-19  entregado    → fuera",
+     "color": "ok",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "La corrección dice qué criterio falla, qué viste y qué esperabas.",
+    "Después repites la misma prueba, con los mismos datos.",
+    "La bolsa de siete días ya aparece, la de cinco espera y la entregada sigue fuera."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Verificar *no es* validar",
+   "a": {
+    "t": "Verificar",
+    "color": "azul",
+    "puntos": [
+     {
+      "t": "¿Lo construí como está escrito?",
+      "v": 0
+     },
+     {
+      "t": "Se compara con los criterios",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Validar",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "¿Construí lo que hacía falta?",
+      "v": 2
+     },
+     {
+      "t": "Lo usa la recepcionista",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Verificar, según Barry Boehm, pregunta si construiste bien el producto.",
+    "Para eso comparas la pantalla con cada criterio escrito.",
+    "Validar, en cambio, pregunta si construiste el producto correcto.",
+    "Eso solo se sabe viendo a la recepcionista usarlo con clientes esperando."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "Mide *cuánto costó* construirlo",
+   "lineas": [
+    {
+     "t": "3 millones × US$ 0.20 = 0.60",
+     "s": "entrada: lo que el agente leyó",
+     "v": 1
+    },
+    {
+     "t": "0.5 millones × US$ 0.80 = 0.40",
+     "s": "salida: lo que el agente escribió",
+     "v": 2
+    },
+    {
+     "t": "Total: *US$ 1.00*",
+     "v": 3
+    }
+   ],
+   "pie": "Precios de ejemplo por millón de tokens. Los reales están en la documentación de DeepSeek.",
+   "voz": [
+    "El agente cobra por tokens, y la entrada y la salida tienen precios distintos.",
+    "En este ejemplo leyó tres millones, que cuestan sesenta centavos de dólar.",
+    "Escribió medio millón, que son cuarenta centavos más.",
+    "El módulo costó un dólar, además de tus minutos comprobando."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Cada criterio se sigue *hasta su origen*",
+   "nodos": [
+    {
+     "id": "m",
+     "x": 1.2,
+     "y": 3,
+     "t": "Mapa",
+     "objeto": "documento",
+     "color": "oro"
+    },
+    {
+     "id": "p",
+     "x": 4.4,
+     "y": 3,
+     "t": "Pitch",
+     "objeto": "carpeta",
+     "color": "violeta"
+    },
+    {
+     "id": "c",
+     "x": 7.6,
+     "y": 3,
+     "t": "Criterios",
+     "objeto": "documento",
+     "color": "teal"
+    },
+    {
+     "id": "r",
+     "x": 10.8,
+     "y": 3,
+     "t": "Resultado",
+     "objeto": "caja",
+     "color": "verde"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "m",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "c"
+    },
+    {
+     "de": "c",
+     "a": "r"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "m",
+      "p",
+      "c"
+     ],
+     "t": "tramo"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "c",
+      "r"
+     ],
+     "t": "probado",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Al final armas el expediente, que une todo lo que hiciste.",
+    "Del mapa salió el tramo, del tramo el pitch, y del pitch los criterios.",
+    "Cada criterio guarda su resultado, sus correcciones y lo que costó.",
+    "Si mañana alguien toca el módulo, sabrá qué se pidió y qué quedó fuera."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El módulo cumple *todos* los criterios, pero la recepcionista no lo usa: tarda más que escribir a mano. ¿Qué pasó?",
+   "opciones": [
+    "Está verificado, pero no validado",
+    "Está validado, pero no verificado",
+    "No hay nada que revisar"
+   ],
+   "correcta": 0,
+   "respuesta": "Cumple lo escrito, pero *no resuelve* la necesidad. Toca cambiar el criterio.",
+   "voz": [
+    {
+     "t": "Te toca. Todo cumple y nadie lo usa. ¿Qué faltó comprobar? Piensa un momento.",
+     "pausa": 5
+    },
+    "Pasó la verificación y falló la validación. El criterio pedía algo que no bastaba."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Encargo: pitch, criterios y límites",
+     "v": 0
+    },
+    {
+     "t": "Cumple, no cumple o no probado",
+     "v": 0.6
+    },
+    {
+     "t": "Prueba el borde, no solo el camino feliz",
+     "v": 1
+    },
+    {
+     "t": "Tarea: comprueba tu módulo y guarda su expediente",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La promesa del agente no es una prueba: la pantalla sí.",
+    "Anotas uno de tres resultados, pruebas el borde y corriges con una frase.",
+    "Tu tarea: comprueba tu módulo criterio por criterio y guarda su expediente."
+   ]
+  }
+ ]
+}

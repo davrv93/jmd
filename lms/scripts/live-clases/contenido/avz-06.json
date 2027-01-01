@@ -1,0 +1,304 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 2,
+ "llevas": [
+  "Calcular los tokens de un audio antes de enviarlo",
+  "Reconocer por dónde se escapan la llave o el presupuesto",
+  "Decirle al cliente, en palabras simples, a dónde viaja su voz"
+ ],
+ "pulso": {
+  "pregunta": "Si mañana tu agente quedara abierto a todo el mundo, ¿qué te preocuparía más?",
+  "opciones": [
+   {
+    "t": "La cuenta a fin de mes",
+    "r": "Hoy la estimas con una multiplicación y le pones un tope."
+   },
+   {
+    "t": "Que alguien copie mi llave",
+    "r": "Revisarás los caminos por donde podría salir, uno por uno."
+   },
+   {
+    "t": "La privacidad de mis clientes",
+    "r": "Harás una tabla de qué sale en cada etapa y un aviso que se entienda."
+   },
+   {
+    "t": "Que se caiga con mucha gente",
+    "r": "Los topes ayudan: un pedido enorme se corta antes de ocupar el servicio."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Dos horas *de audio*",
+  "contexto": "A 32 tokens por segundo, dos horas son 230 400 tokens: lo mismo que 480 notas de quince segundos. Y puede llegar por error o a propósito.",
+  "muro": "¿Qué límite le pondrías a tu agente el primer día?",
+  "ejemplo": "Audios de hasta…",
+  "pregunta": "Llega un audio de dos horas. ¿Qué te conviene que pase?",
+  "opciones": [
+   {
+    "t": "Que se rechace antes de llegar a Google"
+   },
+   {
+    "t": "Que se procese y luego vemos cuánto costó",
+    "r": "Cuando lo veas, la cuota ya se habrá gastado."
+   },
+   {
+    "t": "Que se transcriba solo la primera parte, sin avisar",
+    "r": "El cliente creería que lo escucharon completo."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Medir la duración es gratis y toma un instante. Se corta al inicio, con un mensaje que diga cuál es el máximo."
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Una misma dirección envía 60 preguntas completas al agente en una hora. ¿Cuántas llamadas a Gemini son?",
+   "opciones": [
+    {
+     "t": "60",
+     "r": "Cada pregunta completa pasa por escuchar, pensar y hablar."
+    },
+    {
+     "t": "120",
+     "r": "Faltaría una de las tres etapas."
+    },
+    {
+     "t": "180"
+    }
+   ],
+   "correcta": 2,
+   "explica": "60 × 3 = 180. Ten presente ese factor cuando decidas tu tope."
+  },
+  {
+   "tras": 4,
+   "pregunta": "La ruta `/api/estado` responde si hay llave. ¿Qué debería devolver?",
+   "opciones": [
+    {
+     "t": "Solo sí o no"
+    },
+    {
+     "t": "Los primeros caracteres, para reconocerla",
+     "r": "Cualquier parte de la llave es información de más."
+    },
+    {
+     "t": "La llave completa, si la pide el dueño",
+     "r": "La ruta no sabe quién pregunta."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Para diagnosticar alcanza con saber si existe. El valor nunca necesita salir del servidor."
+  },
+  {
+   "tras": 7,
+   "pregunta": "Vas a abrir el agente al público. ¿Basta con el tope de pedidos por dirección?",
+   "opciones": [
+    {
+     "t": "Sí, con eso nadie puede abusar",
+     "r": "Una persona puede cambiar de dirección, y varias pueden compartir una."
+    },
+    {
+     "t": "No: también conexión cifrada y una cuenta por usuario"
+    }
+   ],
+   "correcta": 1,
+   "explica": "El tope por dirección frena lo más simple. Con cuentas sabes quién gasta y puedes limitarlo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Contar antes de enviar",
+   "d": "Una consulta de Gemini cuenta los tokens de un audio sin generar nada.",
+   "caso": "Quieres saber cuánto consumirá una nota y todavía no pides la transcripción"
+  },
+  {
+   "t": "Topes en el servidor",
+   "d": "Tamaño, duración y cantidad se revisan antes de llamar a Google.",
+   "ej": "8 MB, 60 segundos y 60 pedidos por hora.",
+   "caso": "Alguien llama a tu API sin abrir la página e igual recibe un rechazo"
+  },
+  {
+   "t": "La llave no sale",
+   "d": "El navegador habla con tu servidor y solo el servidor la usa.",
+   "caso": "Revisas el código, las respuestas y los registros, y no aparece en ninguno"
+  },
+  {
+   "t": "Aviso de privacidad",
+   "d": "Dice qué dato sale, para qué y qué alternativa tiene el cliente.",
+   "caso": "Antes de grabar, la persona lee que su voz irá a Google y que puede pedir otra atención"
+  },
+  {
+   "t": "Solo en tu máquina",
+   "d": "El proyecto publica el puerto en `127.0.0.1`. Nadie de la red llega a él.",
+   "caso": "Un colega en la misma oficina escribe tu dirección y no le abre"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Audita este plan de apertura",
+   "instruccion": "Una tienda quiere abrir su agente al público con este plan. Toca las cuatro decisiones peligrosas.",
+   "lineas": [
+    {
+     "t": "El servidor rechaza audios de más de 60 segundos"
+    },
+    {
+     "t": "La llave va en `index.html` para que la página cargue rápido",
+     "mal": true,
+     "r": "Cualquier visitante podría leerla. Va en el servidor, en `.env`."
+    },
+    {
+     "t": "Los pedidos de más de 8 MB reciben un error 413"
+    },
+    {
+     "t": "No hay tope de pedidos: confiamos en los clientes",
+     "mal": true,
+     "r": "Un error o un abuso agota la cuota. Pon un máximo por hora."
+    },
+    {
+     "t": "La página se publica con HTTP, sin cifrar",
+     "mal": true,
+     "r": "La voz viajaría expuesta. En internet hace falta HTTPS."
+    },
+    {
+     "t": "El cliente puede pedir que lo atienda una persona"
+    },
+    {
+     "t": "El aviso sobre Google se da solo si alguien pregunta",
+     "mal": true,
+     "r": "Se dice antes de grabar, para que la persona pueda elegir."
+    }
+   ],
+   "explica": "Tres errores exponen la llave, la cuota o la voz. El cuarto le quita al cliente la posibilidad de decidir."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "Estima tu día",
+   "instruccion": "Recibes 20 notas de voz al día, de 15 segundos cada una. A 32 tokens por segundo, ¿cuántos tokens de audio escuchas en un día?",
+   "respuesta": 9600,
+   "unidad": "tokens",
+   "pista": "Primero los segundos de todo el día; después, por 32.",
+   "explica": "20 × 15 = 300 segundos. 300 × 32 = 9600 tokens. Es solo lo que entra: pensar y hablar se suman aparte."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Un cliente no quiere que su voz salga a Google. ¿Qué le ofreces?",
+   "opciones": [
+    {
+     "t": "Grabarlo igual y borrar el audio después",
+     "r": "El audio ya habría viajado."
+    },
+    {
+     "t": "Decirle que es obligatorio",
+     "r": "Lo dejas sin elección, y quizá sin ganas de comprar."
+    },
+    {
+     "t": "Atención con una persona, sin grabar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El aviso sirve si hay una alternativa real. Con eso cumples lo que le prometiste."
+  },
+  {
+   "pregunta": "Quieres saber cuánto costará tu agente en soles. ¿Por dónde empiezas?",
+   "opciones": [
+    {
+     "t": "Por los tokens medidos en tus pruebas y la página oficial de precios"
+    },
+    {
+     "t": "Por un precio que leí en un foro",
+     "r": "Los precios cambian y dependen del modelo."
+    },
+    {
+     "t": "Por el tamaño del archivo en MB",
+     "r": "El cobro va por tokens, no por megas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Primero tu consumo real y después la tarifa vigente. Si falta uno de los dos, la cifra es un invento."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Pide una *auditoría* de tu copia",
+   "sub": "Terminas con la lista de datos que viajan y los límites que vas a usar.",
+   "min": 20,
+   "paso": "hacer",
+   "necesitas": [
+    "Tu copia del repositorio `agente-voz-gemini`",
+    "DeepSeek Harness u otro asistente que pueda leer esa carpeta",
+    "Unos minutos para revisar lo que responda"
+   ],
+   "pasos": [
+    {
+     "t": "Mide el audio de ejemplo",
+     "d": "El programa cuenta los tokens sin generar nada. Anota cuántos salen por segundo.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose run --rm agente python pasos/6_costos.py",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Saca tu `.env` de la carpeta mientras dura la auditoría",
+     "d": "Así el asistente no puede leer tu llave ni por accidente.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Move-Item .env ../agente-voz.env",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "mv .env ../agente-voz.env",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Abre tu asistente en la carpeta y pega el pedido",
+     "d": "Le pide revisar e informar, sin cambiar nada.",
+     "copia": {
+      "titulo": "Pedido de auditoría",
+      "texto": "Actúa como auditor de este repositorio: un agente de voz que usa Gemini.\nNo abras ni muestres archivos .env ni imprimas llaves. No cambies nada: solo informa.\n\n1. ¿Puede la llave llegar al navegador por algún camino (HTML, JavaScript, respuestas JSON, registros)? Señala archivo y línea.\n2. ¿Qué pasa si alguien manda 1000 pedidos o un audio de 2 horas? Di qué límites ya existen en app/servidor.py y cuáles faltan para abrirlo al público.\n3. Haz una tabla con los datos personales que viajan a Google en cada etapa: escuchar, pensar y hablar.\n4. Redacta un aviso de privacidad de tres frases para el cliente.\n\nNo inventes precios: enlaza https://ai.google.dev/gemini-api/docs/pricing.\nSi algo no lo puedes comprobar en el código, dilo.",
+      "dsh": true
+     }
+    },
+    {
+     "t": "Comprueba dos hallazgos en el código",
+     "d": "Abre el archivo que señala y míralo tú. Si no dice dónde está, pídele la ubicación exacta."
+    },
+    {
+     "t": "Escribe tus límites",
+     "d": "Duración, tamaño y pedidos por hora. Anota también qué dato viaja a Google en cada etapa."
+    },
+    {
+     "t": "Devuelve el `.env` a su lugar",
+     "d": "Después puedes volver a levantar el agente como siempre.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Move-Item ../agente-voz.env .env",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "mv ../agente-voz.env .env",
+       "terminal": true
+      }
+     ]
+    }
+   ],
+   "listo": "Sabes qué sale, qué se queda y dónde se corta."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "¿Qué cambiarías primero para abrir tu agente al público: un límite, un dato o el aviso?",
+  "ejemplo": "El aviso, para que diga…"
+ }
+}

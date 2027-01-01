@@ -1,0 +1,279 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Programar un flujo para que corra a una hora, sin que nadie lo pulse",
+  "Separar con un IF lo que necesita aviso de lo que no",
+  "Dejarlo activo y con la zona horaria correcta"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué tarea tuya depende de que alguien se acuerde?",
+  "opciones": [
+   {
+    "t": "Revisar qué se está acabando",
+    "r": "Es lo que le pasa a Botica Luz. Hoy la revisión se hace sola cada mañana."
+   },
+   {
+    "t": "Recordar pagos, citas o entregas",
+    "r": "La pieza es la misma: un reloj que arranca y una condición que mira la fecha o el estado."
+   },
+   {
+    "t": "Mandar un reporte a la misma hora",
+    "r": "Entonces te servirá mucho la primera mitad: el reloj y la zona horaria."
+   },
+   {
+    "t": "Por suerte, ninguna",
+    "r": "Buena señal. Mira la condición: también sirve para separar casos en cualquier flujo."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cuándo *conviene avisar*?",
+  "contexto": "En Botica Luz quedan 3 sueros y el mínimo es 5. Hay 12 gasas con mínimo 10, y 6 termómetros con mínimo 4. Una persona hace los pedidos.",
+  "pregunta": "¿Qué aviso le sirve más a esa persona?",
+  "opciones": [
+   {
+    "t": "Uno por cada producto, todos los días",
+    "r": "Al tercer día ya nadie los lee, y el importante se pierde entre los demás."
+   },
+   {
+    "t": "Uno cuando un producto baja de su mínimo"
+   },
+   {
+    "t": "Uno al mes con todo el inventario",
+    "r": "El suero se agotaría mucho antes de que llegue."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Un aviso útil llega a tiempo y solo cuando hay algo que hacer. Para eso el flujo necesita dos cosas: revisar seguido y decidir por ti.",
+  "muro": "¿Qué te gustaría que te avisaran solo, y en qué momento?",
+  "ejemplo": "Que falta papel cuando queden menos de…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "Entran 40 productos al IF y solo 4 están por debajo de su mínimo. ¿Cuántos elementos salen por la rama verdadera?",
+   "opciones": [
+    {
+     "t": "1, porque el IF responde una sola vez",
+     "r": "La pregunta se hace con cada elemento, no con la lista entera."
+    },
+    {
+     "t": "40, todos juntos",
+     "r": "Los otros 36 no cumplen y salen por la rama falsa."
+    },
+    {
+     "t": "4, los que cumplen la condición"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El IF evalúa cada elemento por separado y lo manda por la rama que le toca."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Entre Stock y Aviso pones un nodo que solo deja pasar el nombre del producto. En Aviso necesitas el mínimo. ¿Cómo lo traes?",
+   "opciones": [
+    {
+     "t": "`{{ $('Stock').item.json.minimo }}`"
+    },
+    {
+     "t": "`{{ $json.minimo }}`",
+     "r": "`$json` es lo que llega del nodo de justo antes, y ahí ya no viene el mínimo."
+    },
+    {
+     "t": "Escribo 5",
+     "r": "Sería correcto para el suero y falso para los demás."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Cuando el dato quedó más atrás, lo pides por el nombre del nodo que lo tenía."
+  },
+  {
+   "tras": 6,
+   "pregunta": "El flujo está activo en un servidor que no se apaga. Cierras el editor y te vas a dormir. ¿Qué pasa a las ocho?",
+   "opciones": [
+    {
+     "t": "No corre, porque nadie pulsó ejecutar",
+     "r": "Ese botón es para probar. El reloj no lo necesita."
+    },
+    {
+     "t": "Corre igual"
+    },
+    {
+     "t": "Espera a que abras el editor",
+     "r": "El editor es la ventana para armarlo; el flujo trabaja sin ella."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Flujo activo y n8n encendido: con eso alcanza."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Schedule Trigger",
+   "d": "Un disparador con reloj: cada cuánto y a qué hora arranca el flujo.",
+   "caso": "Todos los lunes a las siete algo empieza sin que nadie toque nada"
+  },
+  {
+   "t": "Elemento",
+   "d": "Cada fila de la lista viaja como una unidad, con sus propios datos.",
+   "caso": "La hoja tiene 30 filas y cada una se procesa por separado"
+  },
+  {
+   "t": "Nodo IF",
+   "d": "Hace una pregunta a cada elemento y lo manda por la rama verdadera o la falsa.",
+   "caso": "Los pedidos mayores de S/ 100 siguen un camino y el resto, otro"
+  },
+  {
+   "t": "Dato por nombre de nodo",
+   "d": "Forma de pedir algo que salió de un paso más antiguo.",
+   "ej": "`{{ $('Stock').item.json.minimo }}`",
+   "caso": "Necesitas un dato que se quedó tres pasos atrás"
+  },
+  {
+   "t": "Zona horaria",
+   "d": "Le dice al reloj qué hora es donde tú estás.",
+   "caso": "El aviso sale todos los días, siempre con una hora de diferencia"
+  },
+  {
+   "t": "Flujo activo",
+   "d": "Estado en que el reloj lo dispara solo. Según tu versión, se activa o se publica.",
+   "caso": "Al probarlo salió perfecto, pero al día siguiente no llegó nada"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuántos avisos salen hoy?",
+   "instruccion": "La condición es «stock menor que mínimo». Vendas: 4, mínimo 6. Jeringas: 30, mínimo 25. Guantes: 10, mínimo 10. Algodón: 2, mínimo 5. Mascarillas: 18, mínimo 20.",
+   "respuesta": 3,
+   "unidad": "avisos",
+   "pista": "Ve uno por uno y fíjate bien en los guantes.",
+   "explica": "Avisan vendas, algodón y mascarillas. Los guantes están justo en el mínimo, y diez no es menor que diez."
+  },
+  {
+   "tipo": "caza",
+   "titulo": "Este aviso de las siete no llega",
+   "instruccion": "Debe avisar a las siete de la mañana de Lima, solo de lo que falta. Toca los tres errores.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "Reloj: cada 1 día, a las 7"
+    },
+    {
+     "t": "Zona horaria: America/New_York",
+     "mal": true,
+     "r": "Es la hora de otra ciudad: pon America/Lima."
+    },
+    {
+     "t": "Stock: producto, stock, minimo"
+    },
+    {
+     "t": "IF: stock mayor que minimo",
+     "mal": true,
+     "r": "Así avisaría de lo que sobra. Debe ser menor que."
+    },
+    {
+     "t": "Rama verdadera: nodo Aviso"
+    },
+    {
+     "t": "Aviso: Pedir {{ $json.producto }}"
+    },
+    {
+     "t": "Estado del flujo: inactivo",
+     "mal": true,
+     "r": "El reloj solo funciona con el flujo activo."
+    }
+   ],
+   "explica": "Ninguno de los tres da un mensaje de error. Por eso conviene repasar hora, condición y estado antes de confiar."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El aviso de las ocho llega cada día con una hora de diferencia exacta. ¿Dónde miras primero?",
+   "opciones": [
+    {
+     "t": "En la zona horaria"
+    },
+    {
+     "t": "En la condición del IF",
+     "r": "El IF decide qué se avisa, no cuándo."
+    },
+    {
+     "t": "En la lista de productos",
+     "r": "Los datos no mueven la hora."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una diferencia fija y repetida apunta al reloj. Revisa la zona horaria del flujo y la de la instalación."
+  },
+  {
+   "pregunta": "Quieres que el aviso diga cuántas unidades faltan para llegar al mínimo. ¿Qué expresión usas?",
+   "opciones": [
+    {
+     "t": "`{{ $json.minimo }}`",
+     "r": "Con 3 sueros pediría 5 cuando faltan 2."
+    },
+    {
+     "t": "`{{ $json.stock - $json.minimo }}`",
+     "r": "Con 3 sueros y mínimo 5 saldría -2."
+    },
+    {
+     "t": "`{{ $json.minimo - $json.stock }}`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Cinco menos tres: faltan dos. Prueba siempre la expresión con un caso que puedas calcular de cabeza."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Un aviso que *corre sin ti*",
+   "sub": "Primero cada minuto, para verlo funcionar. Después, a tu hora.",
+   "min": 20,
+   "necesitas": [
+    "n8n abierto en tu computadora o en la nube",
+    "Tres cosas tuyas con su cantidad y su mínimo"
+   ],
+   "pasos": [
+    {
+     "t": "Crea un flujo con Schedule Trigger",
+     "d": "Ponlo por ahora cada minuto. En los ajustes del flujo elige tu zona horaria."
+    },
+    {
+     "t": "Agrega tus tres productos",
+     "d": "Usa un nodo Code llamado `Stock`, en JavaScript. Reemplaza los nombres y los números por los tuyos. Más adelante los leerás de una hoja.",
+     "copia": {
+      "titulo": "Nodo Stock",
+      "texto": "return [\n  { json: { producto: \"Suero\", stock: 3, minimo: 5 } },\n  { json: { producto: \"Gasas\", stock: 12, minimo: 10 } },\n  { json: { producto: \"Termómetro\", stock: 6, minimo: 4 } },\n];"
+     }
+    },
+    {
+     "t": "Pon el IF",
+     "d": "Compara números: `{{ $json.stock }}` es menor que `{{ $json.minimo }}`."
+    },
+    {
+     "t": "Redacta el aviso en la rama verdadera",
+     "d": "Un Edit Fields llamado `Aviso`, con un campo `texto`.",
+     "copia": {
+      "titulo": "Valor del campo texto",
+      "texto": "Pedir {{ $json.producto }}. Quedan {{ $json.stock }}."
+     }
+    },
+    {
+     "t": "Actívalo y espera dos minutos",
+     "d": "No pulses ejecutar. Abre la pestaña de ejecuciones y comprueba que aparecen corridas nuevas."
+    },
+    {
+     "t": "Déjalo a tu hora",
+     "d": "Cambia el reloj a cada día y a la hora que te sirva. Si era solo una prueba, desactívalo."
+    }
+   ],
+   "listo": "Tienes un flujo que trabaja mientras haces otra cosa."
+  }
+ ],
+ "cierre": {
+  "muro": "¿A qué hora correría tu primer flujo programado y qué revisaría?",
+  "ejemplo": "A las 8, los pedidos que siguen sin…"
+ }
+}

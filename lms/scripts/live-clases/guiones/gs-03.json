@@ -1,0 +1,399 @@
+{
+ "id": "gs-03",
+ "curso": "GSAP avanzado: animaciones web",
+ "titulo": "Transiciones fluidas: que la página no se trabe",
+ "pronuncia": {
+  "GSAP": "yi sap",
+  "ScrollTrigger": "escrol tríguer",
+  "scrub": "escrab",
+  "pin": "pin",
+  "SVG": "ese ve ge",
+  "DrawSVG": "dro ese ve ge",
+  "Flip": "flip",
+  "toggleActions": "tógol ácshons",
+  "matchMedia": "match media",
+  "transform": "tránsform",
+  "layout": "léiaut"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Transiciones fluidas: *que la página no se trabe*",
+   "pregunta": "Tu landing se ve bien en tu laptop. ¿Por qué se traba en un teléfono?",
+   "vp": 1,
+   "voz": [
+    "Hola. Ahora el Taller Arcilla publicó su catálogo animado, y en celulares modestos avanza a saltos.",
+    "Cada tarjeta se desliza, y al cambiar de vista todo salta de golpe.",
+    "Vas a mover lo correcto, transicionar sin saltos y medir antes de publicar."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Mismo movimiento, *distinto trabajo*",
+   "a": {
+    "t": "Animar left",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Cambia la disposición de la página",
+      "v": 0
+     },
+     {
+      "t": "El navegador recalcula posiciones",
+      "v": 1
+     },
+     {
+      "t": "Más trabajo en cada cuadro",
+      "v": 1.6
+     }
+    ]
+   },
+   "b": {
+    "t": "Animar x",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Es un transform",
+      "v": 2
+     },
+     {
+      "t": "No desplaza a los vecinos",
+      "v": 3
+     },
+     {
+      "t": "Suele bastar con recomponer capas",
+      "v": 3.6
+     }
+    ]
+   },
+   "voz": [
+    "Animar la propiedad left modifica la disposición del documento.",
+    "En cada cuadro, el navegador vuelve a calcular dónde va cada cosa.",
+    "En GSAP, escribir equis aplica una transformación.",
+    "La tarjeta se ve moverse sin empujar a nadie, y eso suele costar mucho menos.",
+    "A simple vista el resultado es el mismo; la diferencia está en el esfuerzo."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "El navegador trabaja *por etapas*",
+   "capas": [
+    {
+     "t": "Estilos",
+     "s": "qué regla aplica",
+     "v": 0.5,
+     "color": "violeta"
+    },
+    {
+     "t": "Disposición",
+     "s": "width, top, left",
+     "v": 1,
+     "color": "rojo"
+    },
+    {
+     "t": "Pintado",
+     "s": "color, sombra",
+     "v": 2,
+     "color": "ambar"
+    },
+    {
+     "t": "Composición",
+     "s": "transform, opacity",
+     "v": 3,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Dibujar un cuadro pasa por etapas. Primero se resuelven los estilos.",
+    "Si cambió un ancho o una posición, se calcula la disposición.",
+    "Luego se pintan los píxeles.",
+    "Al final se componen las capas. Transform y opacidad suelen saltar directo aquí.",
+    "Cuantas menos etapas repitas en cada cuadro, más margen le queda al teléfono."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Cambia dos propiedades y *se nota*",
+   "archivo": "tarjetas.js",
+   "codigo": "// antes: obliga a recalcular la disposición\ngsap.from(\".pieza\", { left: -200, opacity: 0 });\n\n// después: transform y opacidad\ngsap.from(\".pieza\", {\n  x: -200,\n  autoAlpha: 0,\n  stagger: 0.1\n});",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "left mueve la disposición",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "x mueve solo la pieza",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      7
+     ],
+     "nota": "autoAlpha oculta del todo al llegar a 0",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      8,
+      8
+     ],
+     "nota": "Entran en fila, no todas a la vez"
+    }
+   ],
+   "pie": "Para que left haga algo, las piezas llevan position: relative.",
+   "voz": [
+    "Esta es la versión lenta de las tarjetas.",
+    "La corrección cambia esa propiedad por la coordenada equis.",
+    "Con autoAlpha, una tarjeta invisible tampoco recibe clics.",
+    "El escalonado reparte las entradas y da orden a la mirada."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Flip: de cuadrícula a lista *sin salto*",
+   "archivo": "vista.js",
+   "codigo": "gsap.registerPlugin(Flip);\n\nfunction cambiarVista() {\n  const estado = Flip.getState(\".pieza\");\n\n  galeria.classList.toggle(\"lista\");\n\n  Flip.from(estado, {\n    duration: 0.5,\n    ease: \"power2.inOut\",\n    absolute: true\n  });\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      4
+     ],
+     "nota": "Primero: *anota* dónde está cada pieza"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "El CSS cambia la vista de golpe",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      12
+     ],
+     "nota": "Anima desde lo anotado hasta lo nuevo",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Para pasar de cuadrícula a lista, el complemento Flip guarda primero las posiciones.",
+    "Luego cambias la clase, y el diseño nuevo se aplica al instante.",
+    "Después anima cada tarjeta desde su lugar anterior hasta el actual, y el salto desaparece."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "El orden de Flip *no se negocia*",
+   "nodos": [
+    {
+     "id": "g",
+     "x": 1.8,
+     "y": 1.6,
+     "t": "Guardar estado",
+     "color": "verde",
+     "v": 0,
+     "s": "1"
+    },
+    {
+     "id": "c",
+     "x": 5.8,
+     "y": 1.6,
+     "t": "Cambiar clase",
+     "color": "violeta",
+     "v": 0,
+     "s": "2"
+    },
+    {
+     "id": "a",
+     "x": 9.8,
+     "y": 1.6,
+     "t": "Animar",
+     "color": "teal",
+     "v": 0,
+     "s": "3"
+    },
+    {
+     "id": "m",
+     "x": 5.8,
+     "y": 4.6,
+     "t": "Al revés: quieto",
+     "color": "rojo",
+     "v": 2,
+     "s": "nada se anima"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "g",
+     "a": "c",
+     "v": 0
+    },
+    {
+     "de": "c",
+     "a": "a",
+     "v": 0
+    },
+    {
+     "de": "c",
+     "a": "m",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El error frecuente es cambiar la clase antes de leer el estado.",
+    "Entonces guardas la posición nueva como si fuera la vieja.",
+    "El resultado: origen y destino iguales, así que nada se mueve.",
+    "Guardar, cambiar y animar: repite esas tres palabras antes de escribir el código."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Respeta a quien pide *menos movimiento*",
+   "archivo": "accesible.js",
+   "codigo": "const mm = gsap.matchMedia();\n\nmm.add(\n  \"(prefers-reduced-motion: no-preference)\",\n  () => {\n    gsap.from(\".pieza\", {\n      y: 40,\n      autoAlpha: 0,\n      stagger: 0.1,\n      scrollTrigger: { trigger: \"#galeria\" }\n    });\n  }\n);",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      4
+     ],
+     "nota": "Solo anima si *no* se pidió reducir movimiento"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      11
+     ],
+     "nota": "Sin la preferencia, las piezas ya están visibles",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "Un disparador para el grupo",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "Algunas personas activan en su equipo la opción de reducir movimiento.",
+    "Dentro de este bloque van las animaciones, y fuera queda la página completa.",
+    "Además, si la condición deja de cumplirse, GSAP revierte lo creado allí.",
+    "La información nunca debe depender de que algo se mueva."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Antes de publicar, *mide como tu cliente*",
+   "columnas": [
+    "Paso",
+    "Qué buscas"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Frenar el procesador",
+      "Simular equipo lento"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Grabar el scroll",
+      "Cuadros perdidos"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Teléfono real",
+      "Tirones y toques"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Un cambio y repetir",
+      "Qué lo arregló"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "No confíes en tu computadora. En las herramientas del navegador, frena el procesador.",
+    "Graba mientras bajas por la página y busca tareas largas.",
+    "Revisa además un teléfono real.",
+    "Cambia una sola cosa y vuelve a grabar, para saber qué la arregló."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Una barra de avance anima *width* y tirona. ¿Qué cambio pruebas primero?",
+   "opciones": [
+    "Alargar la duración",
+    "Animar scaleX con origen a la izquierda",
+    "Quitar el color"
+   ],
+   "correcta": 1,
+   "respuesta": "*scaleX* es un transform: no recalcula la disposición.",
+   "voz": [
+    {
+     "t": "Te toca. Una barra crece animando su ancho y tirona. ¿Qué pruebas? Piensa.",
+     "pausa": 5
+    },
+    "Anima la escala horizontal, con el origen a la izquierda, y vuelve a medir."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Mueve con x, y, scale y opacidad",
+     "v": 0
+    },
+    {
+     "t": "Flip: guardar, cambiar, animar",
+     "v": 0.6
+    },
+    {
+     "t": "Reducir movimiento y medir en lento",
+     "v": 1
+    },
+    {
+     "t": "Tarea: cambia un left o top animado por x o y y compara la grabación",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Resumiendo: la fluidez se gana eligiendo qué animas.",
+    "Las transiciones salen del estado anterior, y la página respeta a quien la mira.",
+    "Busca en tu landing una propiedad de posición animada, cámbiala y mide. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

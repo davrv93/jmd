@@ -1,0 +1,315 @@
+{
+ "curso": "auditoria-postgresql-ia",
+ "corte": 1,
+ "llevas": [
+  "Reescribir un filtro para que PostgreSQL use el índice que ya tienes",
+  "Encontrar qué sesión está frenando a otra",
+  "Acortar transacciones y poner límite a la espera"
+ ],
+ "pulso": {
+  "pregunta": "Cuando el sistema de tu trabajo se pone lento, ¿qué se suele hacer primero?",
+  "opciones": [
+   {
+    "t": "Reiniciar todo",
+    "r": "A veces destraba, porque corta las sesiones que esperaban. Pero también borra la pista de quién causó el atasco. Hoy la buscarás antes de reiniciar."
+   },
+   {
+    "t": "Pedir un servidor más grande",
+    "r": "Ayuda si falta potencia. Hoy verás un caso en que el servidor descansa y aun así la caja no avanza."
+   },
+   {
+    "t": "Esperar a que se pase",
+    "r": "Muchos atascos se van solos y vuelven otro día. Con dos consultas puedes saber qué pasó."
+   },
+   {
+    "t": "Mirar qué está ocurriendo en la base",
+    "r": "Buen hábito. Hoy le sumas una pregunta: ¿está trabajando de más o está esperando?"
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Va lenta o *está esperando*?",
+  "contexto": "Caja 1 empezó a vender un protector solar: ya descontó el stock, pero no confirma porque el cliente busca su tarjeta. Caja 2 quiere vender el mismo producto y lleva un minuto sin moverse. Con otros productos vende normal. El servidor casi no trabaja.",
+  "pregunta": "¿Qué le pasa a Caja 2?",
+  "opciones": [
+   {
+    "t": "Su computadora es más lenta que la de Caja 1",
+    "r": "Entonces iría lenta con todos los productos, no solo con este."
+   },
+   {
+    "t": "Espera a que Caja 1 termine con ese producto"
+   },
+   {
+    "t": "Al servidor le falta potencia",
+    "r": "Está casi libre: le sobra fuerza, lo que hay es una venta sin terminar."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Mientras Caja 1 no confirme, la base no sabe cuánto stock queda de verdad. Hace esperar a Caja 2 para que las dos cuentas no se pisen.",
+  "muro": "¿Dónde has visto que uno demora y todos los de atrás esperan?",
+  "ejemplo": "En la ventanilla del banco, cuando…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Buscas los clientes registrados en enero de 2025 y `creado_en` tiene un índice normal. ¿Qué filtro lo aprovecha?",
+   "opciones": [
+    {
+     "t": "`to_char(creado_en, 'YYYY-MM') = '2025-01'`",
+     "r": "Convierte cada fecha en texto, fila por fila. El índice guarda la fecha sin convertir."
+    },
+    {
+     "t": "`creado_en >= '2025-01-01' AND creado_en < '2025-02-01'`"
+    },
+    {
+     "t": "`date_trunc('month', creado_en) = '2025-01-01'`",
+     "r": "También transforma la columna antes de comparar, y el índice queda fuera."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La columna va sola a un lado de la comparación. Lo que cambia es el rango: desde el primer día y hasta antes del mes siguiente."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Al proceso 230 lo bloquea el 215, al 215 lo bloquea el 200, y al 200 no lo bloquea nadie. ¿Por cuál empiezas?",
+   "opciones": [
+    {
+     "t": "Por el 230, que es quien se quejó",
+     "r": "Sufre la espera, pero no la causa."
+    },
+    {
+     "t": "Por el 215, que frena al 230",
+     "r": "También está esperando. Si lo cortas, el 200 sigue reteniendo la fila."
+    },
+    {
+     "t": "Por el 200"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Sigue la cadena hasta llegar a quien no espera a nadie. Ahí está el origen: averigua qué hace antes de cortarlo."
+  },
+  {
+   "tras": 6,
+   "pregunta": "La tabla de ventas recibe boletas todo el día. ¿Cómo le agregas un índice sin frenar las cajas?",
+   "opciones": [
+    {
+     "t": "Con `CREATE INDEX CONCURRENTLY`, fuera de una transacción"
+    },
+    {
+     "t": "Con `CREATE INDEX` entre BEGIN y COMMIT, para poder deshacerlo",
+     "r": "Las escrituras esperarían hasta el COMMIT."
+    },
+    {
+     "t": "Subiendo `lock_timeout` en las cajas",
+     "r": "Eso cambia cuánto aguantan esperando; el índice las seguiría frenando."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Tarda más en construirse, pero las ventas siguen entrando. Al terminar, revisa que el índice haya quedado válido."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Filtro por rango",
+   "d": "Comparas la columna tal como está guardada: desde un inicio y hasta antes de un final. Así el índice sirve.",
+   "caso": "Cambias la condición de la fecha y el reporte pasa de 4380 páginas a 20"
+  },
+  {
+   "t": "Candado de fila",
+   "d": "Quien modifica una fila la retiene hasta confirmar o deshacer. Los demás que quieran modificarla esperan.",
+   "caso": "Caja 1 todavía no confirma y Caja 2 no puede descontar el mismo producto"
+  },
+  {
+   "t": "Transacción corta",
+   "d": "Dentro van solo los cambios en la base. Lo que demora, como cobrar o enviar un correo, queda fuera.",
+   "caso": "Primero se cobra; después se abre, se descuenta y se confirma de una vez"
+  },
+  {
+   "t": "Límite de espera",
+   "d": "`lock_timeout` dice cuánto puede esperar una sesión por un candado antes de recibir un error.",
+   "caso": "A los dos segundos la pantalla avisa y ofrece reintentar, en vez de quedarse muda"
+  },
+  {
+   "t": "Abrazo mortal",
+   "d": "Dos transacciones se esperan entre sí y ninguna puede avanzar. PostgreSQL lo detecta y cancela una. Se evita tomando las filas siempre en el mismo orden.",
+   "caso": "Una venta tomó el producto 7 y quiere el 9; la otra tomó el 9 y quiere el 7"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Lee de más o espera de más?",
+   "instruccion": "Cada pista apunta a uno de los dos problemas. Ponla en su lugar.",
+   "grupos": [
+    "Lee de más",
+    "Espera de más"
+   ],
+   "items": [
+    {
+     "t": "El plan dice Seq Scan y descarta 524 160 filas",
+     "g": 0,
+     "r": "Recorrió casi toda la tabla para quedarse con 1440 filas."
+    },
+    {
+     "t": "`wait_event_type` dice Lock",
+     "g": 1,
+     "r": "La sesión está detenida hasta que otra suelte un candado."
+    },
+    {
+     "t": "Solo se cuelga el producto que otra caja está vendiendo",
+     "g": 1,
+     "r": "Las dos quieren la misma fila: una la tiene y la otra hace cola."
+    },
+    {
+     "t": "El reporte tarda igual de madrugada, sin nadie más conectado",
+     "g": 0,
+     "r": "Si no hay nadie más, no hay a quién esperar: el trabajo es demasiado."
+    },
+    {
+     "t": "`pg_blocking_pids` devuelve {101}",
+     "g": 1,
+     "r": "Te está dando el número del proceso que la frena."
+    },
+    {
+     "t": "Toca 4380 páginas para sumar las ventas de un día",
+     "g": 0,
+     "r": "Con el filtro por rango bastaron 20."
+    }
+   ],
+   "explica": "Para lo primero miras el plan; para lo segundo, la actividad y los bloqueos. Un índice no arregla una espera."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto trabajo se ahorró?",
+   "instruccion": "El reporte viejo tocaba 4380 páginas. El nuevo toca 13 que estaban en memoria y 7 que leyó aparte. ¿Cuántas veces menos páginas toca?",
+   "respuesta": 219,
+   "unidad": "veces",
+   "pista": "Suma primero las páginas del nuevo y luego divide.",
+   "explica": "13 + 7 = 20 páginas, y 4380 ÷ 20 = 219. Comparar páginas es más estable que comparar segundos, que cambian de una corrida a otra."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Un programa abre la transacción, descuenta stock, envía un correo que a veces tarda 20 segundos y recién confirma. ¿Qué cambias?",
+   "opciones": [
+    {
+     "t": "Les doy más tiempo de espera a las otras cajas",
+     "r": "Esperarían más, no menos."
+    },
+    {
+     "t": "Quito la transacción",
+     "r": "Si algo falla a la mitad, el stock y la venta dejarían de cuadrar."
+    },
+    {
+     "t": "Envío el correo después de confirmar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El correo no necesita el candado. Fuera de la transacción, su demora ya no frena a nadie."
+  },
+  {
+   "pregunta": "En medio de una venta, Caja 2 recibe «canceling statement due to lock timeout». ¿Qué hace el programa?",
+   "opciones": [
+    {
+     "t": "Deshace todo y reintenta la venta"
+    },
+    {
+     "t": "Repite solo ese UPDATE, que fue el que falló",
+     "r": "La transacción quedó en error: ese UPDATE también sería rechazado."
+    },
+    {
+     "t": "Sigue con el paso que viene",
+     "r": "Tras un error, PostgreSQL rechaza todo lo demás hasta que deshagas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Deshacer deja la base como antes de empezar. Así el reintento es limpio y no descuenta dos veces."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Provoca un bloqueo y *encuentra al culpable*",
+   "sub": "En una base de prueba que se borra al final. Necesitas tres ventanas de terminal.",
+   "min": 15,
+   "necesitas": [
+    "Docker en marcha en Windows, macOS o Linux",
+    "O cualquier PostgreSQL de prueba, nunca el de tu negocio",
+    "Tres ventanas de terminal abiertas"
+   ],
+   "pasos": [
+    {
+     "t": "Levanta la base y entra en las tres ventanas",
+     "d": "El primer comando va una sola vez. Espera unos segundos y corre el segundo en cada ventana.",
+     "copia": [
+      {
+       "titulo": "Crear la base (una vez)",
+       "texto": "docker run -d --name pg-bloqueos -e POSTGRES_PASSWORD=clase postgres:16",
+       "terminal": true
+      },
+      {
+       "titulo": "Entrar (en las tres ventanas)",
+       "texto": "docker exec -it pg-bloqueos psql -U postgres",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Ventana 1: crea el producto y no confirmes",
+     "d": "Queda una transacción abierta, como la caja que espera el pago.",
+     "copia": {
+      "titulo": "Ventana 1",
+      "texto": "CREATE TABLE stock (id int PRIMARY KEY, n int NOT NULL);\nINSERT INTO stock VALUES (7, 10);\nBEGIN;\nUPDATE stock SET n = n - 1 WHERE id = 7;"
+     }
+    },
+    {
+     "t": "Ventana 2: intenta vender lo mismo",
+     "d": "Se quedará sin responder. Es lo que buscas.",
+     "copia": {
+      "titulo": "Ventana 2",
+      "texto": "UPDATE stock SET n = n - 1 WHERE id = 7;"
+     }
+    },
+    {
+     "t": "Ventana 3: pregunta quién bloquea a quién",
+     "d": "Tu propia consulta también sale en la lista. Busca la fila que dice Lock y el número que la frena.",
+     "copia": {
+      "titulo": "Ventana 3",
+      "texto": "SELECT pid, state, wait_event_type,\n       pg_blocking_pids(pid) AS lo_bloquea,\n       left(query, 40) AS consulta\nFROM pg_stat_activity\nWHERE state <> 'idle';"
+     }
+    },
+    {
+     "t": "Ventana 1: confirma y mira la 2",
+     "d": "En cuanto confirmas, la ventana 2 termina sola.",
+     "copia": {
+      "titulo": "Ventana 1",
+      "texto": "COMMIT;"
+     }
+    },
+    {
+     "t": "Repite con un límite de espera",
+     "d": "Abre otra vez la transacción en la 1 y prueba esto en la 2. Al terminar, borra la base de prueba.",
+     "copia": [
+      {
+       "titulo": "Ventana 1",
+       "texto": "BEGIN;\nUPDATE stock SET n = n - 1 WHERE id = 7;"
+      },
+      {
+       "titulo": "Ventana 2",
+       "texto": "SET lock_timeout = '2s';\nUPDATE stock SET n = n - 1 WHERE id = 7;"
+      },
+      {
+       "titulo": "Borrar la base de prueba",
+       "texto": "docker rm -f pg-bloqueos",
+       "terminal": true
+      }
+     ]
+    }
+   ],
+   "listo": "Provocaste un atasco, encontraste quién lo causaba y le pusiste límite."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué tarea lenta de tu sistema podría estar esperando y no trabajando?",
+  "ejemplo": "El cierre de caja, porque…"
+ }
+}

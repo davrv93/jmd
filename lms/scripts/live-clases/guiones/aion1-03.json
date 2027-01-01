@@ -1,0 +1,494 @@
+{
+ "id": "aion1-03",
+ "curso": "Microsoft AION · IA local para programar",
+ "titulo": "Revisa y corrige lo que te entrega",
+ "pronuncia": {
+  "AION": "Aion",
+  "RAM": "ram",
+  "PC": "pe ce",
+  "GB": "gigas",
+  "R1": "erre uno"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "El código se ve bien. *¿Funciona?*",
+   "pregunta": "¿Cómo descubres un error antes de que lo descubra tu cliente?",
+   "vp": 1,
+   "voz": [
+    "Tienda Luna ofrece diez por ciento de descuento desde cien soles.",
+    "Su modelo local entregó la función en segundos y se veía impecable.",
+    "Antes de usarla en la caja, vamos a probarla, encontrar el fallo y pedir la corrección."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Antes del código, escribe lo *esperado*",
+   "filas": [
+    [
+     "Compra",
+     "Descuento",
+     "Debe pagar"
+    ],
+    [
+     "80",
+     "0%",
+     ""
+    ],
+    [
+     "100",
+     "10%",
+     ""
+    ],
+    [
+     "150",
+     "10%",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 0.5,
+     "celda": "C2",
+     "formula": "=A2*(1-B2)",
+     "valor": "80"
+    },
+    {
+     "v": 1,
+     "celda": "C3",
+     "formula": "=A3*(1-B3)",
+     "valor": "90",
+     "nota": "el borde"
+    },
+    {
+     "v": 2,
+     "celda": "C4",
+     "formula": "=A4*(1-B4)",
+     "valor": "135"
+    }
+   ],
+   "voz": [
+    "Primero, sin mirar el código, anota qué debe salir. Con ochenta soles no hay descuento.",
+    "Con cien justos, ya corresponde: paga noventa.",
+    "Con ciento cincuenta, paga ciento treinta y cinco. Estos tres casos son tu vara de medir."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Lo que entregó el modelo",
+   "archivo": "descuento.py",
+   "codigo": "def total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      4
+     ],
+     "nota": "Se ve correcto"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "¿Mayor, o mayor *o igual*?",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Este es el código recibido. Son cuatro líneas, se entienden y no dan ningún error al ejecutarse.",
+    "Fíjate en la condición: usa mayor que cien.",
+    "Pero la regla decía desde cien. Leyendo con prisa, ese detalle de un solo signo pasa de largo."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La prueba *lo delata*",
+   "donde": "Tienda Luna",
+   "lineas": [
+    {
+     "c": "cat prueba.py",
+     "v": 0
+    },
+    {
+     "s": "from descuento import total_con_descuento as t"
+    },
+    {
+     "s": "for c, e in [(80, 80), (100, 90), (150, 135)]:"
+    },
+    {
+     "s": "    print(c, t(c), \"OK\" if t(c) == e else \"FALLA\")"
+    },
+    {
+     "c": "python3 prueba.py",
+     "v": 1
+    },
+    {
+     "s": "80 80 OK",
+     "color": "ok",
+     "v": 1.4
+    },
+    {
+     "s": "100 100 FALLA",
+     "color": "mal",
+     "v": 2
+    },
+    {
+     "s": "150 135.0 OK",
+     "color": "ok",
+     "v": 3
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Convertimos la tabla en pruebas automáticas. Cada línea compara lo que sale con lo esperado.",
+    "La de ochenta pasa.",
+    "La de cien falla: devolvió cien en lugar de noventa.",
+    "Ahora tienes una evidencia concreta que puedes copiar, no una simple sospecha."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Pide la corrección *con el error a la vista*",
+   "nombre": "Modelo local",
+   "mensajes": [
+    {
+     "t": "Con compra=100 devuelve 100. Esperaba 90.",
+     "v": 0.4,
+     "yo": true
+    },
+    {
+     "t": "Regla: desde 100 hay 10 %. Cambia solo esa línea.",
+     "v": 1,
+     "yo": true
+    },
+    {
+     "t": "Usa: if compra >= 100:",
+     "v": 2
+    }
+   ],
+   "notas": [
+    {
+     "t": "entrada, salida, esperado",
+     "v": 0.6
+    },
+    {
+     "t": "cambio mínimo",
+     "v": 1.4,
+     "color": "verde"
+    }
+   ],
+   "pie": "Respuesta de ejemplo.",
+   "voz": [
+    "No escribas solo «está mal». Copia la entrada, lo que salió y lo que esperabas.",
+    "Agrega la regla y pide cambiar lo mínimo.",
+    "Con eso el modelo tiene menos que adivinar y puede ir a la línea exacta."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Vuelve a correr *todas* las pruebas",
+   "pilas": [
+    {
+     "t": "Pasan",
+     "color": "verde"
+    },
+    {
+     "t": "Fallan",
+     "color": "rojo"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      2,
+      1
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      3,
+      0
+     ]
+    }
+   ],
+   "unidad": "und",
+   "voz": [
+    "Aplicas el cambio y ejecutas las tres pruebas, no solo la que fallaba.",
+    "Antes había dos aprobadas y una fallida.",
+    "Ahora las tres pasan. Así sabes que el arreglo funcionó y que no rompió los otros casos."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Error típico: *texto* en vez de número",
+   "archivo": "caja.py",
+   "codigo": "from descuento import total_con_descuento\n\ntexto = input(\"Compra: \")\n# total_con_descuento(texto)  -> TypeError\ncompra = float(texto)\nprint(total_con_descuento(compra))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Con 100 escrito, *falla*",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "input devuelve texto",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "float lo convierte",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.5,
+    "lineas": [
+     "Compra: 100",
+     "90.0"
+    ]
+   },
+   "voz": [
+    "Ahora conectas la función al teclado y se cae con un mensaje.",
+    "Lo que escribe la persona llega como texto, y no se puede comparar con cien.",
+    "La corrección es convertirlo a número antes de usarlo. Y eso también se prueba, escribiendo como lo haría tu cajera."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "La rutina que puedes *repetir siempre*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 2,
+     "y": 1.5,
+     "t": "Pide",
+     "color": "violeta",
+     "s": "una pieza"
+    },
+    {
+     "id": "e",
+     "x": 8,
+     "y": 1.5,
+     "t": "Ejecuta",
+     "color": "azul",
+     "s": "con tus casos",
+     "v": 0.5
+    },
+    {
+     "id": "f",
+     "x": 5,
+     "y": 4.8,
+     "t": "¿Falla?",
+     "color": "oro",
+     "s": "copia el error",
+     "v": 1
+    },
+    {
+     "id": "u",
+     "x": 10.4,
+     "y": 4.8,
+     "t": "Úsalo",
+     "color": "verde",
+     "s": "todo pasa",
+     "v": 2.5
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "e",
+     "v": 0.5
+    },
+    {
+     "de": "e",
+     "a": "f",
+     "v": 1
+    },
+    {
+     "de": "f",
+     "a": "p",
+     "v": 1.5
+    },
+    {
+     "de": "e",
+     "a": "u",
+     "v": 2.5
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.6,
+     "ruta": [
+      "p",
+      "e"
+     ],
+     "t": "código"
+    },
+    {
+     "v": 1.1,
+     "ruta": [
+      "e",
+      "f"
+     ],
+     "t": "fallo",
+     "color": "rojo"
+    },
+    {
+     "v": 1.6,
+     "ruta": [
+      "f",
+      "p"
+     ],
+     "t": "evidencia",
+     "color": "oro"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "p",
+      "e"
+     ],
+     "t": "arreglo",
+     "color": "verde"
+    },
+    {
+     "v": 2.6,
+     "ruta": [
+      "e",
+      "u"
+     ],
+     "t": "3 de 3",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "f",
+     "t": "o corrígelo tú",
+     "color": "ambar"
+    }
+   ],
+   "voz": [
+    "Todo lo que hicimos es un ciclo corto. Pides una pieza y la ejecutas con tus casos.",
+    "Si algo falla, copias la evidencia y pides un cambio pequeño.",
+    "Después vuelves a ejecutar. Sales del ciclo solo cuando todo pasa.",
+    "Si tras dos o tres intentos sigue fallando, corrige tú esa línea."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Qué revisar en un modelo pequeño",
+   "columnas": [
+    "Error típico",
+    "Cómo lo cazas"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Borde mal puesto",
+      "prueba el valor exacto"
+     ],
+     "v": 0.4
+    },
+    {
+     "celdas": [
+      "Texto como número",
+      "ejecuta con entrada real"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Función que no existe",
+      "lee el mensaje de error"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Cambios no pedidos",
+      "compara antes y después"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Guarda esta lista. Los bordes: justo cien, cero o una lista vacía.",
+    "Los tipos: texto donde esperabas un número.",
+    "Las funciones inventadas, que fallan porque no existen.",
+    "Y los cambios de más, cuando reescribe algo que no pediste. Por eso compara antes de aceptar."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La regla: envío gratis desde S/ 200. El código dice if total > 200. ¿Qué prueba descubre el fallo?",
+   "opciones": [
+    "total = 50",
+    "total = 500",
+    "total = 200"
+   ],
+   "correcta": 2,
+   "respuesta": "Se prueba el *borde*: con 200 justo, el código cobra el envío.",
+   "voz": [
+    {
+     "t": "Detective, te toca. Envío gratis desde doscientos, y el código usa mayor que. ¿Qué valor pruebas? Decide.",
+     "pausa": 5
+    },
+    "Doscientos exactos. Con cincuenta o quinientos, el fallo ni se nota."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "La IA propone, tú validas",
+     "v": 0
+    },
+    {
+     "t": "Entrada, salida y esperado",
+     "v": 1
+    },
+    {
+     "t": "Repite todas las pruebas",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: prueba el borde de una función",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La IA propone y tú validas.",
+    "Escribe lo esperado antes, y reporta el error completo.",
+    "Tu tarea: toma una función que te haya dado un modelo y pruébala en su borde. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

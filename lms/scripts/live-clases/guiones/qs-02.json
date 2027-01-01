@@ -1,0 +1,449 @@
+{
+ "id": "qs-02",
+ "curso": "Quantum Searcher: el verdadero ahorrador de tokens",
+ "titulo": "Grafos AST y benchmark: ¿de verdad ahorras tokens?",
+ "pronuncia": {
+  "TF-IDF": "te efe i de efe",
+  "TF": "te efe",
+  "IDF": "i de efe",
+  "AST": "a ese te",
+  "embeddings": "embedins",
+  "tokens": "tóquens",
+  "token": "tóquen",
+  "grep": "grep"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cambias una función: *¿qué más se rompe?*",
+   "pregunta": "¿Cómo sabe tu agente a quién afecta un cambio, sin leerlo todo?",
+   "vp": 1,
+   "voz": [
+    "Hola. En Bodega Sol vas a cambiar la función que calcula el precio final.",
+    "Buscar por palabras te muestra dónde está escrita, pero no quién depende de ella.",
+    "Hoy armas ese mapa de llamadas y después mides si el ahorro es real."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "El texto engaña; *la estructura no*",
+   "a": {
+    "t": "Buscar texto",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Coincide con comentarios",
+      "v": 1
+     },
+     {
+      "t": "Coincide con cadenas",
+      "v": 1.3
+     },
+     {
+      "t": "No sabe quién llama a quién",
+      "v": 1.6
+     }
+    ]
+   },
+   "b": {
+    "t": "Leer el AST",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Distingue definición de llamada",
+      "v": 2
+     },
+     {
+      "t": "Ignora comentarios",
+      "v": 2.3
+     },
+     {
+      "t": "Sabe dentro de qué función está",
+      "v": 2.6
+     }
+    ]
+   },
+   "voz": [
+    "Una búsqueda por texto devuelve toda línea que nombre la función.",
+    "Aparecen comentarios, mensajes y hasta una versión vieja desactivada.",
+    "El árbol de sintaxis, o AST, entiende qué es código y qué es una llamada."
+   ]
+  },
+  {
+   "tipo": "arbol",
+   "titulo": "El AST es el código *como un árbol*",
+   "raiz": {
+    "id": "m",
+    "t": "Archivo",
+    "h": [
+     {
+      "id": "b",
+      "t": "def boleta",
+      "h": [
+       {
+        "id": "r",
+        "t": "return",
+        "h": [
+         {
+          "id": "c",
+          "t": "llama precio_final"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "k",
+      "t": "def cerrar_dia",
+      "h": [
+       {
+        "id": "r2",
+        "t": "llama boleta"
+       }
+      ]
+     }
+    ]
+   },
+   "camino": [
+    {
+     "v": 1,
+     "ids": [
+      "m",
+      "b",
+      "r"
+     ]
+    },
+    {
+     "v": 2,
+     "ids": [
+      "m",
+      "b",
+      "r",
+      "c"
+     ]
+    },
+    {
+     "v": 3,
+     "ids": [
+      "m",
+      "b",
+      "r",
+      "c"
+     ]
+    }
+   ],
+   "voz": [
+    "El analizador parte del archivo completo.",
+    "Dentro hay funciones, y dentro de cada función, instrucciones.",
+    "Cuando una instrucción es una llamada, queda anotado a quién invoca.",
+    "Ese camino es el que vamos a recorrer."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Pocas líneas arman *quién usa a quién*",
+   "archivo": "grafo.py",
+   "codigo": "import ast\ncodigo = \"\"\"\ndef precio_final(p): return p * 0.9\ndef boleta(p): return precio_final(p)\ndef cotizar(p): return precio_final(p) + 5\ndef cerrar_dia(): return boleta(10)\n\"\"\"\nusa = {}\nfor f in ast.parse(codigo).body:\n    for n in ast.walk(f):\n        if isinstance(n, ast.Call):\n            usa.setdefault(n.func.id, []).append(f.name)\nprint(usa[\"precio_final\"])",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Sin instalar nada"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      12
+     ],
+     "nota": "Anota cada llamada",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      13,
+      13
+     ],
+     "nota": "¿Quién la usa?",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "['boleta', 'cotizar']"
+    ]
+   },
+   "voz": [
+    "Python trae el analizador en su biblioteca estándar.",
+    "Recorremos cada función y buscamos las llamadas que contiene.",
+    "Al preguntar por precio final, responde dos nombres: boleta y cotizar.",
+    "Es un ejemplo corto: métodos y nombres importados piden más trabajo."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "El impacto *sube por el grafo*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.5,
+     "y": 3,
+     "t": "precio_final",
+     "color": "rojo",
+     "s": "la cambias"
+    },
+    {
+     "id": "b",
+     "x": 5.5,
+     "y": 1.2,
+     "t": "boleta",
+     "color": "oro",
+     "v": 1
+    },
+    {
+     "id": "c",
+     "x": 5.5,
+     "y": 4.8,
+     "t": "cotizar",
+     "color": "oro",
+     "v": 1
+    },
+    {
+     "id": "d",
+     "x": 9,
+     "y": 1.2,
+     "t": "cerrar_dia",
+     "color": "teal",
+     "v": 2
+    },
+    {
+     "id": "u",
+     "x": 10,
+     "y": 4.8,
+     "t": "usuarios",
+     "color": "azul",
+     "s": "no depende",
+     "v": 3.5
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "b"
+    },
+    {
+     "de": "p",
+     "a": "c"
+    },
+    {
+     "de": "b",
+     "a": "d"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "p",
+      "b"
+     ],
+     "t": "afecta",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "ruta": [
+      "p",
+      "c"
+     ],
+     "t": "afecta",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "b",
+      "d"
+     ],
+     "t": "afecta",
+     "color": "ambar"
+    }
+   ],
+   "voz": [
+    "Cambias precio final.",
+    "Sus llamadores directos son boleta y cotizar.",
+    "Cierre del día llama a boleta, así que también puede verse afectado.",
+    "Ese conjunto es lo que el agente debe leer. Usuarios queda fuera."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El benchmark: *la misma tarea, dos contextos*",
+   "donde": "Bodega Sol · medir.py",
+   "lineas": [
+    {
+     "c": "python medir.py --contexto todo",
+     "v": 1
+    },
+    {
+     "s": "24 archivos · ~18000 tokens estimados"
+    },
+    {
+     "c": "python medir.py --contexto grafo",
+     "v": 1.5
+    },
+    {
+     "s": "3 archivos · ~2400 tokens estimados",
+     "color": "ok"
+    },
+    {
+     "n": "Estimación: caracteres ÷ 4",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Ahora la pregunta honesta: ¿cuánto ahorra esto?",
+    "Haces la misma tarea con el proyecto completo y con la selección del grafo.",
+    "La cuenta de cuatro caracteres por token es solo una estimación.",
+    "La cifra que manda es la que informa tu proveedor al responder.",
+    "Anota además cuántos archivos entraron en cada intento."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Ahorrar no sirve *si la respuesta empeora*",
+   "columnas": [
+    "Contexto",
+    "Tokens",
+    "Afectados bien"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Proyecto entero",
+      "18000",
+      "3 de 3"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Grafo",
+      "2400",
+      "3 de 3"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Un solo archivo",
+      "700",
+      "0 de 3"
+     ],
+     "v": 3
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Califica las dos respuestas con la misma vara.",
+    "Con todo el proyecto, el agente corrige la función y sus tres afectados.",
+    "Con la selección del grafo, también, gastando mucho menos.",
+    "Con solo el archivo de precios gasta aún menos, pero deja rota la boleta: ese ahorro no vale."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "El contexto se arma *por capas*",
+   "capas": [
+    {
+     "t": "La función",
+     "s": "lo que cambia",
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "Sus llamadores",
+     "s": "según el grafo",
+     "v": 2,
+     "color": "teal"
+    },
+    {
+     "t": "Sus pruebas",
+     "s": "para comprobar",
+     "v": 3,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Con esto ya puedes preparar lo que recibe un asistente de programación.",
+    "Primero, la función que vas a tocar.",
+    "Encima, quienes la llaman.",
+    "Arriba, las pruebas que confirman el cambio. Si falta algo, el agente lo pide."
+   ]
+  },
+  {
+   "tipo": "presentador",
+   "frase": "Mide antes de creer",
+   "puntos": [
+    "Misma tarea",
+    "Misma calidad exigida"
+   ],
+   "voz": [
+    "Si pruebas un motor de búsqueda nuevo o experimental, mídelo con esta misma vara.",
+    "Misma tarea, mismo modelo y misma forma de calificar. Sin eso, un porcentaje de ahorro no dice nada."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Una herramienta gasta *la mitad de tokens* pero olvida un llamador. ¿Es un buen ahorro?",
+   "opciones": [
+    "Sí: gastó la mitad",
+    "No: la calidad bajó",
+    "Depende del precio"
+   ],
+   "correcta": 1,
+   "respuesta": "Un ahorro que *rompe* el programa se paga después, con más tokens y más tiempo.",
+   "voz": [
+    {
+     "t": "Te toca. Gastas la mitad, pero queda un llamador sin corregir. ¿Lo aceptas? Pausa.",
+     "pausa": 5
+    },
+    "No. La calidad bajó, y arreglarlo luego costará otra ronda. Primero que esté bien, después que sea barato."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El AST sabe quién llama a quién",
+     "v": 0
+    },
+    {
+     "t": "Lleva al agente *lo afectado*",
+     "v": 0.6
+    },
+    {
+     "t": "Compara tokens con la misma calidad",
+     "v": 1
+    },
+    {
+     "t": "Tarea: el grafo de una función tuya y dos mediciones",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Sigue las llamadas para saber qué leer.",
+    "Y mide tokens junto con aciertos, nunca uno solo.",
+    "Tu tarea: elige una función tuya, lista quién la usa y mide la misma tarea con dos contextos. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

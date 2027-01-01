@@ -1,0 +1,468 @@
+{
+ "id": "sor-02",
+ "curso": "Crea sorteos y juegos interactivos con IA",
+ "titulo": "Juegos que revelan el premio",
+ "pronuncia": {
+  "crypto/rand": "cripto rand",
+  "hash": "jash",
+  "SHA-256": "sha dos cinco seis",
+  "nginx": "enyinx",
+  "HTTPS": "hache te te pe ese",
+  "WebSocket": "web soquet",
+  "Docker": "doquer",
+  "QR": "cu erre",
+  "mutex": "miútex"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que parezca juego, con *premios bajo control*",
+   "pregunta": "¿Cómo repartes descuentos sin regalar más de lo que puedes?",
+   "vp": 1,
+   "voz": [
+    "Librería Faro quiere una máquina de cápsulas para su feria, y que cada visitante juegue.",
+    "Ofrece descuentos de diez, veinte y cincuenta por ciento.",
+    "El problema: no puede entregar más de tres descuentos grandes."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "El *peso* dice qué tan seguido sale",
+   "filas": [
+    [
+     "Premio",
+     "Peso",
+     "Tope",
+     "Probabilidad"
+    ],
+    [
+     "10 %",
+     "70",
+     "sin tope",
+     ""
+    ],
+    [
+     "20 %",
+     "25",
+     "30",
+     ""
+    ],
+    [
+     "50 %",
+     "5",
+     "3",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 2,
+     "celda": "D2",
+     "formula": "=B2/SUMA(B2:B4)",
+     "valor": "70%"
+    },
+    {
+     "v": 2.3,
+     "celda": "D3",
+     "formula": "=B3/SUMA(B2:B4)",
+     "valor": "25%"
+    },
+    {
+     "v": 2.6,
+     "celda": "D4",
+     "formula": "=B4/SUMA(B2:B4)",
+     "valor": "5%"
+    }
+   ],
+   "pie": "Valores de ejemplo.",
+   "voz": [
+    "Cada premio tiene un peso. Setenta para el diez por ciento.",
+    "Veinticinco para el veinte y cinco para el cincuenta.",
+    "Como los pesos suman cien, se leen directo como probabilidades."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "El *tope* cierra la canilla",
+   "pilas": [
+    {
+     "t": "Quedan de 20 %",
+     "color": "teal"
+    },
+    {
+     "t": "Quedan de 50 %",
+     "color": "magenta"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      30,
+      3
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      18,
+      1
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      11,
+      0
+     ]
+    }
+   ],
+   "unidad": "und",
+   "voz": [
+    "El tope es el máximo que puede salir. Quedan treinta descuentos de veinte y tres de cincuenta.",
+    "Con cada cápsula premiada, la pila baja. El de diez no lleva tope: siempre queda para todos.",
+    "Cuando el de cincuenta llega a cero, deja de salir, aunque la feria siga."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El servidor arma la bolsa *sin agotados*",
+   "archivo": "premios.go",
+   "codigo": "func elegir(ps []*Premio) *Premio {\n    var bolsa []*Premio\n    for _, p := range ps {\n        if p.Tope == 0 || p.Dados < p.Tope {\n            for range p.Peso {\n                bolsa = append(bolsa, p)\n            }\n        }\n    }\n    largo := big.NewInt(int64(len(bolsa)))\n    n, err := rand.Int(rand.Reader, largo)\n    if err != nil { panic(err) }\n    g := bolsa[n.Int64()]; g.Dados++\n    return g\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Solo con cupo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      7
+     ],
+     "nota": "Tantas como su *peso*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      13
+     ],
+     "nota": "Saca y anota",
+     "color": "verde"
+    }
+   ],
+   "pie": "Llámala con un mutex tomado. Tope 0 = sin tope.",
+   "voz": [
+    "El programa junta las fichas solo de los premios que aún tienen cupo.",
+    "Cada premio entra tantas veces como su peso.",
+    "Luego saca una ficha con azar criptográfico y la anota.",
+    "Con dos celulares a la vez, esto va protegido con un candado."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Demuéstralo con *diez mil jugadas*",
+   "donde": "simulación",
+   "lineas": [
+    {
+     "c": "go run main.go   # 10 000 jugadas",
+     "v": 0
+    },
+    {
+     "s": "10% 9967",
+     "color": "ok",
+     "v": 1
+    },
+    {
+     "s": "20% 30",
+     "color": "ok"
+    },
+    {
+     "s": "50% 3",
+     "color": "ok"
+    }
+   ],
+   "notas": [
+    {
+     "t": "tope de 3: respetado",
+     "v": 1,
+     "color": "verde"
+    },
+    {
+     "t": "suma: 10 000",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "No confíes en probar tres veces a mano. Una prueba simula diez mil participantes.",
+    "El cincuenta salió tres veces exactas y el veinte, treinta.",
+    "Todos los demás recibieron el diez, así que nadie se fue sin nada."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "¿Pesos o *mazo fijo*?",
+   "a": {
+    "t": "Pesos y topes",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "No sabes cuántos jugarán",
+      "v": 0.5
+     },
+     {
+      "t": "Reparto aproximado con techo",
+      "v": 1
+     },
+     {
+      "t": "Sirve para la cápsula",
+      "v": 1.6
+     }
+    ]
+   },
+   "b": {
+    "t": "Mazo fijo",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Sabes cuántos intentos habrá",
+      "v": 2
+     },
+     {
+      "t": "Reparto exacto",
+      "v": 3
+     },
+     {
+      "t": "Sirve para la pirámide",
+      "v": 3.5
+     }
+    ]
+   },
+   "voz": [
+    "Hay otra forma de repartir. Con pesos no necesitas saber cuánta gente vendrá.",
+    "El reparto sale aproximado, con un techo por premio.",
+    "Un mazo fijo sirve cuando sabes cuántos intentos habrá.",
+    "Entonces el reparto es exacto: sale lo que pusiste."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El mazo se baraja *una sola vez*",
+   "archivo": "mazo.go",
+   "codigo": "// se llama UNA vez, al crear el juego\nfunc barajar(m []string) error {\n    for i := len(m) - 1; i > 0; i-- {\n        largo := big.NewInt(int64(i + 1))\n        n, err := rand.Int(rand.Reader, largo)\n        if err != nil {\n            return err\n        }\n        j := int(n.Int64())\n        m[i], m[j] = m[j], m[i]\n    }\n    return nil\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Recorre las 30"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Intercambia y *guarda*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Nunca por jugador",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "En la pirámide hay treinta puertas, ocho con trampa.",
+    "Se barajan al crear el juego y el orden se guarda. Cada toque solo destapa la siguiente sorpresa ya puesta.",
+    "Si barajas en cada jugada, pierdes la cuenta exacta. Ese es el error típico."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "La animación llega a un *final ya escrito*",
+   "nodos": [
+    {
+     "id": "g",
+     "x": 1.6,
+     "y": 3,
+     "t": "Palabra",
+     "color": "violeta",
+     "s": "del grupo"
+    },
+    {
+     "id": "t",
+     "x": 5.9,
+     "y": 3,
+     "t": "Toque",
+     "color": "teal",
+     "s": "puerta 12"
+    },
+    {
+     "id": "s",
+     "x": 10.3,
+     "y": 1.3,
+     "t": "Servidor",
+     "color": "azul",
+     "s": "ya lo sabe"
+    },
+    {
+     "id": "a",
+     "x": 10.3,
+     "y": 4.7,
+     "t": "Animación",
+     "color": "oro",
+     "s": "revela"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "g",
+     "a": "t"
+    },
+    {
+     "de": "t",
+     "a": "s",
+     "v": 1
+    },
+    {
+     "de": "s",
+     "a": "a",
+     "v": 2
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "g",
+      "t"
+     ],
+     "t": "entra"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "t",
+      "s"
+     ],
+     "t": "12",
+     "color": "teal"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "s",
+      "a"
+     ],
+     "t": "premio",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "a",
+     "t": "mismo premio",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "La persona pone la palabra del grupo y toca una puerta.",
+    "El servidor mira qué había ahí y responde.",
+    "Después la pantalla anima la apertura hasta ese resultado, con suspenso y sonido.",
+    "En el colibrí pasa igual: tocar antes o después no cambia el premio."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El segundo pedido: *lugar, cambio y límite*",
+   "nombre": "Agente de IA",
+   "mensajes": [
+    {
+     "t": "En web/index.html el botón «Girar» queda detrás de la ruleta.",
+     "v": 0.4,
+     "yo": true
+    },
+    {
+     "t": "Muévelo debajo y súbele el contraste. No toques servidor ni premios.",
+     "v": 1,
+     "yo": true
+    },
+    {
+     "t": "Comprobación: captura a 390 × 844 con el botón completo.",
+     "v": 2,
+     "yo": true
+    },
+    {
+     "t": "Cambio solo la posición y el color del botón.",
+     "v": 2.6
+    }
+   ],
+   "voz": [
+    "Algo sale mal: el botón queda tapado en el celular. No escribas solo arréglalo.",
+    "Di dónde está, qué cambiar y qué no tocar.",
+    "Y pide una comprobación que puedas mirar, como una captura con el ancho del celular."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Quedan 0 descuentos del 50 %. Los pesos son 70, 25 y 5. ¿Qué probabilidad tiene ahora el de 20 %?",
+   "opciones": [
+    "25 %",
+    "Cerca de 26 %",
+    "30 %"
+   ],
+   "correcta": 1,
+   "respuesta": "25 de 95 fichas: *26,3 %*. La bolsa se achicó.",
+   "voz": [
+    {
+     "t": "Saca la cuenta. Se agotó el de cincuenta. ¿Qué probabilidad queda para el de veinte? Calcula sin apuro.",
+     "pausa": 5
+    },
+    "Cerca de veintiséis por ciento: veinticinco fichas entre noventa y cinco."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Peso: frecuencia; tope: máximo",
+     "v": 0
+    },
+    {
+     "t": "Mazo: reparto exacto",
+     "v": 1
+    },
+    {
+     "t": "La animación revela lo decidido",
+     "v": 1.6
+    },
+    {
+     "t": "Tarea: tus pesos, topes y prueba",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El peso marca la frecuencia y el tope pone el límite.",
+    "Para cantidades exactas, usa un mazo barajado una vez.",
+    "Tu tarea: define tus premios con peso y tope, y corre la prueba antes de publicar. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

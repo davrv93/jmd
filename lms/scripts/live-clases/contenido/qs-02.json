@@ -1,0 +1,282 @@
+{
+ "curso": "quantum-searcher",
+ "corte": 1,
+ "llevas": [
+  "Leer en un grafo a quién afecta un cambio",
+  "Elegir el contexto mínimo que necesita un agente",
+  "Medir el ahorro de tokens sin perder calidad"
+ ],
+ "pulso": {
+  "pregunta": "La última vez que cambiaste una función, ¿qué pasó?",
+  "opciones": [
+   {
+    "t": "Se rompió algo en otro lado",
+    "r": "Hoy armas el mapa que te habría avisado antes."
+   },
+   {
+    "t": "Revisé a mano todo lo que la usaba",
+    "r": "Ese trabajo lo puede hacer un programa de pocas líneas."
+   },
+   {
+    "t": "Crucé los dedos y publiqué",
+    "r": "Después de esta clase tendrás una lista que mirar antes de publicar."
+   },
+   {
+    "t": "Nunca he cambiado una función ajena",
+    "r": "Mejor empezar con mapa. Verás cómo se lee uno pequeño."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Doce líneas *dicen su nombre*",
+  "contexto": "Vas a cambiar `precio_final`. El editor encuentra 12 líneas con ese texto: comentarios, un mensaje para el cliente, una versión vieja desactivada y algunas llamadas de verdad.",
+  "pregunta": "¿Cuáles tienes que revisar para no romper nada?",
+  "opciones": [
+   {
+    "t": "Las 12, por si acaso",
+    "r": "Un comentario no se rompe. Con 12 es posible; con 300, ya no."
+   },
+   {
+    "t": "Solo la línea donde está definida la función",
+    "r": "Quien la llama espera cierto resultado y puede fallar."
+   },
+   {
+    "t": "Las llamadas de verdad, estén donde estén"
+   }
+  ],
+  "correcta": 2,
+  "explica": "El cambio lo sienten quienes usan la función. El resto solo la menciona.",
+  "muro": "¿Qué función de tu proyecto no te animas a cambiar, y por qué?",
+  "ejemplo": "La que calcula el total, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "`total` la llama `recibo`, y `recibo` la llama `imprimir`. Cambias `total`. ¿A quiénes revisas?",
+   "opciones": [
+    {
+     "t": "Solo a `recibo`",
+     "r": "Es la llamadora directa, pero el efecto puede seguir subiendo."
+    },
+    {
+     "t": "A `recibo` y a `imprimir`"
+    },
+    {
+     "t": "A nadie, si `total` funciona sola",
+     "r": "Puede funcionar sola y devolver algo que `recibo` no espera."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El impacto sube de llamador en llamador. Te detienes cuando ya nadie más llama."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Tu cuenta de caracteres entre cuatro da 2 400 tokens y tu proveedor informa 2 950. ¿Cuál usas en tu comparación?",
+   "opciones": [
+    {
+     "t": "La del proveedor"
+    },
+    {
+     "t": "La tuya, porque es más baja",
+     "r": "Lo que se cobra y se limita es lo que informa el proveedor."
+    },
+    {
+     "t": "El promedio de las dos",
+     "r": "Mezclarías una medida con una estimación."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Dividir entre cuatro sirve para calcular antes de enviar. Después, vale lo que informa el proveedor."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Con un solo archivo el agente gastó 700 tokens y dejó rotos a los tres afectados. ¿Cómo lo anotas?",
+   "opciones": [
+    {
+     "t": "Como el mejor: fue el más barato",
+     "r": "Gastó poco y no terminó el trabajo."
+    },
+    {
+     "t": "No lo anoto, para no ensuciar la comparación",
+     "r": "Ese resultado enseña cuál es el mínimo que no alcanza."
+    },
+    {
+     "t": "Como un intento que no cumplió: 0 de 3"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Tokens y aciertos van juntos en la misma fila. Uno sin el otro engaña."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "AST",
+   "d": "El código visto como un árbol: archivo, funciones, instrucciones y llamadas.",
+   "caso": "Un programa distingue una llamada de un comentario que dice lo mismo"
+  },
+  {
+   "t": "Grafo de llamadas",
+   "d": "El mapa de qué función usa a cuál.",
+   "caso": "Preguntas quién usa `precio_final` y responde `boleta` y `cotizar`"
+  },
+  {
+   "t": "Impacto indirecto",
+   "d": "El cambio llega a quien llama al que llama.",
+   "caso": "`cerrar_dia` no nombra a `precio_final`, pero también puede fallar"
+  },
+  {
+   "t": "Contexto por capas",
+   "d": "La función, sus llamadores y sus pruebas. Lo demás, solo si el agente lo pide.",
+   "caso": "Le envías al agente tres archivos en lugar de veinticuatro"
+  },
+  {
+   "t": "Benchmark parejo",
+   "d": "Misma tarea, mismo modelo y la misma forma de calificar.",
+   "caso": "Comparas dos contextos y lo único que cambia es qué archivos enviaste"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Del archivo a la respuesta",
+   "instruccion": "Ordena lo que hace el programa para decirte quién usa una función.",
+   "items": [
+    "Leer el texto del archivo",
+    "Convertir ese texto en un árbol",
+    "Recorrer las funciones del árbol",
+    "Anotar a quién llama cada función",
+    "Preguntar al registro por la función que vas a cambiar"
+   ],
+   "pista": "No se puede preguntar por algo que todavía no se anotó.",
+   "explica": "Las cuatro primeras partes arman el mapa una sola vez. La última la repites cuantas veces quieras."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto ahorraste?",
+   "instruccion": "La misma tarea gastó 20 000 tokens con todo el proyecto y 3 000 con la selección del grafo. Las dos respuestas pasaron las pruebas. ¿Qué porcentaje ahorraste?",
+   "respuesta": 85,
+   "unidad": "%",
+   "pista": "Lo ahorrado, dividido entre lo que gastabas antes.",
+   "explica": "(20 000 − 3 000) ÷ 20 000 = 0.85, o sea 85 %. Vale porque la calidad fue la misma."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tres contextos para la misma tarea: A gasta 15 000 y acierta 4 de 4; B gasta 3 000 y acierta 4 de 4; C gasta 900 y acierta 2 de 4. ¿Cuál eliges?",
+   "opciones": [
+    {
+     "t": "A, por ser el que recibe el proyecto completo",
+     "r": "Acierta lo mismo que B y cuesta cinco veces más."
+    },
+    {
+     "t": "B, porque acierta todo con menos"
+    },
+    {
+     "t": "C, por ser el más barato",
+     "r": "Te quedan dos arreglos pendientes, y también se pagan."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Primero se descarta lo que no cumple. Entre los que cumplen, gana el que gasta menos."
+  },
+  {
+   "pregunta": "Una herramienta promete «90 % menos tokens». ¿Qué le pides antes de creerle?",
+   "opciones": [
+    {
+     "t": "Un video donde se vea trabajar en un proyecto grande",
+     "r": "Un video no dice si la respuesta fue correcta."
+    },
+    {
+     "t": "Un precio más bajo",
+     "r": "El precio no responde si funciona en tu proyecto."
+    },
+    {
+     "t": "La misma tarea con y sin ella, con sus aciertos"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Un porcentaje solo significa algo si sabes contra qué se comparó y qué calidad tuvo."
+  },
+  {
+   "pregunta": "El grafo no muestra a nadie que use `enviar_correo`, pero tú sabes que se ejecuta cada noche. ¿Qué piensas?",
+   "opciones": [
+    {
+     "t": "Que se llama de una forma que el mapa no ve"
+    },
+    {
+     "t": "Que la función sobra y la puedo borrar sin riesgo",
+     "r": "Se ejecuta cada noche: borrarla rompería algo."
+    },
+    {
+     "t": "Que el AST está dañado",
+     "r": "El árbol puede estar bien; la llamada puede venir de otro lado."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una tarea programada, otro lenguaje o un nombre armado en texto no aparecen en un grafo sencillo. Es un mapa, no una garantía."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Mapa y medición *de una función tuya*",
+   "sub": "El programa lee proyectos de Python. Si el tuyo usa otro lenguaje, prueba con cualquier proyecto de Python que tengas.",
+   "min": 20,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Un proyecto de Python con varios archivos",
+    "El agente que uses para programar"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda el programa fuera de tu proyecto",
+     "d": "Solo lee. Busca quién llama a una función y estima tokens con caracteres entre cuatro.",
+     "copia": {
+      "titulo": "quien_usa.py",
+      "texto": "import ast, sys\nfrom pathlib import Path\n\ncarpeta, funcion = Path(sys.argv[1]), sys.argv[2]\nSALTA = {\"node_modules\", \".git\", \"venv\", \".venv\"}\narchivos = [f for f in carpeta.rglob(\"*.py\") if not SALTA & set(f.parts)]\nusan, define = set(), set()\nfor f in archivos:\n    try:\n        arbol = ast.parse(f.read_text(encoding=\"utf-8\"))\n    except (SyntaxError, UnicodeDecodeError):\n        continue\n    for d in ast.walk(arbol):\n        if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            if d.name == funcion:\n                define.add(f)\n            for n in ast.walk(d):\n                if isinstance(n, ast.Call):\n                    nombre = getattr(n.func, \"id\", getattr(n.func, \"attr\", \"\"))\n                    if nombre == funcion:\n                        usan.add((f, d.name))\ntokens = lambda fs: sum(len(f.read_text(encoding=\"utf-8\", errors=\"ignore\")) for f in fs) // 4\nfor f, d in sorted(usan):\n    print(d, \"en\", f)\nprint(\"todo el proyecto: ~\", tokens(archivos), \"tokens estimados\")\nprint(\"donde vive y quienes la usan: ~\", tokens(define | {f for f, _ in usan}), \"tokens estimados\")"
+     }
+    },
+    {
+     "t": "Pregunta por una función que se use en varios sitios",
+     "d": "Cambia la ruta y el nombre.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 quien_usa.py ruta/de/tu/proyecto precio_final",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "python quien_usa.py ruta\\de\\tu\\proyecto precio_final",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Sube un nivel más",
+     "d": "Repite el comando con cada función que salió en la lista. Así aparece el impacto indirecto."
+    },
+    {
+     "t": "Haz la misma tarea con dos contextos",
+     "d": "En dos chats nuevos, con el mismo modelo: en uno das todo el proyecto y en otro solo los archivos de tu lista. Nada de claves ni datos de clientes.",
+     "copia": {
+      "titulo": "Pedido para los dos chats",
+      "texto": "Cambia [función] para que [cambio]. Ajusta también a quienes la llaman si hace falta. No toques nada más.\nAl final, lista los archivos que cambiaste y por qué."
+     }
+    },
+    {
+     "t": "Califica con la misma vara",
+     "d": "Cuenta cuántos afectados quedaron bien y anota los tokens que informa tu herramienta. Si no los muestra, usa la estimación y dilo.",
+     "copia": {
+      "titulo": "Tu tabla",
+      "texto": "Contexto | Tokens | ¿Medidos o estimados? | Afectados bien\nTodo el proyecto | | |\nSegún el grafo | | |"
+     }
+    }
+   ],
+   "listo": "Tienes una medición tuya: tokens y aciertos, en la misma tabla."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Cuántos tokens ahorraste y qué pasó con los aciertos?",
+  "ejemplo": "Pasé de … a …, y los aciertos…"
+ }
+}

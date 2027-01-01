@@ -1,0 +1,305 @@
+{
+ "curso": "quantum-searcher",
+ "corte": 1,
+ "llevas": [
+  "Calcular cuánto pesa una palabra con TF-IDF",
+  "Elegir entre búsqueda por palabras y búsqueda por sentido",
+  "Buscar en tu propio proyecto con un programa corto"
+ ],
+ "pulso": {
+  "pregunta": "Cuando buscas algo en un proyecto grande, ¿qué haces?",
+  "opciones": [
+   {
+    "t": "Abro carpetas hasta encontrarlo",
+    "r": "Un agente sin buscador hace lo mismo, y cada archivo que abre se paga en tokens."
+   },
+   {
+    "t": "Busco la palabra en todo el editor",
+    "r": "Ese es el punto de partida de hoy. Le vas a agregar un orden: primero lo que más importa."
+   },
+   {
+    "t": "Se lo pregunto a un agente",
+    "r": "Entonces te conviene que reciba dos archivos y no veinte."
+   },
+   {
+    "t": "Le escribo a quien lo programó",
+    "r": "Funciona hasta que esa persona no está. Un buscador por sentido se le parece."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cuál archivo *habla más* del tema?",
+  "contexto": "Buscas «descuento» en Bodega Sol. `boleta.py` tiene 50 palabras y lo nombra 5 veces. `precios.py` tiene 20 palabras y lo nombra 4 veces.",
+  "pregunta": "¿Qué archivo le darías primero al agente?",
+  "opciones": [
+   {
+    "t": "`precios.py`: una de cada cinco palabras es «descuento»"
+   },
+   {
+    "t": "`boleta.py`: lo nombra más veces que cualquier otro archivo",
+    "r": "Son 5, pero entre 50 palabras: una de cada diez."
+   },
+   {
+    "t": "Da igual, los dos lo nombran",
+    "r": "Si solo cabe uno, conviene el que más se dedica al tema."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Contar no basta: un archivo largo repite más palabras solo por ser largo. Importa qué parte del archivo habla de lo que buscas.",
+  "muro": "¿Qué palabra buscarías en tu proyecto para llegar al archivo correcto, y cuál te traería demasiados?",
+  "ejemplo": "«kardex» me lleva directo; «total»…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "La palabra «return» aparece en todos los archivos del proyecto. ¿Cuánto ayuda a elegir uno?",
+   "opciones": [
+    {
+     "t": "Mucho, porque se repite bastante",
+     "r": "Se repite en todos por igual: no distingue a ninguno."
+    },
+    {
+     "t": "Nada: su IDF es cero"
+    },
+    {
+     "t": "La mitad que una palabra rara",
+     "r": "El logaritmo de 1 es 0, así que el peso completo se vuelve cero."
+    }
+   ],
+   "correcta": 1,
+   "explica": "IDF compara el total de archivos con los que tienen la palabra. Si son los mismos, ln(1) = 0."
+  },
+  {
+   "tras": 3,
+   "pregunta": "`precios.py` conserva sus 20 palabras, pero ahora 8 son «descuento» en vez de 4. Los demás archivos no cambian. ¿Qué pasa con su peso?",
+   "opciones": [
+    {
+     "t": "Se duplica"
+    },
+    {
+     "t": "Queda igual",
+     "r": "El IDF queda igual, pero el TF pasa de 0,2 a 0,4."
+    },
+    {
+     "t": "Se vuelve cero",
+     "r": "Eso pasaría si la palabra estuviera en todos los archivos."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El peso es TF por IDF. Se duplica el primero, se mantiene el segundo y el resultado se duplica."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Buscas «eliminar cuenta» y en el código la función se llama `borrar_usuario`. ¿Qué método te acerca más?",
+   "opciones": [
+    {
+     "t": "TF-IDF, porque es más exacto",
+     "r": "Es exacto con las letras, y aquí no coincide ninguna palabra."
+    },
+    {
+     "t": "Ninguno: hay que adivinar el nombre",
+     "r": "Hay un método que compara significados."
+    },
+    {
+     "t": "Embeddings, porque compara el sentido"
+    }
+   ],
+   "correcta": 2,
+   "explica": "«Eliminar» y «borrar» quedan cerca en significado, aunque no compartan letras."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "TF",
+   "d": "Qué parte del archivo ocupa la palabra: veces que aparece entre el total de palabras.",
+   "caso": "Cuatro de las veinte palabras del archivo son la que buscas"
+  },
+  {
+   "t": "IDF",
+   "d": "Premia las palabras que están en pocos archivos y anula las que están en todos.",
+   "caso": "«import» está en todos los archivos y deja de contar"
+  },
+  {
+   "t": "Similitud coseno",
+   "d": "Compara dos listas de pesos y dice si apuntan hacia el mismo lado, de 0 a 1.",
+   "caso": "Un archivo obtiene 0,95 y otro 0,45 frente a tu consulta"
+  },
+  {
+   "t": "Embeddings",
+   "d": "Números que representan el sentido de un texto. Los parecidos quedan cerca.",
+   "caso": "Escribes «rebaja» y llegas a un archivo que solo dice «descuento»"
+  },
+  {
+   "t": "Búsqueda híbrida",
+   "d": "Suma el puntaje por palabras y el puntaje por sentido.",
+   "caso": "Un mismo buscador acierta con el nombre exacto y con una pregunta suelta"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "Calcula un TF-IDF",
+   "instruccion": "En un proyecto de 8 archivos, «igv» está en 2. En `boleta.py` aparece 3 veces entre 60 palabras. Toma ln(4) = 1.386. ¿Cuánto pesa? Redondea a dos decimales.",
+   "respuesta": 0.07,
+   "tolerancia": 0.005,
+   "pista": "TF = 3 ÷ 60. IDF = ln(8 ÷ 2). Multiplica los dos.",
+   "explica": "3 ÷ 60 = 0.05, y 0.05 × 1.386 = 0.0693, que redondeado es 0.07."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Por palabras o por sentido?",
+   "instruccion": "Elige el método que usarías primero en cada búsqueda.",
+   "grupos": [
+    "Por palabras (TF-IDF)",
+    "Por sentido (embeddings)"
+   ],
+   "items": [
+    {
+     "t": "El mensaje de error `ERR_STOCK_42`",
+     "g": 0,
+     "r": "es un texto exacto y raro: pesa mucho."
+    },
+    {
+     "t": "«¿Dónde se decide cuánto paga el cliente?»",
+     "g": 1,
+     "r": "es una pregunta; el código quizá diga `precio_final`."
+    },
+    {
+     "t": "La función `aplicar_cupon`, que ya conoces",
+     "g": 0,
+     "r": "tienes el nombre tal cual."
+    },
+    {
+     "t": "«Algo para avisar cuando se acaba un producto»",
+     "g": 1,
+     "r": "describe una intención, sin los nombres del código."
+    },
+    {
+     "t": "La variable de entorno `CULQI_SK`",
+     "g": 0,
+     "r": "se escribe siempre igual."
+    },
+    {
+     "t": "Un cliente escribe «rebaja» y tu código dice «descuento»",
+     "g": 1,
+     "r": "son palabras distintas con el mismo sentido."
+    }
+   ],
+   "explica": "Si tienes el nombre, palabras. Si tienes la idea, sentido. Con los dos sumados cubres ambos casos."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu buscador por palabras devuelve 0 archivos para «anular venta». ¿Qué haces antes de decir que no existe?",
+   "opciones": [
+    {
+     "t": "Le doy todo el proyecto al agente, para que busque él",
+     "r": "Gastarías contexto sin haber probado otra búsqueda."
+    },
+    {
+     "t": "Concluyo que nadie lo programó",
+     "r": "El buscador solo dice que no están esas palabras."
+    },
+    {
+     "t": "Pruebo con «cancelar» o busco por sentido"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Cero resultados por palabras significa «nadie lo escribió así»."
+  },
+  {
+   "pregunta": "Un buscador por sentido te trae `promociones.py` cuando buscabas la función exacta `aplicar_cupon`. ¿Qué pasó?",
+   "opciones": [
+    {
+     "t": "Trajo algo parecido en vez de lo exacto"
+    },
+    {
+     "t": "El proyecto no tiene ninguna función con ese nombre",
+     "r": "Puede tenerla en otro archivo; este método ordena por parecido."
+    },
+    {
+     "t": "Los embeddings no funcionan con código",
+     "r": "Funcionan; solo que parecido no es lo mismo que exacto."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Para un nombre exacto, la búsqueda por palabras es más segura y más barata."
+  },
+  {
+   "pregunta": "Tu buscador ordena 40 archivos por puntaje. ¿Cuántos le entregas al agente para corregir un descuento?",
+   "opciones": [
+    {
+     "t": "Los 40, para que no falte nada",
+     "r": "Volverías a gastar lo que querías ahorrar."
+    },
+    {
+     "t": "Los primeros, y que pida más si le falta"
+    },
+    {
+     "t": "Solo el primero, porque tiene el mejor puntaje",
+     "r": "Si la corrección toca dos archivos, quedaría a medias."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El puntaje sirve para cortar la lista. Y el agente debe poder pedir lo que falte."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Busca *en tu propio proyecto*",
+   "sub": "Un programa de Python sin instalar nada. Solo lee archivos: no cambia ninguno.",
+   "min": 15,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Un proyecto tuyo con varios archivos de código"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda el buscador fuera de tu proyecto",
+     "d": "Lee archivos de código y de texto, calcula TF-IDF y muestra los cinco mejores.",
+     "copia": {
+      "titulo": "buscar.py",
+      "texto": "import math, re, sys\nfrom pathlib import Path\n\ncarpeta, consulta = Path(sys.argv[1]), sys.argv[2].lower()\nSALTA = {\"node_modules\", \".git\", \"venv\", \".venv\", \"dist\"}\nTIPOS = {\".py\", \".js\", \".ts\", \".jsx\", \".tsx\", \".php\", \".go\", \".java\", \".md\"}\npalabras = lambda t: re.findall(r\"[a-záéíóúñü]+\", t.lower().replace(\"_\", \" \"))\n\ndocs = {}\nfor f in carpeta.rglob(\"*\"):\n    if f.is_file() and f.suffix in TIPOS and not SALTA & set(f.parts):\n        docs[f] = palabras(f.read_text(encoding=\"utf-8\", errors=\"ignore\"))\n\ndef peso(p, f):\n    con = sum(p in d for d in docs.values())\n    return docs[f].count(p) / len(docs[f]) * math.log(len(docs) / con) if con and docs[f] else 0\n\nbusca = palabras(consulta)\npuntos = {f: sum(peso(p, f) for p in busca) for f in docs}\nhallados = [f for f in sorted(puntos, key=puntos.get, reverse=True) if puntos[f] > 0][:5]\nprint(len(docs), \"archivos leídos\")\nfor f in hallados:\n    print(round(puntos[f], 4), f)\nif not hallados:\n    print(\"0 archivos: prueba con otra palabra\")"
+     }
+    },
+    {
+     "t": "Busca algo por su nombre",
+     "d": "Cambia la ruta por la de tu proyecto y la consulta por una función que conozcas. Para el buscador, `_` separa palabras.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 buscar.py ruta/de/tu/proyecto \"aplicar cupon\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "python buscar.py ruta\\de\\tu\\proyecto \"aplicar cupon\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Comprueba si acertó",
+     "d": "Abre el primer archivo. ¿Es el que tocarías para hacer el cambio?"
+    },
+    {
+     "t": "Repite con un sinónimo",
+     "d": "Busca lo mismo con una palabra que no esté en el código. Lo normal es que caiga en el puesto, o que no salga nada."
+    },
+    {
+     "t": "Haz lo mismo con otras dos búsquedas",
+     "d": "Anota los resultados y mira en cuáles te habría servido buscar por sentido.",
+     "copia": {
+      "titulo": "Tu tabla",
+      "texto": "Busco | Por su nombre: puesto del archivo | Con sinónimo: puesto\n1 | |\n2 | |\n3 | |"
+     }
+    }
+   ],
+   "listo": "Ya sabes qué encuentra tu buscador y dónde se queda ciego."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Con qué sinónimo falló tu búsqueda y cómo se llamaba en el código?",
+  "ejemplo": "Busqué «cliente» y el código dice…"
+ }
+}

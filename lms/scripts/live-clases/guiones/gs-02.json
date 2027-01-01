@@ -1,0 +1,392 @@
+{
+ "id": "gs-02",
+ "curso": "GSAP avanzado: animaciones web",
+ "titulo": "ScrollTrigger, texto y SVG: anima al desplazar",
+ "pronuncia": {
+  "GSAP": "yi sap",
+  "ScrollTrigger": "escrol tríguer",
+  "scrub": "escrab",
+  "pin": "pin",
+  "SVG": "ese ve ge",
+  "DrawSVG": "dro ese ve ge",
+  "Flip": "flip",
+  "toggleActions": "tógol ácshons",
+  "matchMedia": "match media",
+  "transform": "tránsform",
+  "layout": "léiaut"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "ScrollTrigger, texto y SVG: *anima al desplazar*",
+   "pregunta": "¿Por qué tu animación termina antes de que alguien llegue a verla?",
+   "vp": 1,
+   "voz": [
+    "Hola. El Taller Arcilla muestra en su web cómo un bloque de barro se vuelve taza.",
+    "Animaron la sección, pero quien baja hasta ella solo encuentra todo quieto.",
+    "Hoy atas la animación al desplazamiento, con letras que entran y un trazo que se dibuja."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "La animación corrió *fuera de pantalla*",
+   "url": "taller-arcilla.example",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Taller Arcilla",
+     "v": 0
+    },
+    {
+     "tipo": "texto",
+     "t": "Cursos de cerámica",
+     "v": 0
+    },
+    {
+     "tipo": "imagen",
+     "t": "… mucho contenido …",
+     "v": 0
+    },
+    {
+     "tipo": "aviso",
+     "t": "Animación terminada",
+     "v": 1.5
+    },
+    {
+     "tipo": "titulo",
+     "t": "Los hornos",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La sección de los hornos está muy abajo en la página.",
+    "Al cargar, la animación empieza de inmediato y dura dos segundos.",
+    "Cuando la visitante llega, ya terminó. No vio nada.",
+    "El problema no es el movimiento, sino el momento en que arranca."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "ScrollTrigger: el disparo *lo da el scroll*",
+   "archivo": "hornos.js",
+   "codigo": "gsap.registerPlugin(ScrollTrigger);\n\ngsap.from(\".taza\", {\n  y: 80,\n  autoAlpha: 0,\n  scrollTrigger: {\n    trigger: \".hornos\",\n    start: \"top 80%\",\n    markers: true\n  }\n});",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "El complemento se *registra* primero"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Qué elemento se vigila",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      8
+     ],
+     "nota": "Su borde superior al 80 % de la ventana",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      9,
+      9
+     ],
+     "nota": "Marcas visibles para depurar; luego se quitan"
+    }
+   ],
+   "voz": [
+    "El complemento ScrollTrigger se registra una vez antes de usarlo.",
+    "Indicas el disparador: la sección cuyo paso quieres detectar.",
+    "El inicio dice: cuando su parte alta llegue al ochenta por ciento de la pantalla.",
+    "Las marcas te muestran esas líneas mientras pruebas, y antes de publicar se retiran."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Disparar una vez o *seguir el dedo*",
+   "a": {
+    "t": "Sin scrub",
+    "color": "azul",
+    "puntos": [
+     {
+      "t": "Cruzas el inicio y se reproduce sola",
+      "v": 0
+     },
+     {
+      "t": "Dura lo que dice su duración",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Con scrub",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "El scroll mueve el avance",
+      "v": 2
+     },
+     {
+      "t": "Si subes, retrocede",
+      "v": 3
+     },
+     {
+      "t": "Con pin, la sección se queda fija",
+      "v": 3.6
+     }
+    ]
+   },
+   "voz": [
+    "Por defecto, al cruzar el inicio la animación se reproduce a su propio ritmo.",
+    "Aunque dejes de moverte, ella termina.",
+    "Con scrub activado, el avance queda atado al desplazamiento.",
+    "Si regresas, retrocede. Y con pin puedes fijar la sección mientras ocurre.",
+    "Usa la primera forma para entradas, y la segunda para contar un proceso."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Con scrub, *mitad de recorrido es mitad de giro*",
+   "pilas": [
+    {
+     "t": "Scroll (%)",
+     "color": "violeta"
+    },
+    {
+     "t": "Giro (%)",
+     "color": "oro"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      25,
+      25
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      50,
+      50
+     ]
+    },
+    {
+     "v": 3,
+     "valores": [
+      0,
+      0
+     ]
+    }
+   ],
+   "unidad": "%",
+   "pie": "Con scrub: true y ease: \"none\", el avance es proporcional.",
+   "voz": [
+    "La taza gira una vuelta completa a lo largo de seiscientos píxeles.",
+    "A los ciento cincuenta llevas un cuarto del camino y un cuarto de vuelta.",
+    "A los trescientos, la mitad de ambos.",
+    "Si subes hasta el comienzo, vuelve a cero."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Texto cinético: primero *separa las letras*",
+   "archivo": "titulo.js",
+   "codigo": "const h = document.querySelector(\"h2\");\nconst texto = h.textContent;\nh.setAttribute(\"aria-label\", texto);\n\nh.innerHTML = [...texto].map(c =>\n  `<span aria-hidden=\"true\">${\n    c === \" \" ? \"&nbsp;\" : c}</span>`\n).join(\"\");\n\ngsap.from(\"h2 span\",\n  { y: 30, autoAlpha: 0, stagger: 0.03 });\n\n// en el CSS:\n// h2 span { display: inline-block; }",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "El lector de pantalla recibe la *frase entera*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      8
+     ],
+     "nota": "Una etiqueta por letra",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Entran con *0,03 s* de diferencia",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "Sin esto, el movimiento vertical no se ve",
+     "color": "rojo"
+    }
+   ],
+   "pie": "Para textos largos, el complemento SplitText hace la separación.",
+   "voz": [
+    "Para animar letra por letra, cada una necesita su propia etiqueta. La frase completa se guarda aparte.",
+    "El título se reconstruye con pequeñas piezas, respetando los espacios.",
+    "El escalonado hace que entren una tras otra.",
+    "Error típico: las letras aparecen pero no suben. Un elemento en línea ignora las transformaciones."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El trazo SVG *se dibuja solo*",
+   "archivo": "trazo.js",
+   "codigo": "// <path id=\"trazo\" fill=\"none\" stroke=\"#333\" …/>\ngsap.registerPlugin(DrawSVGPlugin);\n\nconst tl = gsap.timeline({\n  scrollTrigger: {\n    trigger: \".hornos\",\n    start: \"top 80%\"\n  }\n});\n\ntl.from(\"h2 span\",\n    { y: 30, autoAlpha: 0, stagger: 0.03 })\n  .from(\"#trazo\",\n    { drawSVG: \"0%\", duration: 1 }, \"-=0.3\");",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "Necesita un *borde* visible y el complemento"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      9
+     ],
+     "nota": "Un solo disparador para toda la secuencia",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      13,
+      14
+     ],
+     "nota": "Empieza 0,3 s antes de que acaben las letras",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Una curva SVG con borde puede dibujarse como si la trazara un lápiz.",
+    "La línea de tiempo lleva un solo disparador y ordena los pasos.",
+    "El último parámetro solapa el trazo con el final de las letras, para que fluya."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Elige cómo responde *al ir y volver*",
+   "columnas": [
+    "Momento",
+    "Con «play none none reverse»"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Entra bajando",
+      "play"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Sale bajando",
+      "none"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Vuelve a entrar",
+      "none"
+     ],
+     "v": 2.5
+    },
+    {
+     "celdas": [
+      "Sube más allá del inicio",
+      "reverse"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "El ajuste toggleActions define cuatro momentos del recorrido.",
+    "Entrar bajando reproduce.",
+    "Salir por abajo y volver a entrar pueden no hacer nada.",
+    "Al regresar arriba del inicio, la animación se revierte.",
+    "Prueba subiendo y bajando varias veces, y observa que nada quede a medias."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Quieres que la taza avance y retroceda *exactamente con el scroll*. ¿Qué agregas?",
+   "opciones": [
+    "markers: true",
+    "scrub: true",
+    "Más duración"
+   ],
+   "correcta": 1,
+   "respuesta": "*scrub* ata el avance al desplazamiento; markers solo dibuja las guías.",
+   "voz": [
+    {
+     "t": "Te toca. La taza debe moverse solo cuando la visitante se mueve. ¿Qué opción es?",
+     "pausa": 5
+    },
+    "La opción es scrub. Las marcas sirven para depurar, y la duración no la sincroniza."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "trigger y start deciden cuándo",
+     "v": 0
+    },
+    {
+     "t": "scrub sigue el scroll; sin él, se reproduce",
+     "v": 0.6
+    },
+    {
+     "t": "Letras en bloque en línea y con etiqueta",
+     "v": 1
+    },
+    {
+     "t": "Tarea: dispara un título tuyo al llegar a su sección, con marcas activadas",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Te llevas una regla: primero decide cuándo empieza, y después cómo avanza.",
+    "El texto se separa con cuidado y el trazo se encadena en la misma secuencia.",
+    "Haz que un título tuyo aparezca al llegar a su sección, y mira las marcas. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

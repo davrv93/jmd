@@ -1,0 +1,551 @@
+{
+ "id": "sor-03",
+ "curso": "Crea sorteos y juegos interactivos con IA",
+ "titulo": "En vivo y en internet",
+ "pronuncia": {
+  "crypto/rand": "cripto rand",
+  "hash": "jash",
+  "SHA-256": "sha dos cinco seis",
+  "nginx": "enyinx",
+  "HTTPS": "hache te te pe ese",
+  "WebSocket": "web soquet",
+  "Docker": "doquer",
+  "QR": "cu erre",
+  "mutex": "miútex"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Un juego en vivo con *árbitro*",
+   "pregunta": "¿Qué impide que alguien se anote canastas que nunca metió?",
+   "vp": 1,
+   "voz": [
+    "La academia de Ana abre un reto: seis canastas en veinticinco segundos, con un viento que cambia.",
+    "Todos juegan desde su celular y miran una tabla que se mueve en vivo.",
+    "Para que sea limpio, el puntaje no puede salir del celular."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "El error: *creerle* a la página",
+   "a": {
+    "t": "La página reporta",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Envía: «hice 6»",
+      "v": 0
+     },
+     {
+      "t": "Se falsifica sin jugar",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "El servidor arbitra",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Recibe: «lancé»",
+      "v": 2
+     },
+     {
+      "t": "Calcula viento y resultado",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "En la versión ingenua, la página avisa cuántas canastas hizo.",
+    "Cualquiera puede mandar ese aviso con un seis, sin jugar.",
+    "Con un árbitro, la página solo avisa que lanzaste.",
+    "El servidor pone el viento, mide el tiro y decide."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Un árbitro y *muchos celulares*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.6,
+     "y": 1,
+     "t": "Jugadora",
+     "color": "violeta",
+     "objeto": "celular"
+    },
+    {
+     "id": "b",
+     "x": 1.6,
+     "y": 5,
+     "t": "Jugador",
+     "color": "teal",
+     "objeto": "celular"
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 3,
+     "t": "Árbitro",
+     "color": "azul",
+     "objeto": "servidor"
+    },
+    {
+     "id": "t",
+     "x": 10.4,
+     "y": 3,
+     "t": "Tabla",
+     "color": "oro",
+     "objeto": "pc"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "s"
+    },
+    {
+     "de": "b",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "t"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "a",
+      "s"
+     ],
+     "t": "conectar"
+    },
+    {
+     "v": 0.3,
+     "ruta": [
+      "b",
+      "s"
+     ],
+     "t": "conectar",
+     "color": "teal"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "a",
+      "s"
+     ],
+     "t": "lancé"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "s",
+      "t"
+     ],
+     "t": "+1",
+     "color": "oro"
+    },
+    {
+     "v": 2.4,
+     "ruta": [
+      "s",
+      "a"
+     ],
+     "t": "tabla",
+     "color": "verde"
+    },
+    {
+     "v": 2.4,
+     "ruta": [
+      "s",
+      "b"
+     ],
+     "t": "tabla",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "s",
+     "t": "dentro",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Cada celular se conecta al servidor y deja el canal abierto.",
+    "Eso es un WebSocket: ambos lados pueden hablar en cualquier momento, sin recargar la página.",
+    "El servidor anota la canasta y envía la tabla nueva a todos."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Cómo decide el servidor *cada tiro*",
+   "archivo": "tiro.go",
+   "codigo": "func tirar(r Ronda, j *Jugador, t time.Time) bool {\n    if !r.Abierta ||\n        t.Sub(j.Inicio) > 25*time.Second {\n        return false\n    }\n    vuelta := 1500 * time.Millisecond\n    paso := t.Sub(j.Medidor) % vuelta\n    fuerza := 100 * float64(paso) / float64(vuelta)\n    d := math.Abs(fuerza + r.Viento - 70)\n    dentro := d <= r.Tolerancia\n    if dentro { j.Canastas++ }\n    return dentro\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      4
+     ],
+     "nota": "Ronda y reloj"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      8
+     ],
+     "nota": "Fuerza medida *aquí*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Viento contra el aro",
+     "color": "oro"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      11,
+      11
+     ],
+     "nota": "Canasta",
+     "color": "verde"
+    }
+   ],
+   "pie": "Versión simplificada: no compensa la demora de la red.",
+   "voz": [
+    "Primero revisa que la ronda esté abierta y que no pasaran los veinticinco segundos.",
+    "Luego calcula la fuerza según el instante en que llegó tu lanzamiento.",
+    "Le suma el viento y compara con el aro.",
+    "Si cae dentro de la tolerancia, suma una canasta."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "El panel manda: *abrir, pausar, cerrar*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.6,
+     "y": 3,
+     "t": "En pausa",
+     "color": "ambar",
+     "s": "al arrancar"
+    },
+    {
+     "id": "a",
+     "x": 6,
+     "y": 3,
+     "t": "Abierta",
+     "color": "verde",
+     "s": "se puede tirar"
+    },
+    {
+     "id": "c",
+     "x": 10.4,
+     "y": 3,
+     "t": "Cerrada",
+     "color": "violeta",
+     "s": "resultado fijo"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "a",
+     "v": 1
+    },
+    {
+     "de": "a",
+     "a": "c",
+     "v": 3
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.2,
+     "ruta": [
+      "p",
+      "a"
+     ],
+     "t": "abrir",
+     "color": "verde"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "a",
+      "p"
+     ],
+     "t": "pausar",
+     "color": "ambar"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "a",
+      "c"
+     ],
+     "t": "cerrar",
+     "color": "violeta"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0,
+     "nodo": "p",
+     "t": "sin tiros",
+     "color": "ambar",
+     "hasta": 1.5
+    },
+    {
+     "v": 2.6,
+     "nodo": "p",
+     "t": "nadie anota",
+     "color": "ambar"
+    },
+    {
+     "v": 3.5,
+     "nodo": "c",
+     "t": "ganadores",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El juego arranca en pausa, a propósito, para que nadie empiece antes.",
+    "Cuando ya estén todos, abres la ronda desde el panel.",
+    "Si hay un problema, como alguien sin señal, la pausas y mientras tanto nadie anota.",
+    "Al final la cierras y el resultado queda fijo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "nginx *delante*, contenedor escondido",
+   "archivo": "nginx: dentro de tu server",
+   "codigo": "location /canasta/ {\n  proxy_pass http://127.0.0.1:8105/;\n  proxy_set_header Host $host;\n  proxy_http_version 1.1;\n  proxy_set_header Upgrade $http_upgrade;\n  proxy_set_header Connection \"upgrade\";\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Solo 127.0.0.1"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      3
+     ],
+     "nota": "La puerta pública",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      6
+     ],
+     "nota": "Para el *WebSocket*",
+     "color": "verde"
+    }
+   ],
+   "pie": "La página debe usar rutas relativas bajo /canasta/.",
+   "voz": [
+    "Para publicarlo, el contenedor escucha solo dentro del servidor.",
+    "nginx es la única puerta, y ahí ya tienes tu certificado HTTPS.",
+    "Las tres últimas líneas son las que dejan pasar el canal en vivo."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El error: carga, pero *no se mueve*",
+   "url": "https://tudominio/canasta/",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Canasta con viento",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "Jugadora",
+     "d": "0",
+     "v": 0.3
+    },
+    {
+     "tipo": "fila",
+     "t": "Tabla en vivo",
+     "d": "congelada",
+     "v": 0.7
+    },
+    {
+     "tipo": "texto",
+     "t": "Falta Upgrade y Connection en nginx",
+     "v": 1
+    },
+    {
+     "tipo": "boton",
+     "t": "Recargar",
+     "v": 2
+    },
+    {
+     "tipo": "fila",
+     "t": "Jugadora, ya en vivo",
+     "d": "4",
+     "v": 2.7
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2.3,
+     "bloque": 4
+    }
+   ],
+   "voz": [
+    "Síntoma clásico: la página abre perfecta, pero la tabla no cambia.",
+    "Faltaban las líneas de nginx que convierten la conexión normal en un WebSocket.",
+    "Las agregas, pruebas la configuración, recargas y la tabla revive."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Cuida la clave y *comprueba desde fuera*",
+   "donde": "tu servidor",
+   "lineas": [
+    {
+     "c": "(umask 077; echo CLAVE_ADMIN=$(openssl rand -hex 24) > .env)",
+     "v": 0
+    },
+    {
+     "c": "ls -l .env",
+     "v": 0.5
+    },
+    {
+     "s": "-rw------- .env"
+    },
+    {
+     "c": "sudo nginx -t && sudo systemctl reload nginx",
+     "v": 1
+    },
+    {
+     "c": "curl -I https://tudominio/canasta/",
+     "v": 2
+    },
+    {
+     "s": "HTTP/2 200",
+     "color": "ok"
+    },
+    {
+     "c": "curl -I https://tudominio/canasta/admin",
+     "v": 2.5
+    },
+    {
+     "s": "HTTP/2 401",
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo. Usa el nombre de variable de tu .env.example.",
+   "voz": [
+    "La clave del panel se genera en el servidor y el archivo queda solo para ti.",
+    "Antes de recargar nginx, valida la configuración.",
+    "Desde fuera, el juego responde doscientos y el panel sin clave se niega."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Capas que protegen *tu sorteo*",
+   "capas": [
+    {
+     "t": "Datos mínimos",
+     "s": "y para qué se usan",
+     "v": 3,
+     "color": "oro"
+    },
+    {
+     "t": "Volumen",
+     "s": "solo los datos",
+     "v": 2,
+     "color": "teal"
+    },
+    {
+     "t": "Contenedor limitado",
+     "s": "solo lectura, cap_drop ALL",
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "HTTPS con nginx",
+     "s": "una sola puerta",
+     "v": 0,
+     "color": "azul"
+    }
+   ],
+   "voz": [
+    "Por fuera, el tráfico va cifrado con HTTPS.",
+    "Más adentro, un contenedor de solo lectura, sin permisos especiales y con límite de memoria.",
+    "Los datos viven en un volumen aparte.",
+    "Y pides solo lo necesario para entregar el premio, explicando para qué."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Alguien envía desde la consola: «hice 6 canastas». Con el servidor de árbitro, ¿qué ocurre?",
+   "opciones": [
+    "Gana el premio",
+    "Nada: solo se cuentan tiros que el servidor juzgó",
+    "La ronda se cierra"
+   ],
+   "correcta": 1,
+   "respuesta": "El puntaje vive en el servidor. Ese mensaje *no existe* para él.",
+   "voz": [
+    {
+     "t": "Ponte del lado del tramposo. Mandas que hiciste seis canastas. ¿Qué pasa? Piénsalo bien.",
+     "pausa": 5
+    },
+    "Nada. El servidor solo cuenta los tiros que él mismo juzgó."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El servidor juzga cada tiro",
+     "v": 0
+    },
+    {
+     "t": "WebSocket necesita Upgrade",
+     "v": 0.6
+    },
+    {
+     "t": "Clave secreta y datos mínimos",
+     "v": 1
+    },
+    {
+     "t": "Tarea: prueba un tiro en pausa",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El árbitro vive en el servidor y el celular solo dibuja y lanza.",
+    "Publica con una sola puerta y la clave guardada.",
+    "Tu tarea: levanta el juego, ábrelo desde el panel e intenta tirar en pausa. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

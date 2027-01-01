@@ -1,0 +1,450 @@
+{
+ "id": "gs-01",
+ "curso": "GSAP avanzado: animaciones web",
+ "titulo": "Líneas de tiempo, easing y coreografía: que todo entre a su hora",
+ "pronuncia": {
+  "GSAP": "yi sap",
+  "timeline": "táimlain",
+  "easing": "ísin",
+  "stagger": "stáguer",
+  "power2.out": "páuer dos aut",
+  "restart": "ristárt",
+  "timeScale": "taim esquéil"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Líneas de tiempo: *que todo entre a su hora*",
+   "pregunta": "¿Por qué al alargar una animación se descuadran todas las demás?",
+   "vp": 1,
+   "voz": [
+    "Hola. El Taller Arcilla estrena portada: un título, una taza y un botón para reservar.",
+    "Cada pieza tiene su animación, pero cambias una y las demás se descuadran.",
+    "Hoy las pones en una sola línea de tiempo, con ritmo y con orden."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Todo entra a la vez y *nada se mira*",
+   "url": "taller-arcilla.example",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Taller Arcilla",
+     "v": 0
+    },
+    {
+     "tipo": "imagen",
+     "t": "Taza recién horneada",
+     "v": 0
+    },
+    {
+     "tipo": "texto",
+     "t": "Haz tu primera pieza con tus manos",
+     "v": 0
+    },
+    {
+     "tipo": "boton",
+     "t": "Reserva tu cupo",
+     "v": 0
+    },
+    {
+     "tipo": "aviso",
+     "t": "Cuatro movimientos al mismo tiempo",
+     "v": 1
+    }
+   ],
+   "voz": [
+    "En la primera versión, título, taza, texto y botón aparecen juntos.",
+    "Cuatro cosas se mueven a la vez y los ojos no saben adónde ir.",
+    "El botón de reservar, que es lo importante, pasa desapercibido."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Con retrasos sueltos, *un cambio descuadra todo*",
+   "a": {
+    "t": "Ayer: el título dura 0,6 s",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "La taza espera 0,6 s",
+      "v": 0
+     },
+     {
+      "t": "El botón espera 1,2 s",
+      "v": 0.5
+     },
+     {
+      "t": "Cada una entra al terminar la anterior",
+      "v": 0.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Hoy: el título dura 1,5 s",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "La taza sigue esperando 0,6 s",
+      "v": 1
+     },
+     {
+      "t": "El botón sigue esperando 1,2 s",
+      "v": 1.5
+     },
+     {
+      "t": "Las tres se enciman",
+      "v": 2
+     }
+    ]
+   },
+   "voz": [
+    "Para ordenarlas, alguien calculó a mano cuánto debía esperar cada pieza.",
+    "Hoy piden un título más lento, y los otros retrasos no se enteran.",
+    "La taza y el botón entran encima del título. Hay que volver a calcular todo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La línea de tiempo *encadena por ti*",
+   "archivo": "portada.js",
+   "codigo": "const tl = gsap.timeline({\n  defaults: { duration: 0.6, autoAlpha: 0 }\n});\n\ntl.from(\".titulo\", { y: 40 })\n  .from(\".taza\", { scale: 0.8 })\n  .from(\".boton\", { y: 20 });\n\nconsole.log(tl.duration());",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      3
+     ],
+     "nota": "Lo común se escribe *una vez*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      7
+     ],
+     "nota": "Cada paso empieza al terminar el anterior",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "Si esta dura más, las otras se corren solas",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "1.8"
+    ]
+   },
+   "voz": [
+    "Creas una línea de tiempo y guardas ahí lo que comparten todas las piezas.",
+    "Después encadenas los pasos, y ninguno lleva un retraso escrito a mano.",
+    "Si el título dura más, la taza y el botón se corren solos.",
+    "Tres pasos de seis décimas suman uno coma ocho segundos."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El último dato dice *cuándo entra*",
+   "columnas": [
+    "Posición",
+    "La animación empieza"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "(sin nada)",
+      "al terminar la línea"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "\"-=0.2\"",
+      "0,2 s antes de ese final"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "\"<\"",
+      "junto con la anterior"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "1.5",
+      "en el segundo 1,5 exacto"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Después de las propiedades puedes escribir una posición. Si no pones nada, va al final.",
+    "Con menos igual cero coma dos, entra un poco antes y las dos se solapan.",
+    "El signo menor la hace empezar junto con la animación anterior.",
+    "Un número solo es un instante fijo. Úsalo poco: no se mueve cuando cambia lo demás."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Solapar un poco *acorta y une*",
+   "filas": [
+    [
+     "Pieza",
+     "Empieza",
+     "Dura",
+     "Termina"
+    ],
+    [
+     "Título",
+     "0",
+     "0.6",
+     ""
+    ],
+    [
+     "Taza \"-=0.2\"",
+     "",
+     "0.6",
+     ""
+    ],
+    [
+     "Botón \"-=0.2\"",
+     "",
+     "0.6",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 0,
+     "celda": "D2",
+     "formula": "=B2+C2",
+     "valor": "0.6"
+    },
+    {
+     "v": 1,
+     "celda": "B3",
+     "formula": "=D2-0.2",
+     "valor": "0.4"
+    },
+    {
+     "v": 1.5,
+     "celda": "D3",
+     "formula": "=B3+C3",
+     "valor": "1.0"
+    },
+    {
+     "v": 2,
+     "celda": "B4",
+     "formula": "=D3-0.2",
+     "valor": "0.8"
+    },
+    {
+     "v": 2.5,
+     "celda": "D4",
+     "formula": "=B4+C4",
+     "valor": "1.4",
+     "nota": "Antes terminaba en *1,8 s*"
+    }
+   ],
+   "voz": [
+    "Hagamos la cuenta. El título empieza en cero y termina en cero coma seis.",
+    "La taza entra dos décimas antes de ese final, y termina en el segundo uno.",
+    "El botón hace lo mismo y termina en uno coma cuatro. Es más corto y se siente unido."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "El easing reparte *el mismo tiempo*",
+   "datos": [
+    {
+     "t": "none",
+     "n": 50,
+     "color": "azul",
+     "v": 0
+    },
+    {
+     "t": "power2.out",
+     "n": 87.5,
+     "color": "verde",
+     "v": 1
+    },
+    {
+     "t": "power2.in",
+     "n": 12.5,
+     "color": "ambar",
+     "v": 2
+    }
+   ],
+   "unidad": "%",
+   "fuente": "Camino recorrido a la mitad del tiempo.",
+   "voz": [
+    "El easing decide cómo se reparte el movimiento. Sin él, a mitad del tiempo va la mitad del camino.",
+    "Con power2.out ya recorrió casi todo: llega rápido y frena suave. Va bien para entradas.",
+    "Con power2.in apenas arrancó, porque acelera al final. Sirve para lo que se va."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La coreografía completa, *con cuatro cursos*",
+   "archivo": "portada.js",
+   "codigo": "const tl = gsap.timeline({\n  defaults: { duration: 0.6, autoAlpha: 0,\n              ease: \"power2.out\" }\n});\n\ntl.from(\".titulo\", { y: 40 })\n  .from(\".taza\", { scale: 0.8 }, \"-=0.2\")\n  .from(\".boton\", { y: 20 }, \"-=0.2\")\n  .from(\".curso\",\n    { y: 24, stagger: 0.1 }, \"-=0.2\");\n\nconsole.log(tl.duration());",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      6,
+      8
+     ],
+     "nota": "Primero lo importante: título, taza y botón"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Una tarjeta cada *0,1 s*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "Un mismo carácter para todas",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "2.1"
+    ]
+   },
+   "voz": [
+    "Así queda la portada. Entra el título, luego la taza y después el botón.",
+    "Al final llegan las cuatro tarjetas de cursos, escalonadas con stagger.",
+    "Todas comparten el mismo easing, y por eso parecen del mismo equipo.",
+    "La secuencia entera dura dos coma un segundos."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Mírala *en cámara lenta*",
+   "donde": "Consola del navegador",
+   "lineas": [
+    {
+     "n": "a la cuarta parte de la velocidad",
+     "v": 0
+    },
+    {
+     "c": "tl.timeScale(0.25).restart()"
+    },
+    {
+     "n": "quieta en el segundo 0.5",
+     "v": 1
+    },
+    {
+     "c": "tl.pause(0.5)"
+    },
+    {
+     "n": "velocidad normal, desde el inicio",
+     "v": 2
+    },
+    {
+     "c": "tl.timeScale(1).restart()"
+    }
+   ],
+   "voz": [
+    "Una línea de tiempo se puede controlar. Aquí la repites cuatro veces más lenta.",
+    "También puedes detenerla en un instante y ver quién está en pantalla.",
+    "Cuando el orden te convence, vuelves a la velocidad normal."
+   ],
+   "pie": "Funciona si `tl` se creó en un script normal de la página, fuera de una función."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Un clic repetido *no crea otra animación*",
+   "pasos": [
+    {
+     "t": "Crea la línea una sola vez",
+     "s": "con paused: true",
+     "v": 0
+    },
+    {
+     "t": "El botón llama a tl.restart()",
+     "s": "nunca a un from nuevo",
+     "v": 1
+    },
+    {
+     "t": "Pulsa cinco veces seguidas",
+     "s": "todo debe terminar visible",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Error típico: cada clic crea otro from. Si la pieza iba a medias, ese punto queda como su final.",
+    "Por eso la línea se crea una vez, en pausa, y el botón solo la reinicia.",
+    "Para comprobarlo, pulsa rápido varias veces y mira que nada quede a medio aparecer."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Quieres que una sombra aparezca *junto con la taza*, que es el paso anterior. ¿Qué posición escribes?",
+   "opciones": [
+    "\"<\"",
+    "\"+=0.6\"",
+    "Ninguna"
+   ],
+   "correcta": 0,
+   "respuesta": "*\"<\"* la alinea con el inicio del paso anterior. Sin posición, entraría al terminar la taza.",
+   "voz": [
+    {
+     "t": "Te toca. La sombra debe empezar al mismo tiempo que la taza. ¿Qué escribes como posición? Piensa.",
+     "pausa": 5
+    },
+    "El signo menor. Si lo dejas vacío, la sombra espera a que la taza termine."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Una línea de tiempo, sin retrasos sueltos",
+     "v": 0
+    },
+    {
+     "t": "Solapa un poco y usa un solo easing",
+     "v": 0.6
+    },
+    {
+     "t": "Crea una vez; para repetir, *restart*",
+     "v": 1
+    },
+    {
+     "t": "Tarea: ordena la entrada de una página tuya y mírala en cámara lenta",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Te llevas una idea: las piezas se ordenan entre ellas, no con retrasos calculados a mano.",
+    "Se solapan un poco, comparten el ritmo y se reinician sin duplicarse.",
+    "Ordena la entrada de una página tuya y revísala en cámara lenta. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

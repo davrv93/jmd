@@ -1,0 +1,471 @@
+{
+ "id": "wsd-01",
+ "curso": "Web Scraping",
+ "titulo": "Del catálogo en pantalla a un archivo ordenado",
+ "pronuncia": {
+  "HTTP": "hache te te pe",
+  "DOM": "dom",
+  "CSS": "ce ese ese",
+  "XPath": "equis paz",
+  "CSV": "ce ese ve",
+  "robots.txt": "róbots punto te equis te",
+  "HTML": "hache te eme ele",
+  "rel next": "rel next"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Sacar un catálogo *sin copiar a mano*",
+   "pregunta": "¿Cómo conviertes las páginas de un catálogo en una tabla, con permiso y sin errores?",
+   "vp": 1,
+   "voz": [
+    "Hola. Vivero Luz tiene su catálogo en varias páginas y necesita una sola tabla.",
+    "Copiarlo a mano es lento y se cuelan errores.",
+    "Vamos a escribir un extractor sobre una copia de práctica, que corre en tu propia computadora."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Tu programa *pide* y el servidor responde",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.6,
+     "y": 3,
+     "t": "Tu programa",
+     "objeto": "pc",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 3,
+     "t": "Vivero local",
+     "objeto": "servidor",
+     "color": "azul",
+     "v": 0.3
+    },
+    {
+     "id": "a",
+     "x": 10.4,
+     "y": 3,
+     "t": "catalogo.csv",
+     "objeto": "documento",
+     "color": "verde",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "s"
+    },
+    {
+     "de": "p",
+     "a": "a"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "p",
+      "s"
+     ],
+     "t": "pedido"
+    },
+    {
+     "v": 1,
+     "ruta": [
+      "s",
+      "p"
+     ],
+     "t": "200 + HTML",
+     "color": "teal"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "p",
+      "a"
+     ],
+     "t": "filas",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Cada página se consigue con un pedido. Tu programa pide y el servidor contesta.",
+    "La respuesta trae un código de estado y, si todo salió bien, el HTML.",
+    "Con ese HTML armas las filas de tu archivo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El código de estado *decide* lo que sigue",
+   "columnas": [
+    "Código",
+    "Significa",
+    "Qué haces"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "200",
+      "Correcto",
+      "Leer el HTML"
+     ],
+     "v": 0.8
+    },
+    {
+     "celdas": [
+      "404",
+      "No existe",
+      "Anotar y seguir"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "403",
+      "Prohibido",
+      "Detenerte"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "429",
+      "Demasiados pedidos",
+      "Esperar"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "No todo pedido sale bien, y el número te dice qué hacer. Doscientos: sigue adelante.",
+    "Cuatrocientos cuatro: esa página no existe, así que no insistas.",
+    "Cuatrocientos tres: no tienes permiso, y ahí te detienes.",
+    "Cuatrocientos veintinueve: vas muy rápido. Espera lo que pida el servidor."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El HTML es un *árbol* que puedes recorrer",
+   "archivo": "p1.html",
+   "codigo": "<html><body>\n<ul>\n  <li class='producto'>\n    <h2>Maceta chica</h2>\n    <span class='precio'>S/ 8.50</span>\n  </li>\n  <li class='producto'>\n    <h2>Tierra 5 kg</h2>\n    <span class='precio'>S/ 12.00</span>\n  </li>\n</ul>\n<a rel='next' href='p2.html'>Siguiente</a>\n</body></html>",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      6
+     ],
+     "nota": "Un producto"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Nombre y precio",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      12,
+      12
+     ],
+     "nota": "La puerta a la página 2",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El navegador convierte el HTML en un árbol de elementos, llamado DOM.",
+    "Cada producto es un elemento de lista con su clase.",
+    "Adentro están el nombre y el precio, cada uno en su lugar.",
+    "Y al final, un enlace marcado como siguiente."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dos formas de *señalar* un dato",
+   "a": {
+    "t": "Selector CSS",
+    "color": "violeta",
+    "puntos": [
+     {
+      "t": ".producto .precio",
+      "v": 0.5
+     },
+     {
+      "t": "Lo pruebas en la consola",
+      "v": 0.8
+     }
+    ]
+   },
+   "b": {
+    "t": "XPath",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "li[@class='producto']/h2",
+      "v": 1
+     },
+     {
+      "t": "Útil en XML y rutas finas",
+      "v": 1.5
+     }
+    ]
+   },
+   "veredicto": {
+    "t": "Evita «el tercer span de la segunda caja»",
+    "v": 2
+   },
+   "voz": [
+    "Para señalar un dato hay dos lenguajes. Los selectores CSS son cortos y conocidos.",
+    "XPath describe una ruta por el árbol y permite condiciones más finas.",
+    "Ambos deben apoyarse en algo estable, como una clase con significado, y no en la posición."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Antes de extraer, *lee las reglas*",
+   "archivo": "reglas.py",
+   "codigo": "from urllib.robotparser import RobotFileParser\nBASE = \"http://127.0.0.1:8765/\"\nrp = RobotFileParser(BASE + \"robots.txt\")\nrp.read()\nyo = \"Practica/1.0\"\n\nprint(rp.can_fetch(yo, BASE + \"p1.html\"))\nprint(rp.can_fetch(yo, BASE + \"cuenta/x\"))\nprint(rp.crawl_delay(yo))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Descarga las reglas"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      8
+     ],
+     "nota": "Permitida y prohibida",
+     "color": "violeta"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      9
+     ],
+     "nota": "Pausa que pide el sitio",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "True",
+     "False",
+     "2"
+    ]
+   },
+   "voz": [
+    "Antes del primer pedido, mira el archivo robots.txt del sitio.",
+    "Indica qué rutas no deben visitar los programas y, a veces, cuánto esperar.",
+    "Aquí el catálogo se permite y la zona de cuentas no.",
+    "También revisa los términos de uso, y pide autorización si hay dudas."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La paginación: *sigue* el enlace, con pausa",
+   "archivo": "extraer.py (parte central)",
+   "codigo": "while url and url not in vistas:\n    vistas.add(url)\n    pag = ET.fromstring(urlopen(url).read())\n    for li in pag.findall(\".//li[@class='producto']\"):\n        nombre = li.findtext(\"h2\")\n        precio = li.findtext(\"span[@class='precio']\")\n        if nombre and precio:\n            filas.append((nombre, precio))\n        else:\n            print(\"incompleto:\", nombre)\n    sig = pag.find(\".//a[@rel='next']\")\n    url = (sig is not None\n           and urljoin(url, sig.get(\"href\")))\n    time.sleep(2)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      8
+     ],
+     "nota": "Extrae producto por producto"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Lo que falta *se ve*",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      13
+     ],
+     "nota": "Siguiente, sin repetir",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "Ritmo amable",
+     "color": "verde"
+    }
+   ],
+   "pie": "Lee XHTML bien formado; para HTML suelto usa un analizador de HTML.",
+   "voz": [
+    "Ahora recorremos todo. El programa lee una página y junta cada producto.",
+    "Si falta un dato, no lo rellena: lo reporta.",
+    "Después busca el enlace siguiente y recuerda lo visitado para no dar vueltas.",
+    "Entre pedidos espera dos segundos, como pide el archivo de reglas."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La primera corrida *encuentra un hueco*",
+   "donde": "Catálogo de práctica",
+   "lineas": [
+    {
+     "c": "python3 extraer.py",
+     "v": 0
+    },
+    {
+     "s": "incompleto: Guantes",
+     "color": "av",
+     "v": 0.5
+    },
+    {
+     "s": "2 páginas · 3 productos",
+     "color": "ok",
+     "v": 1
+    },
+    {
+     "c": "head catalogo.csv",
+     "v": 2
+    },
+    {
+     "s": "nombre,precio"
+    },
+    {
+     "s": "Maceta chica,8.50"
+    },
+    {
+     "s": "Tierra 5 kg,12.00"
+    },
+    {
+     "s": "Regadera,19.90"
+    }
+   ],
+   "pie": "Salida de ejemplo. Al escribir el CSV se quita «S/».",
+   "voz": [
+    "Al correrlo, aparece un aviso: los guantes no tienen precio.",
+    "Recorrió dos páginas y guardó tres productos completos.",
+    "Ese aviso es valioso, porque revisas el origen en lugar de entregar una celda vacía."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Comprueba que *la cuenta cierre*",
+   "pilas": [
+    {
+     "t": "Vistos",
+     "color": "azul"
+    },
+    {
+     "t": "Guardados",
+     "color": "verde"
+    },
+    {
+     "t": "Reportados",
+     "color": "ambar"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      2,
+      2,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      4,
+      3,
+      1
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      4,
+      3,
+      1
+     ]
+    }
+   ],
+   "unidad": "und",
+   "voz": [
+    "Verifica antes de entregar. La primera página tenía dos productos, ambos completos.",
+    "La segunda tenía dos, pero uno llegó sin precio.",
+    "Cuatro vistos, tres guardados y uno reportado. Nada desapareció en silencio."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El sitio responde *429* en la página 2. ¿Qué hace un extractor respetuoso?",
+   "opciones": [
+    "Repite de inmediato",
+    "Cambia de dirección IP",
+    "Espera y baja el ritmo"
+   ],
+   "correcta": 2,
+   "respuesta": "Espera lo que indique el sitio. *Disfrazarte* para saltar el límite es eludirlo.",
+   "voz": [
+    {
+     "t": "Te toca. En la segunda página llega un cuatrocientos veintinueve. ¿Qué haces? Pausa y elige.",
+     "pausa": 5
+    },
+    "Esperas lo que pida y reduces la velocidad. Saltarte el límite no es una opción."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El código de estado dice cómo seguir",
+     "v": 0
+    },
+    {
+     "t": "Reglas y términos antes del primer pedido",
+     "v": 0.5
+    },
+    {
+     "t": "Valida campos y cuenta lo que falta",
+     "v": 1
+    },
+    {
+     "t": "Tarea: extrae tu propia página de práctica a CSV",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "En resumen: pide con calma y lee la respuesta.",
+    "Respeta las reglas y no ocultes los huecos.",
+    "Tu tarea: crea dos páginas inventadas, sácalas a un archivo y compara las cuentas. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

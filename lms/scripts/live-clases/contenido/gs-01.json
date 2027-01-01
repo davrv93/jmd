@@ -1,0 +1,259 @@
+{
+ "curso": "gsap-avanzado",
+ "corte": 2,
+ "llevas": [
+  "Encadenar animaciones en una línea de tiempo, sin retrasos a mano",
+  "Solapar entradas y calcular cuánto dura el conjunto",
+  "Elegir un easing y repetir la secuencia sin que se rompa"
+ ],
+ "pulso": {
+  "pregunta": "Cuando entras a una página con muchas animaciones, ¿qué te pasa?",
+  "opciones": [
+   {
+    "t": "Me gusta mirarlas",
+    "r": "Entonces te va a servir saber qué las hace agradables: casi siempre es el orden, no la cantidad."
+   },
+   {
+    "t": "Me desespera esperar",
+    "r": "Por eso hoy medimos cuánto dura la entrada completa, y la acortamos sin quitar nada."
+   },
+   {
+    "t": "No sé adónde mirar",
+    "r": "Es justo el problema de la portada de hoy: cuatro cosas que se mueven a la vez."
+   },
+   {
+    "t": "Ni las noto",
+    "r": "Puede ser la mejor señal: una buena entrada guía la mirada sin pedir aplausos."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cómo evitas *recalcular todo*?",
+  "contexto": "El título dura 0,6 segundos y la taza espera esos mismos 0,6 antes de entrar. Mañana el título durará un segundo; la semana siguiente, otra cosa. Cada pieza tiene su propio retraso escrito a mano.",
+  "pregunta": "¿Qué idea resuelve el problema de raíz?",
+  "opciones": [
+   {
+    "t": "Poner retrasos más largos, por si acaso",
+    "r": "Funciona hasta el próximo cambio, y mientras tanto la página se siente lenta."
+   },
+   {
+    "t": "No volver a tocar la duración del título",
+    "r": "Te quedas sin poder mejorar nada, solo para no descuadrar lo demás."
+   },
+   {
+    "t": "Decir «la taza entra al terminar el título»"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Un retraso fijo no sabe nada de las otras piezas. Si el orden se expresa como relación, al cambiar una las demás se acomodan.",
+  "muro": "En la portada de tu negocio, ¿qué debería verse primero y qué al final?",
+  "ejemplo": "Primero el nombre; al final…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Tienes tres pasos encadenados de 0,5 segundos, sin escribir ninguna posición. ¿Cuándo empieza el tercero?",
+   "opciones": [
+    {
+     "t": "En el segundo 0,5",
+     "r": "En ese momento empieza el segundo paso."
+    },
+    {
+     "t": "En el segundo 1"
+    },
+    {
+     "t": "En el segundo 1,5",
+     "r": "Ahí termina la secuencia completa."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Cada paso espera al anterior: 0,5 + 0,5 = 1. Si el primero cambia, este número cambia solo."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Un aviso debe salir de la pantalla: arranca despacio y se va acelerando. ¿Qué easing eliges?",
+   "opciones": [
+    {
+     "t": "`power2.in`"
+    },
+    {
+     "t": "`power2.out`",
+     "r": "Hace lo contrario: arranca rápido y frena. Va mejor para lo que llega."
+    },
+    {
+     "t": "`none`",
+     "r": "Mantiene la misma velocidad de principio a fin."
+    }
+   ],
+   "correcta": 0,
+   "explica": "A mitad del tiempo, `power2.in` lleva solo un 12,5 % del camino. Todo el impulso queda para el final."
+  },
+  {
+   "tras": 8,
+   "pregunta": "Cada clic en tu botón ejecuta un `gsap.from` nuevo. Con clics muy seguidos, una pieza queda medio transparente. ¿Por qué?",
+   "opciones": [
+    {
+     "t": "La animación dura muy poco",
+     "r": "Con más duración sería todavía más fácil interrumpirla."
+    },
+    {
+     "t": "El navegador se quedó sin memoria con tantos clics",
+     "r": "Ocurre con dos clics, en cualquier equipo."
+    },
+    {
+     "t": "El nuevo `from` tomó como final el punto a medias"
+    }
+   ],
+   "correcta": 2,
+   "explica": "`from` anima hacia el valor que la pieza tiene en ese instante. Si iba por la mitad, ahí se queda. Con una sola línea y `restart` no pasa."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Línea de tiempo",
+   "d": "Un objeto que guarda los pasos en orden y los mueve juntos.",
+   "caso": "Alargas el título y lo demás se corre sin que toques nada"
+  },
+  {
+   "t": "Posición",
+   "d": "El dato que dice cuándo empieza un paso respecto de los otros.",
+   "caso": "Escribes \"-=0.2\" y la taza entra un poquito antes"
+  },
+  {
+   "t": "Easing",
+   "d": "Cómo se reparte el movimiento dentro del mismo tiempo.",
+   "caso": "Dura igual, pero ahora llega rápido y frena con suavidad"
+  },
+  {
+   "t": "Escalonado (stagger)",
+   "d": "La separación entre elementos iguales que comparten una animación.",
+   "caso": "Cuatro tarjetas entran una detrás de otra, a una décima de distancia"
+  },
+  {
+   "t": "Reiniciar",
+   "d": "Volver a reproducir la misma línea, sin crear otra.",
+   "ej": "`tl.restart()`.",
+   "caso": "La visitante pulsa Repetir cinco veces y todo termina visible"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto dura esta entrada?",
+   "instruccion": "El logo dura 0.8 segundos. El menú entra con \"-=0.3\" y dura 0.5. ¿En qué segundo termina todo?",
+   "respuesta": 1,
+   "unidad": "s",
+   "pista": "Primero busca cuándo empieza el menú: el final del logo menos 0.3. Después súmale lo que dura.",
+   "explica": "El menú empieza en 0.8 - 0.3 = 0.5 y termina en 0.5 + 0.5 = 1 segundo. Sin solapar, habría terminado en 1.3."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Arma la entrada de una pastelería",
+   "instruccion": "Guía la mirada: del nombre hacia la compra. El código dice: «nombre; torta al terminar el nombre; precio al terminar la torta; botón 0.2 s antes de que acabe el precio; fotos pequeñas al terminar el botón». Toca las piezas según cuándo empiezan.",
+   "items": [
+    "El nombre de la pastelería",
+    "La torta del día",
+    "El precio",
+    "El botón para pedir",
+    "Las fotos pequeñas de otros postres"
+   ],
+   "explica": "El botón se solapa con el precio, pero igual empieza después de él. Solapar cambia cuánto se espera, no el orden."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu portada tarda 4 segundos en mostrar el botón de reservar. Quieres que llegue antes, sin perder el orden. ¿Qué pruebas?",
+   "opciones": [
+    {
+     "t": "Quitar el título",
+     "r": "Pierdes la pieza que le dice a la visitante dónde está."
+    },
+    {
+     "t": "Acortar los pasos y solaparlos un poco"
+    },
+    {
+     "t": "Poner el botón en la posición 4",
+     "r": "Es un instante fijo, y es la misma espera que querías reducir."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Duraciones más cortas y un `\"-=0.2\"` entre pasos conservan el orden y adelantan el botón."
+  },
+  {
+   "pregunta": "La secuencia va demasiado rápido para ver qué falla. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Subo todas las duraciones a cinco segundos",
+     "r": "Tendrías que acordarte de regresar cada una a su valor."
+    },
+    {
+     "t": "Borro pasos hasta que se entienda",
+     "r": "Cambias lo que querías revisar."
+    },
+    {
+     "t": "Uso `tl.timeScale(0.25).restart()` en la consola"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La ves cuatro veces más lenta sin tocar el código. Con `tl.timeScale(1)` vuelve a la normalidad."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Dirige la entrada de *una portada completa*",
+   "sub": "Empieza con la del taller y termina con una tuya. Todo cabe en un solo archivo.",
+   "min": 20,
+   "necesitas": [
+    "Un navegador y un editor de texto, en Windows, macOS o Linux",
+    "Internet, para que la página cargue GSAP"
+   ],
+   "pasos": [
+    {
+     "t": "Crea `portada.html` y ábrelo con doble clic",
+     "d": "Verás entrar cada pieza cuando termina la anterior. El botón Repetir la reinicia.",
+     "copia": {
+      "titulo": "portada.html",
+      "texto": "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Mi portada</title>\n<style>\n  body { font-family: sans-serif; text-align: center; padding: 8vh 1rem; }\n  .taza { width: 120px; height: 100px; margin: 1rem auto; background: #c2703d; border-radius: 8px 8px 40px 40px; }\n  .cursos { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }\n  .curso { border: 1px solid #999; border-radius: 8px; padding: 1rem; }\n</style>\n</head>\n<body>\n<h1 class=\"titulo\">Taller Arcilla</h1>\n<div class=\"taza\"></div>\n<p class=\"boton\"><a href=\"#\">Reserva tu cupo</a></p>\n<div class=\"cursos\">\n  <div class=\"curso\">Torno</div>\n  <div class=\"curso\">Esmalte</div>\n  <div class=\"curso\">Modelado</div>\n  <div class=\"curso\">Horno</div>\n</div>\n<button class=\"repetir\">Repetir</button>\n\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js\"></script>\n<script>\nconst tl = gsap.timeline({\n  defaults: { duration: 0.6, autoAlpha: 0, ease: \"power2.out\" }\n});\n\ntl.from(\".titulo\", { y: 40 })\n  .from(\".taza\", { scale: 0.8 })\n  .from(\".boton\", { y: 20 })\n  .from(\".curso\", { y: 24, stagger: 0.1 });\n\ndocument.querySelector(\".repetir\")\n  .addEventListener(\"click\", () => tl.restart());\n</script>\n</body>\n</html>"
+     }
+    },
+    {
+     "t": "Abre la consola y mide la duración",
+     "d": "Suele abrirse con F12, o con clic derecho, Inspeccionar. Debe salir 2.7.",
+     "copia": {
+      "titulo": "En la consola del navegador",
+      "texto": "tl.duration()"
+     }
+    },
+    {
+     "t": "Solapa los pasos y vuelve a medir",
+     "d": "Reemplaza las cuatro líneas de `tl.from`, guarda y recarga. Ahora debe salir 2.1.",
+     "copia": {
+      "titulo": "Dentro de portada.html",
+      "texto": "tl.from(\".titulo\", { y: 40 })\n  .from(\".taza\", { scale: 0.8 }, \"-=0.2\")\n  .from(\".boton\", { y: 20 }, \"-=0.2\")\n  .from(\".curso\", { y: 24, stagger: 0.1 }, \"-=0.2\");"
+     }
+    },
+    {
+     "t": "Mírala en cámara lenta",
+     "d": "Fíjate en qué atrae tu mirada en cada momento. ¿Es lo que querías?",
+     "copia": {
+      "titulo": "En la consola del navegador",
+      "texto": "tl.timeScale(0.25).restart()"
+     }
+    },
+    {
+     "t": "Prueba dos easings",
+     "d": "Cambia `power2.out` por `none` y luego por `back.out(1.7)`, que se pasa un poco y regresa. Quédate con el que va con tu marca."
+    },
+    {
+     "t": "Hazla tuya",
+     "d": "Cambia textos, colores y orden. Pulsa Repetir muchas veces seguidas: todo debe terminar visible."
+    }
+   ],
+   "listo": "Ya diriges una entrada: cambias una pieza y las demás la siguen."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué entra primero en tu portada, y por qué?",
+  "ejemplo": "La foto del producto, porque…"
+ }
+}

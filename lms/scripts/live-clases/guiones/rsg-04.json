@@ -1,0 +1,558 @@
+{
+ "id": "rsg-04",
+ "curso": "Ready Set Go! Haz tu videojuego con IA de forma profesional",
+ "titulo": "De «funciona en mi laptop» a un enlace que cualquiera juega",
+ "pronuncia": {
+  "GitHub": "guít jab",
+  "Pages": "péiches",
+  "index.html": "índex",
+  "Phaser": "féiser",
+  "Forja": "Forja",
+  "ZIP": "sip"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Termina tu juego y *manda el enlace*",
+   "pregunta": "¿Qué le falta a un juego que ya funciona para que otra persona lo termine?",
+   "vp": 1,
+   "voz": [
+    "Hola. El juego de Valeria ya tiene héroe, rivales, arte y música.",
+    "En su laptop corre perfecto. En el celular de su prima, la pantalla sale negra.",
+    "Hoy le pones niveles y final, lo pruebas con ojos ajenos y lo publicas."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "En mi laptop *sí funciona*",
+   "nombre": "Prima de Valeria",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "¡Mira mi juego! [index.html]",
+     "v": 0
+    },
+    {
+     "t": "Lo abrí y se ve todo negro",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Qué raro, aquí corre bien…",
+     "v": 1.6
+    },
+    {
+     "t": "Mejor mándame un enlace y lo juego",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Valeria manda por mensaje el archivo principal de su juego.",
+    "Su prima lo abre y no aparece nada, porque las imágenes y el código se quedaron en la laptop.",
+    "Nadie quiere instalar ni descomprimir nada. Quiere tocar un enlace y jugar."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Cinco minutos de prueba, *tres tropiezos*",
+   "columnas": [
+    "Lo que pasó",
+    "Lo que dijo la jugadora"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Llegó a la meta y el juego siguió igual",
+      "¿Ya gané?"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Perdió las tres vidas y quedó en blanco",
+      "¿Cómo empiezo de nuevo?"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "El primer rival la alcanzó en dos segundos",
+      "Está imposible"
+     ],
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Después lo jugó en la laptop. Llegó a la meta, y la pantalla no dijo nada.",
+    "Cuando perdió, tuvo que recargar la página para volver a intentarlo.",
+    "Y el comienzo era tan difícil que casi se rinde. Ninguno de los tres es un error del código: le falta terminar el juego."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Un juego completo *siempre sabe a dónde ir*",
+   "nodos": [
+    {
+     "id": "i",
+     "x": 1.4,
+     "y": 3,
+     "t": "Inicio",
+     "s": "título y jugar",
+     "v": 0,
+     "color": "violeta"
+    },
+    {
+     "id": "j",
+     "x": 4.8,
+     "y": 3,
+     "t": "Jugando",
+     "s": "nivel 1, 2, 3",
+     "v": 0,
+     "color": "azul"
+    },
+    {
+     "id": "n",
+     "x": 8,
+     "y": 1,
+     "t": "Nivel superado",
+     "s": "pasa al siguiente",
+     "v": 1,
+     "color": "teal"
+    },
+    {
+     "id": "f",
+     "x": 10.8,
+     "y": 3.2,
+     "t": "Final",
+     "s": "ganaste y resumen",
+     "v": 2,
+     "color": "verde"
+    },
+    {
+     "id": "p",
+     "x": 8,
+     "y": 5,
+     "t": "Sin vidas",
+     "s": "reintentar",
+     "v": 3,
+     "color": "rojo"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "i",
+     "a": "j"
+    },
+    {
+     "de": "j",
+     "a": "n",
+     "t": "meta"
+    },
+    {
+     "de": "n",
+     "a": "j"
+    },
+    {
+     "de": "n",
+     "a": "f",
+     "t": "era el último"
+    },
+    {
+     "de": "j",
+     "a": "p",
+     "t": "pierde"
+    },
+    {
+     "de": "p",
+     "a": "j"
+    },
+    {
+     "de": "f",
+     "a": "i"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "j",
+      "n",
+      "j"
+     ],
+     "t": "nivel 2",
+     "color": "teal"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "n",
+      "f"
+     ],
+     "t": "¡ganó!",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "j",
+      "p",
+      "j"
+     ],
+     "t": "otra vez",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Dibuja las pantallas antes de programarlas: inicio, jugando y lo que sigue.",
+    "Al llegar a la meta se pasa al nivel siguiente.",
+    "Si era el último, aparece la pantalla final, con un resumen y un botón.",
+    "Y al perder, un toque basta para reintentar. Si una caja no tiene salida, ahí se queda atrapada tu jugadora."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Los niveles son *una lista, no tres juegos*",
+   "archivo": "niveles.js",
+   "codigo": "const NIVELES = [\n  { rivales: 1, velocidad: 70 },\n  { rivales: 2, velocidad: 90 },\n  { rivales: 3, velocidad: 110 },\n];\n\nfunction alLlegarALaMeta(nivel) {\n  const siguiente = nivel + 1;\n  if (siguiente < NIVELES.length) return siguiente;\n  return \"final\";\n}\nconsole.log(alLlegarALaMeta(0), alLlegarALaMeta(2));",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      5
+     ],
+     "nota": "Cambia números, no código"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "El primero, fácil",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      11
+     ],
+     "nota": "¿Hay otro o es el final?",
+     "color": "violeta"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "1 final"
+    ]
+   },
+   "voz": [
+    "No copies el juego tres veces. Cada nivel es una línea con sus números.",
+    "El primero tiene un solo rival y lento: enseña a jugar sin explicar nada.",
+    "En la meta se busca el siguiente. Si no hay más, toca la pantalla final. Para un cuarto nivel agregas una línea."
+   ],
+   "pie": "La cuenta empieza en cero: el nivel 0 es el primero."
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "La pantalla final *cierra la historia*",
+   "url": "valeria.example/salta-gato",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "¡Llegaste a la cima!",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "Monedas",
+     "d": "24 de 30",
+     "v": 1
+    },
+    {
+     "tipo": "fila",
+     "t": "Tiempo",
+     "d": "2 min 18 s",
+     "v": 1
+    },
+    {
+     "tipo": "boton",
+     "t": "Jugar otra vez",
+     "v": 2
+    },
+    {
+     "tipo": "boton",
+     "t": "Copiar enlace",
+     "v": 2.5
+    },
+    {
+     "tipo": "texto",
+     "t": "Hecho por Valeria con ayuda de IA",
+     "v": 3
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "Primero, una frase que celebre y diga con claridad que ganó.",
+    "Luego, lo que consiguió. Las seis monedas que le faltan son una razón para volver.",
+    "Después, un botón grande para jugar otra vez, y otro para compartir.",
+    "Y al pie, tu nombre y la ayuda que usaste. Es tu trabajo: fírmalo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Prueba lo que *una jugadora haría*",
+   "columnas": [
+    "Haz esto",
+    "Debe pasar"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Termina el último nivel",
+      "aparece la pantalla final"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Pierde a propósito en cada nivel",
+      "se reintenta con un toque"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Ábrelo en un celular",
+      "hay botones y se ve completo"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Recarga en pleno juego",
+      "vuelve al inicio sin errores"
+     ],
+     "v": 1.5
+    },
+    {
+     "celdas": [
+      "Dáselo a alguien sin explicarle",
+      "lo entiende en medio minuto"
+     ],
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Tú ya sabes por dónde ir, así que ganas siempre. Juega también para perder.",
+    "Prueba en otro aparato, recarga a la mitad y gira el celular.",
+    "La prueba más valiosa es la última: entregas el juego, te callas y miras dónde se detiene."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El error más común es *una ruta*",
+   "donde": "Consola del navegador, en el juego publicado",
+   "lineas": [
+    {
+     "n": "// el código pide: /arte/heroe.png",
+     "v": 0
+    },
+    {
+     "s": "GET https://valeria.github.io/arte/heroe.png   404",
+     "color": "mal",
+     "v": 0
+    },
+    {
+     "n": "// le faltó la carpeta del juego; sin la barra inicial sí la encuentra",
+     "v": 1
+    },
+    {
+     "s": "GET https://valeria.github.io/salta-gato/arte/heroe.png   200",
+     "color": "ok",
+     "v": 1
+    },
+    {
+     "n": "// y en tu laptop este pasaba, pero en internet no:",
+     "v": 2
+    },
+    {
+     "s": "GET https://valeria.github.io/salta-gato/arte/Heroe.png   404",
+     "color": "mal",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Publicas, abres el enlace y el héroe no aparece. La consola muestra un cuatrocientos cuatro: no encontró el archivo.",
+    "La barra del comienzo busca desde la raíz del sitio, no desde tu juego. Quítala y la imagen carga.",
+    "El otro clásico: en internet, una hache mayúscula es otro archivo. Escribe los nombres en minúsculas."
+   ],
+   "pie": "Salida de ejemplo."
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "De tu carpeta *a cualquier celular*",
+   "nodos": [
+    {
+     "id": "l",
+     "x": 1.3,
+     "y": 1.5,
+     "t": "Tu laptop",
+     "objeto": "pc",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "z",
+     "x": 4.5,
+     "y": 1.5,
+     "t": "Carpeta",
+     "objeto": "carpeta",
+     "color": "oro",
+     "v": 0
+    },
+    {
+     "id": "g",
+     "x": 7.8,
+     "y": 1.5,
+     "t": "Repositorio",
+     "objeto": "base",
+     "color": "azul",
+     "v": 1
+    },
+    {
+     "id": "p",
+     "x": 7.8,
+     "y": 4.7,
+     "t": "Página web",
+     "objeto": "nube",
+     "color": "teal",
+     "v": 2
+    },
+    {
+     "id": "c",
+     "x": 3,
+     "y": 4.7,
+     "t": "Tu prima",
+     "objeto": "celular",
+     "color": "magenta",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "l",
+     "a": "z"
+    },
+    {
+     "de": "z",
+     "a": "g"
+    },
+    {
+     "de": "g",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "c"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "l",
+      "z"
+     ],
+     "t": "juego"
+    },
+    {
+     "v": 1,
+     "ruta": [
+      "z",
+      "g"
+     ],
+     "t": "archivos",
+     "color": "oro"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "g",
+      "p"
+     ],
+     "t": "publicar",
+     "color": "teal"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "p",
+      "c"
+     ],
+     "t": "enlace",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Tu juego es una carpeta: la página, el código, el motor, las imágenes y los sonidos.",
+    "La subes a un repositorio público de GitHub, con index.html a la vista, no dentro de otra carpeta.",
+    "GitHub Pages convierte ese repositorio en una página web, con su dirección.",
+    "Tu prima toca el enlace y juega. No descarga nada."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Subiste la carpeta «salta-gato» completa y el enlace principal dice *404*. ¿Qué pasó?",
+   "opciones": [
+    "El juego es muy pesado",
+    "index.html quedó dentro de otra carpeta",
+    "Faltó comprar un dominio"
+   ],
+   "correcta": 1,
+   "respuesta": "La página busca index.html *en la raíz*. Sube el contenido, no la carpeta.",
+   "voz": [
+    {
+     "t": "Mira el repositorio. Adentro solo se ve una carpeta. ¿Por qué el enlace principal no encuentra nada?",
+     "pausa": 5
+    },
+    "Porque index.html quedó un piso más abajo. Sube el contenido de la carpeta, y estará en la entrada."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Inicio, niveles, final y reintento: sin callejones",
+     "v": 0
+    },
+    {
+     "t": "Mira jugar a otra persona *sin ayudarla*",
+     "v": 0.6
+    },
+    {
+     "t": "Rutas sin barra inicial y nombres en minúsculas",
+     "v": 1
+    },
+    {
+     "t": "Tarea: tu enlace publicado y una mejora",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Un juego terminado siempre le dice a la jugadora qué pasó y qué sigue.",
+    "Los mejores errores los encuentra quien juega por primera vez.",
+    "Tu tarea: publica tu juego, mándalo a alguien y corrige lo primero que lo detenga. ¡Felicitaciones, ya tienes un videojuego!"
+   ]
+  }
+ ]
+}

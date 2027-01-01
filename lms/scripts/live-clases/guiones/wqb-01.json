@@ -1,0 +1,531 @@
+{
+ "id": "wqb-01",
+ "curso": "QA Bots: explora, vigila y repara con IA",
+ "titulo": "Usuarios sintéticos que encuentran lo que nadie escribió",
+ "pronuncia": {
+  "QA": "cu a",
+  "IA": "i a",
+  "Docker": "dóquer",
+  "Playwright": "pléi rait",
+  "Page Objects": "péich óbyects",
+  "pull request": "pul ricuést",
+  ".env": "punto env",
+  "GitHub": "guít jab",
+  "gh": "ge hache",
+  "venta.js": "venta punto jota ese"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Bots que encuentran *lo que nadie escribió*",
+   "pregunta": "¿Cómo encuentras un fallo que a nadie se le ocurrió probar?",
+   "vp": 1,
+   "voz": [
+    "Hola. Tienda Sol cobra bien casi siempre, y sus pruebas cubren lo que su equipo imaginó.",
+    "Los errores que faltan están donde nadie miró.",
+    "Hoy sueltas cuatro bots que usan la tienda como personas, y conviertes un fallo en una prueba."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Un café, cuatro unidades y *un total raro*",
+   "url": "127.0.0.1:3000/venta.html",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Venta",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "Café Altomayo 200 g",
+     "d": "S/ 17.01 con 10 % menos",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Cantidad",
+     "v": 1
+    },
+    {
+     "tipo": "fila",
+     "t": "Subtotal",
+     "d": "S/ 61.24",
+     "v": 1.6
+    },
+    {
+     "tipo": "aviso",
+     "t": "4 × 17.01 son S/ 68.04",
+     "v": 2
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 2,
+     "escribe": "Cantidad: 4"
+    }
+   ],
+   "voz": [
+    "Un café con promoción cuesta diecisiete soles con un céntimo.",
+    "La cajera cambia la cantidad a cuatro, algo que pasa todos los días.",
+    "La pantalla muestra sesenta y uno con veinticuatro. Debían ser sesenta y ocho con cuatro."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "La diferencia *no es un redondeo*",
+   "filas": [
+    [
+     "Línea",
+     "Precio",
+     "Cantidad",
+     "Subtotal"
+    ],
+    [
+     "Lo correcto",
+     "17.01",
+     "4",
+     ""
+    ],
+    [
+     "La pantalla",
+     "15.31",
+     "4",
+     ""
+    ],
+    [
+     "Diferencia",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 0,
+     "celda": "D2",
+     "formula": "=B2*C2",
+     "valor": "68.04"
+    },
+    {
+     "v": 1,
+     "celda": "D3",
+     "formula": "=B3*C3",
+     "valor": "61.24"
+    },
+    {
+     "v": 2,
+     "celda": "D4",
+     "formula": "=D2-D3",
+     "valor": "6.80"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 1,
+     "rango": "B3:B3",
+     "nota": "El precio cambió solo",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Con el precio correcto, cuatro cafés suman sesenta y ocho con cuatro.",
+    "La pantalla usó otro precio unitario, quince con treinta y uno, y nadie lo cambió a propósito.",
+    "Son seis soles con ochenta menos. Si nadie pensó en cambiar la cantidad, ninguna prueba lo avisa."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Cuatro bots, *cuatro maneras de comprar*",
+   "columnas": [
+    "Bot",
+    "Cómo usa la tienda",
+    "Qué hace distinto"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Rosa",
+      "Cajera apurada",
+      "A veces cobra de menos"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Luis",
+      "Cliente curioso",
+      "Cambia cantidades"
+     ],
+     "v": 1.5
+    },
+    {
+     "celdas": [
+      "Mía",
+      "Meticulosa",
+      "Mira el reporte tras cada venta"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Beto",
+      "Torpe",
+      "Doble clic, atrás, borra"
+     ],
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "Un usuario sintético es un bot que usa tu sistema como lo haría una persona.",
+    "Rosa vende rápido y no relee. Luis entra a todo y cambia cantidades.",
+    "Mía revisa cada total y cada reporte. Beto se equivoca, borra y vuelve a intentar.",
+    "Cada manera de usar la tienda pisa caminos que las otras no pisan."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La tienda y los bots, *con dos comandos*",
+   "donde": "qa-bots-ejemplos",
+   "lineas": [
+    {
+     "n": "Tienda Sol, con defectos a propósito",
+     "v": 0
+    },
+    {
+     "c": "docker compose up -d --build",
+     "v": 0
+    },
+    {
+     "n": "→ http://127.0.0.1:3000",
+     "v": 0.6
+    },
+    {
+     "n": "Los cuatro bots y su panel",
+     "v": 1
+    },
+    {
+     "c": "docker compose --profile explora up -d --build",
+     "v": 1
+    },
+    {
+     "n": "→ http://127.0.0.1:3300 · pulsa «Iniciar 4 bots»",
+     "v": 2
+    },
+    {
+     "n": "Semilla 7: los mismos recorridos cada vez",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "El primer comando levanta la tienda, que trae defectos a propósito.",
+    "El segundo suma a los bots y su panel.",
+    "Ahí pulsas iniciar y los ves trabajar, con el cursor y lo que escriben.",
+    "Con la misma semilla repiten los mismos recorridos: un fallo de hoy se puede volver a buscar mañana."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El bot usa, *el oráculo decide*",
+   "nodos": [
+    {
+     "id": "b",
+     "x": 1.3,
+     "y": 3,
+     "t": "Bot",
+     "objeto": "robot",
+     "color": "violeta"
+    },
+    {
+     "id": "t",
+     "x": 4.5,
+     "y": 3,
+     "t": "Tienda Sol",
+     "objeto": "tienda",
+     "color": "teal"
+    },
+    {
+     "id": "o",
+     "x": 7.7,
+     "y": 3,
+     "t": "Oráculo",
+     "objeto": "chip",
+     "color": "oro"
+    },
+    {
+     "id": "f",
+     "x": 10.9,
+     "y": 3,
+     "t": "Ficha",
+     "objeto": "documento",
+     "color": "rojo"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "b",
+     "a": "t"
+    },
+    {
+     "de": "t",
+     "a": "o"
+    },
+    {
+     "de": "o",
+     "a": "f"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0,
+     "ruta": [
+      "b",
+      "t"
+     ],
+     "t": "cantidad 4"
+    },
+    {
+     "v": 1,
+     "ruta": [
+      "t",
+      "o"
+     ],
+     "t": "S/ 61.24",
+     "color": "oro"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "o",
+      "f"
+     ],
+     "t": "no calza",
+     "color": "rojo"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1.4,
+     "nodo": "o",
+     "t": "esperaba 68.04",
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "El bot hace clic y escribe, pero no sabe si algo está mal.",
+    "Lo decide su oráculo: la regla que compara lo que pasó con lo que debía pasar.",
+    "Cuando no calzan, guarda una ficha con la evidencia."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "La ficha trae *todo para repetirlo*",
+   "url": "127.0.0.1:3300",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "promo-aplicada-dos-veces",
+     "v": 0
+    },
+    {
+     "tipo": "texto",
+     "t": "Café × 4: subtotal S/ 61.24, esperado S/ 68.04",
+     "v": 0
+    },
+    {
+     "tipo": "imagen",
+     "t": "Captura de la pantalla",
+     "v": 1
+    },
+    {
+     "tipo": "fila",
+     "t": "Pasos",
+     "d": "buscar, agregar, cantidad 4",
+     "v": 1.4
+    },
+    {
+     "tipo": "fila",
+     "t": "Peticiones a la API",
+     "d": "ruta y estado de cada una",
+     "v": 1.8
+    },
+    {
+     "tipo": "boton",
+     "t": "spec de Playwright",
+     "v": 2
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2.4,
+     "bloque": 5
+    }
+   ],
+   "voz": [
+    "La ficha empieza por la regla rota, con lo que se vio y lo que se esperaba.",
+    "Guarda la captura, los pasos hasta el fallo y las peticiones a la API.",
+    "También trae una prueba de Playwright generada, que puedes descargar."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Un oráculo *también se equivoca*",
+   "a": {
+    "t": "Lo que compara",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Reporte de la tienda: S/ 21.20",
+      "v": 0.4
+     },
+     {
+      "t": "Ventas de Mía: S/ 16.40",
+      "v": 0.8
+     },
+     {
+      "t": "Resultado: «reporte-no-cuadra»",
+      "v": 1.2
+     }
+    ]
+   },
+   "b": {
+    "t": "Lo que debía comparar",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Reporte de la tienda",
+      "v": 2
+     },
+     {
+      "t": "Ventas de los cuatro bots juntos",
+      "v": 2.4
+     }
+    ]
+   },
+   "veredicto": {
+    "t": "Falso positivo: la tienda está bien",
+    "v": 3
+   },
+   "voz": [
+    "Mía revisa el reporte y su oráculo marca que no cuadra con lo que ella vendió.",
+    "Pero los cuatro bots venden en la misma tienda, y el reporte suma todo.",
+    "La comparación correcta es contra las ventas de los cuatro.",
+    "Eso es un falso positivo: se corrige la regla, no la tienda."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Del fallo a *una prueba que se queda*",
+   "archivo": "pruebas/specs/promo.spec.ts",
+   "codigo": "import { test, expect } from '../fixtures';\n\ntest('la promo se aplica una sola vez', async ({\n  loginPage, catalogoPage, ventaPage }) => {\n  const cafe = 'Café Altomayo 200 g';\n  await loginPage.ingresarComoCajero();\n  await catalogoPage.agregar(cafe);\n  await catalogoPage.irAVenta();\n  await ventaPage.cambiarCantidad(cafe, 4);\n  await expect(ventaPage.total)\n    .toHaveText('S/ 68.04');\n});",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      6,
+      9
+     ],
+     "nota": "Los pasos del bot"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Lo que debía pasar",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "La prueba repite los pasos del bot con los Page Objects del repositorio.",
+    "Así los localizadores viven en un solo lugar y la prueba se lee como una historia.",
+    "Al final exige lo correcto, sesenta y ocho con cuatro, y no lo que hoy muestra la pantalla."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Hoy tiene que salir *en rojo*",
+   "donde": "qa-bots-ejemplos/pruebas",
+   "lineas": [
+    {
+     "c": "npx playwright test specs/promo.spec.ts --project=chromium",
+     "v": 0
+    },
+    {
+     "s": "✘ la promo se aplica una sola vez",
+     "color": "mal",
+     "v": 1
+    },
+    {
+     "s": "Expected: \"S/ 68.04\"",
+     "color": "ok",
+     "v": 1.4
+    },
+    {
+     "s": "Received: \"S/ 61.24\"",
+     "color": "mal",
+     "v": 1.8
+    },
+    {
+     "s": "1 failed",
+     "color": "mal",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo, resumida.",
+   "voz": [
+    "Corres la prueba contra la tienda que todavía tiene el defecto.",
+    "Falla, y muestra los mismos dos números que vio el bot.",
+    "Ese rojo es la meta de hoy: demuestra que la prueba detecta el fallo correcto."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Tu prueba nueva pasa *en verde*, pero la tienda sigue con el defecto. ¿Qué significa?",
+   "opciones": [
+    "Que el defecto se arregló solo",
+    "Que la prueba no reproduce el fallo",
+    "Que el bot se equivocó"
+   ],
+   "correcta": 1,
+   "respuesta": "Si el defecto sigue ahí, una prueba en verde *no lo está mirando*. Revisa pasos y valor esperado.",
+   "voz": [
+    {
+     "t": "Te toca. La tienda no cambió y tu prueba sale en verde. ¿Qué pasó? Piénsalo.",
+     "pausa": 5
+    },
+    "La prueba no reproduce el fallo. Compara sus pasos y lo que exige con la ficha del bot."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Los bots pisan caminos que nadie escribió",
+     "v": 0
+    },
+    {
+     "t": "El oráculo decide, y también se revisa",
+     "v": 0.6
+    },
+    {
+     "t": "Un fallo termina en una prueba en rojo",
+     "v": 1
+    },
+    {
+     "t": "Tarea: una ficha leída y su prueba que falla",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Los bots recorren la tienda, y el oráculo dice qué no calza.",
+    "Antes de culpar a la tienda, revisa si la regla compara lo correcto.",
+    "Tu tarea: elige una ficha, escribe a qué usuario afectaría y conviértela en una prueba en rojo."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "curso": "claude-cli-agentico",
+ "corte": 1,
+ "llevas": [
+  "Escribir una prueba que muestre el error antes de corregirlo",
+  "Hacer que las pruebas corran solas después de cada edición",
+  "Pedir una revisión sin permiso de editar y gastar menos contexto"
+ ],
+ "pulso": {
+  "pregunta": "Cuando una herramienta te contesta «listo», ¿qué haces normalmente?",
+  "opciones": [
+   {
+    "t": "Le creo y sigo con otra cosa",
+    "r": "Con un cambio pequeño suele salir bien. Hoy verás cómo comprobarlo sin perder tiempo."
+   },
+   {
+    "t": "Lo pruebo a mano un par de veces",
+    "r": "Ya es más que confiar. Ahora convertirás esa prueba a mano en una que se repite sola."
+   },
+   {
+    "t": "Leo todo el código que cambió",
+    "r": "Ayuda, y cansa cuando son muchos archivos. Una prueba y un revisor te quitan parte de esa carga."
+   },
+   {
+    "t": "Le pido que me muestre qué ejecutó",
+    "r": "Esa es justo la pregunta de esta clase. Hoy la dejas automatizada."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué evidencia *te alcanza*?",
+  "contexto": "Claude cambió la función de los lotes y dice que ya no salen los que vencen hoy. El proyecto tiene cinco pruebas antiguas, y ninguna habla de vencimientos.",
+  "pregunta": "¿Qué te daría más confianza para aceptar el cambio?",
+  "opciones": [
+   {
+    "t": "Que explique con detalle qué cambió y por qué lo hizo así",
+    "r": "Una buena explicación puede acompañar a un código equivocado."
+   },
+   {
+    "t": "Que las cinco pruebas antiguas pasen",
+    "r": "Dicen que no rompió lo de antes. De los vencimientos, que es lo que pediste, no dicen nada."
+   },
+   {
+    "t": "Una prueba de vencimientos que pasó de rojo a verde"
+   }
+  ],
+  "correcta": 2,
+  "explica": "El paso de rojo a verde une el cambio con el problema. Las pruebas antiguas completan la respuesta: muestran que lo demás sigue en pie.",
+  "muro": "¿Qué error de tu trabajo te gustaría que una prueba atrapara siempre?",
+  "ejemplo": "Que el total salga sin el descuento, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "La prueba le pasa a la función la fecha «2030-03-10» en lugar de usar el día de hoy. ¿Para qué?",
+   "opciones": [
+    {
+     "t": "Para que dé lo mismo cualquier día que se ejecute"
+    },
+    {
+     "t": "Porque Node no puede leer la fecha del equipo",
+     "r": "Sí puede. Aquí se evita a propósito."
+    },
+    {
+     "t": "Para que la prueba corra más rápido",
+     "r": "El tiempo casi no cambia; lo que cambia es que el resultado sea siempre igual."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Con la fecha real, el lote que hoy falla mañana ya estaría vencido y la prueba mediría otra cosa."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Tenías cinco pruebas en verde y agregaste una. Después del cambio pasan cinco, y la que falla es una antigua. ¿Qué tienes?",
+   "opciones": [
+    {
+     "t": "Un arreglo completo: la nueva pasa",
+     "r": "La nueva pasa, pero algo que funcionaba dejó de hacerlo."
+    },
+    {
+     "t": "Una regresión"
+    },
+    {
+     "t": "Una prueba vieja que ya se puede borrar",
+     "r": "Borrarla escondería el aviso. Primero averigua qué rompió el cambio."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Algo que funcionaba dejó de funcionar. Por eso se corre la batería completa y no solo la prueba nueva."
+  },
+  {
+   "tras": 5,
+   "pregunta": "El revisor encuentra un error pequeño. ¿Por qué no darle permiso para corregirlo?",
+   "opciones": [
+    {
+     "t": "Porque Claude Code no lo permite",
+     "r": "Sí lo permite. Aquí se le quita a propósito."
+    },
+    {
+     "t": "Porque gastaría más tokens que pidiéndotelo a ti",
+     "r": "No es la razón principal: el punto es quién comprueba lo que él cambie."
+    },
+    {
+     "t": "Porque su propio arreglo quedaría sin revisar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Quien corrige deja de ser una mirada aparte. El revisor informa, tú decides y el cambio vuelve a pasar por las pruebas."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Prueba que reproduce el error",
+   "d": "Un caso pequeño que falla con el código viejo por la misma razón que reportaste.",
+   "caso": "Todavía no tocas el código y el resultado sale en rojo, como esperabas"
+  },
+  {
+   "t": "Cambio mínimo",
+   "d": "Se toca solo lo que dice el plan. Así, si algo falla, sabes dónde mirar.",
+   "caso": "El resumen de cambios muestra un único archivo, el previsto"
+  },
+  {
+   "t": "Regresión",
+   "d": "Algo que funcionaba deja de funcionar por un cambio en otro lugar.",
+   "caso": "Arreglas los vencimientos y el cálculo de precios, que iba bien, empieza a fallar"
+  },
+  {
+   "t": "Hook después de editar",
+   "d": "Un comando que corre solo cada vez que Claude modifica un archivo. Si falla, el error vuelve a Claude.",
+   "caso": "Nadie pidió las pruebas y aun así corrieron al guardarse el archivo"
+  },
+  {
+   "t": "Revisor de solo lectura",
+   "d": "Un subagente que puede leer y buscar, pero no escribir. Su trabajo es señalar.",
+   "caso": "Encuentra tres problemas y no puede tocar ninguno"
+  },
+  {
+   "t": "Contexto acotado",
+   "d": "Darle a Claude lo que la tarea necesita, y no el proyecto entero.",
+   "caso": "Buscas quién llama a la función y abres solo esos dos archivos"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Del error al cambio aprobado",
+   "instruccion": "Toca los pasos en el orden que vimos.",
+   "items": [
+    "Escribir una prueba con el caso que falla",
+    "Ejecutarla y verla en rojo",
+    "Cambiar solo la función que dice el plan",
+    "Ejecutar la misma prueba y verla en verde",
+    "Ejecutar la batería completa",
+    "Pasar el cambio al revisor de solo lectura"
+   ],
+   "explica": "Si no viste el rojo, el verde no demuestra nada. Y la revisión llega cuando las pruebas ya pasaron."
+  },
+  {
+   "tipo": "caza",
+   "titulo": "Caza los errores de este hook",
+   "instruccion": "Debe correr las pruebas después de cada edición y avisarle a Claude si fallan. Toca las líneas que lo impiden.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "{ \"hooks\": { \"PreToolUse\": [ {",
+     "mal": true,
+     "r": "Ese momento es antes de la herramienta. Para probar lo ya editado va `PostToolUse`."
+    },
+    {
+     "t": "  \"matcher\": \"Read|Grep\",",
+     "mal": true,
+     "r": "Leer y buscar no cambian nada. Para reaccionar a ediciones: `Edit|Write`."
+    },
+    {
+     "t": "  \"hooks\": [ {"
+    },
+    {
+     "t": "    \"type\": \"command\","
+    },
+    {
+     "t": "    \"command\": \"npm test 1>&2 || exit 0\"",
+     "mal": true,
+     "r": "Con 0 la falla se toma como éxito. Con `exit 2` el error vuelve a Claude."
+    },
+    {
+     "t": "  } ]"
+    },
+    {
+     "t": "} ] } }"
+    }
+   ],
+   "explica": "Un hook responde tres cosas: cuándo corre, con qué herramientas y qué pasa si falla."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Claude arregla la función y, de paso, renombra diez archivos. La prueba nueva pasa. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Acepto todo: está en verde",
+     "r": "Diez cambios que nadie pidió también pueden romper algo, y serán difíciles de revisar."
+    },
+    {
+     "t": "Acepto solo el arreglo"
+    },
+    {
+     "t": "Descarto todo y lo escribo a mano",
+     "r": "El arreglo servía. Basta con separar lo que sobra."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Un cambio, un propósito. Los nombres pueden mejorar, pero en su propia tarea y con su propia revisión."
+  },
+  {
+   "pregunta": "Terminaste lo de los lotes y ahora toca el diseño de la boleta. ¿Qué haces con la conversación?",
+   "opciones": [
+    {
+     "t": "La limpio con `/clear` y empiezo de nuevo"
+    },
+    {
+     "t": "Sigo en la misma, para que recuerde todo",
+     "r": "Cada mensaje arrastraría los lotes, que ya no importan."
+    },
+    {
+     "t": "Le pido que lea el proyecto completo antes de empezar",
+     "r": "Llenarías la ventana antes de empezar."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Tema nuevo, conversación nueva. Lo importante de la anterior ya quedó en el código y en las pruebas."
+  },
+  {
+   "pregunta": "Con tu nueva forma de pedir gastas la mitad de tokens, pero fallan dos pruebas que antes pasaban. ¿Cómo lo lees?",
+   "opciones": [
+    {
+     "t": "Como un éxito: cuesta la mitad",
+     "r": "Cuesta la mitad y entrega algo roto."
+    },
+    {
+     "t": "Como un empate: se gana y se pierde",
+     "r": "Dos funciones rotas no se compensan con tokens."
+    },
+    {
+     "t": "Todavía no es un ahorro"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Arreglar las regresiones también consume. El ahorro se cuenta cuando lo roto vuelve a funcionar."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Haz que una prueba *muestre el error* y corrígelo",
+   "sub": "Un proyecto de dos archivos con el error de los lotes ya puesto.",
+   "min": 15,
+   "necesitas": [
+    "Node.js 20 o más nuevo",
+    "Claude Code instalado",
+    "Una terminal: PowerShell en Windows, Terminal en macOS o Linux"
+   ],
+   "pasos": [
+    {
+     "t": "Crea la carpeta del proyecto",
+     "d": "Estos comandos sirven igual en los tres sistemas. Córrelos uno por uno.",
+     "copia": {
+      "titulo": "Crear carpetas",
+      "texto": "mkdir botica-prueba\ncd botica-prueba\nmkdir src\nmkdir test",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda estos tres archivos",
+     "d": "Créalos con tu editor, cada uno con el nombre que dice su título.",
+     "copia": [
+      {
+       "titulo": "package.json",
+       "texto": "{ \"type\": \"module\", \"scripts\": { \"test\": \"node --test\" } }"
+      },
+      {
+       "titulo": "src/lotes.js",
+       "texto": "export function disponibles(lotes, hoy) {\n  return lotes.filter(l => l.vence >= hoy);\n}"
+      },
+      {
+       "titulo": "test/lotes.test.js",
+       "texto": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { disponibles } from \"../src/lotes.js\";\n\ntest(\"no sale lo que vence hoy\", () => {\n  const lotes = [\n    { id: \"A\", vence: \"2030-03-10\" },\n    { id: \"B\", vence: \"2030-09-01\" },\n    { id: \"C\", vence: \"2030-05-01\" },\n  ];\n  const r = disponibles(lotes, \"2030-03-10\");\n  assert.deepEqual(r.map(l => l.id), [\"C\", \"B\"]);\n});"
+      }
+     ]
+    },
+    {
+     "t": "Corre la prueba y mírala fallar",
+     "d": "Debe decir `fail 1`. Ese rojo es tu punto de partida.",
+     "copia": {
+      "titulo": "Ejecutar las pruebas",
+      "texto": "npm test",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Pide el arreglo con límites",
+     "d": "Abre Claude Code en esta carpeta con `claude` y pega el pedido.",
+     "copia": {
+      "titulo": "Pedido para Claude Code",
+      "texto": "Ejecuta npm test y muéstrame la salida.\nCorrige el error cambiando solo src/lotes.js.\nNo modifiques la prueba ni agregues archivos.\nAl terminar, ejecuta npm test otra vez, muéstrame la salida\ny dime qué archivos tocaste."
+     }
+    },
+    {
+     "t": "Compruébalo tú",
+     "d": "Corre las pruebas en tu terminal: ahora debe decir `pass 1` y `fail 0`. Abre la prueba y confirma que sigue igual.",
+     "copia": {
+      "titulo": "Ejecutar las pruebas",
+      "texto": "npm test",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "Viste el rojo, pediste un cambio pequeño y el verde lo comprobaste tú."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué comando te gustaría que corriera solo después de cada edición?",
+  "ejemplo": "El que revisa el formato, porque…"
+ }
+}

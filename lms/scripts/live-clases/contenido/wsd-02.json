@@ -1,0 +1,337 @@
+{
+ "curso": "web-scraping",
+ "corte": 1,
+ "llevas": [
+  "Limpiar precios, fechas y claves antes de guardar",
+  "Reintentar con límite y reconocer cuándo no corresponde",
+  "Escribir pruebas que avisan cuando una página cambia"
+ ],
+ "pulso": {
+  "pregunta": "¿Cómo te enteras hoy de que un proceso automático dejó de funcionar?",
+  "opciones": [
+   {
+    "t": "Cuando alguien reclama",
+    "r": "Le pasó a Ferretería Norte. Hoy haces que el programa avise antes que las personas."
+   },
+   {
+    "t": "Reviso a mano cada cierto tiempo",
+    "r": "Funciona mientras te acuerdas. Una prueba y un mínimo se acuerdan por ti."
+   },
+   {
+    "t": "Recibo un aviso automático",
+    "r": "Muy bien. Fíjate si también avisa cuando termina «bien», pero vacío."
+   },
+   {
+    "t": "No tengo procesos automáticos",
+    "r": "Empiezas con ventaja: el primero que hagas ya nacerá con sus avisos."
+   }
+  ]
+ },
+ "piensa": {
+  "pregunta": "¿Qué debió hacer el programa esa mañana?",
+  "opciones": [
+   {
+    "t": "Entregar el archivo vacío: no hubo ningún error",
+    "r": "No falló ninguna instrucción, pero el resultado no tiene sentido."
+   },
+   {
+    "t": "Detenerse y avisar que algo no cuadra"
+   },
+   {
+    "t": "Entregar el archivo de ayer como si fuera el de hoy",
+    "r": "Nadie notaría el problema, y los precios quedarían viejos sin aviso."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Ayer había 120 productos y hoy ninguno. Una diferencia así merece un alto y un aviso, aunque no haya saltado ningún error.",
+  "titulo": "«Proceso terminado», *y cero productos*",
+  "contexto": "El extractor de Ferretería Norte trae unos 120 productos cada mañana. Hoy escribió «proceso terminado» y dejó un archivo que solo tiene la cabecera. El equipo lo descubrió al armar el reporte.",
+  "muro": "¿Qué resultado vacío o raro te haría sospechar en tu trabajo?",
+  "ejemplo": "Un día con cero ventas, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Otro sitio escribe los precios así: `1.250,50`. ¿Qué devuelve la función `precio` de la lámina?",
+   "opciones": [
+    {
+     "t": "1250.5",
+     "r": "Eso saldría si el punto separara los decimales y la coma, los miles."
+    },
+    {
+     "t": "Un error que detiene el programa",
+     "r": "Ojalá: lo verías. El texto que queda es un número válido."
+    },
+    {
+     "t": "1.2505"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Quita la coma y deja el punto: queda `1.25050`. No da error, y por eso hay que confirmar el formato de cada sitio."
+  },
+  {
+   "tras": 2,
+   "pregunta": "¿Qué usarías como clave para reconocer un producto de un día a otro?",
+   "opciones": [
+    {
+     "t": "Su código, sin espacios y en mayúsculas"
+    },
+    {
+     "t": "Su posición: página 2, fila 5",
+     "r": "Si agregan uno arriba, todos los demás cambian de identidad."
+    },
+    {
+     "t": "Su nombre junto con el precio",
+     "r": "Cada cambio de precio crearía un producto «nuevo»."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El código es del producto y no cambia si lo mueven de página o lo ponen en oferta."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Si corres tu prueba contra el sitio real y falla, ¿qué no puedes saber?",
+   "opciones": [
+    {
+     "t": "Qué día la corriste",
+     "r": "Eso queda anotado en cualquier registro."
+    },
+    {
+     "t": "Si cambió tu código o cambió la página"
+    },
+    {
+     "t": "Cuántas pruebas escribiste",
+     "r": "Las cuenta el propio programa de pruebas."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Pudo cambiar el sitio, la red o tu código. Con una copia guardada, la página siempre es la misma: si falla, fuiste tú."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Normalizar",
+   "d": "Llevar precios, fechas y códigos a un mismo formato antes de compararlos.",
+   "caso": "«S/ 1,250.50» pasa a ser 1250.5 y ya se puede sumar"
+  },
+  {
+   "t": "Clave estable",
+   "d": "El dato que identifica al mismo producto en cada corrida.",
+   "caso": "«ab-1» y « AB-1 » terminan en una sola fila"
+  },
+  {
+   "t": "Espera creciente",
+   "d": "Volver a intentar tras 1, 2 y 4 segundos, con un tope.",
+   "caso": "El servidor está ocupado y le das cada vez más tiempo"
+  },
+  {
+   "t": "Fixture",
+   "d": "Una copia de la página guardada en tu proyecto para probar contra ella.",
+   "caso": "Trabajas sin internet y tu prueba da siempre el mismo resultado"
+  },
+  {
+   "t": "Mínimo esperado",
+   "d": "Por debajo de cierta cantidad, el proceso se detiene y avisa.",
+   "caso": "Encuentra cero y, en lugar de decir «terminado», lanza un error"
+  },
+  {
+   "t": "Exportación incremental",
+   "d": "Se escribe solo lo nuevo o lo que cambió desde la corrida anterior.",
+   "caso": "De 120 productos leídos, el archivo de hoy trae ocho"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Reintentas, rechazas o te detienes?",
+   "instruccion": "Cada situación pide una respuesta distinta. Llévala a la que corresponde.",
+   "grupos": [
+    "Reintentar con espera",
+    "Rechazar la fila y reportarla",
+    "Detener todo y revisar"
+   ],
+   "items": [
+    {
+     "t": "El servidor contesta 429",
+     "g": 0,
+     "r": "Pide ir más lento. Si dice cuánto esperar, usa ese valor."
+    },
+    {
+     "t": "Un producto llega sin código",
+     "g": 1,
+     "r": "No tiene clave, pero los demás están bien."
+    },
+    {
+     "t": "La página entera trae cero productos",
+     "g": 2,
+     "r": "Lo más probable es que cambió el diseño."
+    },
+    {
+     "t": "La conexión se corta un instante",
+     "g": 0,
+     "r": "Es un fallo pasajero."
+    },
+    {
+     "t": "Un precio dice «consultar»",
+     "g": 1,
+     "r": "No es un número. Se anota el motivo y se sigue con el resto."
+    },
+    {
+     "t": "El sitio contesta 403",
+     "g": 2,
+     "r": "No hay permiso. Reintentar no lo cambia."
+    },
+    {
+     "t": "Una fecha dice 31/02/2026",
+     "g": 1,
+     "r": "Ese día no existe: la fila no pasa la validación."
+    },
+    {
+     "t": "Ayer había 120 productos; hoy, 4",
+     "g": 2,
+     "r": "Una caída así casi nunca es real. Primero se mira la página."
+    }
+   ],
+   "explica": "Lo pasajero se reintenta, lo que afecta a una fila se aparta y lo que pone en duda todo el resultado detiene la entrega."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Una corrida completa",
+   "instruccion": "Toca las etapas en el orden en que pasa cada producto.",
+   "items": [
+    "Descargar la página",
+    "Extraer los textos",
+    "Normalizar precio y código",
+    "Validar que no falte nada",
+    "Comparar con la corrida anterior",
+    "Exportar lo nuevo y lo cambiado",
+    "Anotar las cantidades de la corrida"
+   ],
+   "pista": "Para comparar dos códigos, antes tienen que estar escritos igual.",
+   "explica": "Validar antes de comparar evita que una fila rota parezca un cambio real."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu archivo trae «AB-7» y «ab-7 » como dos productos. ¿Dónde está el arreglo?",
+   "opciones": [
+    {
+     "t": "En normalizar el código antes de buscar si ya existe"
+    },
+    {
+     "t": "En borrar una de las dos a mano",
+     "r": "Mañana volverán a aparecer."
+    },
+    {
+     "t": "En ordenar el archivo por nombre",
+     "r": "Quedarían juntas, pero seguirían siendo dos."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Si la clave se limpia primero, las dos filas son la misma y la segunda actualiza a la primera."
+  },
+  {
+   "pregunta": "`con_reintentos` tiene 4 intentos y el servidor nunca se libera. ¿Cuánto espera en total antes de mostrar el error?",
+   "opciones": [
+    {
+     "t": "4 segundos, uno por intento",
+     "r": "La espera se duplica cada vez, no es fija."
+    },
+    {
+     "t": "15 segundos",
+     "r": "Incluye una espera de 8 tras el último intento, que no ocurre."
+    },
+    {
+     "t": "7 segundos"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Espera 1 + 2 + 4 = 7 segundos. Tras el cuarto intento ya no espera: el error sube."
+  },
+  {
+   "pregunta": "La traza dice: leídos 80, rechazados 5, sin cambios 70, nuevos 3, cambiados 2. ¿Cuántos se exportan?",
+   "opciones": [
+    {
+     "t": "75, todos los válidos",
+     "r": "Repetirías 70 que ya estaban iguales en la entrega anterior."
+    },
+    {
+     "t": "5"
+    },
+    {
+     "t": "3, solo los nuevos",
+     "r": "Quien reciba el archivo se quedaría con dos precios viejos."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Nuevos y cambiados: 3 + 2 = 5. Y la cuenta cierra: 5 + 70 + 3 + 2 = 80."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Rompe una página y *que tu prueba lo descubra*",
+   "sub": "Con copias guardadas en tu computadora: no hace falta internet ni tocar ningún sitio.",
+   "min": 30,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Un editor de texto",
+    "Una terminal abierta en la carpeta del proyecto"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda la página normal",
+     "d": "Crea la carpeta `ferreteria` y, dentro, otra llamada `fixtures`. El producto `ab-1` viene repetido a propósito.",
+     "copia": {
+      "titulo": "fixtures/normal.html",
+      "texto": "<html><body><ul>\n  <li class='producto'><b>ab-1</b><span class='precio'>S/ 1,250.50</span></li>\n  <li class='producto'><b> AB-1 </b><span class='precio'>S/ 1,250.50</span></li>\n  <li class='producto'><b>ab-2</b><span class='precio'>S/ 8.00</span></li>\n  <li class='producto'><b>ab-3</b><span class='precio'>S/ 19.90</span></li>\n</ul></body></html>"
+     }
+    },
+    {
+     "t": "Haz dos copias dañadas",
+     "d": "En `fixtures/sin_precio.html`, borra el `span` completo de `ab-3`. En `fixtures/otro_diseno.html`, reemplaza todos los `class='precio'` por `class='monto'`."
+    },
+    {
+     "t": "Escribe el proceso",
+     "d": "Guárdalo en `ferreteria`, fuera de `fixtures`. Ubica dónde limpia la clave, dónde reporta y dónde se detiene.",
+     "copia": {
+      "titulo": "pipeline.py",
+      "texto": "import re\nimport xml.etree.ElementTree as ET\n\ndef a_numero(t):\n    return float(re.sub(r\"[^\\d.]\", \"\", t.replace(\"S/\", \"\")))\n\ndef procesar(ruta, minimo=1):\n    productos, errores = {}, []\n    for li in ET.parse(ruta).findall(\".//li[@class='producto']\"):\n        clave = (li.findtext(\"b\") or \"\").strip().upper()\n        precio = li.findtext(\"span[@class='precio']\")\n        if clave and precio:\n            productos[clave] = a_numero(precio)\n        else:\n            errores.append(clave or \"sin código\")\n    if len(productos) < minimo:\n        raise ValueError(f\"{len(productos)} productos, revisar selector\")\n    return productos, errores"
+     }
+    },
+    {
+     "t": "Corre las pruebas",
+     "d": "Guárdalas junto al proceso. Las tres deben pasar y terminar en `OK`.",
+     "copia": [
+      {
+       "titulo": "pruebas.py",
+       "texto": "import unittest\nfrom pipeline import procesar\n\nclass Pruebas(unittest.TestCase):\n    def test_normal_sin_duplicados(self):\n        productos, errores = procesar(\"fixtures/normal.html\")\n        self.assertEqual(productos, {\"AB-1\": 1250.5, \"AB-2\": 8.0, \"AB-3\": 19.9})\n        self.assertEqual(errores, [])\n\n    def test_sin_precio_se_reporta(self):\n        productos, errores = procesar(\"fixtures/sin_precio.html\")\n        self.assertEqual(len(productos), 2)\n        self.assertEqual(errores, [\"AB-3\"])\n\n    def test_otro_diseno_se_detiene(self):\n        with self.assertRaises(ValueError):\n            procesar(\"fixtures/otro_diseno.html\")\n\nunittest.main()"
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 pruebas.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py pruebas.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Quita la alarma y mira qué pasa",
+     "d": "Cambia `minimo=1` por `minimo=0` y corre otra vez: la prueba del diseño nuevo debe fallar. Déjalo de nuevo en 1."
+    },
+    {
+     "t": "Agrega tu propio caso",
+     "d": "Crea una copia con un precio que diga «consultar». Escribe primero la prueba que esperas, córrela y ajusta el proceso para que lo reporte en lugar de romperse."
+    }
+   ],
+   "listo": "Si la página cambia, te enteras tú antes que el reporte."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué mínimo le pondrías a un proceso tuyo para que se detenga solo?",
+  "ejemplo": "Menos de 50 pedidos en un día…"
+ }
+}

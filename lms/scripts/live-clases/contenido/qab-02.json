@@ -1,0 +1,425 @@
+{
+ "curso": "qa-bots",
+ "corte": 2,
+ "llevas": [
+  "Dejar un robot que repite tu suite y publica una página de estado",
+  "Recibir los fallos nuevos por webhook, con su evidencia",
+  "Escribir una regla de avisos que tu equipo no quiera silenciar"
+ ],
+ "pulso": {
+  "pregunta": "¿Cómo te enteras hoy de que algo falló en tu sistema?",
+  "opciones": [
+   {
+    "t": "Me escribe un cliente",
+    "r": "Es lo más común, y lo más caro: cuando uno escribe, varios ya se fueron. Hoy cambias ese orden."
+   },
+   {
+    "t": "Lo noto yo, de casualidad",
+    "r": "Como Elena, que lo vio al cuadrar la caja. Hoy dejas a alguien mirando por ti."
+   },
+   {
+    "t": "Tengo alertas, pero suenan tanto que ya no las leo",
+    "r": "Entonces te va a servir la segunda mitad: cómo pasar de treinta y seis mensajes a dos."
+   },
+   {
+    "t": "Tengo alertas y las atiendo",
+    "r": "Muy bien. Compara las tuyas con la lámina del aviso: qué pasó, dónde, desde cuándo y la evidencia."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cuántas veces *debe sonar*?",
+  "contexto": "El robot prueba la caja cada 5 minutos. A las 10:40 encuentra que acepta pagos incompletos. El arreglo estará listo a la 1:40, y hasta entonces cada corrida fallará igual.",
+  "pregunta": "¿Cuándo quieres que te llegue un mensaje?",
+  "opciones": [
+   {
+    "t": "En cada corrida, para no olvidarlo",
+    "r": "Serían 36 mensajes iguales. Lo más probable es que alguien silencie el chat antes del cuarto."
+   },
+   {
+    "t": "Una vez al empezar y otra al resolverse"
+   },
+   {
+    "t": "Un resumen al final del día",
+    "r": "Ordenado, pero tarde: la caja habría cobrado mal durante horas."
+   },
+   {
+    "t": "Nunca: quien quiera, que mire la página",
+    "r": "La página ayuda a investigar. Para enterarte, alguien tendría que estar mirándola todo el día."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Un mensaje debe contarte algo que no sabías. La corrida número 20 con el mismo fallo no trae novedad.",
+  "muro": "¿Qué fallo de tu sistema merece despertarte, y cuál puede esperar a mañana?",
+  "ejemplo": "Que no se pueda cobrar; en cambio…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "Tu compañero quiere apagar el robot: «el vigía ya revisa cada pocos segundos». ¿Qué le respondes?",
+   "opciones": [
+    {
+     "t": "Que sí: revisar más seguido es revisar mejor",
+     "r": "Revisa más seguido, pero una sola cosa: si la tienda responde."
+    },
+    {
+     "t": "Que apague el vigía y deje el robot",
+     "r": "Entre corrida y corrida, una caída tardaría minutos en notarse."
+    },
+    {
+     "t": "Que cada uno ve fallos distintos"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El vigía nota en segundos que la tienda se cayó. El robot nota que está en pie y cobra mal."
+  },
+  {
+   "tras": 4,
+   "pregunta": "En la tira de 24 horas hay un cuadro rojo solitario entre cuarenta verdes. ¿Qué haces primero?",
+   "opciones": [
+    {
+     "t": "Mirar qué prueba fue y si ya falló suelta otras veces"
+    },
+    {
+     "t": "Deshacer la última publicación de inmediato",
+     "r": "Si el código siguiera roto, las corridas siguientes también fallarían."
+    },
+    {
+     "t": "Borrar esa prueba, porque estorba y pasa casi siempre",
+     "r": "Te quedarías sin lo que esa prueba cuida."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Un rojo que se cura solo suele ser lentitud o una prueba inestable. Se investiga con calma y se arregla la espera o los datos."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Antes fallaban las pruebas A y B. Ahora fallan B y C. ¿Qué mensajes salen?",
+   "opciones": [
+    {
+     "t": "A, B y C como fallos",
+     "r": "A ya no falla y B ya era conocida."
+    },
+    {
+     "t": "C como nuevo y A como resuelto"
+    },
+    {
+     "t": "Solo C como nuevo",
+     "r": "Falta cerrar A: alguien podría seguir buscándolo."
+    }
+   ],
+   "correcta": 1,
+   "explica": "B sigue en la página de estado, pero no vuelve a sonar."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Robot de pruebas",
+   "d": "La misma suite que corres antes de publicar, repetida sola cada pocos minutos.",
+   "caso": "La tienda está en pie, pero descubres que el descuento se aplica dos veces"
+  },
+  {
+   "t": "Vigía",
+   "d": "Pregunta cada pocos segundos si el sistema responde. Mide cuánto tiempo estuvo disponible.",
+   "caso": "El servidor se apagó de madrugada y lo supiste en segundos"
+  },
+  {
+   "t": "Webhook",
+   "d": "Una dirección web que recibe el aviso y lo reenvía a donde trabajas.",
+   "ej": "WhatsApp, un correo o el chat del equipo.",
+   "caso": "Cambias de chat de avisos sin tocar las pruebas"
+  },
+  {
+   "t": "Fallo conocido",
+   "d": "Ya se avisó y alguien lo tiene. Sigue visible, pero en silencio.",
+   "caso": "Van doce corridas en rojo y tu teléfono sonó una vez"
+  },
+  {
+   "t": "Evidencia",
+   "d": "Captura, pasos y valor esperado. Permite repetir el problema sin adivinar.",
+   "caso": "La persona que corrige no te hace ni una pregunta"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Suena, espera o se queda callado?",
+   "instruccion": "El robot corre cada 5 minutos. Decide qué hace el aviso en cada caso.",
+   "grupos": [
+    "Mensaje ahora",
+    "Se queda en la página",
+    "Revisar el robot"
+   ],
+   "items": [
+    {
+     "t": "Una prueba que siempre pasaba falla dos corridas seguidas",
+     "g": 0,
+     "r": "Es nuevo y se repite: hay que saberlo ya."
+    },
+    {
+     "t": "La corrida 15 con el mismo fallo de la mañana",
+     "g": 1,
+     "r": "Ya lo sabes. Repetirlo solo cansa."
+    },
+    {
+     "t": "El fallo de la caja desapareció después del arreglo",
+     "g": 0,
+     "r": "El aviso de resuelto cierra el caso para todos."
+    },
+    {
+     "t": "Toda la corrida sale gris",
+     "g": 2,
+     "r": "No llegó a probar: puede ser el navegador, la red o el servidor."
+    },
+    {
+     "t": "Las 22 pruebas salen en verde",
+     "g": 1,
+     "r": "Es lo esperado. Queda en la tira de 24 horas."
+    },
+    {
+     "t": "El robot no corre desde hace dos horas",
+     "g": 2,
+     "r": "El silencio también puede ser una falla: nadie está mirando la tienda."
+    }
+   ],
+   "explica": "Suena lo que cambia. Lo que sigue igual se consulta, y un robot mudo también se revisa."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuántas corridas al día?",
+   "instruccion": "Programas el robot cada 15 minutos, las 24 horas. ¿Cuántas corridas hace en un día?",
+   "respuesta": 96,
+   "unidad": "corridas",
+   "pista": "¿Cuántas caben en una hora? Multiplica por 24.",
+   "explica": "4 por hora × 24 horas = 96 corridas. Si tu suite tarda 1 minuto, el robot trabaja 96 minutos al día."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Este aviso llega al chat: «Error en la línea 48 de venta.js». ¿Qué le falta para poder atenderlo?",
+   "opciones": [
+    {
+     "t": "Más detalle técnico, como la versión del navegador",
+     "r": "Puede ayudar después. Primero hay que saber qué se rompió para el negocio."
+    },
+    {
+     "t": "Un emoji de alarma y letras mayúsculas",
+     "r": "Llama la atención, pero sigue sin decir qué hacer."
+    },
+    {
+     "t": "Qué regla se rompió, dónde y cómo verlo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "«La caja acepta pagos menores al total, en Venta, con esta captura» lo entiende quien vende y quien programa."
+  },
+  {
+   "pregunta": "Vas a mandar tu aviso a un servicio externo. ¿Dónde guardas la clave de ese servicio?",
+   "opciones": [
+    {
+     "t": "En una variable de entorno del equipo que corre el robot"
+    },
+    {
+     "t": "En el archivo del robot, para que funcione en cualquier computadora del equipo",
+     "r": "Quien reciba el archivo podría enviar mensajes a tu nombre."
+    },
+    {
+     "t": "En el texto del aviso",
+     "r": "La leería todo el chat."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El código se comparte; las claves, no."
+  },
+  {
+   "pregunta": "Tu laptop se suspende en la noche y el robot vive ahí. ¿Qué consecuencia tiene?",
+   "opciones": [
+    {
+     "t": "Ninguna: las pruebas quedan en cola y corren al despertar",
+     "r": "Lo que pasó mientras dormía no se puede probar después."
+    },
+    {
+     "t": "La tienda también se apaga",
+     "r": "La tienda está en su propio servidor; tu laptop solo la observa."
+    },
+    {
+     "t": "De noche nadie está mirando"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La laptop sirve para empezar. Para cuidar de noche, el robot necesita un equipo que no se duerma."
+  }
+ ],
+ "practicas": [
+  {
+   "paso": "robot",
+   "titulo": "Enciende *tu robot* y míralo trabajar",
+   "sub": "Prueba una Tienda Sol de práctica, creada solo para él. Trae defectos a propósito: verás rojo.",
+   "min": 12,
+   "necesitas": [
+    "El kit de práctica de esta clase, descomprimido",
+    "Node.js 20 o más nuevo",
+    "Conexión a internet"
+   ],
+   "pasos": [
+    {
+     "t": "Instala lo que necesitan las pruebas",
+     "d": "Una sola vez. Abre la terminal en la carpeta del kit. En Linux agrega `--with-deps` después de `install` en la última línea.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "cd pruebas\nnpm install\nnpx playwright install chromium\ncd ..",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Enciende el robot cada 5 minutos",
+     "d": "Desde la carpeta del kit. Deja esa ventana abierta.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "CADA_MIN=5 BASE_URL=https://jmd-learn.online/tienda-sol/ node robot/robot.mjs",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:CADA_MIN=5; $env:BASE_URL=\"https://jmd-learn.online/tienda-sol/\"; node robot/robot.mjs",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Abre la página de estado",
+     "d": "La primera corrida arranca sola.",
+     "copia": {
+      "titulo": "En tu navegador",
+      "texto": "http://localhost:3200"
+     }
+    },
+    {
+     "t": "Pulsa «Correr ahora» cuando termine la primera",
+     "d": "Así tienes dos cuadros en la tira de las últimas 24 horas sin esperar."
+    },
+    {
+     "t": "Abre la película de una prueba en rojo",
+     "d": "Con «Reproducir». Avanza hasta el paso donde falló: ¿qué esperaba la prueba y qué pasó?"
+    }
+   ],
+   "listo": "Tu robot ya lleva dos corridas y tienes un fallo para contar."
+  },
+  {
+   "paso": "alerta",
+   "titulo": "Recibe *tu primera alerta*",
+   "sub": "Primero en tu propia pantalla y luego en tu WhatsApp, cambiando una sola dirección.",
+   "min": 18,
+   "necesitas": [
+    "El robot encendido; si lo cerraste, vuelve a lanzarlo",
+    "Otras dos ventanas de terminal en la carpeta del kit",
+    "Para el último paso: un servicio que reciba webhooks y envíe WhatsApp"
+   ],
+   "pasos": [
+    {
+     "t": "Enciende el receptor",
+     "d": "Hace de teléfono del equipo: muestra lo que le llega.",
+     "copia": {
+      "titulo": "Segunda terminal",
+      "texto": "node monitoreo/receptor.mjs",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda este archivo como robot/avisa.mjs",
+     "d": "Lee la última corrida, la compara con la anterior y avisa solo de los cambios.",
+     "copia": {
+      "titulo": "robot/avisa.mjs",
+      "texto": "// Lee la última corrida del robot y avisa solo de lo que cambió (Node 20 o más nuevo)\nimport { readFile, writeFile } from 'node:fs/promises';\n\nconst ROBOT = process.env.ROBOT ?? 'http://127.0.0.1:3200';\nconst WEBHOOK = process.env.WEBHOOK ?? 'http://127.0.0.1:9099/alerta';\nconst MEMORIA = 'conocidos.json';\n\nconst avisar = (estado, mensaje) => fetch(WEBHOOK, {\n  method: 'POST',\n  headers: { 'content-type': 'application/json' },\n  body: JSON.stringify({ servicio: 'tienda-sol', estado, mensaje }),\n});\n\nasync function revisar() {\n  const { ultima } = await (await fetch(`${ROBOT}/api/estado`)).json();\n  if (!ultima || ultima.error) return; // todavía no hay una corrida válida\n  const antes = JSON.parse(await readFile(MEMORIA, 'utf8').catch(() => '[]'));\n  const ahora = ultima.pruebas.filter((p) => p.estado === 'falla').map((p) => p.titulo);\n  for (const t of ahora.filter((x) => !antes.includes(x))) await avisar('caido', `FALLO NUEVO · ${t} · evidencia: ${ROBOT}`);\n  for (const t of antes.filter((x) => !ahora.includes(x))) await avisar('arriba', `RESUELTO · ${t}`);\n  await writeFile(MEMORIA, JSON.stringify(ahora));\n}\n\nfor (;;) {\n  await revisar().catch((e) => console.log('No pude revisar:', e.message));\n  await new Promise((r) => setTimeout(r, 20_000));\n}"
+     }
+    },
+    {
+     "t": "Ponlo a trabajar",
+     "d": "En el receptor deben aparecer los fallos nuevos. Espera un minuto más: no se repiten.",
+     "copia": {
+      "titulo": "Tercera terminal",
+      "texto": "node robot/avisa.mjs",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Arregla la tienda y vuelve a romperla",
+     "d": "Detén el robot con Ctrl + C y lánzalo con `BUGS=0`: prueba la versión corregida y llegan los avisos de RESUELTO. Detenlo otra vez, repite con `BUGS=1` y los fallos llegan como nuevos.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "BUGS=0 CADA_MIN=5 BASE_URL=https://jmd-learn.online/tienda-sol/ node robot/robot.mjs",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:BUGS=\"0\"; $env:CADA_MIN=5; $env:BASE_URL=\"https://jmd-learn.online/tienda-sol/\"; node robot/robot.mjs",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Llévalo a tu WhatsApp",
+     "d": "Detén avisa.mjs con Ctrl + C y pásale la dirección de tu servicio: WhatsApp Cloud API a través de un intermediario, Twilio o una pasarela propia. Ese servicio toma el campo `mensaje` y lo envía.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "WEBHOOK=https://tu-servicio.example/alerta node robot/avisa.mjs",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:WEBHOOK=\"https://tu-servicio.example/alerta\"; node robot/avisa.mjs",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Guarda una captura del mensaje y de la película",
+     "d": "Juntas son tu entregable: qué se rompió y cómo se ve."
+    }
+   ],
+   "listo": "Algo se rompió y te enteraste tú primero."
+  },
+  {
+   "paso": "reglas",
+   "titulo": "Escribe *tu regla de avisos*",
+   "sub": "Cinco líneas que tu equipo pueda leer en un minuto y respetar.",
+   "min": 8,
+   "necesitas": [
+    "Pensar en un sistema real que uses o cuides"
+   ],
+   "pasos": [
+    {
+     "t": "Elige tres fallos: uno grave, uno molesto y uno menor",
+     "d": "Grave es lo que impide vender, pagar o entrar."
+    },
+    {
+     "t": "Completa la regla",
+     "d": "Para cada uno: quién lo recibe, por dónde y qué tan rápido.",
+     "copia": {
+      "titulo": "Plantilla",
+      "texto": "Suena al momento: __, a __, por __.\nSuena solo en horario de trabajo: __, a __.\nSolo queda en la página: __.\nSe avisa una vez al empezar y una al resolverse.\nCada aviso lleva: qué se rompió, dónde, desde cuándo y el enlace a la evidencia."
+     }
+    },
+    {
+     "t": "Ponla a prueba",
+     "d": "Imagina que el fallo grave dura tres horas. ¿Cuántos mensajes recibe cada persona? Si son más de dos, ajusta la regla."
+    },
+    {
+     "t": "Publícala en el hilo de la sesión",
+     "d": "Lee otra y toma una idea que te falte."
+    }
+   ],
+   "listo": "Tu chat de avisos tiene reglas, y por eso alguien lo va a leer."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué vigilaría tu robot esta noche?",
+  "ejemplo": "Que se pueda pagar con…"
+ },
+ "marca": {
+  "caso": "ver"
+ }
+}

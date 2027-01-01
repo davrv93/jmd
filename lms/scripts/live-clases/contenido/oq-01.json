@@ -1,0 +1,320 @@
+{
+ "curso": "orquestacion-qwen-coder",
+ "corte": 1,
+ "llevas": [
+  "Repartir un encargo entre quien planifica, quien escribe y quien comprueba",
+  "Escribir tareas que se aprueban con un resultado concreto",
+  "Devolver un rechazo que sirva y saber cuándo parar"
+ ],
+ "pulso": {
+  "pregunta": "En tu trabajo, ¿quién revisa lo que entregas?",
+  "opciones": [
+   {
+    "t": "Nadie, lo reviso yo",
+    "r": "Es lo más común, y a todos se nos escapan nuestros propios errores. A un modelo le pasa igual."
+   },
+   {
+    "t": "Un colega antes de entregar",
+    "r": "Ese par de ojos aparte es justo el papel que hoy le darás a un agente."
+   },
+   {
+    "t": "El cliente, cuando algo falla",
+    "r": "Sale caro. Hoy pones la revisión antes de la caja, no después."
+   },
+   {
+    "t": "Un programa con pruebas",
+    "r": "Entonces ya tienes medio revisor. Falta decidir quién escribe esas pruebas."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Quién dice *«está bien»*?",
+  "contexto": "La función de Bodega Sol cobró S/ 99.90 por una venta de S/ 100 con 10 % de descuento. El modelo había dicho «ya funciona». Mañana le pedirás otra función y no quieres que se repita.",
+  "pregunta": "¿Quién debería aprobarla?",
+  "opciones": [
+   {
+    "t": "El mismo modelo, si le pides que revise con más cuidado",
+    "r": "Puede repetir el malentendido que causó el error, y sonar igual de seguro."
+   },
+   {
+    "t": "Alguien distinto, que la ejecute y compare con S/ 90"
+   },
+   {
+    "t": "Nadie, si usas un modelo más grande",
+    "r": "Los grandes también se equivocan, y seguirías sin comprobarlo."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Lo que faltó no fue inteligencia, fue una comprobación. Basta con ejecutar la función una vez y comparar con un resultado que ya conoces.",
+  "muro": "¿Qué cuenta de tu trabajo sabes de memoria y serviría para probar un programa?",
+  "ejemplo": "Una docena a S/ 2 cada uno da…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "¿Cuál de estas tareas puede aprobar un revisor sin adivinar?",
+   "opciones": [
+    {
+     "t": "«Mejorar la caja para que sea más cómoda y rápida de usar»",
+     "r": "Cómoda para quién y cuánto: cada uno aprobaría algo distinto."
+    },
+    {
+     "t": "«Programar bien los descuentos»",
+     "r": "Falta decir qué número es «bien»."
+    },
+    {
+     "t": "«El vuelto de 50 por una venta de 32 debe ser 18»"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Tiene una entrada y un resultado. El revisor la ejecuta, compara y no hay nada que discutir."
+  },
+  {
+   "tras": 3,
+   "pregunta": "¿Cuál de estos rechazos ayuda más al ejecutor?",
+   "opciones": [
+    {
+     "t": "«Con 100 y 10 % salió 99.9; se esperaba 90»"
+    },
+    {
+     "t": "«Está mal, inténtalo otra vez»",
+     "r": "No sabe qué falló: puede cambiar justo lo que estaba bien."
+    },
+    {
+     "t": "«Revisa todo el archivo con más cuidado»",
+     "r": "Pide esfuerzo, pero no dice dónde está el problema."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Entrada, lo que salió y lo que se esperaba. Con esos tres datos la segunda versión tiene de dónde partir."
+  },
+  {
+   "tras": 5,
+   "pregunta": "El ejecutor entendió «10 %» como «diez céntimos» y escribió él mismo la prueba. ¿Qué dará esa prueba?",
+   "opciones": [
+    {
+     "t": "Rojo, porque el código está mal",
+     "r": "Compara contra lo que él entendió, y eso coincide con su código."
+    },
+    {
+     "t": "Verde, aunque el código esté mal"
+    },
+    {
+     "t": "Un error de sintaxis",
+     "r": "El código se lee bien; lo equivocado es la idea."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Código y prueba nacieron de la misma confusión. Por eso la prueba la escribe otro, leyendo la tarea."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Planificador",
+   "d": "Parte el pedido en tareas chicas y dice cómo se aprueba cada una. No escribe el código.",
+   "caso": "Convierte «haz la caja» en tres encargos pequeños"
+  },
+  {
+   "t": "Ejecutor",
+   "d": "Recibe una sola tarea y devuelve el código. En esta clase es Qwen Coder, en tu máquina.",
+   "caso": "Entrega la versión 1 de una función y espera respuesta"
+  },
+  {
+   "t": "Revisor",
+   "d": "Ejecuta lo que llega, compara con lo pedido y aprueba o rechaza con datos.",
+   "caso": "Corre la función y anota que salió 99.9"
+  },
+  {
+   "t": "Criterio de aceptación",
+   "d": "El resultado exacto que debe dar una tarea para darse por buena.",
+   "caso": "Junto a la tarea se lee: «12 + 8 da 20»"
+  },
+  {
+   "t": "Tope de intentos",
+   "d": "Un máximo de vueltas. Al llegar, el ciclo se detiene y llama a una persona.",
+   "caso": "Después del tercer rechazo te llega un aviso y nadie sigue probando"
+  },
+  {
+   "t": "Caso oculto",
+   "d": "Una comprobación que guardas tú y que ningún agente conoce.",
+   "caso": "Tienes anotada una venta de ejemplo que no le mostraste a nadie"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿A quién le toca?",
+   "instruccion": "Reparte el trabajo de Bodega Sol entre los tres papeles.",
+   "grupos": [
+    "Planificador",
+    "Ejecutor",
+    "Revisor"
+   ],
+   "items": [
+    {
+     "t": "Separar «sumar el carrito» de «validar el descuento»",
+     "g": 0,
+     "r": "Partir el pedido es lo primero que hace."
+    },
+    {
+     "t": "Escribir la función que suma el carrito",
+     "g": 1,
+     "r": "Una tarea, un código."
+    },
+    {
+     "t": "Correr la función con 12 y 8 y ver si da 20",
+     "g": 2,
+     "r": "Aprueba por lo que sale, no por lo que le dicen."
+    },
+    {
+     "t": "Decidir que un descuento de 150 % debe rechazarse",
+     "g": 0,
+     "r": "Es un criterio: se fija antes de programar."
+    },
+    {
+     "t": "Corregir el código con el error que le devolvieron",
+     "g": 1,
+     "r": "El rechazo vuelve a quien escribió."
+    },
+    {
+     "t": "Devolver «esperaba 90 y salió 99.9»",
+     "g": 2,
+     "r": "Ese dato es lo más valioso que entrega."
+    }
+   ],
+   "explica": "Si un mismo agente hace dos papeles, pierdes la segunda mirada."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Un rechazo que termina bien",
+   "instruccion": "Toca los pasos en el orden en que ocurrieron.",
+   "items": [
+    "El planificador entrega la tarea con su criterio",
+    "El ejecutor escribe la versión 1",
+    "El revisor la ejecuta y obtiene 99.9",
+    "El ejecutor recibe el error: se esperaba 90",
+    "El ejecutor escribe la versión 2",
+    "El revisor obtiene 90 y aprueba",
+    "El código se integra al proyecto"
+   ],
+   "explica": "Nada llega al proyecto sin pasar por el revisor, ni siquiera la versión corregida."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Van tres rechazos, cada uno con un error distinto. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Paro y reviso si la tarea está bien explicada"
+    },
+    {
+     "t": "Le doy diez intentos más, porque va probando cosas nuevas",
+     "r": "Cada vuelta gasta tiempo, y el tope se puso para este momento."
+    },
+    {
+     "t": "Integro la versión que falló menos",
+     "r": "Seguiría siendo una versión que falla en la caja."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Cuando los errores saltan de un lado a otro, suele faltar algo en el encargo. Mejorarlo rinde más que insistir."
+  },
+  {
+   "pregunta": "Llega un código que ni siquiera se puede leer: le falta un paréntesis. ¿Qué hace el revisor?",
+   "opciones": [
+    {
+     "t": "Corre igual el caso oculto",
+     "r": "Fallaría por lo mismo y no aprenderías nada nuevo."
+    },
+    {
+     "t": "Agrega el paréntesis, aprueba y así ahorra una vuelta",
+     "r": "Dejaría de revisar para escribir, y nadie miraría su cambio."
+    },
+    {
+     "t": "Lo devuelve con ese error, sin correr lo demás"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Primero lo barato. Si el archivo no se puede leer, las pruebas que siguen no tienen sentido."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Haz de orquesta: *Qwen escribe y tu revisor decide*",
+   "sub": "Tú eres el planificador. El revisor es un programa corto que ya está listo.",
+   "min": 20,
+   "necesitas": [
+    "Ollama instalado desde su página oficial",
+    "Python 3 en Windows, macOS o Linux",
+    "Espacio para el modelo; si tu equipo es modesto, usa la versión de 1.5b"
+   ],
+   "pasos": [
+    {
+     "t": "Abre a tu ejecutor",
+     "d": "La primera vez descarga el modelo y puede demorar. Elige uno de los dos.",
+     "copia": [
+      {
+       "titulo": "Qwen Coder 7b",
+       "texto": "ollama run qwen2.5-coder:7b",
+       "terminal": true
+      },
+      {
+       "titulo": "Qwen Coder 1.5b, más liviano",
+       "texto": "ollama run qwen2.5-coder:1.5b",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Dale una sola tarea con su criterio",
+     "d": "Pégala cuando aparezca el cursor del modelo. Va en una sola línea a propósito.",
+     "copia": {
+      "titulo": "Tarea para el ejecutor",
+      "texto": "Escribe solo código Python, sin explicación: una función total(precio, porcentaje) que devuelva el precio con el descuento aplicado. Con 100 y 10 debe devolver 90. Si el porcentaje es menor que 0 o mayor que 100, debe lanzar ValueError."
+     }
+    },
+    {
+     "t": "Guarda su respuesta como `caja.py`",
+     "d": "Copia solo el código, sin las marcas de formato que lo rodean."
+    },
+    {
+     "t": "Guarda el revisor al lado",
+     "d": "En la misma carpeta, con el nombre `revisor.py`. El caso de 80 con 25 % no se lo mostraste al modelo.",
+     "copia": {
+      "titulo": "revisor.py",
+      "texto": "from caja import total\n\nCASOS = [((100, 10), 90), ((80, 25), 60), ((50, 0), 50)]\n\nfor (precio, pct), esperado in CASOS:\n    salio = total(precio, pct)\n    nota = \"aprobado\" if abs(salio - esperado) < 0.005 else \"RECHAZADO\"\n    print(f\"{nota}: {precio} con {pct} % dio {salio}, esperaba {esperado}\")\n\ntry:\n    total(100, 150)\n    print(\"RECHAZADO: 150 % debía dar ValueError\")\nexcept ValueError:\n    print(\"aprobado: 150 % se rechaza\")"
+     }
+    },
+    {
+     "t": "Ejecuta la revisión",
+     "d": "Se aprueba solo si las cuatro líneas dicen «aprobado».",
+     "copia": [
+      {
+       "titulo": "Windows",
+       "texto": "py revisor.py",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 revisor.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Si hay un rechazo, devuelve la evidencia",
+     "d": "Pega la línea tal como salió. Después de tres vueltas, para y revisa tu encargo.",
+     "copia": {
+      "titulo": "Rechazo útil",
+      "texto": "Tu función no cumple. Resultado del revisor: [pega aquí la línea RECHAZADO]. Corrige solo esa función y devuelve el código completo."
+     }
+    }
+   ],
+   "listo": "El código lo escribió un modelo, y lo aprobó una prueba."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué encargo tuyo partirías en tres tareas comprobables?",
+  "ejemplo": "El cálculo de envíos: primero…"
+ }
+}

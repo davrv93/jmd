@@ -1,0 +1,385 @@
+{
+ "id": "aion1-02",
+ "curso": "Microsoft AION · IA local para programar",
+ "titulo": "Pide código corto y usa plantillas",
+ "pronuncia": {
+  "AION": "Aion",
+  "RAM": "ram",
+  "PC": "pe ce",
+  "GB": "gigas",
+  "R1": "erre uno"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Pide poco, y que *rellene tu plantilla*",
+   "pregunta": "¿Por qué el modelo se pierde cuando le pides todo el sistema de golpe?",
+   "vp": 1,
+   "voz": [
+    "En Taller Ríos quieren registrar sus órdenes de reparación sin depender de un cuaderno.",
+    "Le piden a su modelo local el sistema completo, y sale un enredo a medias.",
+    "La solución es pedir piezas pequeñas, probar cada una y darles la forma tú."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Un pedido enorme *se queda a medias*",
+   "nombre": "Modelo local",
+   "mensajes": [
+    {
+     "t": "Hazme el sistema completo del taller.",
+     "v": 0,
+     "yo": true
+    },
+    {
+     "t": "Claro: clases Usuario, Factura, Almacén… # continúa",
+     "v": 1
+    },
+    {
+     "t": "Función total_orden: recibe repuestos y mano de obra; devuelve el total.",
+     "v": 2,
+     "yo": true
+    },
+    {
+     "t": "def total_orden(repuestos, mano_obra): …",
+     "v": 3
+    }
+   ],
+   "notas": [
+    {
+     "t": "demasiado de golpe",
+     "v": 1,
+     "color": "rojo"
+    },
+    {
+     "t": "una pieza, probable",
+     "v": 3,
+     "color": "verde"
+    }
+   ],
+   "pie": "Respuestas de ejemplo.",
+   "voz": [
+    "Este es el primer intento: hazme el sistema del taller.",
+    "El modelo inventa nombres, mezcla partes y se corta antes de terminar.",
+    "Ahora pide una sola cosa, con entradas y salida.",
+    "Esta respuesta cabe en la pantalla, la puedes leer entera y también probar."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Un pedido corto lleva *cuatro datos*",
+   "columnas": [
+    "Dato",
+    "En Taller Ríos"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Pieza",
+      "una función: total_orden"
+     ],
+     "v": 0.4
+    },
+    {
+     "celdas": [
+      "Recibe",
+      "lista de repuestos y mano de obra"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Devuelve",
+      "total en soles, 2 decimales"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Ejemplo",
+      "da 207.0"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Un buen pedido corto dice cuatro cosas. Primero, qué pieza quieres.",
+    "Segundo, qué recibe.",
+    "Tercero, qué devuelve.",
+    "Y por último, un ejemplo con números, que después te sirve de prueba."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La plantilla: tú pones la *estructura*",
+   "archivo": "plantilla.py",
+   "codigo": "def total_orden(repuestos, mano_obra):\n    \"\"\"\n    repuestos: lista de (nombre, cantidad, precio)\n    mano_obra: número, en soles\n    Devuelve el total con 2 decimales.\n    \"\"\"\n    # COMPLETA SOLO AQUÍ",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Tú decides nombre y entradas"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      6
+     ],
+     "nota": "El *contrato*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      7,
+      7
+     ],
+     "nota": "Un solo hueco",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Mejor todavía: escribe tú el esqueleto. Nombre de la función y parámetros.",
+    "Explica en el comentario qué trae cada uno y qué forma tiene la respuesta que esperas.",
+    "Deja un solo hueco marcado, para que se vea dónde termina tu parte y empieza la suya.",
+    "Al pegar solo esa parte en tu archivo, todo lo demás queda como tú lo escribiste."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El modelo rellena; *tú pruebas*",
+   "archivo": "taller.py",
+   "codigo": "def total_orden(repuestos, mano_obra):\n    suma = sum(c * p for _, c, p in repuestos)\n    return round(suma + mano_obra, 2)\n\norden = [(\"filtro\", 1, 35.0),\n         (\"aceite\", 4, 28.0)]\nprint(total_orden(orden, 60.0))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Cantidad × precio"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "Más mano de obra",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      7
+     ],
+     "nota": "35 + 112 + 60",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "207.0"
+    ]
+   },
+   "voz": [
+    "Devuelve dos líneas: suma cantidad por precio de cada repuesto.",
+    "Luego agrega la mano de obra y redondea.",
+    "Probamos con un filtro de treinta y cinco soles, cuatro de aceite a veintiocho, y sesenta de mano de obra.",
+    "Sale doscientos siete, lo mismo que a mano."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Segunda pieza: una *consulta*",
+   "archivo": "consulta.py",
+   "codigo": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE ordenes(cliente, total, estado)\")\ndb.executemany(\"INSERT INTO ordenes VALUES(?,?,?)\",\n  [(\"Ana\", 207, \"pendiente\"),\n   (\"Luis\", 90, \"pagada\"),\n   (\"Eva\", 320, \"pendiente\")])\nsql = \"\"\"SELECT cliente, total FROM ordenes\n         WHERE estado = ? ORDER BY total DESC\"\"\"\nfor fila in db.execute(sql, (\"pendiente\",)):\n    print(fila)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      8,
+      9
+     ],
+     "nota": "Pendientes, de mayor a menor"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "La tabla *real*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "El ? recibe el estado",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "('Eva', 320)",
+     "('Ana', 207)"
+    ]
+   },
+   "voz": [
+    "La siguiente pieza es una consulta: órdenes pendientes, de mayor a menor.",
+    "Le das la tabla en una línea, para que no invente columnas.",
+    "Pides que el estado entre como parámetro, con un signo de interrogación.",
+    "Con tres órdenes de prueba, salen solo las dos pendientes."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Tercera pieza: el *formulario*",
+   "url": "127.0.0.1:8000/orden",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Nueva orden · Taller Ríos",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Cliente",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Repuesto",
+     "v": 1.3
+    },
+    {
+     "tipo": "campo",
+     "t": "Mano de obra (S/)",
+     "v": 1.6
+    },
+    {
+     "tipo": "boton",
+     "t": "Guardar orden",
+     "v": 0.6
+    },
+    {
+     "tipo": "aviso",
+     "t": "Orden guardada",
+     "v": 2.7
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1.8,
+     "bloque": 1,
+     "escribe": "Ana"
+    },
+    {
+     "v": 2,
+     "bloque": 2,
+     "escribe": "filtro"
+    },
+    {
+     "v": 2.2,
+     "bloque": 3,
+     "escribe": "60"
+    },
+    {
+     "v": 2.5,
+     "bloque": 4
+    }
+   ],
+   "voz": [
+    "Para la pantalla, igual: pides un formulario con tres campos y un botón.",
+    "Cliente, repuesto y mano de obra: los mismos datos que ya usa tu función.",
+    "Escribes una orden de prueba y la guardas. Ves enseguida si falta algún campo, como la cantidad."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "El sistema se arma *pieza por pieza*",
+   "capas": [
+    {
+     "t": "Función total_orden",
+     "s": "probada: 207.0",
+     "v": 0,
+     "color": "teal"
+    },
+    {
+     "t": "Consulta de pendientes",
+     "s": "probada: Eva, Ana",
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "Formulario",
+     "s": "tres campos",
+     "v": 2,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Mira cómo quedó el taller. Abajo, la función que calcula.",
+    "Encima, la consulta que encuentra lo pendiente.",
+    "Arriba, el formulario que usa la gente.",
+    "El plano lo decides tú, y el modelo completa cada bloque por separado. Si uno falla, cambias solo ese."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Necesitas avisar al cliente cuando su auto está listo. ¿Qué pedido le das al modelo?",
+   "opciones": [
+    "«Haz el módulo de avisos completo»",
+    "«Completa mensaje_listo(cliente, total): devuelve el texto»",
+    "«Mejora mi sistema»"
+   ],
+   "correcta": 1,
+   "respuesta": "Una función, con entradas y salida claras. Eso *cabe* y se prueba.",
+   "voz": [
+    {
+     "t": "Elige el pedido. Quieres avisar que el auto está listo. ¿Cuál le das? Piensa.",
+     "pausa": 5
+    },
+    "El segundo: una sola función, con lo que recibe y lo que devuelve."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Una pieza por pedido",
+     "v": 0
+    },
+    {
+     "t": "Tú la estructura; el modelo el hueco",
+     "v": 1
+    },
+    {
+     "t": "Cada pieza lleva un ejemplo",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: tu plantilla con un caso de prueba",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Divide el trabajo en piezas pequeñas.",
+    "Escribe tú el esqueleto y deja un hueco.",
+    "Tu tarea: crea una plantilla para una función de tu trabajo, con un ejemplo que la pruebe. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

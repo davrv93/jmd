@@ -1,0 +1,568 @@
+{
+ "id": "n8n-04",
+ "curso": "n8n: automatización de bots",
+ "titulo": "Tu bot guarda y lee citas en una hoja",
+ "pronuncia": {
+  "n8n": "ene ocho ene",
+  "IF": "if",
+  "Webhook": "web juk",
+  "webhook": "web juk",
+  "JSON": "yeison",
+  "Sheets": "chits",
+  "Switch": "suich",
+  "HTTP": "hache te te pe",
+  "undefined": "andefáind"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que tu bot *guarde y consulte* en una hoja",
+   "pregunta": "¿Dónde queda una cita pedida por mensaje, si nadie la apunta?",
+   "vp": 1,
+   "voz": [
+    "Hola. A la veterinaria Patitas le piden citas por mensaje, y el bot ya contesta.",
+    "El problema es que contestar no es recordar: nadie sabe después quién viene.",
+    "Hoy lo conectas a una hoja de cálculo, para escribir citas y leer precios."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Respondido, pero *no anotado*",
+   "nombre": "Veterinaria Patitas",
+   "mensajes": [
+    {
+     "t": "Quiero un baño para Toby el domingo.",
+     "v": 0
+    },
+    {
+     "yo": true,
+     "t": "Listo, quedas apuntada.",
+     "v": 1
+    },
+    {
+     "t": "Ya estoy aquí con Toby.",
+     "v": 2
+    },
+    {
+     "yo": true,
+     "t": "No encontramos tu cita...",
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "Carla reserva un baño para su perro Toby.",
+    "El bot responde que queda apuntado.",
+    "Cuando llega, recepción no tiene ningún registro. La promesa vivía solo en el chat."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La hoja es la *memoria* del bot",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.4,
+     "y": 3,
+     "t": "Carla",
+     "objeto": "celular",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "b",
+     "x": 5.6,
+     "y": 3,
+     "t": "Bot en n8n",
+     "objeto": "robot",
+     "color": "azul",
+     "v": 0
+    },
+    {
+     "id": "h",
+     "x": 10.2,
+     "y": 1,
+     "t": "Citas",
+     "objeto": "documento",
+     "color": "teal",
+     "v": 1
+    },
+    {
+     "id": "p",
+     "x": 10.2,
+     "y": 5,
+     "t": "Precios",
+     "objeto": "carpeta",
+     "color": "oro",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "b"
+    },
+    {
+     "de": "b",
+     "a": "h"
+    },
+    {
+     "de": "b",
+     "a": "p"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "c",
+      "b"
+     ],
+     "t": "baño, Toby"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "b",
+      "h"
+     ],
+     "t": "fila nueva",
+     "color": "teal"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "b",
+      "p"
+     ],
+     "t": "¿baño?",
+     "color": "oro"
+    },
+    {
+     "v": 2.5,
+     "ruta": [
+      "p",
+      "b"
+     ],
+     "t": "S/ 40",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "La solución agrega una hoja de Google con dos pestañas.",
+    "En Citas, el bot escribe una fila nueva.",
+    "En Precios, busca cuánto cuesta el servicio antes de responder."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El nodo Google Sheets, en *cuatro decisiones*",
+   "url": "localhost:5678/workflow",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Google Sheets",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Credencial",
+     "v": 0.5
+    },
+    {
+     "tipo": "campo",
+     "t": "Operación",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Documento",
+     "v": 2
+    },
+    {
+     "tipo": "campo",
+     "t": "Pestaña",
+     "v": 2.5
+    },
+    {
+     "tipo": "texto",
+     "t": "Encabezados: mascota · servicio · día",
+     "v": 3
+    }
+   ],
+   "acciones": [
+    {
+     "v": 0.5,
+     "bloque": 1,
+     "escribe": "Credencial: Hoja Patitas"
+    },
+    {
+     "v": 1,
+     "bloque": 2,
+     "escribe": "Operación: Append Row"
+    },
+    {
+     "v": 2,
+     "bloque": 3,
+     "escribe": "Documento: Patitas"
+    },
+    {
+     "v": 2.5,
+     "bloque": 4,
+     "escribe": "Pestaña: Citas"
+    }
+   ],
+   "voz": [
+    "Agregas el nodo Google Sheets. Primero eliges la credencial, es decir, el permiso para entrar.",
+    "Después, la operación: añadir una fila.",
+    "Luego el documento y la pestaña Citas.",
+    "La primera fila de esa pestaña tiene los encabezados, que n8n usa como nombres de columna."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Cada columna recibe *una expresión*",
+   "archivo": "Columnas del nodo",
+   "codigo": "mascota:\n{{ $('Webhook').item.json.body.mascota }}\n\nservicio:\n{{ $('Webhook').item.json.body.servicio }}\n\ndia:\n{{ $('Webhook').item.json.body.dia }}\n\nregistrado:\n{{ $now.toISO() }}",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      8
+     ],
+     "nota": "Del nodo Webhook, por su nombre"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Momento del registro",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "Ahora se reparten los datos. En este ejemplo, el mensaje ya viene separado en campos.",
+    "Cada columna toma su valor del cuerpo recibido.",
+    "Puedes sumar la fecha y hora del registro con la variable now."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "La cita ya *quedó en la hoja*",
+   "columnas": [
+    "mascota",
+    "servicio",
+    "dia"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Luna",
+      "consulta",
+      "martes"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Toby",
+      "baño",
+      "domingo"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Nino",
+      "vacuna",
+      "miércoles"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 2,
+     "v": 1.5
+    }
+   ],
+   "voz": [
+    "Al ejecutar, la pestaña Citas gana una fila.",
+    "Toby aparece con su baño del domingo.",
+    "La siguiente reserva se agrega debajo, sin borrar lo anterior."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Para leer: *Get Row(s)* con un filtro",
+   "url": "localhost:5678/workflow",
+   "bloques": [
+    {
+     "tipo": "campo",
+     "t": "Operación",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Pestaña",
+     "v": 0.4
+    },
+    {
+     "tipo": "campo",
+     "t": "Columna del filtro",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Valor buscado",
+     "v": 1.4
+    },
+    {
+     "tipo": "aviso",
+     "t": "Resultado: baño · precio 40",
+     "v": 2
+    }
+   ],
+   "acciones": [
+    {
+     "v": 0,
+     "bloque": 0,
+     "escribe": "Operación: Get Row(s)"
+    },
+    {
+     "v": 0.4,
+     "bloque": 1,
+     "escribe": "Pestaña: Precios"
+    },
+    {
+     "v": 1,
+     "bloque": 2,
+     "escribe": "Columna del filtro: servicio"
+    },
+    {
+     "v": 1.4,
+     "bloque": 3,
+     "escribe": "Valor buscado: baño"
+    }
+   ],
+   "voz": [
+    "Para consultar precios usas otro nodo de la misma hoja, con la operación de obtener filas.",
+    "Filtras la columna servicio por lo que pidió la persona.",
+    "Te devuelve la fila del baño, con su precio de ejemplo."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Si no hay fila, *el bot se queda mudo*",
+   "nodos": [
+    {
+     "id": "b",
+     "x": 1.8,
+     "y": 3,
+     "t": "Buscar precio",
+     "color": "oro",
+     "s": "peluquería"
+    },
+    {
+     "id": "i",
+     "x": 5.8,
+     "y": 3,
+     "t": "IF",
+     "color": "violeta",
+     "s": "¿hay precio?"
+    },
+    {
+     "id": "s",
+     "x": 10,
+     "y": 1.2,
+     "t": "Dar precio",
+     "color": "verde"
+    },
+    {
+     "id": "n",
+     "x": 10,
+     "y": 4.8,
+     "t": "Pasar a persona",
+     "color": "ambar"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "b",
+     "a": "i"
+    },
+    {
+     "de": "i",
+     "a": "s"
+    },
+    {
+     "de": "i",
+     "a": "n"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 2.2,
+     "ruta": [
+      "b",
+      "i"
+     ],
+     "t": "vacío",
+     "color": "ambar"
+    },
+    {
+     "v": 3.4,
+     "ruta": [
+      "i",
+      "n"
+     ],
+     "t": "consultar",
+     "color": "ambar"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1,
+     "nodo": "b",
+     "t": "0 filas",
+     "color": "rojo",
+     "hasta": 2
+    },
+    {
+     "v": 2,
+     "nodo": "b",
+     "t": "siempre entrega",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "¿Y si alguien pide peluquería, que no figura en la lista?",
+    "La búsqueda no entrega ningún elemento, así que los nodos siguientes ni se ejecutan. Carla no recibe nada.",
+    "La cura: en los ajustes del nodo activas Always Output Data.",
+    "Entonces un IF revisa si llegó un precio, y si falta, responde que lo confirmará una persona."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "La clave va en una *credencial*, no en el nodo",
+   "a": {
+    "t": "Clave pegada en el nodo",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "La lee quien abre el flujo",
+      "v": 1
+     },
+     {
+      "t": "Se copia al exportar",
+      "v": 1.4
+     },
+     {
+      "t": "Cambiarla exige editar cada nodo",
+      "v": 1.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Credencial guardada",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Se almacena cifrada",
+      "v": 2
+     },
+     {
+      "t": "El flujo guarda nombre e identificador",
+      "v": 2.4
+     },
+     {
+      "t": "Se cambia en un solo lugar",
+      "v": 2.7
+     }
+    ]
+   },
+   "voz": [
+    "Otro servicio pide una clave, por ejemplo el sistema del proveedor. Hay una tentación peligrosa.",
+    "Pegarla en una cabecera del nodo HTTP Request la deja visible, y viaja si exportas el flujo.",
+    "Guardada como credencial, n8n la cifra y el nodo solo apunta a ella."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Del flujo al secreto hay *capas*",
+   "capas": [
+    {
+     "t": "Secreto cifrado",
+     "s": "en la base de n8n",
+     "v": 0,
+     "color": "rojo"
+    },
+    {
+     "t": "Credencial",
+     "s": "«Hoja Patitas»",
+     "v": 1,
+     "color": "oro"
+    },
+    {
+     "t": "Nodos del flujo",
+     "s": "solo la nombran",
+     "v": 2,
+     "color": "teal"
+    }
+   ],
+   "voz": [
+    "Visto por capas, abajo está el secreto cifrado dentro de n8n.",
+    "Encima, la credencial con un nombre que se entiende.",
+    "Arriba, los nodos que la usan. Si compartes el flujo, el secreto no va incluido, pero revisa igual antes de enviarlo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Buscas «corte» y la hoja no lo tiene. Sin *Always Output Data*, ¿qué pasa con la respuesta?",
+   "opciones": [
+    "Responde precio cero",
+    "Los nodos siguientes no corren",
+    "Crea la fila que falta"
+   ],
+   "correcta": 1,
+   "respuesta": "Sin elementos no hay nada que procesar. Activa la opción y *revisa con IF*.",
+   "voz": [
+    {
+     "t": "Ahora decide tú. Piden un corte, la hoja no lo tiene y la opción está apagada. ¿Qué ocurre? Pausa.",
+     "pausa": 5
+    },
+    "Los nodos siguientes no corren, y la persona queda esperando. Con la opción y un IF, recibe una respuesta."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Append Row escribe; Get Row(s) consulta",
+     "v": 0
+    },
+    {
+     "t": "Sin resultados: *Always Output Data* y un IF",
+     "v": 1
+    },
+    {
+     "t": "Las claves van en credenciales",
+     "v": 1.6
+    },
+    {
+     "t": "Tarea: hoja con tres servicios y una reserva anotada",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Escribes con añadir fila y lees con obtener filas.",
+    "Cubre el caso sin resultados y guarda toda clave como credencial.",
+    "Tu tarea: crea una hoja con tres servicios y haz que tu flujo anote una reserva. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

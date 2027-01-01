@@ -1,0 +1,336 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Unir consulta, pedido y ayuda en un solo bot",
+  "Ordenar el flujo para que cualquiera lo entienda",
+  "Probarlo con mensajes como los que manda la gente"
+ ],
+ "pulso": {
+  "pregunta": "Cuando vuelves a algo que armaste hace un mes, ¿qué te pasa?",
+  "opciones": [
+   {
+    "t": "No recuerdo qué hacía cada parte",
+    "r": "Muy común. Hoy pones nombres y notas que le hablan a tu yo del próximo mes."
+   },
+   {
+    "t": "Lo entiendo, pero nadie más podría",
+    "r": "Entonces piensa en quien te ayude mañana: el lienzo también se escribe para esa persona."
+   },
+   {
+    "t": "Prefiero no tocarlo por miedo a romperlo",
+    "r": "Una lista de casos de prueba quita ese miedo: cambias, la pasas y sabes si sigue bien."
+   },
+   {
+    "t": "Lo retomo sin problema",
+    "r": "Buen hábito. Compara tu forma de ordenar con las tres zonas de hoy."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "«Pedido keke *dos*»",
+  "contexto": "La pastelería Nube recibe pedidos como «pedido keke 2», y el bot multiplica la cantidad por el precio. Hoy alguien escribió «pedido keke dos», con letras.",
+  "pregunta": "¿Qué debería hacer el bot?",
+  "opciones": [
+   {
+    "t": "Anotar un keke, por si acaso",
+    "r": "La persona quería dos. Un pedido mal anotado cuesta más que una pregunta."
+   },
+   {
+    "t": "No anotar nada y mostrar cómo se escribe un pedido"
+   },
+   {
+    "t": "Anotarlo sin total y que alguien lo complete más tarde",
+    "r": "Alguien tendría que descubrirlo y llamar. El problema solo cambió de lugar."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Antes de calcular conviene comprobar que la cantidad sirve. Si no sirve, un ejemplo claro resuelve la duda en segundos.",
+  "muro": "¿Qué mensaje raro te han mandado que un bot no entendería?",
+  "ejemplo": "«Lo mismo de la otra vez», porque…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "El mensaje es «pedido tarta 3» y lo partiste por espacios. ¿Qué hay en `partes[1]`?",
+   "opciones": [
+    {
+     "t": "pedido",
+     "r": "Ese está en la posición 0."
+    },
+    {
+     "t": "3",
+     "r": "La cantidad está en la posición 2."
+    },
+    {
+     "t": "tarta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Se cuenta desde cero: orden, producto y cantidad son 0, 1 y 2."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Llega «pedido alfajor 2.5». ¿Qué decide el IF de cantidad válida?",
+   "opciones": [
+    {
+     "t": "Falso: no es un entero"
+    },
+    {
+     "t": "Verdadero: es mayor que cero",
+     "r": "Cumple una condición, pero hacen falta las dos."
+    },
+    {
+     "t": "Verdadero: lo redondea a 3",
+     "r": "Number lee 2.5 tal cual; nadie lo redondea."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Entero y mayor que cero, las dos a la vez. Este va a la rama de ayuda."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Alguien escribe «pedido tarta 1 a 10 soles» y en tu hoja la tarta cuesta S/ 32. ¿Qué total calcula el bot?",
+   "opciones": [
+    {
+     "t": "S/ 10, lo que pidió el cliente",
+     "r": "El bot no lee precios del mensaje."
+    },
+    {
+     "t": "S/ 32, el precio de la hoja"
+    },
+    {
+     "t": "S/ 320",
+     "r": "Diez no se usa en ninguna cuenta: la cantidad es 1."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El mensaje trae producto y cantidad. El precio siempre sale de tu hoja."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Nombres que dicen la tarea",
+   "d": "Cada nodo se llama como lo que hace, no como viene por defecto.",
+   "ej": "«Buscar precio», «Guardar pedido».",
+   "caso": "Falla «Edit Fields7» y nadie sabe qué hacía"
+  },
+  {
+   "t": "Notas en el lienzo",
+   "d": "Textos sobre el flujo que explican cada zona.",
+   "caso": "Abres el flujo y lees dónde están la entrada, la decisión y la salida"
+  },
+  {
+   "t": "Validar antes de calcular",
+   "d": "Comprobar que el dato sirve antes de usarlo en una cuenta.",
+   "caso": "Escriben la cantidad con letras y no se cobra ni se anota nada"
+  },
+  {
+   "t": "El precio sale de la hoja",
+   "d": "El cliente dice qué y cuánto; el valor lo pone tu lista.",
+   "caso": "Alguien escribe que el keke cuesta S/ 1 y el total no cambia"
+  },
+  {
+   "t": "Toda rama responde",
+   "d": "Cada salida del Switch y del IF termina en un mensaje para la persona.",
+   "caso": "Hasta quien solo saluda recibe algo de vuelta"
+  },
+  {
+   "t": "Lista de casos",
+   "d": "Mensajes de prueba con la respuesta que esperas de cada uno.",
+   "caso": "Antes de activarlo escribes seis mensajes y lo que debería contestar"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Dónde termina cada mensaje?",
+   "instruccion": "Keke, alfajor y tarta están en la hoja. Decide qué hace el bot con cada mensaje.",
+   "grupos": [
+    "Da el precio",
+    "Anota el pedido",
+    "Muestra la ayuda"
+   ],
+   "items": [
+    {
+     "t": "precio alfajor",
+     "g": 0,
+     "r": "Consulta de un producto que existe."
+    },
+    {
+     "t": "PRECIO tarta",
+     "g": 0,
+     "r": "Limpiar lo deja en minúsculas, así que da igual cómo lo escriba."
+    },
+    {
+     "t": "  Pedido   keke 4 ",
+     "g": 1,
+     "r": "Los espacios de más se quitan y la cantidad es válida."
+    },
+    {
+     "t": "pedido alfajor 12",
+     "g": 1,
+     "r": "Doce es entero y mayor que cero."
+    },
+    {
+     "t": "pedido keke",
+     "g": 2,
+     "r": "Falta la cantidad."
+    },
+    {
+     "t": "pedido tarta 0",
+     "g": 2,
+     "r": "Cero es entero, pero no es mayor que cero."
+    },
+    {
+     "t": "buenas tardes",
+     "g": 2,
+     "r": "No es consulta ni pedido: sale por el respaldo."
+    }
+   ],
+   "explica": "Los siete reciben respuesta. Eso es lo que convierte tres piezas sueltas en un bot completo."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto responde el bot?",
+   "instruccion": "En la hoja, el alfajor cuesta S/ 2.50. Llega «pedido alfajor 14». Escribe el total que debe confirmar.",
+   "respuesta": 35,
+   "antes": "S/",
+   "pista": "Precio de la hoja por la cantidad, que está en la posición 2.",
+   "explica": "2.50 × 14 = 35.00. Calcularlo antes a mano te deja comprobar que el bot dice lo mismo."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Agregas la rama «horario» al Switch. La pruebas y no llega ningún texto. ¿Qué miras primero?",
+   "opciones": [
+    {
+     "t": "Si esa salida está conectada"
+    },
+    {
+     "t": "Si el precio de la hoja está bien",
+     "r": "El horario no usa precios."
+    },
+    {
+     "t": "Si hay que borrar las otras ramas",
+     "r": "Las demás pueden seguir igual."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una salida sin conectar no da error: simplemente nadie contesta. Es el mismo hueco que apareció con el saludo."
+  },
+  {
+   "pregunta": "El keke sube a S/ 20. ¿Qué cambias?",
+   "opciones": [
+    {
+     "t": "La expresión que calcula el total",
+     "r": "La cuenta es la misma: precio por cantidad."
+    },
+    {
+     "t": "El mensaje de ayuda",
+     "r": "Ahí va un ejemplo de pedido, no el precio."
+    },
+    {
+     "t": "La fila del keke en la hoja"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Un solo cambio, en un solo lugar, y lo puede hacer alguien que no sabe usar n8n."
+  },
+  {
+   "pregunta": "Llega «pedido pizza 1». La cantidad es válida, pero la hoja no tiene pizza. ¿Qué responde?",
+   "opciones": [
+    {
+     "t": "«Son S/ 0» y lo anota",
+     "r": "Quedaría un pedido que no puedes cumplir."
+    },
+    {
+     "t": "Que no está en la lista, sin anotar nada"
+    },
+    {
+     "t": "Nada, porque no es su producto",
+     "r": "La persona no sabría si la leyeron."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La cantidad no es lo único que se revisa: también hay que comprobar que la búsqueda trajo una fila."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Arma tu bot y *pásale seis casos*",
+   "sub": "Parte del bot de mensajes y de la hoja de precios que ya conoces.",
+   "min": 35,
+   "necesitas": [
+    "Un flujo con Webhook, limpieza y Switch",
+    "Una hoja o lista con tres productos y su precio",
+    "Una terminal"
+   ],
+   "pasos": [
+    {
+     "t": "Pon orden antes de crecer",
+     "d": "Renombra cada nodo con su tarea y agrega tres notas: Entrada, Decisión y Salida."
+    },
+    {
+     "t": "Parte el mensaje",
+     "d": "En el nodo `Limpiar mensaje` deja dos campos: `texto`, y `partes` de tipo array.",
+     "copia": [
+      {
+       "titulo": "Campo texto",
+       "texto": "{{ $json.body.texto.toLowerCase().trim() }}"
+      },
+      {
+       "titulo": "Campo partes",
+       "texto": "{{ $json.body.texto.toLowerCase().trim().split(/\\s+/) }}"
+      }
+     ]
+    },
+    {
+     "t": "Valida la cantidad en la rama de pedidos",
+     "d": "Un IF que compruebe que esta expresión es verdadera. Si no, conecta con Ayuda.",
+     "copia": {
+      "titulo": "Condición",
+      "texto": "{{ Number.isInteger(Number($json.partes[2])) && Number($json.partes[2]) > 0 }}"
+     }
+    },
+    {
+     "t": "Calcula con el precio de la hoja",
+     "d": "Busca la fila del producto y multiplica. Si no hay fila, responde que no está en la lista.",
+     "copia": {
+      "titulo": "Campo total",
+      "texto": "{{ $json.precio * Number($('Limpiar mensaje').first().json.partes[2]) }}"
+     }
+    },
+    {
+     "t": "Escribe tus seis casos antes de probar",
+     "d": "Cambia los productos por los tuyos. Incluye dos mensajes absurdos.",
+     "copia": {
+      "titulo": "Casos de prueba",
+      "texto": "mensaje              | debe responder\nprecio keke          | el precio\n  PEDIDO  keke 2     | el total, y lo anota\npedido keke dos      | ayuda con ejemplo\npedido pizza 1       | no está en la lista\npedido keke -3       | ayuda con ejemplo\nhola                 | ayuda con ejemplo"
+     }
+    },
+    {
+     "t": "Envíalos uno por uno",
+     "d": "La ruta de este ejemplo es `nube`; usa la de tu Webhook y cambia el texto en cada envío. Pulsa escuchar antes de cada uno. Si algo no coincide, corrige y repite ese caso.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "curl -X POST http://localhost:5678/webhook-test/nube -H 'Content-Type: application/json' -d '{\"texto\": \"pedido keke 2\"}'",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Invoke-RestMethod -Method Post -Uri \"http://localhost:5678/webhook-test/nube\" -ContentType \"application/json; charset=utf-8\" -Body '{\"texto\": \"pedido keke 2\"}'",
+       "terminal": true
+      }
+     ]
+    }
+   ],
+   "listo": "Tienes un bot completo y una lista para volver a probarlo cuando lo cambies."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Cuál es el caso más absurdo que le pusiste a tu bot?",
+  "ejemplo": "«pedido keke mil», y respondió…"
+ }
+}

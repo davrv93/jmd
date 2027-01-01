@@ -1,0 +1,299 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Leer una ejecución fallida y saber qué revisar",
+  "Reintentar los cortes breves sin duplicar registros",
+  "Recibir un aviso con lo necesario cuando un flujo falla"
+ ],
+ "pulso": {
+  "pregunta": "¿Cómo te enteras de que algo automático dejó de funcionar?",
+  "opciones": [
+   {
+    "t": "Alguien reclama",
+    "r": "Le pasó a Distribuidora Río, al cerrar la semana. Hoy el aviso llega antes que el reclamo."
+   },
+   {
+    "t": "Lo reviso cada cierto tiempo",
+    "r": "Buen hábito. El flujo puede hacer esa revisión y buscarte solo si hace falta."
+   },
+   {
+    "t": "Me llega un aviso",
+    "r": "Mira entonces si tu aviso dice qué falló, dónde y cómo verlo."
+   },
+   {
+    "t": "Aún no tengo nada automático",
+    "r": "Mejor momento imposible: tu primer flujo puede nacer con su aviso."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Tres noches *sin que nadie lo notara*",
+  "contexto": "El envío de ventas de Distribuidora Río falló tres noches seguidas. El panel lo mostraba en rojo desde la primera, pero nadie lo abrió hasta el cierre de la semana.",
+  "pregunta": "¿Qué habría acortado más esa espera?",
+  "opciones": [
+   {
+    "t": "Un aviso en cuanto falla"
+   },
+   {
+    "t": "Abrir el panel cada mañana",
+    "r": "Ayuda, pero depende de que alguien se acuerde todos los días."
+   },
+   {
+    "t": "Reenviar todo a mano cada fin de semana",
+    "r": "Recupera los datos tarde, y nadie sabría qué falló."
+   }
+  ],
+  "correcta": 0,
+  "explica": "La pista ya existía; faltaba que buscara a la persona. Un panel espera que lo miren, y un aviso no.",
+  "muro": "¿Qué proceso tuyo te dolería más que fallara en silencio?",
+  "ejemplo": "El envío de recibos, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Un nodo que ayer funcionaba hoy responde `401 Unauthorized`. ¿Qué revisas primero?",
+   "opciones": [
+    {
+     "t": "La dirección a la que llama",
+     "r": "Una dirección equivocada suele responder 404."
+    },
+    {
+     "t": "El nombre de los campos",
+     "r": "Ese problema se ve como `undefined`."
+    },
+    {
+     "t": "La credencial"
+    }
+   ],
+   "correcta": 2,
+   "explica": "401 quiere decir que el servicio no aceptó tu permiso. Renueva la credencial antes de tocar el resto."
+  },
+  {
+   "tras": 3,
+   "pregunta": "¿En cuál de estos nodos es más seguro encender el reintento?",
+   "opciones": [
+    {
+     "t": "El que consulta el tipo de cambio"
+    },
+    {
+     "t": "El que registra un pago",
+     "r": "Si el primer intento sí llegó, el pago quedaría dos veces."
+    },
+    {
+     "t": "El que crea la factura de cada venta",
+     "r": "Podrías emitir dos por la misma venta."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Consultar dos veces no cambia nada. Crear dos veces, sí: ahí primero comprueba si ya existe."
+  },
+  {
+   "tras": 7,
+   "pregunta": "Un reporte de ventas corre todos los días. El domingo la tienda no abre y termina en verde con cero filas. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Detenerlo con Stop And Error",
+     "r": "Recibirías cada domingo el aviso de un fallo que no existe."
+    },
+    {
+     "t": "Nada: ese día el vacío es normal"
+    },
+    {
+     "t": "Subir el número de reintentos ese día",
+     "r": "No hubo error que reintentar."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Cero es un fallo solo cuando debía haber datos. Esa regla la pones tú, porque n8n no conoce tu negocio."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Ejecuciones",
+   "d": "El historial de corridas, con el nodo donde se detuvo cada una.",
+   "caso": "Quieres saber en qué paso se quedó la corrida de anoche"
+  },
+  {
+   "t": "Retry On Fail",
+   "d": "Ajuste del nodo que espera y vuelve a intentar.",
+   "caso": "El otro servicio cayó unos segundos y el envío terminó entrando"
+  },
+  {
+   "t": "Error Trigger",
+   "d": "El disparador de un flujo aparte que arranca cuando otro falla.",
+   "caso": "Un segundo flujo despierta porque el primero se rompió"
+  },
+  {
+   "t": "Stop And Error",
+   "d": "Un nodo que detiene la corrida con un mensaje que escribes tú.",
+   "caso": "Hubo cero ventas en un día de feria y decides tratarlo como fallo"
+  },
+  {
+   "t": "Enlace a la ejecución",
+   "d": "La dirección que abre justo la corrida que falló.",
+   "caso": "Del aviso en tu celular pasas a la corrida rota con un toque"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Del corte al aviso",
+   "instruccion": "El sistema contable está caído toda la noche. Ordena lo que pasa.",
+   "items": [
+    "El nodo Enviar ventas recibe un error 503",
+    "Retry On Fail espera y repite hasta agotar los intentos",
+    "La corrida queda registrada como fallida",
+    "Error Trigger pone en marcha el flujo de error",
+    "Armar aviso junta flujo, nodo, mensaje y enlace",
+    "La encargada recibe el aviso y abre la corrida"
+   ],
+   "explica": "Primero se intenta resolver sin molestar a nadie. Solo lo que persiste llega a una persona.",
+   "pista": "El aviso es lo último: antes se agotan los reintentos."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Qué revisas primero?",
+   "instruccion": "Lee la señal y elige por dónde empezar.",
+   "grupos": [
+    "La credencial",
+    "La dirección",
+    "El nombre del campo"
+   ],
+   "items": [
+    {
+     "t": "401 justo después de cambiar la contraseña del servicio",
+     "g": 0,
+     "r": "La credencial guarda el permiso anterior."
+    },
+    {
+     "t": "404 al llamar a una ruta con una letra de menos",
+     "g": 1,
+     "r": "Esa ruta no existe en el otro servicio."
+    },
+    {
+     "t": "El correo dice «Hola undefined»",
+     "g": 2,
+     "r": "La expresión pide un campo que no llegó con ese nombre."
+    },
+    {
+     "t": "401 en un nodo que acabas de crear",
+     "g": 0,
+     "r": "Revisa si elegiste la credencial y si es la correcta."
+    },
+    {
+     "t": "404 desde que el proveedor cambió su página",
+     "g": 1,
+     "r": "La ruta se movió: busca la nueva en su documentación."
+    },
+    {
+     "t": "El total sale vacío y la expresión dice `$json.totl`",
+     "g": 2,
+     "r": "Falta una letra: el campo se llama total."
+    }
+   ],
+   "explica": "Leer el código antes de tocar algo te ahorra cambiar lo que sí funcionaba."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Te llega un aviso que solo dice «Hubo un error». ¿Qué le agregas?",
+   "opciones": [
+    {
+     "t": "Signos de alerta y mayúsculas",
+     "r": "Llama más la atención, pero sigue sin decir dónde mirar."
+    },
+    {
+     "t": "La lista completa de ventas del día, con cada cliente",
+     "r": "Mucho texto, y el motivo del fallo sigue sin aparecer."
+    },
+    {
+     "t": "El flujo, el nodo, el mensaje original y el enlace"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Con esos cuatro datos sabes si corre prisa y llegas a la corrida sin buscarla."
+  },
+  {
+   "pregunta": "Encendiste reintentos en el nodo que registra pagos y algunos aparecen dos veces. ¿Cuál es la explicación más probable?",
+   "opciones": [
+    {
+     "t": "El primer intento sí había llegado"
+    },
+    {
+     "t": "El Error Trigger volvió a cobrar",
+     "r": "Ese flujo solo arma y envía el aviso."
+    },
+    {
+     "t": "El cliente pagó dos veces a propósito",
+     "r": "Posible, pero mira qué cambiaste justo antes."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Para el flujo fue un fallo; para el otro servicio, un pago. Al crear registros, comprueba primero si ya existe."
+  },
+  {
+   "pregunta": "El nodo responde 404 todas las noches. ¿Sirve pasar de 3 a 5 intentos?",
+   "opciones": [
+    {
+     "t": "Sí, alguno terminará entrando",
+     "r": "La dirección seguirá sin existir en el quinto intento."
+    },
+    {
+     "t": "No: corrige la dirección"
+    },
+    {
+     "t": "Sí, si esperas más entre ellos",
+     "r": "Esperar ayuda cuando el servicio vuelve, no cuando la ruta está mal."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Reintentar cura lo pasajero. Un error que se repite igual pide una corrección."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Provoca un fallo y *recibe el aviso*",
+   "sub": "Un fallo controlado, sin tocar ningún flujo importante.",
+   "min": 20,
+   "necesitas": [
+    "n8n abierto y encendido durante la prueba"
+   ],
+   "pasos": [
+    {
+     "t": "Crea el flujo «Avisos»",
+     "d": "Empieza con Error Trigger. Conecta un Edit Fields llamado `Armar aviso`, con un campo `texto`. Guárdalo y, si tu versión lo pide, publícalo.",
+     "copia": {
+      "titulo": "Valor del campo texto",
+      "texto": "Falló: {{ $json.workflow.name }}\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nVer: {{ $json.execution.url }}"
+     }
+    },
+    {
+     "t": "Crea el flujo «Prueba de fallo»",
+     "d": "Un Schedule Trigger cada minuto, conectado a Stop And Error con el mensaje `Sin ventas hoy`."
+    },
+    {
+     "t": "Une los dos",
+     "d": "En los ajustes de «Prueba de fallo», elige «Avisos» como flujo de error y guarda."
+    },
+    {
+     "t": "Actívalo y espera",
+     "d": "No lo ejecutes a mano: así no se dispara el aviso. Dale un par de minutos."
+    },
+    {
+     "t": "Lee el aviso",
+     "d": "Abre las ejecuciones de «Avisos» y entra a `Armar aviso`. Deben aparecer el flujo, el nodo, tu mensaje y el enlace."
+    },
+    {
+     "t": "Apaga la prueba y termina el aviso",
+     "d": "Desactiva «Prueba de fallo» para que no siga fallando cada minuto. Después agrega a «Avisos» un nodo que lo envíe a tu correo o a tus mensajes."
+    }
+   ],
+   "listo": "Si algo se rompe de noche, ya no te enteras al final de la semana."
+  }
+ ],
+ "cierre": {
+  "muro": "¿A quién le llegaría el aviso de tu flujo y qué haría con él?",
+  "ejemplo": "A mí, y lo primero sería revisar…"
+ }
+}

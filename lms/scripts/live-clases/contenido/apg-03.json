@@ -1,0 +1,314 @@
+{
+ "curso": "auditoria-postgresql-ia",
+ "corte": 1,
+ "llevas": [
+  "Crear un usuario que puede leer y no puede modificar nada",
+  "Quitar los datos sensibles de un plan antes de enviarlo a una IA",
+  "Comprobar y medir una propuesta antes de aceptarla"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué te frena más para pedirle a una IA que revise tu base de datos?",
+  "opciones": [
+   {
+    "t": "Que vea datos de mis clientes",
+    "r": "Con razón. Hoy limpias el plan antes de que salga de tu equipo."
+   },
+   {
+    "t": "Que rompa algo",
+    "r": "Por eso el asistente entra con un usuario que solo lee, y nunca aplica nada."
+   },
+   {
+    "t": "Que invente cosas",
+    "r": "Pasa. En el caso de hoy propone una columna que no existe, y tu programa lo descubre."
+   },
+   {
+    "t": "Nada, ya se lo pido",
+    "r": "Entonces compara tu forma de hacerlo con este recorrido y mira qué paso te falta."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Lo que la IA *no pudo saber*",
+  "contexto": "DeepSeek recibe solo el plan de la consulta lenta: lee toda la tabla `envios` y filtra por repartidor y estado. Responde muy seguro: «crea un índice en (repartidor_id, fecha_entrega)».",
+  "pregunta": "¿Qué parte de esa respuesta no pudo sacar del plan?",
+  "opciones": [
+   {
+    "t": "Que la consulta recorre toda la tabla",
+    "r": "Eso sí está en el plan: dice Seq Scan."
+   },
+   {
+    "t": "Que se filtra por repartidor",
+    "r": "Sale en la condición del filtro."
+   },
+   {
+    "t": "Que `fecha_entrega` exista"
+   }
+  ],
+  "correcta": 2,
+  "explica": "El plan nombra las columnas que usa la consulta, no todas las de la tabla. Un nombre puede sonar lógico y no existir. La lista verdadera la tiene tu base.",
+  "muro": "¿Qué dato de tu sistema no enviarías nunca a un servicio externo?",
+  "ejemplo": "El teléfono de mis clientes, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "El asistente corre `EXPLAIN ANALYZE` de una consulta muy pesada. ¿Qué evita que se quede trabajando media hora?",
+   "opciones": [
+    {
+     "t": "El permiso de solo SELECT en la tabla",
+     "r": "Impide cambios, pero un SELECT también puede durar mucho."
+    },
+    {
+     "t": "El `statement_timeout` del rol"
+    },
+    {
+     "t": "Pedir el plan en JSON",
+     "r": "Eso cambia cómo se escribe el plan, no cuánto tarda."
+    }
+   ],
+   "correcta": 1,
+   "explica": "`EXPLAIN ANALYZE` ejecuta la consulta de verdad. El tiempo máximo la corta aunque el permiso sea correcto."
+  },
+  {
+   "tras": 3,
+   "pregunta": "¿Qué parte del plan conviene enviar tal cual, sin cambiarla por marcas?",
+   "opciones": [
+    {
+     "t": "El costo, las filas y las páginas"
+    },
+    {
+     "t": "La condición `documento = '…'`",
+     "r": "Lleva el documento de una persona."
+    },
+    {
+     "t": "La dirección que aparece en el filtro",
+     "r": "Es un dato de alguien y no ayuda a elegir un índice."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Con las cifras el modelo puede opinar. Si las borras, no sabrá dónde está el problema."
+  },
+  {
+   "tras": 6,
+   "pregunta": "La IA reescribió tu consulta: baja de 14 a 0.4 ms, pero devuelve 290 filas y antes eran 307. ¿La aceptas?",
+   "opciones": [
+    {
+     "t": "Sí, es mucho más rápida",
+     "r": "Rápida y con 17 envíos perdidos."
+    },
+    {
+     "t": "Sí, la diferencia es pequeña",
+     "r": "Esos 17 paquetes pendientes nadie los vería."
+    },
+    {
+     "t": "No: ya no responde la misma pregunta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Primero el mismo resultado y después la velocidad. Por eso la tabla de antes y después incluye las filas devueltas."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Rol de solo lectura",
+   "d": "Un usuario con permiso de SELECT en las tablas que hacen falta, y nada más.",
+   "caso": "Alguien escribe DELETE y la base contesta «permission denied»"
+  },
+  {
+   "t": "Tiempo máximo",
+   "d": "`statement_timeout` corta cualquier consulta que pase del límite que pusiste.",
+   "caso": "Una consulta pesada se detiene sola a los cinco segundos"
+  },
+  {
+   "t": "Limpiar los valores",
+   "d": "Cambiar textos y números de las condiciones por marcas antes de enviar el plan.",
+   "caso": "Donde decía `'pendiente'` ahora se lee `'?'`"
+  },
+  {
+   "t": "Revisar contra el catálogo",
+   "d": "`information_schema` guarda la lista real de tablas y columnas. Lo que no está ahí, no existe.",
+   "caso": "Tu programa rechaza la propuesta porque esa columna no figura en la lista"
+  },
+  {
+   "t": "Índice parcial",
+   "d": "Guarda solo las filas que cumplen una condición. Es más pequeño y sirve a las consultas que piden esa misma condición.",
+   "caso": "Se indexan los envíos pendientes y se dejan fuera los entregados"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Arma el recorrido del asistente",
+   "instruccion": "Toca los pasos en el orden en que ocurren, desde la base hasta tu decisión.",
+   "items": [
+    "Entrar a la base con el usuario que solo lee",
+    "Pedir el plan en JSON",
+    "Cambiar los valores sensibles por marcas",
+    "Enviar el plan limpio a DeepSeek",
+    "Comparar las columnas propuestas con las reales",
+    "Crear el índice en una copia",
+    "Repetir la misma consulta, medir y decidir"
+   ],
+   "explica": "La limpieza va antes de enviar y la comprobación antes de probar. La decisión queda al final, y es tuya."
+  },
+  {
+   "tipo": "caza",
+   "titulo": "Caza lo que no debe salir en este mensaje",
+   "instruccion": "Este texto está por enviarse a DeepSeek. Toca las líneas que hay que corregir.",
+   "lineas": [
+    {
+     "t": "Resume este plan de PostgreSQL en cinco líneas."
+    },
+    {
+     "t": "Propón como máximo dos cambios y di cómo medir cada uno."
+    },
+    {
+     "t": "Filter: (cliente = 'Ana Torres') AND (estado = '?')",
+     "mal": true,
+     "r": "Viaja el nombre de una clienta. Debe salir como `cliente = '?'`."
+    },
+    {
+     "t": "Rows Removed by Filter: 599693"
+    },
+    {
+     "t": "Shared Hit Blocks: 5507"
+    },
+    {
+     "t": "Si te falta una columna, usa el nombre más probable.",
+     "mal": true,
+     "r": "Así pides que invente. Mejor: «si te falta algo, pídelo»."
+    },
+    {
+     "t": "Para revisar más, te paso el usuario administrador.",
+     "mal": true,
+     "r": "La IA no necesita entrar a tu base. Tu programa le lleva solo lo necesario."
+    }
+   ],
+   "explica": "Las cifras se quedan, los datos de personas se van y el modelo nunca recibe la llave de tu base."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El modelo pide más contexto para opinar mejor. ¿Qué le envías?",
+   "opciones": [
+    {
+     "t": "Las columnas, sus tipos y los índices"
+    },
+    {
+     "t": "Cien filas reales, para que vea cómo son los datos",
+     "r": "Llevan direcciones y datos de personas, y para elegir un índice no hacen falta."
+    },
+    {
+     "t": "Un acceso temporal a la base",
+     "r": "Le darías el mando que querías conservar."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La estructura explica casi todo lo que necesita para proponer un índice, y no identifica a nadie."
+  },
+  {
+   "pregunta": "La propuesta usa una columna que no existe. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Creo la columna para que el índice funcione",
+     "r": "Cambiarías tu tabla para darle la razón a un invento."
+    },
+    {
+     "t": "La cambio por una parecida y sigo",
+     "r": "Ya no probarías su propuesta, sino una corazonada tuya."
+    },
+    {
+     "t": "Le devuelvo el error con la lista real"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El error concreto y la lista real le permiten corregir. Si insiste, descartas la propuesta."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Haz el recorrido completo con *una tabla de prueba*",
+   "sub": "Seiscientos mil envíos inventados, un plan de verdad y una propuesta que tú mides.",
+   "min": 20,
+   "necesitas": [
+    "Docker en marcha en Windows, macOS o Linux, o un PostgreSQL de prueba",
+    "DeepSeek Harness abierto"
+   ],
+   "pasos": [
+    {
+     "t": "Crea la base y la tabla de envíos",
+     "d": "Los dos primeros comandos van en la terminal. El resto, dentro de psql.",
+     "copia": [
+      {
+       "titulo": "Crear la base",
+       "texto": "docker run -d --name pg-envios -e POSTGRES_PASSWORD=clase postgres:16",
+       "terminal": true
+      },
+      {
+       "titulo": "Entrar",
+       "texto": "docker exec -it pg-envios psql -U postgres",
+       "terminal": true
+      },
+      {
+       "titulo": "Tabla de prueba",
+       "texto": "CREATE TABLE envios (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  repartidor_id int NOT NULL,\n  estado text NOT NULL,\n  fecha date NOT NULL,\n  direccion text NOT NULL);\nINSERT INTO envios (repartidor_id, estado, fecha, direccion)\nSELECT 1 + floor(random() * 100)::int,\n       CASE WHEN random() < 0.05 THEN 'pendiente' ELSE 'entregado' END,\n       current_date - floor(random() * 90)::int,\n       'Calle ' || g\nFROM generate_series(1, 600000) AS g;\nANALYZE envios;"
+      }
+     ]
+    },
+    {
+     "t": "Cámbiate a un rol que solo lee",
+     "d": "El DELETE debe fallar. Así compruebas que el asistente no puede romper nada.",
+     "copia": {
+      "titulo": "Rol auditor",
+      "texto": "CREATE ROLE auditor;\nGRANT SELECT ON envios TO auditor;\nSET ROLE auditor;\nSET statement_timeout = '5s';\nDELETE FROM envios;"
+     }
+    },
+    {
+     "t": "Saca el plan y límpialo",
+     "d": "Copia el resultado y cambia a mano `17` y `'pendiente'` por marcas. Deja el costo, las filas y las páginas.",
+     "copia": {
+      "titulo": "Plan de la consulta",
+      "texto": "EXPLAIN (ANALYZE, BUFFERS)\nSELECT id, fecha FROM envios\nWHERE repartidor_id = 17 AND estado = 'pendiente'\nORDER BY fecha;"
+     }
+    },
+    {
+     "t": "Pide el diagnóstico",
+     "d": "Pega tu plan limpio al final.",
+     "copia": {
+      "titulo": "Pedido de diagnóstico",
+      "texto": "Revisa este plan de PostgreSQL. Resúmelo en cinco líneas sencillas.\nPropón como máximo dos cambios y di cómo medir cada uno.\nNo inventes tablas ni columnas: si te falta información, pídela.\nNo ejecutes nada.\n\nPlan (los valores van cambiados por ?):\n[pega aquí tu plan limpio]",
+      "dsh": true
+     }
+    },
+    {
+     "t": "Compara sus columnas con las reales",
+     "d": "Si nombra alguna que no está en esta lista, devuélvele el error.",
+     "copia": {
+      "titulo": "Columnas reales",
+      "texto": "SELECT column_name, data_type\nFROM information_schema.columns\nWHERE table_name = 'envios';"
+     }
+    },
+    {
+     "t": "Prueba el índice y mide",
+     "d": "Este es el índice de la clase; si el suyo es otro y pasó la revisión, prueba el suyo. Luego repite el plan del paso 3 y compara páginas, tiempo y filas.",
+     "copia": [
+      {
+       "titulo": "Crear el índice",
+       "texto": "RESET ROLE;\nRESET statement_timeout;\nCREATE INDEX envios_pendientes_idx\n  ON envios (repartidor_id, fecha)\n  WHERE estado = 'pendiente';\nANALYZE envios;"
+      },
+      {
+       "titulo": "Al terminar, borrar la base",
+       "texto": "docker rm -f pg-envios",
+       "terminal": true
+      }
+     ]
+    }
+   ],
+   "listo": "Tienes un antes y un después medidos, y ningún dato salió sin limpiar."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué consulta tuya pasarías primero por este recorrido?",
+  "ejemplo": "La lista de pendientes, porque…"
+ }
+}

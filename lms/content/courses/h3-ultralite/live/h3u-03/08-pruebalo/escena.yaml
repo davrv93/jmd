@@ -1,0 +1,15 @@
+id: 08-pruebalo
+titulo: "Monta tus diez segundos"
+fase: experimentacion
+paso: ""
+duracion_min: 20
+lo_logre: true
+evidencia: ninguna
+compuerta: ninguna
+comandos:
+  - titulo: "Medidas de cada clip"
+    cmd: "ffprobe -v error -show_entries stream=width,height -of default=nw=1 a.mp4\nffprobe -v error -show_entries stream=width,height -of default=nw=1 b.mp4"
+  - titulo: "Unir, recortar y marcar"
+    cmd: "ffmpeg -i a.mp4 -i b.mp4 -i logo.png -i etiqueta.png -filter_complex \"[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a];[v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[b];[b][2]overlay=W-w-40:40[l];[l][3]overlay=(W-w)/2:H-h-160[o]\" -map \"[o]\" -map \"[a]\" final.mp4"
+  - titulo: "Medidas y duración"
+    cmd: "ffprobe -v error -show_entries stream=width,height -of default=nw=1 final.mp4\nffprobe -v error -show_entries format=duration -of default=nw=1 final.mp4"

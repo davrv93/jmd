@@ -1,0 +1,386 @@
+{
+ "curso": "bot-whatsapp-avanzado",
+ "corte": 2,
+ "llevas": [
+  "Unir embeddings, motor y modelo local en un solo bot",
+  "Medir aciertos y tiempo con diez mensajes de tus clientes",
+  "Corregir la pieza que falla y demostrar cuánto mejoró"
+ ],
+ "pulso": {
+  "pregunta": "Cuando escribes a una tienda y te contesta un bot, ¿qué te molesta más?",
+  "opciones": [
+   {
+    "t": "Que me responda otra cosa",
+    "r": "Eso le pasó a Carmen: avisó un pago y recibió un precio. Hoy verás qué pieza evita esa confusión."
+   },
+   {
+    "t": "Que no me deje hablar con una persona",
+    "r": "Por eso el bot de hoy tiene una salida humana: cuando no está seguro, pasa la conversación."
+   },
+   {
+    "t": "Que demore en contestar",
+    "r": "También se mide. Verás qué parte del bot se lleva casi todo el tiempo y cuándo conviene saltársela."
+   },
+   {
+    "t": "Que invente datos",
+    "r": "Hoy el modelo redacta, pero los precios y plazos los pones tú, y una compuerta revisa que no los cambie."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Qué hace el bot *cuando duda*?",
+  "contexto": "A Tienda Sol le escriben: «¿tienen parqueo?». El bot tiene respuestas para precio, envío y pago. De las tres, precio es la que más se le parece, pero se parece poco.",
+  "pregunta": "¿Qué debería hacer el bot con ese mensaje?",
+  "opciones": [
+   {
+    "t": "Contestar el precio, porque es lo más parecido",
+    "r": "Lo más parecido no siempre es parecido. La clienta recibiría algo que no pidió, como le pasó a Carmen."
+   },
+   {
+    "t": "Pedirle al modelo que invente una respuesta amable",
+    "r": "Sonaría bien, pero alguien podría llegar en auto confiando en un parqueo que no existe."
+   },
+   {
+    "t": "Pasar la conversación a una persona"
+   },
+   {
+    "t": "No contestar nada",
+    "r": "El silencio evita el error, aunque la clienta se queda sin saber si la leyeron."
+   }
+  ],
+  "correcta": 2,
+  "explica": "Dudar y avisar cuesta poco; contestar mal cuesta una venta. En «Cómo funciona» verás el número que decide cuándo duda.",
+  "muro": "¿Qué pregunta de tus clientes no debería contestar nunca un bot?",
+  "ejemplo": "Los reclamos, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "El modelo agrega al final «¡y te regalo el envío!», sin tocar los precios ni los productos. ¿Qué haría la compuerta de la lámina?",
+   "opciones": [
+    {
+     "t": "Detenerlo, porque detecta cualquier promesa nueva",
+     "r": "Solo compara cifras y palabras fijas, y aquí ninguna cambió."
+    },
+    {
+     "t": "Dejarlo pasar, porque no ve cambios"
+    },
+    {
+     "t": "Corregir el texto y quitar el regalo",
+     "r": "No corrige: deja pasar el texto o envía la respuesta base."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Cada compuerta atrapa lo que le enseñaste. Para este caso agregarías una regla: si aparece «regalo» o «gratis» y no estaba en la base, se envía la base."
+  },
+  {
+   "tras": 5,
+   "pregunta": "«¿Hacen factura?» recibe una nota de 0.65 en precio, y el mínimo es 0.60. ¿Qué arreglo ataca la causa?",
+   "opciones": [
+    {
+     "t": "Agregar una intención nueva con sus ejemplos"
+    },
+    {
+     "t": "Cambiar el modelo que redacta por uno más grande",
+     "r": "El modelo escribe después. El error ocurrió antes, al entender."
+    },
+    {
+     "t": "Quitar la compuerta",
+     "r": "La compuerta cuida los datos del texto; no decide la intención."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El bot eligió precio porque no conocía nada más cercano. Con ejemplos propios, ese tema tiene su lugar."
+  },
+  {
+   "tras": 7,
+   "pregunta": "El aviso de pago siempre se contesta con la misma frase. ¿Cómo lo haces más rápido sin perder calidad?",
+   "opciones": [
+    {
+     "t": "Le pides al modelo una respuesta más larga",
+     "r": "Más tokens, más espera."
+    },
+    {
+     "t": "Subes el mínimo de parecido",
+     "r": "Eso cambia cuántos mensajes pasan a una persona, no la velocidad."
+    },
+    {
+     "t": "Envías la plantilla sin llamar al modelo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Si la frase ya está bien escrita, redactarla otra vez solo agrega segundos."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Intención",
+   "d": "Lo que el cliente quiere lograr, aunque lo diga con otras palabras.",
+   "ej": "«ya te deposité» y «ya pagué» son la misma.",
+   "caso": "Dos clientas escriben frases distintas y las dos quieren saber el precio"
+  },
+  {
+   "t": "Mínimo de parecido",
+   "d": "La nota desde la que el bot se atreve a contestar. Por debajo, pasa la conversación.",
+   "ej": "en la clase, 0.60.",
+   "caso": "Nadie se parece lo suficiente y la conversación termina con un asesor"
+  },
+  {
+   "t": "Respuesta base",
+   "d": "El texto con tus datos verdaderos. El modelo puede cambiarle el tono, no el contenido.",
+   "caso": "Cambias el costo de envío en un solo lugar y el bot ya lo dice bien"
+  },
+  {
+   "t": "Compuerta",
+   "d": "La revisión final: si el texto redactado perdió o cambió un dato, se envía la versión original.",
+   "caso": "La redacción salió con otra prenda y el cliente igual recibió el texto correcto"
+  },
+  {
+   "t": "Prueba ciega",
+   "d": "Mensajes que apartas y nunca usas para ajustar. Solo sirven para medir.",
+   "caso": "Guardas diez mensajes en un cajón y los abres recién al final"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Arma el recorrido de «ya te deposité»",
+   "instruccion": "Toca los pasos en el orden en que ocurren dentro del bot.",
+   "items": [
+    "Llega el mensaje de la clienta",
+    "Se compara con los ejemplos y sale una nota por intención",
+    "Se revisa si la nota alcanza el mínimo",
+    "Se toma la respuesta base de esa intención",
+    "El modelo la reescribe con mejor tono",
+    "La compuerta compara el texto con la base",
+    "La respuesta sale hacia la clienta"
+   ],
+   "explica": "Entender, decidir, redactar y revisar. Si el modelo fuera primero, escribiría sin saber qué le pidieron."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto acierta?",
+   "instruccion": "De 20 mensajes, el bot entendió bien 17. ¿Qué porcentaje de acierto tiene?",
+   "respuesta": 85,
+   "unidad": "%",
+   "pista": "Divide los aciertos entre el total y multiplica por cien.",
+   "explica": "17 ÷ 20 = 0.85, es decir, 85 %. Anota también cuáles fueron los 3 que falló: ahí está el trabajo."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu bot falla 4 de 10. Tres son de envío y uno de precio. ¿Por dónde empiezas?",
+   "opciones": [
+    {
+     "t": "Agrego ejemplos de cómo piden el envío"
+    },
+    {
+     "t": "Cambio de modelo, porque el actual es pequeño",
+     "r": "Entender lo hacen los ejemplos y los embeddings; el modelo que redacta no intervino en esos fallos."
+    },
+    {
+     "t": "Pongo el mínimo en cero para que siempre conteste",
+     "r": "Contestaría todo, incluidos los mensajes que no entiende."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Se arregla donde más duele y se mide otra vez. Un cambio por vuelta, para saber qué funcionó."
+  },
+  {
+   "pregunta": "Subes el mínimo de 0.60 a 0.90. ¿Qué es lo más probable?",
+   "opciones": [
+    {
+     "t": "El bot contesta más mensajes por su cuenta",
+     "r": "Al revés: ahora exige más parecido para atreverse."
+    },
+    {
+     "t": "Las respuestas salen con mejor redacción",
+     "r": "El mínimo no toca la redacción."
+    },
+    {
+     "t": "Más conversaciones pasan a una persona"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Exigir más baja los errores, pero también deriva mensajes que entendía bien y carga a tu equipo. El punto justo sale de tu tabla, no de la intuición."
+  },
+  {
+   "pregunta": "Un compañero quiere usar el mismo bot para su alquiler de canchas y mezclar sus ejemplos con los tuyos. ¿Qué le dices?",
+   "opciones": [
+    {
+     "t": "Que los mezcle: más ejemplos siempre ayudan",
+     "r": "Ejemplos de otro negocio confunden: preguntas por una prenda y puede salir una cancha."
+    },
+    {
+     "t": "Que haga otro bot con sus propias frases"
+    },
+    {
+     "t": "Que deje mis ejemplos y solo cambie los precios",
+     "r": "Sus clientes piden horas y canchas, no tallas. Necesita sus propias frases."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Un negocio, un conjunto de ejemplos. Separados, cada bot se puede medir y corregir sin dañar al otro."
+  }
+ ],
+ "practicas": [
+  {
+   "paso": "unir",
+   "titulo": "Une *las tres piezas* en un solo bot",
+   "sub": "Un archivo de Python que habla con Ollama en tu propio equipo. No usa claves ni servicios de pago.",
+   "min": 15,
+   "necesitas": [
+    "Ollama abierto",
+    "Python 3 en Windows, macOS o Linux",
+    "Espacio para dos modelos: juntos pesan cerca de 1 GB"
+   ],
+   "pasos": [
+    {
+     "t": "Descarga los dos modelos",
+     "d": "Uno redacta y el otro compara significados. Los comandos son iguales en los tres sistemas.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "ollama pull qwen3:0.6b\nollama pull paraphrase-multilingual",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda el bot como bot.py",
+     "d": "Todavía con los datos de Tienda Sol, para comprobar que funciona.",
+     "copia": {
+      "titulo": "bot.py",
+      "texto": "import json, re, sys, time, urllib.request\n\nMODELO, VECTORES, MINIMO = \"qwen3:0.6b\", \"paraphrase-multilingual\", 0.60\nEJEMPLOS = {  # cómo lo dicen tus clientes\n    \"precio\": [\"cuánto cuesta el polo\", \"qué precio tiene la casaca\", \"a cuánto está\"],\n    \"envio\": [\"hacen envíos a provincia\", \"cuánto cobran por el envío\", \"cuándo llega mi pedido\"],\n    \"pago\": [\"ya pagué\", \"te hice el depósito\", \"ya te yapeé\"],\n}\nRESPUESTAS = {  # los datos los pones tú, no el modelo\n    \"precio\": \"El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.\",\n    \"envio\": \"El envío en Lima cuesta S/ 10 y llega en 2 días.\",\n    \"pago\": \"Gracias por avisar. Una persona del equipo revisa tu pago.\",\n}\nFIJAS = [\"polo\", \"casaca\", \"Lima\", \"pago\"]  # palabras que el modelo no puede cambiar\n\ndef ollama(ruta, datos):\n    pedido = urllib.request.Request(\"http://127.0.0.1:11434/api/\" + ruta, json.dumps(datos).encode())\n    return json.load(urllib.request.urlopen(pedido, timeout=120))\n\ndef vector(textos):\n    return ollama(\"embed\", {\"model\": VECTORES, \"input\": textos})[\"embeddings\"]\n\ndef coseno(a, b):\n    largo = lambda v: sum(x * x for x in v) ** 0.5\n    return sum(x * y for x, y in zip(a, b)) / (largo(a) * largo(b))\n\nMAPA = [(i, v) for i, frases in EJEMPLOS.items() for v in vector(frases)]\n\ndef entender(mensaje):\n    v = vector([mensaje])[0]\n    return max((coseno(v, w), i) for i, w in MAPA)\n\ndef redactar(base):\n    orden = \"Reescribe esta respuesta con tono amable, en una sola frase y sin cambiar ningún dato: \" + base\n    r = ollama(\"chat\", {\"model\": MODELO, \"think\": False, \"stream\": False,\n                        \"messages\": [{\"role\": \"user\", \"content\": orden}]})\n    return r[\"message\"][\"content\"].strip()\n\ndef pasa(texto, base):\n    cifras = lambda t: re.findall(r\"\\d+\", t)\n    fijas = [p for p in FIJAS if p in base]\n    return cifras(texto) == cifras(base) and all(p in texto for p in fijas)\n\ndef responder(mensaje):\n    nota, intencion = entender(mensaje)\n    if nota < MINIMO:\n        return \"persona\", nota, \"Te paso con una persona del equipo.\"\n    base = RESPUESTAS[intencion]\n    texto = redactar(base)\n    return intencion, nota, texto if pasa(texto, base) else base\n\nfor mensaje in sys.argv[1:] or [\"¿a cómo el polo?\"]:\n    inicio = time.time()\n    intencion, nota, texto = responder(mensaje)\n    print(f\"{mensaje} | {intencion} {nota:.2f} | {time.time() - inicio:.1f} s\\n  {texto}\")"
+     }
+    },
+    {
+     "t": "Pregúntale tres cosas",
+     "d": "En la carpeta donde guardaste el archivo. Mira la intención, la nota y el tiempo.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 bot.py \"¿a cómo el polo?\" \"ya te deposité\" \"¿tienen parqueo?\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "py bot.py \"¿a cómo el polo?\" \"ya te deposité\" \"¿tienen parqueo?\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Cámbialo por tu negocio",
+     "d": "Reemplaza los ejemplos, las respuestas y las palabras fijas. Si prefieres ayuda, usa este pedido.",
+     "copia": {
+      "titulo": "Pedido para adaptar el bot",
+      "texto": "En esta carpeta está bot.py. Adáptalo a mi negocio: [qué vendes].\nCambia solo EJEMPLOS, RESPUESTAS y FIJAS. Usa de 3 a 5 frases por intención, escritas como las diría un cliente.\nNo inventes precios ni plazos: pregúntame los que falten antes de escribirlos.\nAl terminar, corre el bot con tres mensajes y muéstrame la salida.",
+      "dsh": true
+     }
+    }
+   ],
+   "listo": "Tu bot entiende, decide y redacta de punta a punta."
+  },
+  {
+   "paso": "probar",
+   "titulo": "Pruébalo con *diez mensajes reales*",
+   "sub": "Como los escribe la gente: con apuro, sin tildes y con otras palabras. Sin nombres ni teléfonos.",
+   "min": 12,
+   "necesitas": [
+    "Tu bot funcionando",
+    "Diez mensajes parecidos a los que recibes"
+   ],
+   "pasos": [
+    {
+     "t": "Escribe los diez mensajes y lo que debería entender",
+     "d": "Incluye al menos dos que el bot no debe contestar.",
+     "copia": {
+      "titulo": "Tabla para tu hoja de cálculo",
+      "texto": "Mensaje,Debía entender,Entendió,Nota,¿Acertó?,Segundos\n¿a cómo el polo?,precio,,,,\n¿llegan hasta Surco?,envio,,,,\n¿tienen parqueo?,persona,,,,"
+     }
+    },
+    {
+     "t": "Pásalos por el bot",
+     "d": "Puedes poner varios en el mismo comando, cada uno entre comillas."
+    },
+    {
+     "t": "Anota qué entendió, la nota y el tiempo",
+     "d": "Apunta lo que salió, aunque no te guste."
+    },
+    {
+     "t": "Calcula tu porcentaje y encierra el tipo de mensaje que más falla",
+     "d": "Ese será tu único cambio en el paso siguiente."
+    }
+   ],
+   "listo": "Ya no dices «creo que funciona»: tienes un número."
+  },
+  {
+   "paso": "mejorar",
+   "titulo": "Corrige *una cosa* y vuelve a medir",
+   "sub": "Un solo cambio por vuelta. Así sabes qué lo mejoró.",
+   "min": 10,
+   "necesitas": [
+    "Tu tabla de diez mensajes",
+    "Diez mensajes nuevos, que el bot no haya visto"
+   ],
+   "pasos": [
+    {
+     "t": "Decide qué pieza falló",
+     "d": "¿Entendió otra cosa? Faltan ejemplos. ¿Cambió un dato? Falta una palabra fija. ¿El dato está mal? Corrige la respuesta base."
+    },
+    {
+     "t": "Haz el cambio en bot.py",
+     "d": "No copies el mensaje que falló tal cual: escribe otra frase con la misma idea, para no hacerle trampa a la prueba."
+    },
+    {
+     "t": "Repite tus diez mensajes",
+     "d": "Comprueba que subió y que nada de lo que funcionaba se rompió."
+    },
+    {
+     "t": "Pasa los diez nuevos y anota ese porcentaje",
+     "d": "Es tu prueba ciega. Si sale más bajo que el otro, ese es el que debes creer."
+    }
+   ],
+   "listo": "Puedes decir qué cambiaste y cuánto mejoró."
+  },
+  {
+   "paso": "presentar",
+   "titulo": "Graba *la demo* de tu bot",
+   "sub": "Un minuto, con la pantalla de tu terminal. Sirve igual si la ve una sola persona.",
+   "min": 10,
+   "necesitas": [
+    "Tu bot corregido",
+    "Un grabador de pantalla; el de tu sistema alcanza"
+   ],
+   "pasos": [
+    {
+     "t": "Prepara tres mensajes",
+     "d": "Uno fácil, uno que antes fallaba y uno que debe pasar a una persona."
+    },
+    {
+     "t": "Graba la pantalla mientras los pruebas",
+     "d": "Revisa antes que no se vean claves ni datos de clientes."
+    },
+    {
+     "t": "Cierra con tu cifra",
+     "d": "Completa esta frase y dila en el video.",
+     "copia": {
+      "titulo": "Tu cierre",
+      "texto": "Mi bot acertaba __ de 10. Cambié __ y ahora acierta __ de 10 con mensajes que nunca había visto. Lo siguiente que mejoraré es __."
+     }
+    },
+    {
+     "t": "Entrega el video o una captura junto con tu tabla",
+     "d": "En la tarea de esta clase."
+    }
+   ],
+   "listo": "Tu bot avanzado está terminado, medido y presentado."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué cambio hizo que tu bot acertara más?",
+  "ejemplo": "Agregué tres formas de preguntar por el envío y…"
+ },
+ "marca": {
+  "caso": "ver"
+ }
+}

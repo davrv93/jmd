@@ -1,0 +1,514 @@
+{
+ "id": "wsd-02",
+ "curso": "Web Scraping",
+ "titulo": "Un extractor que aguanta el paso del tiempo",
+ "pronuncia": {
+  "SKU": "ese ca u",
+  "HTML": "hache te eme ele",
+  "backoff": "bácof",
+  "CSV": "ce ese ve",
+  "fixtures": "fíxchurs"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que *no se rompa* en silencio",
+   "pregunta": "¿Qué pasa cuando la web cambia y tu extractor sigue diciendo que todo está bien?",
+   "vp": 1,
+   "voz": [
+    "Hola. El extractor de Ferretería Norte funcionó toda la semana.",
+    "Hoy entregó un archivo vacío y nadie se enteró hasta el reporte.",
+    "Vamos a convertirlo en un proceso que limpia, no duplica y avisa cuando algo falla."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Del HTML a datos *confiables*",
+   "nodos": [
+    {
+     "id": "e",
+     "x": 1.5,
+     "y": 2,
+     "t": "Extraer",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "n",
+     "x": 4.5,
+     "y": 2,
+     "t": "Normalizar",
+     "color": "azul",
+     "v": 1
+    },
+    {
+     "id": "v",
+     "x": 7.5,
+     "y": 2,
+     "t": "Validar",
+     "color": "oro",
+     "v": 1.4
+    },
+    {
+     "id": "g",
+     "x": 10.5,
+     "y": 2,
+     "t": "Guardar",
+     "color": "verde",
+     "v": 1.7
+    },
+    {
+     "id": "r",
+     "x": 7.5,
+     "y": 4.8,
+     "t": "Errores",
+     "color": "rojo",
+     "v": 2,
+     "s": "reporte"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "e",
+     "a": "n"
+    },
+    {
+     "de": "n",
+     "a": "v"
+    },
+    {
+     "de": "v",
+     "a": "g"
+    },
+    {
+     "de": "v",
+     "a": "r"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "e",
+      "n"
+     ],
+     "t": "texto"
+    },
+    {
+     "v": 1.4,
+     "ruta": [
+      "n",
+      "v"
+     ],
+     "t": "dato"
+    },
+    {
+     "v": 1.8,
+     "ruta": [
+      "v",
+      "g"
+     ],
+     "t": "válido",
+     "color": "verde"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "v",
+      "r"
+     ],
+     "t": "rechazado",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Un script que solo descarga no basta. El proceso tiene cuatro etapas.",
+    "Extrae los textos, los normaliza a formatos comunes, los valida y recién entonces guarda.",
+    "Lo que no cumple sale a un reporte de errores, para que puedas revisarlo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Normaliza precios y fechas *antes* de comparar",
+   "archivo": "limpiar.py",
+   "codigo": "import re\nfrom datetime import datetime\n\ndef precio(t):\n    t = t.replace(\"S/\", \"\")\n    return float(re.sub(r\"[^\\d.]\", \"\", t))\n\ndef fecha(t):\n    d = datetime.strptime(t, \"%d/%m/%Y\")\n    return d.date().isoformat()\n\nprint(precio(\"S/ 1,250.50\"), fecha(\"03/12/2026\"))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      6
+     ],
+     "nota": "Texto a número"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      10
+     ],
+     "nota": "Fecha ordenable",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      12,
+      12
+     ],
+     "nota": "Entrada de prueba",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "1250.5 2026-12-03"
+    ]
+   },
+   "voz": [
+    "En la web, el precio es texto con símbolo y comas. Para sumar, necesitas un número.",
+    "La función quita todo lo que no sea dígito o punto.",
+    "Las fechas pasan de día, mes y año al formato que ordena bien.",
+    "Esta versión asume punto decimal y orden día primero; confírmalo en cada sitio."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Sin una clave estable, *se duplica*",
+   "columnas": [
+    "Llega",
+    "Clave",
+    "Resultado"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "ab-1",
+      "AB-1",
+      "nuevo"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "··AB-1··",
+      "AB-1",
+      "actualiza"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "ab-2",
+      "AB-2",
+      "nuevo"
+     ],
+     "v": 2.5
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 1,
+     "v": 2.7
+    }
+   ],
+   "pie": "Cada punto es un espacio de más.",
+   "voz": [
+    "Si un producto aparece en dos páginas, necesitas saber que es el mismo.",
+    "La clave debe ser estable, como el código del producto, nunca la posición.",
+    "Mayúsculas y espacios la disfrazan, así que la normalizas primero.",
+    "De tres filas quedan dos productos."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Reintentar, pero *cada vez más despacio*",
+   "archivo": "reintentos.py",
+   "codigo": "import time\n\nclass Ocupado(Exception):\n    pass\n\ndef con_reintentos(tarea, intentos=4):\n    for i in range(intentos):\n        try:\n            return tarea()\n        except Ocupado:\n            if i == intentos - 1:\n                raise\n            time.sleep(2 ** i)",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      13,
+      13
+     ],
+     "nota": "Esperas de 1, 2, 4 s"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      12
+     ],
+     "nota": "Último intento: falla a la vista",
+     "color": "rojo"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "Solo errores pasajeros",
+     "color": "violeta"
+    }
+   ],
+   "pie": "Si el servidor envía Retry-After, usa ese valor.",
+   "voz": [
+    "Los fallos pasajeros existen: un servidor ocupado responde más tarde.",
+    "El reintento con espera creciente prueba de nuevo tras uno y dos segundos.",
+    "Tiene un tope: al cuarto intento, el error sube y se ve.",
+    "No reintentes un prohibido; insistir no lo vuelve permiso."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El cambio de diseño *vacía* el resultado",
+   "donde": "Ferretería Norte (inventada)",
+   "lineas": [
+    {
+     "n": "Antes: <span class='precio'>",
+     "v": 0
+    },
+    {
+     "n": "Ahora: <span class='monto'>",
+     "v": 0.5
+    },
+    {
+     "c": "python3 pipeline.py",
+     "v": 1
+    },
+    {
+     "s": "0 productos · proceso terminado",
+     "color": "av",
+     "v": 1.3
+    },
+    {
+     "c": "python3 pipeline.py --minimo 1",
+     "v": 2
+    },
+    {
+     "s": "ERROR: 0 productos, revisar selector",
+     "color": "mal",
+     "v": 2.4
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Y llegó el problema. El sitio renombró la clase del precio.",
+    "El programa no falló: encontró cero productos y escribió solo la cabecera.",
+    "Ese es el peor error, porque parece un éxito. Exige un mínimo y detente si no se cumple."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Las *fixtures* prueban sin tocar el sitio",
+   "nodos": [
+    {
+     "id": "n",
+     "x": 1.4,
+     "y": 0.6,
+     "t": "normal",
+     "objeto": "documento",
+     "color": "verde",
+     "v": 2
+    },
+    {
+     "id": "f",
+     "x": 3.6,
+     "y": 3,
+     "t": "sin precio",
+     "objeto": "documento",
+     "color": "ambar",
+     "v": 2.3
+    },
+    {
+     "id": "c",
+     "x": 1.4,
+     "y": 5.4,
+     "t": "otro diseño",
+     "objeto": "documento",
+     "color": "rojo",
+     "v": 2.6
+    },
+    {
+     "id": "p",
+     "x": 6.4,
+     "y": 3,
+     "t": "Extractor",
+     "objeto": "engranaje",
+     "color": "violeta",
+     "v": 0.5
+    },
+    {
+     "id": "t",
+     "x": 10.6,
+     "y": 3,
+     "t": "Pruebas",
+     "objeto": "robot",
+     "color": "azul",
+     "v": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "n",
+     "a": "p"
+    },
+    {
+     "de": "f",
+     "a": "p"
+    },
+    {
+     "de": "c",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "t"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 2.2,
+     "ruta": [
+      "n",
+      "p",
+      "t"
+     ],
+     "t": "3 ok",
+     "color": "verde"
+    },
+    {
+     "v": 2.6,
+     "ruta": [
+      "f",
+      "p",
+      "t"
+     ],
+     "t": "1 aviso",
+     "color": "ambar"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "c",
+      "p",
+      "t"
+     ],
+     "t": "error",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "¿Cómo lo detectas antes? Con fixtures: copias de HTML guardadas en tu proyecto.",
+    "La prueba corre contra esas copias, siempre igual y sin molestar al sitio.",
+    "Guardas una normal, una con datos faltantes y otra con el diseño cambiado.",
+    "Cada una tiene su resultado esperado."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Cada corrida deja *una traza*",
+   "filas": [
+    [
+     "Traza",
+     "Cantidad"
+    ],
+    [
+     "Leídos",
+     "120"
+    ],
+    [
+     "Rechazados",
+     "2"
+    ],
+    [
+     "Sin cambios",
+     "110"
+    ],
+    [
+     "Nuevos",
+     "5"
+    ],
+    [
+     "Cambiados",
+     "3"
+    ],
+    [
+     "Exportados",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 2,
+     "celda": "B7",
+     "formula": "=B5+B6",
+     "valor": "8"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 3,
+     "rango": "A3:B3",
+     "color": "ambar"
+    }
+   ],
+   "pie": "Cifras de ejemplo. 2 + 110 + 5 + 3 = 120.",
+   "voz": [
+    "Además, cada corrida anota qué leyó, qué guardó y qué rechazó.",
+    "La exportación incremental escribe solo lo nuevo o cambiado respecto de la anterior.",
+    "Aquí, de ciento veinte leídos, cinco son nuevos y tres cambiaron: se exportan ocho.",
+    "Los dos rechazados quedan listados con su motivo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Ayer se leyeron *120* productos; hoy, *4*, sin ningún error. ¿Qué haces primero?",
+   "opciones": [
+    "Publico los 4",
+    "Reviso el HTML y detengo la exportación",
+    "Borro los otros 116"
+   ],
+   "correcta": 1,
+   "respuesta": "Una caída así suele ser un *cambio de estructura*, no un cambio real del catálogo.",
+   "voz": [
+    {
+     "t": "Te toca. El conteo se desploma sin mensajes de error. ¿Cuál es tu primer paso? Pausa.",
+     "pausa": 5
+    },
+    "Detienes la entrega y revisas la página. Borrar datos por una lectura dudosa sería grave."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Normaliza, valida y usa claves estables",
+     "v": 0
+    },
+    {
+     "t": "Reintenta con límite y espera creciente",
+     "v": 0.5
+    },
+    {
+     "t": "Cero resultados es una alerta, no un éxito",
+     "v": 1
+    },
+    {
+     "t": "Tarea: una fixture rota y la prueba que la detecta",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Llévate esto: los datos se limpian y se identifican.",
+    "Los fallos se reintentan con medida, y los vacíos se denuncian.",
+    "Tu tarea: rompe una copia de tu HTML y escribe la prueba que lo descubra. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,398 @@
+{
+ "id": "di-03",
+ "curso": "Diseño de interfaces · Pantallas que se entienden solas",
+ "titulo": "Tu diseño en código: tokens, móvil y accesibilidad",
+ "pronuncia": {
+  "393": "trescientos noventa y tres",
+  "clamp": "clamp",
+  "WCAG": "doble u cag",
+  "tokens": "tóukens",
+  "HTML": "hache te eme ele",
+  "CSS": "ce ese ese"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Tu diseño en código: *tokens, móvil y accesibilidad*",
+   "pregunta": "¿Por qué la pantalla que se veía bien en el diseño falla en el teléfono?",
+   "vp": 1,
+   "voz": [
+    "Hola. Óptica Clara diseñó la pantalla donde sus clientes revisan si ya llegaron sus lentes.",
+    "En el prototipo se veía impecable, pero en el celular se corta, de noche deslumbra y con teclado no se usa.",
+    "Hoy la llevamos a código y comprobamos cada uno de esos fallos hasta corregirlos."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "La primera versión *falla en silencio*",
+   "url": "optica-clara.example/pedido",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Pedido de Rosa",
+     "v": 0
+    },
+    {
+     "tipo": "texto",
+     "t": "Estado: lentes en tallado (gris #9ca3af)",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Escribe aquí…",
+     "v": 2
+    },
+    {
+     "tipo": "boton",
+     "t": "➤",
+     "v": 2.5
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2.6,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "La clienta se llama Rosa y abre su pedido desde un teléfono angosto.",
+    "El estado del pedido está en un gris tan claro que apenas se lee.",
+    "Para avisar que irá hoy, hay un campo sin etiqueta y un botón con solo un icono."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un token es un color *con nombre y oficio*",
+   "archivo": "tokens.css",
+   "codigo": ":root {\n  --fondo: #ffffff;\n  --texto: #1c1b2e;\n  --accion: #0f766e;\n}\n:root[data-theme=\"dark\"] {\n  --fondo: #14122b;\n  --texto: #f4f4f8;\n}\nbody {\n  background: var(--fondo);\n  color: var(--texto);\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      5
+     ],
+     "nota": "Cada color se declara *una sola vez*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      11,
+      12
+     ],
+     "nota": "El componente pide el nombre, no el color",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      6,
+      9
+     ],
+     "nota": "El tema oscuro solo cambia valores",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El primer paso es pasar los colores del diseño a variables, que se llaman tokens.",
+    "Los componentes nunca escriben un color: piden fondo, texto o acción.",
+    "Así el tema oscuro redefine los valores y ningún componente se toca."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "El contraste *se calcula*, no se opina",
+   "datos": [
+    {
+     "t": "Gris claro / blanco",
+     "n": 2.54,
+     "color": "rojo",
+     "v": 0,
+     "txt": "2,54"
+    },
+    {
+     "t": "Gris oscuro / blanco",
+     "n": 7.56,
+     "color": "verde",
+     "v": 2,
+     "txt": "7,56"
+    },
+    {
+     "t": "Verde / tinta",
+     "n": 3.33,
+     "color": "rojo",
+     "v": 3,
+     "txt": "3,33"
+    },
+    {
+     "t": "Verde claro / tinta",
+     "n": 12.33,
+     "color": "verde",
+     "v": 3.6,
+     "txt": "12,33"
+    }
+   ],
+   "unidad": ":1",
+   "fuente": "Calculado con la fórmula de contraste de WCAG; mínimo 4,5 para texto normal",
+   "voz": [
+    "Ahora medimos. El gris claro sobre blanco queda muy por debajo de cuatro y medio.",
+    "Ese es el mínimo del nivel doble A para texto normal.",
+    "Con un gris oscuro, el mismo estado pasa de sobra.",
+    "Ojo con el tema oscuro: el verde de acción sobre fondo tinta tampoco alcanza para texto."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Primero el teléfono: *nada con ancho fijo*",
+   "archivo": "pedido.css",
+   "codigo": "/* antes: se sale a 393 px */\n.tarjeta { width: 420px; }\n\n/* después */\n.lista {\n  display: grid;\n  gap: 1rem;\n  grid-template-columns:\n    repeat(auto-fit, minmax(16rem, 1fr));\n}\nh1 {\n  font-size: clamp(1.25rem, 1rem + 2vw, 2rem);\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "420 no cabe en *393*",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      10
+     ],
+     "nota": "Las columnas aparecen solo si caben",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      13
+     ],
+     "nota": "Crece con la pantalla, entre dos límites",
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "El desborde nace de una tarjeta con ancho fijo, más ancha que la pantalla.",
+    "Con una rejilla flexible, hay una columna en el teléfono y varias cuando sobra espacio.",
+    "La función clamp deja crecer el título sin pasar de un mínimo ni de un máximo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Tres anchos, *tres comprobaciones*",
+   "columnas": [
+    "Ancho",
+    "Qué se ve",
+    "Barra lateral"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "393 px",
+      "1 columna",
+      "No"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "768 px",
+      "2 columnas",
+      "No"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "1280 px",
+      "3 columnas",
+      "No"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 1,
+     "col": 3,
+     "v": 3
+    },
+    {
+     "fila": 2,
+     "col": 3,
+     "v": 3
+    },
+    {
+     "fila": 3,
+     "col": 3,
+     "v": 3
+    }
+   ],
+   "pie": "Ejemplo con tres pedidos en la lista.",
+   "voz": [
+    "Luego revisas en tres anchos. A trescientos noventa y tres, una sola columna.",
+    "A setecientos sesenta y ocho, dos tarjetas lado a lado.",
+    "Ya en mil doscientos ochenta, tres, sin estirar el texto de borde a borde.",
+    "En ninguno debe aparecer la barra para desplazarse de costado."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Con teclado: *etiqueta, nombre y foco*",
+   "archivo": "pedido.html",
+   "codigo": "<label for=\"hora\">¿A qué hora vienes?</label>\n<input id=\"hora\" name=\"hora\">\n\n<button aria-label=\"Avisar que voy\">\n  <svg aria-hidden=\"true\">…</svg>\n</button>\n\n<style>\n  :focus-visible {\n    outline: 3px solid var(--accion);\n    outline-offset: 2px;\n  }\n</style>",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "El lector de pantalla *anuncia la pregunta*"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      6
+     ],
+     "nota": "El icono solo no dice nada",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      12
+     ],
+     "nota": "Se ve dónde estás parado",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Quien no usa mouse necesita saber qué es cada cosa. El campo lleva una etiqueta unida.",
+    "El botón de icono recibe un nombre accesible, y el dibujo se oculta al lector.",
+    "Además, el foco debe verse: un contorno claro alrededor del elemento activo.",
+    "Recorre la página con la tecla de tabulación y confirma que el orden sigue la lectura."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Pide al agente *con medidas y condiciones*",
+   "nombre": "Agente de código",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Arma esta pantalla en HTML y CSS. Usa solo los tokens.",
+     "v": 0
+    },
+    {
+     "yo": true,
+     "t": "Sin desborde a 393 px, contraste AA y foco visible.",
+     "v": 1
+    },
+    {
+     "t": "Listo. Revisa pedido.html.",
+     "v": 2
+    },
+    {
+     "yo": true,
+     "t": "El botón usa #0f766e directo. Cámbialo por var(--accion). Nada más.",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Con esas reglas, el pedido al agente deja de ser «hazlo bonito».",
+    "Le entregas la captura, los tokens y las condiciones que vas a comprobar.",
+    "Responde con código, pero dejó un color suelto en el botón.",
+    "Tu segundo pedido señala el lugar, el cambio y el límite."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Se publica solo lo que *pasó cada capa*",
+   "capas": [
+    {
+     "t": "Tokens",
+     "s": "sin colores sueltos",
+     "v": 0,
+     "color": "violeta"
+    },
+    {
+     "t": "Tres anchos",
+     "s": "393 · 768 · 1280",
+     "v": 1,
+     "color": "azul"
+    },
+    {
+     "t": "Contraste",
+     "s": "claro y oscuro",
+     "v": 2,
+     "color": "teal"
+    },
+    {
+     "t": "Teclado",
+     "s": "a mano",
+     "v": 3,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Antes de publicar, la pantalla pasa por capas. Abajo, los tokens sin colores sueltos.",
+    "Encima, los tres anchos sin desborde.",
+    "Luego, el contraste en tema claro y en tema oscuro.",
+    "Arriba, el recorrido con teclado, porque la auditoría automática no detecta todo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La auditoría automática sale *sin errores*. ¿Ya puedes asegurar que se usa con teclado?",
+   "opciones": [
+    "Sí, la auditoría revisa todo",
+    "No: falta recorrerla con la tecla Tab",
+    "Solo si el tema es claro"
+   ],
+   "correcta": 1,
+   "respuesta": "Falta *recorrerla*: el orden y la trampa de foco se ven al usarla.",
+   "voz": [
+    {
+     "t": "Te toca. La auditoría sale sin errores. ¿Ya está probado el uso con teclado? Piénsalo.",
+     "pausa": 5
+    },
+    "No. Una herramienta revisa parte de las reglas; el recorrido lo haces tú, tecla por tecla."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Colores como tokens, nunca sueltos",
+     "v": 0
+    },
+    {
+     "t": "393 px primero y sin anchos fijos",
+     "v": 0.6
+    },
+    {
+     "t": "Contraste medido, etiquetas y foco",
+     "v": 1
+    },
+    {
+     "t": "Tarea: recorre una pantalla tuya solo con teclado y anota dónde te pierdes",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recapitulando: un diseño llega al código cuando sus decisiones se pueden comprobar.",
+    "Tokens para el color, rejillas para el ancho, y etiquetas para quien navega distinto.",
+    "Toma una pantalla tuya, suelta el mouse y anota el primer lugar donde te pierdes. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,338 @@
+{
+ "curso": "ia-para-todos-deepseek",
+ "corte": 3,
+ "llevas": [
+  "Distinguir entrada nueva, caché y salida en una medición",
+  "Decir dónde ahorró el panel de la prueba y dónde no",
+  "Medir una tarea tuya en dos chats y sacar tu conclusión"
+ ],
+ "pulso": {
+  "pregunta": "¿Cuándo notas que se te va la cuota?",
+  "opciones": [
+   {
+    "t": "Cuando la conversación ya es muy larga",
+    "r": "Tiene explicación: lo anterior se vuelve a leer en cada respuesta."
+   },
+   {
+    "t": "Cuando pido textos largos",
+    "r": "Lo que Claude escribe es lo más caro por token. Hoy verás cuánto pesa."
+   },
+   {
+    "t": "No sé, se acaba de pronto",
+    "r": "Al final podrás leer una medición y saber qué mirar."
+   },
+   {
+    "t": "Casi nunca llego al límite",
+    "r": "Te servirá para trabajar más rápido: una respuesta breve también se lee antes."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Misma tarea, *dos chats*",
+  "contexto": "En los dos chats se pide la misma función, con el mismo modelo y cinco mensajes. En uno se conecta un panel que ayuda con la tarea. Las instrucciones de la aplicación son iguales en ambos.",
+  "pregunta": "Antes de ver los números, ¿dónde esperas la mayor diferencia?",
+  "opciones": [
+   {
+    "t": "En las instrucciones que Claude relee",
+    "r": "Son las mismas en los dos chats: esa parte casi no cambia."
+   },
+   {
+    "t": "En lo que escribes tú",
+    "r": "Los mensajes son los mismos y muy cortos."
+   },
+   {
+    "t": "En lo que Claude escribe de respuesta"
+   }
+  ],
+  "correcta": 2,
+  "explica": "La base es común y tus mensajes también. Queda lo que Claude redacta, y ahí un chat puede necesitar mucho más texto que otro.",
+  "muro": "¿Qué pedido tuyo recibe siempre una respuesta más larga de lo que necesitas?",
+  "ejemplo": "Cuando pido un correo, me da…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "En el chat sin panel, la caché leída suma 531 968 tokens y la salida 3 462. ¿Qué token cuesta más?",
+   "opciones": [
+    {
+     "t": "Un token de salida"
+    },
+    {
+     "t": "Un token leído de caché",
+     "r": "Son muchísimos, pero cada uno cuesta cerca de una décima de uno de entrada."
+    },
+    {
+     "t": "Cuestan igual",
+     "r": "Cada tipo tiene su propio peso. Por eso no basta con sumar."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Hay que separar cuántos son de cuánto cuesta cada uno. La salida es poca y cara; la caché leída, mucha y barata."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Alguien resume la prueba así: «con el panel gastas 60 % menos». ¿Qué le corriges?",
+   "opciones": [
+    {
+     "t": "Nada, es correcto",
+     "r": "El 60 % sale de mirar solo una fila de la tabla."
+    },
+    {
+     "t": "El 60 % es solo de la salida, no del total"
+    },
+    {
+     "t": "Que en realidad el chat con panel gastó más",
+     "r": "El total ponderado bajó de 84 838 a 76 605."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Ponderado, el total bajó cerca de 10 %. Una cifra puede ser cierta y contar solo una parte: pregunta siempre ¿60 % de qué?"
+  },
+  {
+   "tras": 6,
+   "pregunta": "Quieres que Claude relea menos texto en cada respuesta. ¿Qué está en tus manos?",
+   "opciones": [
+    {
+     "t": "Borrar las instrucciones que trae la aplicación",
+     "r": "Esas las pone la aplicación, no tú."
+    },
+    {
+     "t": "Escribir mensajes de una palabra",
+     "r": "Tu mensaje ya era la parte más pequeña."
+    },
+    {
+     "t": "Abrir un chat nuevo cuando cambias de tema"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La conversación vieja sí la controlas. En un chat limpio, esa parte empieza de cero."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Token",
+   "d": "Un pedacito de texto. Con él se cuenta todo lo que Claude lee y escribe.",
+   "caso": "Una palabra larga puede contarse como dos o tres partes"
+  },
+  {
+   "t": "Entrada nueva",
+   "d": "Lo que Claude lee por primera vez en ese mensaje.",
+   "caso": "Acabas de pegar un párrafo que no estaba en la conversación"
+  },
+  {
+   "t": "Caché leída",
+   "d": "Texto guardado que se reutiliza, a cerca de una décima del precio.",
+   "caso": "Las mismas reglas se vuelven a usar en cada respuesta, más baratas"
+  },
+  {
+   "t": "Salida",
+   "d": "Lo que Claude redacta. Cada token cuesta unas cinco veces uno de entrada.",
+   "caso": "Querías cinco líneas y recibiste dos páginas"
+  },
+  {
+   "t": "Ponderar",
+   "d": "Multiplicar cada cantidad por su peso antes de sumar.",
+   "caso": "El 60 % de ahorro se convierte en cerca de 10 % al hacer bien la cuenta"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "Pesa antes de sumar",
+   "instruccion": "Un chat leyó 50 000 tokens de caché, con peso 0.1, y escribió 2 000 de salida, con peso 5. Sin contar la entrada, ¿cuánto suma ponderado?",
+   "respuesta": 15000,
+   "pista": "Haz dos multiplicaciones y súmalas: 50 000 × 0.1 y 2 000 × 5.",
+   "explica": "5 000 + 10 000 = 15 000. La salida era 25 veces más pequeña y aquí pesó el doble."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Está en tus manos?",
+   "instruccion": "Separa lo que puedes cambiar hoy de lo que no depende de ti.",
+   "grupos": [
+    "Lo puedo cuidar",
+    "No depende de mí"
+   ],
+   "items": [
+    {
+     "t": "Seguir en el chat de la semana pasada con un tema nuevo",
+     "g": 0,
+     "r": "abre uno nuevo y dejas de arrastrar la charla anterior."
+    },
+    {
+     "t": "Las instrucciones con las que viene la aplicación",
+     "g": 1,
+     "r": "las pone la aplicación y se releen siempre."
+    },
+    {
+     "t": "Pedir una explicación completa cuando solo querías el código",
+     "g": 0,
+     "r": "di el formato y el largo que necesitas."
+    },
+    {
+     "t": "Cuánto cuesta cada tipo de token",
+     "g": 1,
+     "r": "lo define Anthropic; revisa las tarifas vigentes."
+    },
+    {
+     "t": "Pedir «otra versión» cinco veces sin decir qué cambiar",
+     "g": 0,
+     "r": "un pedido preciso evita respuestas que no usarás."
+    },
+    {
+     "t": "Que Claude relea la conversación para contestarte",
+     "g": 1,
+     "r": "así funciona; lo que sí controlas es cuánto hay que releer."
+    }
+   ],
+   "explica": "Tres hábitos tuyos bastan: un chat por tema, pedir lo justo y medir."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Comparas dos chats: uno tuvo 5 mensajes y el otro 9. El de 9 gastó más. ¿Qué concluyes?",
+   "opciones": [
+    {
+     "t": "Que la herramienta del segundo gasta más",
+     "r": "También pudo ser por los cuatro mensajes de más."
+    },
+    {
+     "t": "Nada todavía: la comparación no es pareja"
+    },
+    {
+     "t": "Que conviene escribir menos mensajes siempre",
+     "r": "Una sola comparación dispareja no alcanza para una regla."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Misma tarea, mismo modelo y misma cantidad de mensajes. Si cambias dos cosas a la vez, no sabes cuál fue."
+  },
+  {
+   "pregunta": "Necesitas cinco nombres para tu tienda. ¿Qué pedido gasta menos salida y te sirve igual?",
+   "opciones": [
+    {
+     "t": "«Dame 5 nombres, uno por línea, sin explicación»"
+    },
+    {
+     "t": "«Ayúdame con el nombre de mi tienda»",
+     "r": "Es corto de escribir, pero deja abierta la respuesta."
+    },
+    {
+     "t": "«Explícame cómo se elige un nombre y dame ejemplos»",
+     "r": "Pagas una explicación que no necesitabas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Lo que ahorra no es escribir poco: es dejar claro cuánto quieres recibir."
+  },
+  {
+   "pregunta": "En tu medición, la caché leída salió casi igual en los dos chats y la salida bajó a la mitad. ¿Dónde estuvo el ahorro?",
+   "opciones": [
+    {
+     "t": "En la caché leída",
+     "r": "Casi no cambió."
+    },
+    {
+     "t": "En ninguna parte, porque el número grande quedó igual",
+     "r": "El número grande es el más barato por token; mira también los pequeños."
+    },
+    {
+     "t": "En lo que Claude escribió"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Compara fila por fila. La que cambió es la que explica la diferencia."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Mide *tu tarea en dos chats*",
+   "sub": "Algo corto y real: una carta, un cálculo, un resumen. Sin datos privados.",
+   "min": 20,
+   "paso": "medir",
+   "necesitas": [
+    "Tu cuenta de Claude",
+    "El conector y la skill del kit Research Academy ya instalados",
+    "Una tarea que quepa en cinco mensajes"
+   ],
+   "pasos": [
+    {
+     "t": "Escribe tus mensajes antes de empezar",
+     "d": "Los vas a repetir iguales en los dos chats. El último es siempre el de la medición."
+    },
+    {
+     "t": "Chat 1: nuevo y sin panel",
+     "d": "Anota qué modelo elegiste. Envía tus mensajes y termina con la medición.",
+     "copia": {
+      "titulo": "Último mensaje",
+      "texto": "dime cuántos tokens usamos en esta sesión"
+     }
+    },
+    {
+     "t": "Copia la respuesta completa",
+     "d": "Tal cual, aunque algún dato falte. Si Claude te dice que es una estimación, guarda también esa nota."
+    },
+    {
+     "t": "Chat 2: nuevo, con el panel",
+     "d": "El mismo modelo y los mismos mensajes. Solo agrega esto al inicio del primero.",
+     "copia": {
+      "titulo": "Al inicio de tu primer mensaje",
+      "texto": "/research-academy"
+     }
+    },
+    {
+     "t": "Pide la misma medición y cópiala",
+     "d": "Ya tienes dos bloques. Pásalos a esta tabla.",
+     "copia": {
+      "titulo": "Tu tabla",
+      "texto": "Concepto | Sin panel | Con panel\nMensajes | |\nEntrada nueva | |\nEscritos en caché | |\nLeídos de caché | |\nSalida | |"
+     }
+    }
+   ],
+   "listo": "Tienes dos mediciones de la misma tarea."
+  },
+  {
+   "titulo": "Saca *tu conclusión* y entrégala",
+   "sub": "Dos bloques, una línea y tres preguntas.",
+   "min": 10,
+   "paso": "entregar",
+   "necesitas": [
+    "Los dos bloques que copiaste",
+    "Una calculadora"
+   ],
+   "pasos": [
+    {
+     "t": "Comprueba que la comparación sea pareja",
+     "d": "Misma tarea, mismo modelo y misma cantidad de mensajes. Si algo no coincide, repite ese chat."
+    },
+    {
+     "t": "Calcula cuánto cambió la salida",
+     "d": "Resta la salida con panel de la salida sin panel, divide entre la salida sin panel y multiplica por 100."
+    },
+    {
+     "t": "Escribe una línea con tus números",
+     "d": "Di dónde hubo ahorro y dónde no. Si no lo hubo, también es un resultado.",
+     "copia": {
+      "titulo": "Para empezar",
+      "texto": "En mi tarea de [tarea], la salida pasó de [número] a [número] y la caché leída pasó de [número] a [número]. El ahorro estuvo en [dónde] y no en [dónde]."
+     }
+    },
+    {
+     "t": "Entrega la actividad en la lección",
+     "d": "Los dos bloques completos, copiados tal cual, y tu línea de conclusión."
+    },
+    {
+     "t": "Responde la autoevaluación",
+     "d": "Son tres preguntas, al final de la lección. Si fallas una, vuelve a la tabla de los dos chats."
+    }
+   ],
+   "listo": "Tu conclusión sale de tus propios números."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué hábito vas a cambiar desde hoy para cuidar tu cuota?",
+  "ejemplo": "Abrir un chat nuevo cuando…"
+ },
+ "marca": {
+  "explica": "leer"
+ }
+}

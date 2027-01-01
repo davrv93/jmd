@@ -1,0 +1,313 @@
+{
+ "curso": "culqi-pasarela",
+ "corte": 1,
+ "llevas": [
+  "Recibir el aviso de Culqi aunque el cliente ya se haya ido",
+  "Comprobar un pago antes de creer en él",
+  "Evitar que un aviso repetido descuente el stock dos veces"
+ ],
+ "pulso": {
+  "pregunta": "¿Te ha pasado que pagaste algo y el sistema decía que no?",
+  "opciones": [
+   {
+    "t": "Sí, y tuve que reclamar",
+    "r": "Hoy verás qué se rompe por dentro y cómo se arregla para que el cliente no tenga que reclamar."
+   },
+   {
+    "t": "Sí, pero se corrigió solo",
+    "r": "Seguramente llegó un aviso después. Ese mecanismo es el que vas a armar."
+   },
+   {
+    "t": "Me pasó como vendedor",
+    "r": "Entonces conoces la escena: el dinero está y el pedido no se mueve. Empezamos justo por ahí."
+   },
+   {
+    "t": "Nunca me pasó",
+    "r": "Buena señal: alguien comprobó el pago por ti. Veamos cómo lo hizo."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "El cliente dice que pagó y *tu tabla dice que no*",
+  "contexto": "El pedido P-0031 de Librería Faro figura pendiente. El cliente asegura que pagó S/ 42.50. Sabes que tu servidor se reinició justo a esa hora.",
+  "pregunta": "¿Qué haces primero?",
+  "opciones": [
+   {
+    "t": "Le pido que pague otra vez",
+    "r": "Si el primer cobro existe, le cobrarías dos veces el mismo libro."
+   },
+   {
+    "t": "Busco ese cobro en Culqi"
+   },
+   {
+    "t": "Marco el pedido como pagado, porque suena sincero",
+    "r": "Puede serlo, pero la próxima vez quizá no. Hay una forma de saberlo sin adivinar."
+   },
+   {
+    "t": "Cancelo el pedido y que empiece de nuevo",
+    "r": "El dinero pudo entrar. Cancelar no lo devuelve."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Tu tabla solo sabe lo que alcanzó a anotar. El cobro vive en Culqi, así que la verdad se consulta allí. Ahora haremos que tu sistema lo haga solo.",
+  "muro": "¿Qué le responderías a ese cliente mientras lo revisas?",
+  "ejemplo": "Gracias por avisar, estoy…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Pones como dirección del webhook `http://localhost:8000/aviso`. ¿Qué pasará?",
+   "opciones": [
+    {
+     "t": "Funciona, si tu computadora está encendida",
+     "r": "Encendida o no, desde fuera nadie llega a tu localhost."
+    },
+    {
+     "t": "Culqi no podrá llegar a tu servidor"
+    },
+    {
+     "t": "Funciona, pero más lento",
+     "r": "No es cuestión de velocidad: la dirección no existe para Culqi."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El aviso viene desde internet. La dirección debe ser pública y con `https`."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Tu servidor recibe un aviso que trae el pedido, el monto y la palabra «pagado». ¿Qué dato usas de ahí?",
+   "opciones": [
+    {
+     "t": "El identificador del cargo, para consultarlo"
+    },
+    {
+     "t": "La palabra «pagado»",
+     "r": "Cualquiera puede escribirla en un mensaje."
+    },
+    {
+     "t": "El monto, si coincide con el pedido",
+     "r": "Quien inventa un aviso también puede copiar tu precio."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El aviso solo te dice qué cargo mirar. Lo demás te lo responde Culqi cuando preguntas con tu llave secreta."
+  },
+  {
+   "tras": 6,
+   "pregunta": "El mismo aviso llega dos veces y tu código descuenta un libro cada vez. ¿Qué línea faltaba al principio?",
+   "opciones": [
+    {
+     "t": "Una que borre el pedido tras el primer aviso",
+     "r": "Perderías la venta de tu registro."
+    },
+    {
+     "t": "Una que rechace todos los avisos después del primero",
+     "r": "Los avisos de otros pedidos también se perderían."
+    },
+    {
+     "t": "Una que salga si el pedido ya está pagado"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Mirar el estado antes de actuar hace que repetir el aviso no tenga efecto."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Webhook",
+   "d": "Una llamada que Culqi hace a tu servidor cuando ocurre algo, como un cargo creado.",
+   "caso": "El cliente cerró la pestaña, y aun así tu sistema se enteró del pago"
+  },
+  {
+   "t": "Consulta del cargo",
+   "d": "Preguntarle a Culqi, con tu llave secreta, qué pasó con un cobro.",
+   "caso": "Llega un aviso sospechoso y le preguntas a la fuente antes de mover nada"
+  },
+  {
+   "t": "Pedido en metadata",
+   "d": "El número de pedido que guardaste dentro del cargo al crearlo.",
+   "caso": "Dos clientes pagan lo mismo y aun así sabes cuál pago es de cuál venta"
+  },
+  {
+   "t": "Comparar el monto",
+   "d": "El cobro debe valer lo mismo que el pedido, en la misma moneda.",
+   "ej": "4250 céntimos en PEN para S/ 42.50.",
+   "caso": "El cobro es real y exitoso, pero por un sol"
+  },
+  {
+   "t": "Tolerar repeticiones",
+   "d": "Si el pedido ya está pagado, el segundo aviso no cambia nada.",
+   "caso": "Un comprador recibió dos correos de «gracias por tu compra» por un solo libro"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Este servidor cree demasiado",
+   "instruccion": "El código recibe un aviso de pago. Toca las tres líneas que permitirían regalar libros o repetir acciones.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "cargo_id = aviso[\"cargo_id\"]",
+     "r": "Bien: del aviso se toma el identificador."
+    },
+    {
+     "t": "cargo = consultar_en_culqi(cargo_id)",
+     "r": "Bien: la respuesta viene de Culqi, no del aviso."
+    },
+    {
+     "t": "pedido = PEDIDOS[aviso[\"pedido\"]]",
+     "mal": true,
+     "r": "El pedido se lee de `cargo[\"metadata\"]`. Del aviso podrían mandarte el de otra persona."
+    },
+    {
+     "t": "if cargo[\"outcome\"][\"type\"] == \"venta_exitosa\":",
+     "r": "Bien: comprueba que hubo venta."
+    },
+    {
+     "t": "  if cargo[\"amount\"] > 0:",
+     "mal": true,
+     "r": "Un sol también es mayor que cero. Se compara con el monto del pedido y su moneda."
+    },
+    {
+     "t": "    pedido[\"estado\"] = \"pagado\"",
+     "r": "Bien, siempre que las condiciones anteriores sean las correctas."
+    },
+    {
+     "t": "    descontar_stock(pedido)  # en cada aviso",
+     "mal": true,
+     "r": "Si el aviso se repite, descuenta otra vez. Antes se mira si ya estaba pagado."
+    }
+   ],
+   "explica": "Pedido, monto y repetición: tres comprobaciones cortas que separan un aviso de una prueba."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Del pago al pedido",
+   "instruccion": "Toca los pasos en el orden en que ocurren.",
+   "items": [
+    "El cliente paga y Culqi crea el cargo",
+    "Culqi llama a la dirección pública de tu servidor",
+    "Tu servidor toma del aviso el identificador del cargo",
+    "Tu servidor consulta ese cargo con la llave secreta",
+    "Compara pedido, monto y moneda con tu tabla",
+    "El pedido queda marcado como pagado"
+   ],
+   "explica": "El aviso inicia el recorrido, y la consulta es la que decide."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Un banco rechaza la tarjeta del cliente. ¿Cómo debe quedar el pedido y qué puede hacer la persona?",
+   "opciones": [
+    {
+     "t": "Pagado, porque lo intentó",
+     "r": "Un intento no es una venta."
+    },
+    {
+     "t": "Eliminado, y que arme su compra desde cero",
+     "r": "La harías repetir todo por un rechazo que quizá se arregla con otra tarjeta."
+    },
+    {
+     "t": "Pendiente, y puede intentar de nuevo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Sin venta exitosa el pedido no cambia. Conservarlo deja abierta la puerta para otro medio de pago."
+  },
+  {
+   "pregunta": "Alguien encuentra la dirección de tu webhook y envía cien avisos inventados. Tu código consulta cada cargo. ¿Qué pasa con tus pedidos?",
+   "opciones": [
+    {
+     "t": "Nada: esos cargos no existen en Culqi"
+    },
+    {
+     "t": "Se marcan pagados los que acierten el número de pedido",
+     "r": "El número de pedido no basta; hace falta un cargo real que lo respalde."
+    },
+    {
+     "t": "Se borran los pedidos pendientes",
+     "r": "Consultar un cargo no borra nada en tu tabla."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una dirección pública se puede llamar; lo que no se puede inventar es la respuesta de Culqi."
+  },
+  {
+   "pregunta": "Revisas la tabla y hay un pedido pendiente desde ayer, sin ningún aviso. ¿Cuál es el paso más seguro?",
+   "opciones": [
+    {
+     "t": "Esperar: si pagó, el aviso llegará",
+     "r": "Pudo perderse. Esperar no le da su libro al cliente."
+    },
+    {
+     "t": "Consultar en Culqi si ese pedido tiene un cargo"
+    },
+    {
+     "t": "Marcarlo pagado y mirar después",
+     "r": "Entregarías sin saber si hubo pago."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El aviso es cómodo, pero la fuente es Culqi. Lo que quedó en duda se consulta."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Pon a prueba *tu propio verificador*",
+   "sub": "Una simulación en tu computadora, con cargos de mentira. No necesita internet ni llaves.",
+   "min": 15,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Papel o una nota para dibujar los estados"
+   ],
+   "pasos": [
+    {
+     "t": "Dibuja los estados de un pedido tuyo",
+     "d": "Dos cajas: pendiente y pagado. En la flecha escribe qué debe cumplirse para pasar de una a otra."
+    },
+    {
+     "t": "Guarda este programa como `avisos.py`",
+     "d": "La tabla `CARGOS` hace el papel de Culqi, para que pruebes sin conexión.",
+     "copia": {
+      "titulo": "avisos.py",
+      "texto": "import re\n\nPEDIDOS = {\"P-0031\": {\"centimos\": 4250, \"estado\": \"pendiente\"}}\n\ndef cargo(tipo, monto):\n    return {\"outcome\": {\"type\": tipo}, \"amount\": monto,\n            \"currency_code\": \"PEN\", \"metadata\": {\"pedido\": \"P-0031\"}}\n\n# Hace de Culqi: lo que respondería al consultar cada cargo\nCARGOS = {\"chr_rechazado\": cargo(\"sin_venta\", 4250),\n          \"chr_un_sol\": cargo(\"venta_exitosa\", 100),\n          \"chr_bueno\": cargo(\"venta_exitosa\", 4250)}\n\ndef verificar(cargo_id):\n    if not re.fullmatch(r\"chr_\\w+\", cargo_id):\n        return \"identificador raro: se ignora\"\n    c = CARGOS.get(cargo_id)\n    if c is None:\n        return \"ese cargo no existe: se ignora\"\n    p = PEDIDOS.get(c[\"metadata\"].get(\"pedido\"))\n    if p is None:\n        return \"no es de un pedido tuyo\"\n    if p[\"estado\"] == \"pagado\":\n        return \"ya estaba pagado: no se repite nada\"\n    if c[\"outcome\"][\"type\"] != \"venta_exitosa\":\n        return \"no hubo venta\"\n    if c[\"amount\"] != p[\"centimos\"] or c[\"currency_code\"] != \"PEN\":\n        return \"el monto no coincide: se revisa\"\n    p[\"estado\"] = \"pagado\"\n    return \"pagado: se descuenta stock y sale el correo\"\n\nfor aviso in [\"chr_inventado\", \"chr_rechazado\", \"chr_un_sol\",\n              \"chr_bueno\", \"chr_bueno\"]:\n    print(aviso, \"->\", verificar(aviso),\n          \"| pedido:\", PEDIDOS[\"P-0031\"][\"estado\"])"
+     }
+    },
+    {
+     "t": "Antes de ejecutarlo, apuesta",
+     "d": "Son cinco avisos. Anota en cuál crees que el pedido cambia a pagado."
+    },
+    {
+     "t": "Ejecútalo y compara con tu apuesta",
+     "d": "Solo uno cambia el pedido, y el último no repite nada.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 avisos.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py avisos.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Quítale un filtro",
+     "d": "Borra las dos líneas que comparan el monto y la moneda, y ejecútalo otra vez. Mira qué pedido acaba pagado con un sol. Después, devuélvelas."
+    },
+    {
+     "t": "Ponle tu pedido",
+     "d": "Cambia el número y el monto por los de un producto tuyo, en `PEDIDOS` y en los cargos. Cuando tengas un servidor público, repite la prueba con pagos de prueba de Culqi: uno aprobado y uno rechazado."
+    }
+   ],
+   "listo": "Tu sistema ya distingue un aviso de un pago."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué haría tu sistema en cuanto sepa que el pago es real?",
+  "ejemplo": "Mandar un correo con…"
+ }
+}

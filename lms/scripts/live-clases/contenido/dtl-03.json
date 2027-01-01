@@ -1,0 +1,324 @@
+{
+ "curso": "deepseek-turbo-local",
+ "corte": 1,
+ "llevas": [
+  "Convertir commits en ejemplos de entrada y salida",
+  "Sacar los secretos antes de entrenar",
+  "Evaluar con cambios que el modelo nunca vio"
+ ],
+ "pulso": {
+  "pregunta": "Si alguien aprendiera a programar leyendo tu historial de git, ¿qué copiaría?",
+  "opciones": [
+   {
+    "t": "Mensajes claros y cambios pequeños",
+    "r": "Tienes un buen material: cada commit ya es una lección corta."
+   },
+   {
+    "t": "Muchos «arreglos» y «cambios varios»",
+    "r": "Es muy común. Hoy verás por qué conviene dejar fuera esos commits."
+   },
+   {
+    "t": "Alguna clave que se me escapó",
+    "r": "Más gente de la que crees responde esto. El filtro de hoy empieza por ahí."
+   },
+   {
+    "t": "Todavía no uso git",
+    "r": "Puedes seguir la idea con el caso de Elena y probar luego con cualquier repositorio público."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "La clave que *ya borraste*",
+  "contexto": "Hace meses, alguien del equipo de Elena subió una contraseña por error. Al día siguiente la quitó con otro commit, y hoy el código está limpio. Ahora van a entrenar con el historial completo.",
+  "pregunta": "¿Puede esa contraseña acabar en los ejemplos?",
+  "opciones": [
+   {
+    "t": "No: ya no está en el código",
+    "r": "No está en la versión de hoy, pero el entrenamiento lee todas las anteriores."
+   },
+   {
+    "t": "Sí: el historial conserva los dos commits"
+   },
+   {
+    "t": "Solo si el repositorio es público",
+    "r": "Ser privado limita quién lo ve, no lo que contiene."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Git guarda cada cambio, también el que agregó la clave y el que la quitó. Por eso se filtra antes de entrenar. Y una clave que se subió se da por perdida: se reemplaza.",
+  "muro": "¿Qué más dejarías fuera de los ejemplos, además de las claves?",
+  "ejemplo": "Los archivos de…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "El filtro deja pasar un cambio con la línea `clave_admin = \"verano\"`. ¿Qué te enseña?",
+   "opciones": [
+    {
+     "t": "Que el filtro solo conoce sus patrones: también hay que leer"
+    },
+    {
+     "t": "Que no era un secreto",
+     "r": "Lo es, aunque no se llame `password`."
+    },
+    {
+     "t": "Que conviene entrenar sin filtro",
+     "r": "Pasarían muchas más."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una lista de patrones ayuda, pero no lo sabe todo. Por eso la revisión a mano sigue en la receta."
+  },
+  {
+   "tras": 2,
+   "pregunta": "Mezclas los commits al azar, y uno de marzo cae en el examen mientras su corrección de abril cae en el entrenamiento. ¿Cuál es el problema?",
+   "opciones": [
+    {
+     "t": "Que los meses quedan desordenados en el informe",
+     "r": "El orden del informe se arregla; el resultado engañoso, no."
+    },
+    {
+     "t": "Que el entrenamiento demora el doble",
+     "r": "La cantidad de ejemplos es la misma."
+    },
+    {
+     "t": "Que el modelo ya vio una pista del futuro"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Separar por fecha imita la vida real: se aprende de lo que pasó y se examina con lo que viene después."
+  },
+  {
+   "tras": 4,
+   "pregunta": "La pérdida de entrenamiento sigue bajando, pero la de validación empezó a subir. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Dejo correr más iteraciones, ya casi aprende",
+     "r": "Seguirá puliendo lo que ya se sabe de memoria."
+    },
+    {
+     "t": "Me detengo y reviso los datos: está memorizando"
+    },
+    {
+     "t": "Paso los datos de validación al entrenamiento",
+     "r": "Te quedarías sin la señal que te avisó."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La validación mide con ejemplos que no entrenan. Cuando empeora, el modelo repite en vez de aprender."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Par de entrenamiento",
+   "d": "Entrada: el pedido y el código de antes. Salida: el cambio que se hizo.",
+   "caso": "Un mensaje de commit y su diff, lado a lado en una misma fila"
+  },
+  {
+   "t": "Filtro de secretos",
+   "d": "Descarta los cambios que parecen traer claves, antes de que el modelo los vea.",
+   "caso": "De tres commits quedan dos, porque uno decía `API_KEY`"
+  },
+  {
+   "t": "Separar por fecha",
+   "d": "Los commits antiguos entrenan, los siguientes vigilan y los más nuevos examinan.",
+   "caso": "Los cambios de las últimas semanas se guardan y nadie los toca hasta el final"
+  },
+  {
+   "t": "Adaptador LoRA",
+   "d": "Matrices pequeñas que se suman al modelo congelado. Son lo único que aprende.",
+   "caso": "Lo activas para tu proyecto y lo quitas para todo lo demás"
+  },
+  {
+   "t": "Memorizar",
+   "d": "El modelo repite ejemplos vistos, pero no resuelve casos nuevos.",
+   "caso": "Saca nota perfecta con commits del entrenamiento y falla con los de ayer"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Este commit enseña algo?",
+   "instruccion": "Eres quien arma los ejemplos de Elena. Decide qué entra y qué se descarta.",
+   "grupos": [
+    "Entra",
+    "Se descarta"
+   ],
+   "items": [
+    {
+     "t": "«Valida horario de apertura»: 12 líneas en un archivo",
+     "g": 0,
+     "r": "Dice qué se pidió y muestra cómo valida el equipo."
+    },
+    {
+     "t": "«Agrega configuración»: incluye `PASSWORD = …`",
+     "g": 1,
+     "r": "Trae un secreto. Además, esa clave hay que reemplazarla."
+    },
+    {
+     "t": "«cambios»: 40 archivos a la vez",
+     "g": 1,
+     "r": "El mensaje no dice qué se pidió: el par no tiene entrada clara."
+    },
+    {
+     "t": "«Agrega cupo por cancha», con su prueba",
+     "g": 0,
+     "r": "Pedido claro, cambio acotado y hasta su comprobación."
+    },
+    {
+     "t": "«Merge branch 'desarrollo'»",
+     "g": 1,
+     "r": "Solo une ramas. Por eso se listan los commits sin merges."
+    },
+    {
+     "t": "«Quita la clave del código»: borra la línea de `API_KEY`",
+     "g": 1,
+     "r": "El diff muestra la línea borrada, con la clave a la vista."
+    },
+    {
+     "t": "«Corrige el cobro del turno doble»: 6 líneas",
+     "g": 0,
+     "r": "Pequeño, específico y con el estilo del equipo."
+    }
+   ],
+   "explica": "Un buen ejemplo tiene un pedido que se entiende, un cambio acotado y ningún secreto."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "La receta completa",
+   "instruccion": "Ordena el trabajo de Elena, del historial al veredicto.",
+   "items": [
+    "Convertir los commits en pares",
+    "Descartar los pares con secretos",
+    "Separar por fecha: entrenar, validar y examen",
+    "Entrenar el adaptador",
+    "Pedir los cambios del examen, con y sin adaptador",
+    "Comparar cuántos aplican, compilan y siguen su estilo"
+   ],
+   "explica": "La limpieza va antes de separar y de entrenar: lo que entra al modelo ya no se saca con un filtro."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Pides un cambio al modelo entrenado. El código se ve muy parecido al de tu equipo, pero `git apply --check` falla. ¿Cómo cuenta ese caso?",
+   "opciones": [
+    {
+     "t": "Como acierto: el estilo es el correcto",
+     "r": "Un parche que no se aplica no llega a tu código."
+    },
+    {
+     "t": "No se cuenta, para no bajar la nota",
+     "r": "Ocultar fallos te deja sin saber si mejoraste."
+    },
+    {
+     "t": "Como fallo: primero tiene que aplicarse"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Las tres preguntas van en orden: que aplique, que compile o pase las pruebas y, al final, que se parezca."
+  },
+  {
+   "pregunta": "Con 20 casos: sin adaptador compilan 7 y con adaptador compilan 6. ¿Qué haces primero?",
+   "opciones": [
+    {
+     "t": "Reviso la calidad de los pares"
+    },
+    {
+     "t": "Duplico las iteraciones",
+     "r": "Insistir con los mismos datos puede llevarlo a memorizar."
+    },
+    {
+     "t": "Cambio los 20 casos por otros más fáciles",
+     "r": "Subiría la cifra, no el modelo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Si no mejora, casi siempre hay algo en los ejemplos: mensajes vagos, cambios enormes o pocos casos útiles."
+  },
+  {
+   "pregunta": "Tu equipo usa una PC con Windows y GPU NVIDIA; Elena, una Mac con chip Apple. ¿Qué pueden compartir tal cual?",
+   "opciones": [
+    {
+     "t": "Nada: hay que empezar de cero en cada equipo",
+     "r": "Los ejemplos no dependen del sistema."
+    },
+    {
+     "t": "El dataset de pares ya revisado"
+    },
+    {
+     "t": "El mismo comando de entrenamiento",
+     "r": "En Mac se usa MLX; con NVIDIA, otra herramienta, como Unsloth."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Los datos son los mismos y cambia la herramienta que entrena. Por eso el trabajo de limpieza rinde doble."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Arma *diez pares* y léelos uno por uno",
+   "sub": "De un repositorio tuyo o de uno público que uses. Aquí no se entrena nada: se prepara bien la materia prima.",
+   "min": 20,
+   "necesitas": [
+    "Git y Python 3 en Windows, macOS o Linux",
+    "Un repositorio con varias decenas de commits"
+   ],
+   "pasos": [
+    {
+     "t": "Mira tu historial",
+     "d": "Lee los mensajes: ¿se entiende qué se pidió en cada uno?",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git log --no-merges --oneline -20",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda este programa como `pares.py`, al lado de tu repositorio",
+     "d": "Toma commits que tocan un solo archivo, descarta los sospechosos y escribe hasta diez, del más antiguo al más nuevo.",
+     "copia": {
+      "titulo": "pares.py",
+      "texto": "import json, re, subprocess\n\nSECRETO = re.compile(r\"(api_key|password|token|secret)\\w*\\s*[=:]|sk-\\w{8,}\", re.I)\n\ndef git(*args):\n    return subprocess.run([\"git\", *args], capture_output=True,\n                          encoding=\"utf-8\", errors=\"replace\").stdout\n\npares = []\nfor c in git(\"log\", \"--no-merges\", \"--format=%H\").split():\n    archivos = git(\"show\", \"--format=\", \"--name-only\", c).split(\"\\n\")\n    archivos = [a for a in archivos if a]\n    if len(archivos) != 1 or \".env\" in archivos[0]:\n        continue                       # empieza por lo simple: un archivo\n    antes = git(\"show\", f\"{c}^:{archivos[0]}\")\n    cambio = git(\"show\", \"--format=\", c)\n    if not antes or len(cambio) > 4000 or SECRETO.search(antes + cambio):\n        continue\n    pares.append({\"fecha\": git(\"show\", \"-s\", \"--format=%as\", c).strip(),\n                  \"pedido\": git(\"show\", \"-s\", \"--format=%s\", c).strip(),\n                  \"archivo\": archivos[0], \"antes\": antes, \"cambio\": cambio})\n    if len(pares) == 10:\n        break\n\npares.reverse()                        # del más antiguo al más nuevo\nwith open(\"pares.jsonl\", \"w\", encoding=\"utf-8\") as f:\n    for p in pares:\n        f.write(json.dumps(p, ensure_ascii=False) + \"\\n\")\nfor n, p in enumerate(pares, 1):\n    print(n, p[\"fecha\"], p[\"archivo\"], \"|\", p[\"pedido\"])"
+     }
+    },
+    {
+     "t": "Ejecútalo desde dentro del repositorio",
+     "d": "Crea `pares.jsonl` en esa carpeta. No lo subas: contiene tu código.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 ../pares.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py ../pares.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Lee cada par",
+     "d": "Abre `pares.jsonl` en tu editor. Con el pedido y el código de antes, ¿alguien podría llegar a ese cambio?"
+    },
+    {
+     "t": "Borra los dudosos",
+     "d": "Mensajes que no explican, cambios automáticos, cualquier dato privado. Anota cuántos quedaron."
+    },
+    {
+     "t": "Aparta los dos más nuevos",
+     "d": "Serán tu examen: no se usan para entrenar. Diez pares alcanzan para juzgar la calidad; para entrenar harán falta muchos más.",
+     "copia": {
+      "titulo": "Tu registro",
+      "texto": "Pares encontrados:\nPares descartados y por qué:\nPares que quedan:\nLos dos del examen:"
+     }
+    }
+   ],
+   "listo": "Ya sabes si tu historial tiene algo que enseñar."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué costumbre de tu equipo te gustaría que el modelo aprenda?",
+  "ejemplo": "Que siempre validamos…"
+ }
+}

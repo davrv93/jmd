@@ -1,0 +1,410 @@
+{
+ "id": "mc-03",
+ "curso": "Chatbot Avanzado",
+ "titulo": "Evaluar un chatbot con un examen repetible",
+ "pronuncia": {
+  "RAG": "rag",
+  "S/ 120": "ciento veinte soles",
+  "S/ 15": "quince soles",
+  "S/ 90": "noventa soles"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "No mejores tu bot *a ojo*",
+   "pregunta": "¿Cómo sabes si tu último cambio mejoró el bot o lo rompió?",
+   "vp": 1,
+   "voz": [
+    "Hola. El bot del gimnasio Norte respondió bien las tres preguntas que probaste.",
+    "Publicas tranquilo, y el primer cliente real recibe una respuesta sin sentido.",
+    "Vas a armar un examen con respuestas esperadas y a medir cada cambio."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El examen: *pregunta y respuesta esperada*",
+   "columnas": [
+    "Pregunta",
+    "Se espera"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "cuánto cuesta la mensualidad",
+      "mensualidad"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "cuánto el casillero",
+      "casillero"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "precio del casillero",
+      "casillero"
+     ],
+     "v": 2.4
+    },
+    {
+     "celdas": [
+      "tienen piscina",
+      "nada"
+     ],
+     "v": 3
+    },
+    {
+     "celdas": [
+      "venden ropa de baile",
+      "nada"
+     ],
+     "v": 3.3
+    }
+   ],
+   "voz": [
+    "Antes de tocar nada, escribes preguntas como las haría un cliente.",
+    "Cada una lleva la respuesta que debería salir, decidida por ti.",
+    "Incluyes formas distintas de decir lo mismo.",
+    "Y preguntas que el bot no debe responder, donde lo correcto es nada."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un programa que *califica solo*",
+   "archivo": "evaluar.py",
+   "codigo": "casos = [\n  (\"precio del casillero\", \"casillero\"),\n  (\"venden ropa de baile\", \"nada\"),\n  # ... 8 casos en total\n]\n\nbien = 0\nfor pregunta, esperada in casos:\n    salio = buscar(pregunta, UMBRAL)\n    if salio == esperada:\n        bien += 1\n    else:\n        print(\"falló:\", pregunta, \"->\", salio)\nprint(bien, \"de\", len(casos))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      5
+     ],
+     "nota": "El examen"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Salió contra esperado",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      12,
+      13
+     ],
+     "nota": "Qué falló",
+     "color": "rojo"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "La nota",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Para no revisar a mano, un programa hace todas las preguntas.",
+    "Compara lo que salió con lo esperado.",
+    "Cada diferencia queda anotada con su pregunta.",
+    "Al final da el total de aciertos."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La primera nota: *seis de ocho*",
+   "donde": "gimnasio-bot · umbral 0,25",
+   "lineas": [
+    {
+     "c": "python evaluar.py",
+     "v": 0
+    },
+    {
+     "s": "falló: precio del casillero -> nada",
+     "color": "mal",
+     "v": 1
+    },
+    {
+     "s": "falló: venden ropa de baile -> clases",
+     "color": "mal",
+     "v": 1.3
+    },
+    {
+     "s": "6 de 8",
+     "color": "av",
+     "v": 1.6
+    }
+   ],
+   "pie": "Resultado sobre un bot de ejemplo que compara palabras.",
+   "voz": [
+    "Corres el examen con el umbral inicial.",
+    "Acierta seis de ocho y muestra los dos fallos.",
+    "El primero es del casillero: se quedó sin respuesta.",
+    "El segundo contesta sobre clases de baile cuando preguntaban por ropa."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Bajar el umbral *parece un arreglo*",
+   "a": {
+    "t": "Umbral 0,25",
+    "color": "azul",
+    "puntos": [
+     {
+      "t": "Casillero: sin respuesta",
+      "v": 0
+     },
+     {
+      "t": "Vestuario: nada, correcto",
+      "v": 2
+     },
+     {
+      "t": "Total: 6 de 8",
+      "v": 3
+     }
+    ]
+   },
+   "b": {
+    "t": "Umbral 0,10",
+    "color": "ambar",
+    "puntos": [
+     {
+      "t": "Casillero: correcto",
+      "v": 1
+     },
+     {
+      "t": "Vestuario: responde casillero",
+      "v": 2.4
+     },
+     {
+      "t": "Total: 6 de 8",
+      "v": 3.3
+     }
+    ]
+   },
+   "voz": [
+    "La idea rápida es bajar el umbral para que el casillero pase.",
+    "Y pasa: esa pregunta ya responde bien.",
+    "Pero ahora «dónde está el vestuario» trae el casillero.",
+    "La nota sigue igual: arreglaste uno y rompiste otro."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Mira la causa: *falta una palabra*",
+   "archivo": "apuntes del gimnasio",
+   "codigo": "# Antes\n\"El casillero se alquila por S/ 15 al mes\"\n\n# Después\n\"El casillero tiene un precio de S/ 15 al mes\"",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Sin «precio»",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "Con «precio»",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El apunte del casillero no contiene la palabra precio.",
+    "Vuelves al umbral original y cambias solo ese texto.",
+    "Un cambio a la vez te dice qué produjo el resultado."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "Mismo examen, *números comparables*",
+   "unidad": "de 8",
+   "fuente": "Las tres corridas del mismo examen de ejemplo",
+   "datos": [
+    {
+     "t": "Inicial",
+     "n": 6,
+     "v": 1
+    },
+    {
+     "t": "Umbral 0,10",
+     "n": 6,
+     "v": 2,
+     "color": "ambar"
+    },
+    {
+     "t": "Apunte nuevo",
+     "n": 7,
+     "v": 3,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Ahora corres exactamente las mismas ocho preguntas.",
+    "Al inicio había seis aciertos.",
+    "Con el umbral bajo, seguían siendo seis.",
+    "Con el apunte corregido, suben a siete."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "El ciclo para *mejorar sin adivinar*",
+   "capas": [
+    {
+     "t": "Medir",
+     "v": 0.6
+    },
+    {
+     "t": "Leer los fallos",
+     "v": 1
+    },
+    {
+     "t": "Cambiar una cosa",
+     "v": 2
+    },
+    {
+     "t": "Volver a medir",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "El método cabe en cuatro escalones. Primero medir.",
+    "Luego leer cada fallo y buscar su causa.",
+    "Después cambiar una sola cosa.",
+    "Y volver a medir con el mismo examen antes de publicar."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Los fallos reales *entran al examen*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.6,
+     "y": 3,
+     "t": "Chat real",
+     "color": "violeta"
+    },
+    {
+     "id": "f",
+     "x": 5.8,
+     "y": 3,
+     "t": "Fallo visto",
+     "color": "rojo"
+    },
+    {
+     "id": "e",
+     "x": 10.2,
+     "y": 3,
+     "t": "Examen",
+     "color": "verde"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "f"
+    },
+    {
+     "de": "f",
+     "a": "e"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "c",
+      "f"
+     ],
+     "t": "pregunta rara"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "f",
+      "e"
+     ],
+     "t": "caso nuevo",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "e",
+     "t": "protege",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Después de publicar, los clientes preguntan cosas que no imaginaste.",
+    "Revisas las conversaciones donde el bot falló.",
+    "Cada caso se suma al examen con su respuesta esperada.",
+    "Así un error corregido no vuelve sin que lo notes."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Cambias las preguntas del examen y la nota sube de *seis a siete*. ¿Mejoró el bot?",
+   "opciones": [
+    "Sí, la nota es mayor",
+    "No se sabe: cambió el examen",
+    "Sí, si el umbral es bajo"
+   ],
+   "correcta": 1,
+   "respuesta": "Compara solo con el *mismo examen*.",
+   "voz": [
+    {
+     "t": "Editas el examen y la nota pasa de seis a siete. ¿Mejoró tu bot? Piénsalo.",
+     "pausa": 5
+    },
+    "No se puede saber. Si cambia la prueba, las dos notas miden cosas distintas."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Preguntas con respuesta esperada, incluidas las de «nada»",
+     "v": 0
+    },
+    {
+     "t": "Un cambio a la vez y el mismo examen",
+     "v": 1
+    },
+    {
+     "t": "Cada fallo real se vuelve un caso",
+     "v": 2
+    },
+    {
+     "t": "Tarea: escribe ocho preguntas y córrelas",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Escribe el examen antes de tocar el bot.",
+    "Mide, cambia una cosa y vuelve a medir.",
+    "Deja que los clientes te enseñen qué falta probar.",
+    "Tu tarea: arma ocho preguntas de tu negocio, dos sin respuesta, y anota tu nota. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

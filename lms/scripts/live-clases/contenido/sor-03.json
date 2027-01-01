@@ -1,0 +1,362 @@
+{
+ "curso": "web-sorteos",
+ "corte": 1,
+ "llevas": [
+  "Separar lo que manda la página de lo que decide el servidor",
+  "Conducir una ronda en vivo: abrir, pausar y cerrar",
+  "Publicar tu juego con HTTPS sin exponer la clave"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué te ha pasado en un juego en línea con más gente?",
+  "opciones": [
+   {
+    "t": "Alguien hizo trampa y se notó",
+    "r": "Hoy ves cómo un servidor de árbitro deja esa trampa sin efecto."
+   },
+   {
+    "t": "Se cortó mi señal en lo mejor",
+    "r": "Por eso quien conduce la ronda necesita un botón de pausa."
+   },
+   {
+    "t": "La tabla de puntos no se movía",
+    "r": "Es un fallo clásico al publicar. Verás de dónde viene y cómo se arregla."
+   },
+   {
+    "t": "Nunca he jugado en vivo",
+    "r": "Hoy serás jugador y también quien maneja el panel."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Quién decide *si entró*?",
+  "contexto": "En el reto de Ana, cada tiro depende del momento en que tocas el botón y del viento. El celular y el servidor conversan, pero el celular lo controla quien juega.",
+  "pregunta": "¿Cuál de estos mensajes puede mandar la página sin regalarle la victoria a un tramposo?",
+  "opciones": [
+   {
+    "t": "«Mi tiro entró»",
+    "r": "Cualquiera podría mandar ese mensaje sin haber tirado."
+   },
+   {
+    "t": "«Todavía me quedan 10 segundos de juego»",
+    "r": "Con ese mensaje, el reloj de un tramposo nunca llegaría a cero."
+   },
+   {
+    "t": "«Toqué el botón de lanzar»"
+   }
+  ],
+  "correcta": 2,
+  "explica": "La página cuenta lo que hizo la persona. El tiempo, el viento y el resultado los pone el servidor.",
+  "muro": "En cada tiro, ¿qué manda la página y qué decide el servidor?",
+  "ejemplo": "La página manda el toque; el servidor decide…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "Pones la ronda en pausa y un celular sigue enviando lanzamientos. ¿Qué pasa en la tabla?",
+   "opciones": [
+    {
+     "t": "Nada: esos tiros se rechazan"
+    },
+    {
+     "t": "Los guarda y los suma cuando la ronda se reanuda",
+     "r": "Un tiro hecho en pausa se rechaza, no se guarda para después."
+    },
+    {
+     "t": "Suma solo los que entraron",
+     "r": "Antes de medir el tiro, el servidor revisa si la ronda está abierta."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Lo primero que revisa es el estado de la ronda. Sin ronda abierta no hay tiro que medir."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Tu chat en vivo funciona en tu PC. En el servidor la página abre, pero los mensajes no llegan solos. ¿Qué revisas primero?",
+   "opciones": [
+    {
+     "t": "Los colores de la página",
+     "r": "La página se ve bien; lo que falta es el canal en vivo."
+    },
+    {
+     "t": "Las líneas de nginx para el WebSocket"
+    },
+    {
+     "t": "El tamaño de la base de datos del servidor",
+     "r": "Si fuera eso, tampoco se vería al recargar."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Página que carga y datos congelados: casi siempre faltan Upgrade y Connection en el proxy."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Desde fuera pides la página del panel, sin clave, y responde 200 con la lista de jugadores. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Comparto el enlace: el juego ya responde",
+     "r": "También compartirías los datos de todos."
+    },
+    {
+     "t": "Cambio el nombre de la ruta del panel",
+     "r": "Quien encuentre la ruta nueva entraría igual."
+    },
+    {
+     "t": "No lo anuncio hasta corregir eso"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Desde fuera, el juego debe abrir y el panel debe negarse. Si no, todavía no está listo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Servidor árbitro",
+   "d": "Mide cada tiro con su propio reloj y su propio viento.",
+   "caso": "Alguien envía «anótame seis» y su puntaje sigue en cero"
+  },
+  {
+   "t": "WebSocket",
+   "d": "Un canal abierto por el que el servidor y la página se hablan en cualquier momento.",
+   "caso": "La tabla cambia en todos los celulares y nadie recargó"
+  },
+  {
+   "t": "Ronda en pausa",
+   "d": "El juego arranca cerrado y se abre desde el panel.",
+   "caso": "El enlace ya circula, pero todavía nadie puede lanzar"
+  },
+  {
+   "t": "nginx delante",
+   "d": "Recibe a todo el público con HTTPS y le pasa el pedido al contenedor.",
+   "caso": "El contenedor escucha en 127.0.0.1 y aun así la gente entra por tu dominio"
+  },
+  {
+   "t": "Archivo .env protegido",
+   "d": "Guarda la clave fuera del código, y solo su dueño lo puede leer.",
+   "caso": "El repositorio es público y nadie encuentra en él la clave del panel"
+  },
+  {
+   "t": "Datos mínimos",
+   "d": "Pides solo lo que hace falta para entregar el premio, y dices para qué.",
+   "caso": "El formulario tiene dos campos y una línea que explica para qué son"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "codigo": true,
+   "titulo": "Este compose.yaml no está listo para internet",
+   "instruccion": "Toca las líneas que dejarían el juego o su panel al alcance de cualquiera.",
+   "lineas": [
+    {
+     "t": "services:"
+    },
+    {
+     "t": "  canasta:"
+    },
+    {
+     "t": "    build: ."
+    },
+    {
+     "t": "    ports:"
+    },
+    {
+     "t": "      - \"0.0.0.0:8105:8080\"",
+     "mal": true,
+     "r": "Publica el contenedor directo a internet, sin HTTPS. Va 127.0.0.1:8105:8080, y nginx delante."
+    },
+    {
+     "t": "    environment:"
+    },
+    {
+     "t": "      SORTEO_CLAVE: \"canasta123\"",
+     "mal": true,
+     "r": "La clave quedó escrita en el archivo que se sube al repositorio. Se lee del .env, y debe ser larga."
+    },
+    {
+     "t": "    read_only: true",
+     "r": "Bien: el contenedor no puede modificar sus propios archivos."
+    },
+    {
+     "t": "    cap_drop: [ALL]",
+     "r": "Bien: el contenedor no tiene permisos especiales."
+    }
+   ],
+   "explica": "Una sola puerta pública y ninguna clave en el código. Las dos últimas líneas ya estaban bien."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Publica sin tumbar lo que ya funciona",
+   "instruccion": "Tu servidor ya atiende otras páginas. Ordena el cambio en nginx.",
+   "items": [
+    "Guardar una copia de la configuración actual",
+    "Agregar el bloque location del juego",
+    "Validar con nginx -t",
+    "Recargar nginx",
+    "Comprobar desde fuera con curl"
+   ],
+   "pista": "¿Qué harías primero por si el cambio sale mal?",
+   "explica": "Primero la copia. Un error que encuentra nginx -t se corrige sin que nadie lo note; el mismo error en la recarga te quita tiempo con público esperando."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Una jugadora con mala señal toca a tiempo, pero su tiro llega al servidor en el segundo 26 de una ronda de 25. Con el código de la clase, ¿qué pasa?",
+   "opciones": [
+    {
+     "t": "No cuenta: vale el reloj del servidor"
+    },
+    {
+     "t": "Cuenta, porque ella tocó el botón a tiempo",
+     "r": "El servidor solo sabe cuándo le llegó, y así nadie puede mentir con la hora."
+    },
+    {
+     "t": "Se le da otra ronda automáticamente",
+     "r": "El código no hace eso; quien conduce puede decidirlo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Es el precio de no creerle a la página. Si la señal es mala, conviene pausar o dar más tiempo."
+  },
+  {
+   "pregunta": "Para avisarle a quien ganó y entregarle un cupo, ¿qué datos pides?",
+   "opciones": [
+    {
+     "t": "Nombre, documento, dirección y edad, por si acaso",
+     "r": "Guardarías datos que no usas y que tendrías que cuidar."
+    },
+    {
+     "t": "Nombre y WhatsApp, diciendo para qué"
+    },
+    {
+     "t": "Ninguno: que escriba quien ganó",
+     "r": "Podrían escribirte varios diciendo que ganaron."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Lo mínimo para cumplir, con su motivo a la vista."
+  },
+  {
+   "pregunta": "Una persona te dice: «metí seis y la tabla dice cuatro». ¿Dónde buscas la respuesta?",
+   "opciones": [
+    {
+     "t": "En una captura de su pantalla",
+     "r": "La pantalla solo dibuja; se puede alterar o quedar atrasada."
+    },
+    {
+     "t": "En lo que recuerdan los demás jugadores",
+     "r": "Cada uno estaba mirando su propio tiro."
+    },
+    {
+     "t": "En los tiros que el servidor registró"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El registro del servidor es el acta del partido."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Juega con *dos pantallas* y maneja el panel",
+   "sub": "Serás dos jugadores y también quien abre la ronda.",
+   "min": 12,
+   "paso": "jugar",
+   "necesitas": [
+    "Docker abierto",
+    "La carpeta de los ejemplos del curso"
+   ],
+   "pasos": [
+    {
+     "t": "Levanta la canasta",
+     "d": "Desde la carpeta `sorteos-con-ia-ejemplos`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "cd 05-canasta-con-viento\ndocker compose up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Entra como jugador e intenta tirar",
+     "d": "Usa un nombre y un número inventados. El juego arranca en pausa: comprueba que no te deja.",
+     "copia": {
+      "titulo": "Juego",
+      "texto": "http://127.0.0.1:8105"
+     }
+    },
+    {
+     "t": "Abre la ronda desde el panel",
+     "d": "En otra pestaña, busca el botón de abrir.",
+     "copia": {
+      "titulo": "Panel",
+      "texto": "http://127.0.0.1:8105/admin?k=cambia-esta-clave-larga"
+     }
+    },
+    {
+     "t": "Entra con un segundo jugador",
+     "d": "Usa una ventana privada, con otro nombre y otro número."
+    },
+    {
+     "t": "Lanza en una pantalla y mira la otra",
+     "d": "La tabla cambia en las dos sin recargar."
+    },
+    {
+     "t": "Pausa a mitad de una ronda",
+     "d": "Intenta lanzar y comprueba que nadie anota."
+    }
+   ],
+   "listo": "Viste al árbitro desde los dos lados."
+  },
+  {
+   "titulo": "Tu proyecto final: *tu sorteo con su panel protegido*",
+   "sub": "Funciona en tu computadora, con tus premios y tus topes. Si tienes un servidor, además lo publicas.",
+   "min": 25,
+   "paso": "final",
+   "necesitas": [
+    "La ruleta o el juego que creaste en las partes 1 y 2, o una idea nueva",
+    "Docker abierto",
+    "Para publicar: un servidor con Docker, nginx y un dominio con HTTPS"
+   ],
+   "pasos": [
+    {
+     "t": "Deja tus premios y topes definitivos",
+     "d": "Revisa `config.json` y cambia los datos de ejemplo, como el número de WhatsApp."
+    },
+    {
+     "t": "Genera tu clave y guárdala en el `.env`",
+     "d": "Inventa una frase larga o pídela a tu gestor de contraseñas. No la pegues en ningún chat."
+    },
+    {
+     "t": "Levántalo de nuevo con tu clave",
+     "d": "En la carpeta de tu proyecto.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Comprueba que el panel se niega",
+     "d": "Abre el panel sin clave, y después con la clave de ejemplo. Ninguna debe mostrarte la lista."
+    },
+    {
+     "t": "Si tienes servidor, publícalo",
+     "d": "Cambia lo que está entre corchetes y revisa cada comando antes de ejecutarlo. Si no tienes, tu entrega termina en el paso anterior.",
+     "copia": {
+      "titulo": "Pedido para publicar",
+      "texto": "Rol: eres administrador de sistemas Linux.\n\nContexto: tengo un servidor Ubuntu con Docker y nginx, y el dominio [midominio.com] con HTTPS. Quiero publicar el sorteo de la carpeta [mi-sorteo] en https://[midominio.com]/[ruta]/.\n\nTarea: publica el sorteo detrás de nginx en esa ruta.\n\nLímites:\n- El contenedor escucha solo en 127.0.0.1; nginx es el único que da la cara a internet.\n- Contenedor de solo lectura, con cap_drop ALL, límite de memoria y un volumen para los datos.\n- Genera la clave del panel en el servidor, guárdala en un .env con permisos 600 y no la imprimas.\n- Copia la configuración de nginx antes de tocarla y valida con nginx -t antes de recargar.\n- Si el juego usa WebSocket, incluye las cabeceras Upgrade y Connection.\n- No reinicies ni toques otros contenedores.\n\nFormato: los comandos en orden y el bloque location.\n\nComprobación: curl -I https://[midominio.com]/[ruta]/ responde 200, y el panel sin clave responde 401 o 404.",
+      "dsh": true
+     }
+    }
+   ],
+   "listo": "Tu sorteo funciona y su panel pide clave."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué juego en vivo harías con tu público y qué decidiría el servidor?",
+  "ejemplo": "Una carrera de preguntas; el servidor…"
+ },
+ "marca": {
+  "caso": "ver",
+  "piensa": "arbitro",
+  "explica": "publicar"
+ }
+}

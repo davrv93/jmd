@@ -1,0 +1,263 @@
+{
+ "curso": "microsoft-aion",
+ "corte": 1,
+ "llevas": [
+  "Escribir un pedido corto con pieza, entradas, salida y ejemplo",
+  "Dar una plantilla para que el modelo complete solo un hueco",
+  "Armar una parte de un sistema con piezas ya probadas"
+ ],
+ "pulso": {
+  "pregunta": "Cuando le pides algo a una IA, ¿cómo suele ser tu pedido?",
+  "opciones": [
+   {
+    "t": "Una frase general, y veo qué sale",
+    "r": "Es como empieza casi todo el mundo. Hoy verás qué cuatro datos convierten esa frase en algo que se puede probar."
+   },
+   {
+    "t": "Larguísimo, con todo lo que se me ocurre",
+    "r": "Tienes el contexto, y eso vale. Con un modelo pequeño rinde más repartirlo en varios pedidos cortos."
+   },
+   {
+    "t": "Con un ejemplo de lo que espero",
+    "r": "Ya usas la mejor parte del método: el ejemplo también será tu prueba."
+   },
+   {
+    "t": "Todavía no le pido código",
+    "r": "Mejor momento imposible: vas a empezar con un molde que ya funciona."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cómo sabrías si *salió bien*?",
+  "contexto": "En el taller piden: «Función total_orden: recibe repuestos y mano de obra; devuelve el total». El modelo entrega tres líneas que se ven correctas. Nadie sabe todavía si el total sale bien.",
+  "pregunta": "¿Qué le agregarías al pedido para poder comprobarlo?",
+  "opciones": [
+   {
+    "t": "Un ejemplo resuelto, con números"
+   },
+   {
+    "t": "La frase «hazlo perfecto y sin errores»",
+    "r": "Expresa un deseo, pero no dice qué resultado es el correcto."
+   },
+   {
+    "t": "La historia completa del taller",
+    "r": "Da más que leer y sigue sin decir cuánto debe salir."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Un ejemplo resuelto a mano hace dos trabajos: le muestra al modelo qué quieres y te da una prueba lista para después.",
+  "muro": "¿Qué cuenta haces a mano una y otra vez en tu trabajo?",
+  "ejemplo": "El total de cada pedido, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Vas a pedir `comision(ventas, porcentaje)` con una plantilla. ¿Qué dejas en blanco para el modelo?",
+   "opciones": [
+    {
+     "t": "El nombre, las entradas y el comentario",
+     "r": "Si los elige él, quizá no calcen con el resto de tu programa."
+    },
+    {
+     "t": "Solo el cálculo de adentro"
+    },
+    {
+     "t": "Todo, para ver qué propone",
+     "r": "Volverías al pedido abierto, donde cada respuesta trae otra estructura."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Tú decides el nombre, lo que entra y lo que sale. El modelo completa un solo hueco y lo demás queda como lo escribiste."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Tu tabla es `pagos(fecha, monto, medio)`. ¿Para qué la escribes en el pedido de una consulta?",
+   "opciones": [
+    {
+     "t": "Para que la consulta sea más veloz",
+     "r": "La velocidad depende de la base de datos, no del pedido."
+    },
+    {
+     "t": "Para que el modelo guarde tus pagos",
+     "r": "Solo le cuentas qué columnas hay; los datos siguen en tu base."
+    },
+    {
+     "t": "Para que use las columnas que sí existen"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Si no ve la tabla, tiene que adivinar los nombres. Una línea con las columnas le quita esa duda."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Una pieza por pedido",
+   "d": "Una función, una consulta o un formulario. Algo que puedas leer entero.",
+   "caso": "En vez de «el sistema del taller», pides solo lo que suma una orden"
+  },
+  {
+   "t": "Contrato",
+   "d": "El comentario que dice qué recibe la función y qué devuelve.",
+   "caso": "Entre comillas triples dice: «Devuelve el total con 2 decimales»"
+  },
+  {
+   "t": "Un solo hueco",
+   "d": "El lugar marcado donde escribe el modelo. Fuera de ahí, mandas tú.",
+   "caso": "En tu archivo hay una línea que dice COMPLETA SOLO AQUÍ"
+  },
+  {
+   "t": "Ejemplo con números",
+   "d": "Un caso resuelto a mano, antes de ver el código.",
+   "caso": "Ya sabías que debía salir 207.0 cuando pulsaste ejecutar"
+  },
+  {
+   "t": "Parámetro en la consulta",
+   "d": "Un valor que entra por separado, en lugar de escribirlo dentro del texto SQL.",
+   "ej": "el signo `?` marca su lugar.",
+   "caso": "Cambias «pendiente» por «pagada» sin tocar la consulta"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Este pedido deja cosas al azar",
+   "instruccion": "Es para un modelo pequeño. Toca las líneas que lo harían adivinar o perderse.",
+   "lineas": [
+    {
+     "t": "Escribe una función de Python llamada comision.",
+     "r": "Bien: una sola pieza, con nombre."
+    },
+    {
+     "t": "Recibe las ventas y otras cosas.",
+     "mal": true,
+     "r": "Di cuáles: `ventas` en soles y `porcentaje` como número."
+    },
+    {
+     "t": "Devuelve la comisión en soles, con 2 decimales.",
+     "r": "Bien: se sabe qué sale y en qué forma."
+    },
+    {
+     "t": "Por ejemplo, debería dar un buen resultado.",
+     "mal": true,
+     "r": "Pon números: con ventas de 1000 y 5 por ciento, sale 50.0."
+    },
+    {
+     "t": "Completa solo el cuerpo; no cambies el nombre.",
+     "r": "Bien: marca dónde termina tu parte."
+    },
+    {
+     "t": "Y, de paso, arma la planilla de todo el personal.",
+     "mal": true,
+     "r": "Es otra pieza: va en otro pedido, cuando esta ya funcione."
+    }
+   ],
+   "explica": "Entradas con nombre, un ejemplo con números y una sola pieza. Con eso, el modelo rellena en lugar de inventar."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "Prepara tu caso de prueba",
+   "instruccion": "Una orden lleva 2 bujías a S/ 18.50 cada una y 1 correa a S/ 45. La mano de obra es S/ 70. ¿Qué debe devolver `total_orden`?",
+   "respuesta": 152,
+   "antes": "S/",
+   "pista": "Multiplica cantidad por precio en cada repuesto, suma todo y al final agrega la mano de obra.",
+   "explica": "2 × 18.50 = 37; 37 + 45 + 70 = 152. En pantalla verás 152.0. Este número va en tu pedido y también en tu prueba."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El cálculo que entregó el modelo está bien, pero cambió el nombre `total_orden` por `calcular_total`. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Cambio el resto de mi programa para que calce",
+     "r": "Un pedido pequeño terminaría moviendo todo lo que ya funcionaba."
+    },
+    {
+     "t": "Copio solo el cuerpo dentro de mi plantilla"
+    },
+    {
+     "t": "Lo pego tal cual: el nombre da igual",
+     "r": "Lo que llama a `total_orden` dejaría de encontrarla."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La estructura es tuya. Del modelo tomas lo que va en el hueco."
+  },
+  {
+   "pregunta": "Tu ejemplo es: un filtro de S/ 35 más S/ 60 de mano de obra, total 95. La función devuelve 60.0. ¿Dónde buscas?",
+   "opciones": [
+    {
+     "t": "En el formulario, porque ahí se escriben los datos",
+     "r": "La función se probó sola: el formulario ni participó."
+    },
+    {
+     "t": "En la consulta de pendientes",
+     "r": "Es otra pieza y no interviene en esta suma."
+    },
+    {
+     "t": "En la parte que suma los repuestos"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Falta justo lo que cuestan los repuestos. Como cada pieza se prueba por separado, sabes en qué líneas mirar."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Tu plantilla, *su hueco*, tu prueba",
+   "sub": "Primero con la orden del taller; después con una cuenta de tu trabajo.",
+   "min": 20,
+   "necesitas": [
+    "Tu modelo local funcionando",
+    "Python 3 en Windows, macOS o Linux",
+    "Una cuenta que hagas seguido, resuelta a mano"
+   ],
+   "pasos": [
+    {
+     "t": "Crea `taller.py` con la plantilla y la prueba",
+     "d": "La última línea compara lo que sale con lo que calculaste.",
+     "copia": {
+      "titulo": "taller.py",
+      "texto": "def total_orden(repuestos, mano_obra):\n    \"\"\"\n    repuestos: lista de (nombre, cantidad, precio)\n    mano_obra: número, en soles\n    Devuelve el total con 2 decimales.\n    \"\"\"\n    # COMPLETA SOLO AQUÍ\n\norden = [(\"filtro\", 1, 35.0), (\"aceite\", 4, 28.0)]\nsale = total_orden(orden, 60.0)\nprint(sale, \"OK\" if sale == 207.0 else \"FALLA: esperaba 207.0\")"
+     }
+    },
+    {
+     "t": "Pásale el pedido al modelo",
+     "d": "Pega debajo del pedido solo la función, desde `def` hasta el hueco.",
+     "copia": {
+      "titulo": "Pedido para tu modelo",
+      "texto": "Completa solo la línea marcada COMPLETA SOLO AQUÍ.\nNo cambies el nombre, las entradas ni el comentario.\nEjemplo: filtro 1 x 35.0, aceite 4 x 28.0 y mano de obra 60.0 da 207.0.\nResponde solo con las líneas que van en el hueco."
+     }
+    },
+    {
+     "t": "Pega su respuesta en el hueco y ejecuta",
+     "d": "Respeta los cuatro espacios del inicio de cada línea.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "py taller.py",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 taller.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Si dice FALLA, lee antes de volver a pedir",
+     "d": "Revisa si suma cantidad por precio y si agrega la mano de obra. Un solo cambio por vez."
+    },
+    {
+     "t": "Haz una copia para tu propia cuenta",
+     "d": "Cambia el nombre, las entradas, el comentario y el ejemplo. Deja un único hueco y repite."
+    }
+   ],
+   "listo": "Ya tienes un molde que puedes reutilizar con cualquier pieza."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Cuál será la primera pieza que le pidas, y con qué ejemplo la vas a probar?",
+  "ejemplo": "Una función que… y debe dar…"
+ }
+}

@@ -1,0 +1,391 @@
+{
+ "id": "avz-03",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "Entender un audio con Flash-Lite",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "De una nota de voz a *datos que tu sistema lee*",
+   "pregunta": "¿Cómo sabe tu programa si el cliente pregunta precio o reclama?",
+   "vp": 1,
+   "voz": [
+    "Hola. Te llega una nota de voz: cuánto sale el envío a Miraflores, que estoy apurada.",
+    "Tú lo entiendes al oído; tu programa solo ve un montón de sonido.",
+    "Vamos a sacar de ese audio las palabras, la intención y el ánimo, siempre con la misma forma."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Texto libre contra *forma fija*",
+   "a": {
+    "t": "Párrafo libre",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "«La clienta quiere saber el costo…»",
+      "v": 0
+     },
+     {
+      "t": "Cambia de redacción en cada pedido",
+      "v": 0.6
+     },
+     {
+      "t": "Hay que adivinar qué pide",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Con responseSchema",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "\"intencion\": \"delivery\"",
+      "v": 2
+     },
+     {
+      "t": "\"emocion\": \"apurado\"",
+      "v": 2.5
+     },
+     {
+      "t": "Tu código lee el campo directo",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Si pides solo que resuma el audio, contesta con un párrafo distinto cada vez.",
+    "Tu código tendría que adivinar dónde dice que es un envío.",
+    "Con un esquema de respuesta, los campos llegan siempre con el mismo nombre.",
+    "Leer la intención pasa a ser una línea de programa."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El pedido: audio, instrucción y *esquema*",
+   "archivo": "entender.py",
+   "codigo": "partes = [{\"text\": \"Transcribe y clasifica.\"},\n          {\"inlineData\": {\"mimeType\": \"audio/wav\",\n                          \"data\": audio_b64}}]\nconfig = {\n  \"responseMimeType\": \"application/json\",\n  \"temperature\": 0,\n  \"responseSchema\": {\"type\": \"OBJECT\",\n    \"properties\": {\n      \"transcripcion\": {\"type\": \"STRING\"},\n      \"intencion\": {\"type\": \"STRING\",\n        \"enum\": [\"precio\",\"delivery\",\"reclamo\"]}},\n    \"required\": [\"transcripcion\", \"intencion\"]}}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "El audio"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "JSON y temperatura *0*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Lista cerrada",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      12,
+      12
+     ],
+     "nota": "No pueden faltar"
+    }
+   ],
+   "pie": "Versión corta; el curso agrega idioma, emoción, productos y urgencia.",
+   "voz": [
+    "El audio viaja como datos en base sesenta y cuatro, con su tipo, junto a la instrucción.",
+    "Exiges que la respuesta sea JSON y fijas la temperatura en cero, para reducir variaciones.",
+    "El esquema enumera los valores permitidos de cada campo.",
+    "Y marca cuáles son obligatorios."
+   ]
+  },
+  {
+   "tipo": "nube3d",
+   "titulo": "La lista cerrada *ordena las frases*",
+   "grupos": [
+    {
+     "t": "precio",
+     "palabras": [
+      "¿cuánto vale?",
+      "precio"
+     ]
+    },
+    {
+     "t": "delivery",
+     "palabras": [
+      "¿lo traen?",
+      "envío"
+     ]
+    },
+    {
+     "t": "reclamo",
+     "palabras": [
+      "no llegó",
+      "cobro mal"
+     ]
+    }
+   ],
+   "pregunta": {
+    "t": "«¿Cuánto sale el envío?»",
+    "grupo": 1,
+    "v": 2
+   },
+   "voz": [
+    "Hay muchas formas de pedir lo mismo, y el modelo las lleva a una sola etiqueta.",
+    "Preguntas de precio por un lado, de envío por otro y quejas en su propio grupo.",
+    "La nota sobre Miraflores cae en envío, aunque nunca dijo la palabra delivery."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Corre el paso tres con un *audio de ejemplo*",
+   "donde": "agente-voz-gemini",
+   "lineas": [
+    {
+     "c": "docker compose run --rm agente python pasos/3_entender.py",
+     "v": 0
+    },
+    {
+     "s": "\"transcripcion\": \"Hola, buenas tardes. Tienen…\"",
+     "v": 1
+    },
+    {
+     "s": "\"intencion\": \"consulta_producto\",",
+     "color": "ok",
+     "v": 1.5
+    },
+    {
+     "s": "\"emocion\": \"tranquilo\",",
+     "v": 2
+    },
+    {
+     "s": "\"productos\": [\"paracetamol de 500 mg\"],"
+    },
+    {
+     "s": "\"urgente\": false",
+     "v": 2.5
+    }
+   ],
+   "pie": "Salida de ejemplo, resumida.",
+   "voz": [
+    "El repositorio trae audios de prueba; el primero pregunta por paracetamol.",
+    "La respuesta incluye la frase tal cual y la intención.",
+    "También la emoción, los productos nombrados y si es urgente.",
+    "Con esos campos tu sistema decide el siguiente paso."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El formato importa: *llega WAV o no entra*",
+   "url": "http://127.0.0.1:8090",
+   "bloques": [
+    {
+     "tipo": "campo",
+     "t": "Subir audio",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "nota.ogg → WAV mono 16 kHz",
+     "v": 1
+    },
+    {
+     "tipo": "texto",
+     "t": "⚠️ El audio debe llegar como WAV (la página lo convierte sola).",
+     "v": 2
+    },
+    {
+     "tipo": "boton",
+     "t": "Entender",
+     "v": 3
+    }
+   ],
+   "acciones": [
+    {
+     "v": 0.3,
+     "bloque": 0,
+     "escribe": "nota.ogg"
+    },
+    {
+     "v": 3.4,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "Una nota de voz del celular suele venir en formato OGG.",
+    "La página del curso la convierte en el navegador a WAV mono de dieciséis mil hercios.",
+    "Si mandas otro formato directo al servidor, lo rechaza y te explica por qué.",
+    "Usando la página, ese paso ocurre solo."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "¿Cuánto consume *escuchar*?",
+   "lineas": [
+    {
+     "t": "1 s de audio = 32 tokens",
+     "v": 0
+    },
+    {
+     "t": "9.1 s × 32 ≈ *291 tokens*",
+     "v": 1
+    },
+    {
+     "t": "60 s × 32 = 1920 tokens",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El audio se cuenta en tokens: treinta y dos por cada segundo.",
+    "Nuestro audio de ejemplo dura nueve coma un segundos, unos doscientos noventa y un tokens.",
+    "Un minuto entero llega a mil novecientos veinte."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Si Google está saturado, *reintenta y cambia*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.8,
+     "y": 3,
+     "t": "3.5-flash-lite",
+     "color": "violeta",
+     "s": "principal"
+    },
+    {
+     "id": "b",
+     "x": 6,
+     "y": 3,
+     "t": "Reintentos",
+     "color": "oro",
+     "s": "espera 2 s y 4 s",
+     "v": 1
+    },
+    {
+     "id": "c",
+     "x": 10.2,
+     "y": 3,
+     "t": "3.1-flash-lite",
+     "color": "teal",
+     "s": "respaldo",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "b"
+    },
+    {
+     "de": "b",
+     "a": "c"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.1,
+     "ruta": [
+      "a",
+      "b"
+     ],
+     "t": "mismo audio",
+     "color": "ambar"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "b",
+      "c"
+     ],
+     "t": "mismo audio",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0.4,
+     "nodo": "a",
+     "t": "503",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "A veces llega un error quinientos tres: hay demasiada demanda en ese momento.",
+    "El programa espera dos segundos, prueba otra vez, y luego espera cuatro.",
+    "Si sigue igual, usa el modelo de respaldo, tres punto uno Flash-Lite."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El JSON llegó con la forma correcta. ¿Significa que la transcripción *es exacta*?",
+   "opciones": [
+    "Sí, el esquema lo garantiza",
+    "No: el esquema fija la forma, no la verdad",
+    "Solo si la temperatura es cero"
+   ],
+   "correcta": 1,
+   "respuesta": "Puede oír mal un nombre; *confirma* lo delicado antes de actuar.",
+   "voz": [
+    {
+     "t": "Te toca. La respuesta llegó perfecta en su forma. ¿Eso asegura que entendió bien? Decide.",
+     "pausa": 5
+    },
+    "No. El esquema ordena los campos, pero un nombre de producto puede oírse mal. Confírmalo antes de actuar."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El esquema fija los campos y sus valores",
+     "v": 0
+    },
+    {
+     "t": "Escuchar cuesta 32 tokens por segundo de audio",
+     "v": 0.6
+    },
+    {
+     "t": "Forma correcta no es contenido correcto",
+     "v": 1
+    },
+    {
+     "t": "Tarea: graba una pregunta real y revisa el JSON",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Lleva esto: pide forma fija y lista cerrada de intenciones.",
+    "Calcula el consumo por segundos y desconfía de lo que no verificaste.",
+    "Tu tarea: graba una pregunta de tu negocio y compara el JSON con lo que dijiste. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

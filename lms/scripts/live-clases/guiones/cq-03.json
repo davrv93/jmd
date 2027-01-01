@@ -1,0 +1,491 @@
+{
+ "id": "cq-03",
+ "curso": "Culqi: pasarela de pagos y tienda web",
+ "titulo": "Tu sistema se entera del pago y lo comprueba",
+ "pronuncia": {
+  "Culqi": "Culqui",
+  "webhook": "web juk",
+  "token": "tóken",
+  "email": "imeil",
+  "Yape": "Yape"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que tu sistema sepa *si de verdad pagaron*",
+   "pregunta": "¿Qué pasa con el pedido si el cliente cierra la página justo después de pagar?",
+   "vp": 1,
+   "voz": [
+    "Hola. Librería Faro cobra bien, pero algunos pedidos quedan como pendientes.",
+    "El dinero entró y su sistema no se enteró.",
+    "Hoy recibes el aviso de pago, lo verificas y actualizas el pedido."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "La respuesta al navegador *se puede perder*",
+   "nodos": [
+    {
+     "id": "s",
+     "x": 1.6,
+     "y": 3,
+     "t": "Tu servidor",
+     "color": "violeta",
+     "s": "pide el cargo"
+    },
+    {
+     "id": "q",
+     "x": 6,
+     "y": 3,
+     "t": "Culqi",
+     "color": "teal",
+     "s": "cobra S/ 42.50"
+    },
+    {
+     "id": "t",
+     "x": 10.4,
+     "y": 3,
+     "t": "P-0031",
+     "color": "ambar",
+     "s": "pedido pendiente"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "s",
+     "a": "q"
+    },
+    {
+     "de": "s",
+     "a": "t"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "s",
+      "q"
+     ],
+     "t": "cargo"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "q",
+      "s"
+     ],
+     "t": "aprobado",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1.5,
+     "nodo": "s",
+     "t": "se reinicia",
+     "color": "rojo",
+     "apaga": true
+    },
+    {
+     "v": 2,
+     "nodo": "t",
+     "t": "sin actualizar",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "El pedido treinta y uno vale cuarenta y dos soles con cincuenta.",
+    "Se crea el cargo y, antes de anotarlo, el servidor se reinicia.",
+    "El cobro existe en Culqi, pero tu tabla sigue diciendo pendiente."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El webhook: Culqi *te avisa* a ti",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.4,
+     "y": 1.4,
+     "t": "Cliente",
+     "objeto": "persona",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "q",
+     "x": 5.4,
+     "y": 3,
+     "t": "Culqi",
+     "objeto": "nube",
+     "color": "teal",
+     "v": 0
+    },
+    {
+     "id": "s",
+     "x": 9.8,
+     "y": 4.8,
+     "t": "Tu servidor",
+     "objeto": "servidor",
+     "color": "oro",
+     "v": 0
+    },
+    {
+     "id": "p",
+     "x": 9.8,
+     "y": 1.2,
+     "t": "Pedido",
+     "objeto": "documento",
+     "color": "verde",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "q"
+    },
+    {
+     "de": "q",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "p"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "c",
+      "q"
+     ],
+     "t": "pago"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "q",
+      "s"
+     ],
+     "t": "aviso",
+     "color": "verde"
+    },
+    {
+     "v": 3.1,
+     "ruta": [
+      "s",
+      "p"
+     ],
+     "t": "pagado",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "c",
+     "t": "se fue",
+     "color": "ambar",
+     "apaga": true
+    }
+   ],
+   "voz": [
+    "Para eso existe el webhook. Registras una dirección de tu servidor.",
+    "Cuando ocurre un evento, como un cargo creado, Culqi la llama.",
+    "El aviso llega aunque el cliente ya se haya ido.",
+    "Y tu sistema marca el pedido."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Se configura en el panel, con *dirección pública*",
+   "url": "panel de Culqi · eventos",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Webhooks",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Dirección",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Evento",
+     "v": 2
+    },
+    {
+     "tipo": "boton",
+     "t": "Guardar",
+     "v": 2.6
+    },
+    {
+     "tipo": "texto",
+     "t": "Pantalla ilustrativa; nombres según tu panel.",
+     "v": 0
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 1,
+     "escribe": "Dirección: https://faro.example/aviso"
+    },
+    {
+     "v": 2,
+     "bloque": 2,
+     "escribe": "Evento: creación de cargo"
+    },
+    {
+     "v": 2.6,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "En el panel de Culqi, en la sección de eventos, agregas el webhook.",
+    "La dirección debe ser pública y con protocolo seguro. Tu computadora local no es visible desde fuera.",
+    "Eliges el evento de cargos que quieres escuchar."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Cualquiera puede *enviar un aviso falso*",
+   "donde": "Alguien desde fuera",
+   "lineas": [
+    {
+     "n": "Un aviso inventado",
+     "v": 0
+    },
+    {
+     "c": "curl -X POST https://faro.example/aviso \\",
+     "v": 1
+    },
+    {
+     "c": "  -H 'Content-Type: application/json' \\"
+    },
+    {
+     "c": "  -d '{\"pedido\":\"P-0031\",\"pagado\":true}'"
+    },
+    {
+     "s": "Servidor ingenuo: pedido marcado PAGADO",
+     "color": "mal",
+     "v": 2
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Ojo con esto. Esa dirección está en internet, así que otra persona puede llamarla.",
+    "Basta con inventar un mensaje que diga que el pedido está pagado.",
+    "Si tu código le cree, regalas los libros."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "No creas el aviso: *consulta el cargo*",
+   "archivo": "aviso.py",
+   "codigo": "import re, requests\ndef verificar(cargo_id):\n    if not re.fullmatch(r\"chr_\\w+\", cargo_id):\n        return\n    r = requests.get(URL + \"/\" + cargo_id,\n                     headers=AUTH, timeout=30)\n    if r.status_code != 200:\n        return\n    c = r.json()\n    p = PEDIDOS.get(c[\"metadata\"].get(\"pedido\"))\n    if (p and c[\"outcome\"][\"type\"] == \"venta_exitosa\"\n          and c[\"amount\"] == p[\"centimos\"]\n          and c[\"currency_code\"] == \"PEN\"):\n        p[\"estado\"] = \"pagado\"",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      4
+     ],
+     "nota": "Solo el identificador"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      9
+     ],
+     "nota": "Se lo preguntas a Culqi",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      13
+     ],
+     "nota": "Venta, monto y moneda",
+     "color": "oro"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      14,
+      14
+     ],
+     "nota": "Ahora sí",
+     "color": "verde"
+    }
+   ],
+   "pie": "URL: la de cargos. El pedido va en metadata al crear el cargo.",
+   "voz": [
+    "La cura es simple. Del aviso tomas solo el identificador del cargo.",
+    "Con tu llave secreta le preguntas a Culqi por ese cargo.",
+    "Compruebas que fue una venta exitosa, por el monto y la moneda de tu pedido.",
+    "Recién entonces marcas pagado."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Tres filtros antes de *entregar*",
+   "capas": [
+    {
+     "t": "¿Existe el cargo?",
+     "s": "consulta a Culqi",
+     "v": 0,
+     "color": "teal"
+    },
+    {
+     "t": "¿Es este pedido?",
+     "s": "P-0031 en metadata",
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "¿Monto correcto?",
+     "s": "4250 céntimos, PEN",
+     "v": 2,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Piénsalo como capas. La primera: el cargo existe en Culqi.",
+    "La segunda: corresponde a tu pedido.",
+    "La tercera: el monto coincide, cuatro mil doscientos cincuenta céntimos."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "El mismo aviso puede *llegar repetido*",
+   "a": {
+    "t": "Sin control",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Segundo aviso, segundo descuento",
+      "v": 1
+     },
+     {
+      "t": "El cliente recibe dos correos",
+      "v": 1.6
+     }
+    ]
+   },
+   "b": {
+    "t": "Con estado",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Si ya está pagado, sales",
+      "v": 2
+     },
+     {
+      "t": "Stock y correo ocurren una vez",
+      "v": 2.5
+     }
+    ]
+   },
+   "voz": [
+    "Prepárate también para recibirlo dos veces.",
+    "Si cada aviso envía un correo y descuenta stock, habrá duplicados.",
+    "Antes de actuar, mira el estado: si ya está pagado, no repitas nada."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Prueba el *aprobado, el rechazado y el falso*",
+   "columnas": [
+    "Situación",
+    "Lo que comprueba",
+    "Pedido"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Pago aprobado",
+      "venta_exitosa y 4250",
+      "pagado"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Pago rechazado",
+      "no hay venta exitosa",
+      "pendiente"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Aviso inventado",
+      "cargo inexistente",
+      "pendiente"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "En el ambiente de prueba, recorre tres situaciones.",
+    "Un pago aprobado debe dejar el pedido pagado.",
+    "Uno rechazado no lo cambia, y el cliente puede reintentar.",
+    "El aviso inventado tampoco, porque no hay cargo que lo respalde."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Llega un aviso de un cargo real y exitoso de *S/ 1.00* con tu pedido de S/ 42.50. ¿Qué haces?",
+   "opciones": [
+    "Marcar pagado: fue exitoso",
+    "No marcarlo: el monto no coincide",
+    "Cobrar otra vez automáticamente"
+   ],
+   "correcta": 1,
+   "respuesta": "Exitoso no basta: el *monto* debe ser el de tu pedido.",
+   "voz": [
+    {
+     "t": "Caso difícil. El cargo existe, salió bien, pero fue por un sol. ¿El pedido queda pagado? Pausa.",
+     "pausa": 5
+    },
+    "No. El monto no cuadra con el pedido, así que lo dejas pendiente y lo revisas."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Webhook: Culqi avisa a tu servidor",
+     "v": 0
+    },
+    {
+     "t": "Verifica consultando el cargo con la llave secreta",
+     "v": 0.5
+    },
+    {
+     "t": "Compara monto; *no repitas* acciones",
+     "v": 1
+    },
+    {
+     "t": "Tarea: estados del pedido, un aprobado y un rechazado",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El aviso te despierta, pero la prueba es la consulta.",
+    "Compara monto y pedido, y tolera repeticiones.",
+    "Tu tarea: dibuja los estados de un pedido tuyo y prueba un aprobado y un rechazado. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

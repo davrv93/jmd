@@ -1,0 +1,251 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 1,
+ "llevas": [
+  "Encadenar escuchar, pensar y hablar en un solo recorrido",
+  "Encontrar qué etapa demora más antes de cambiar algo",
+  "Comprobar si tu agente inventa o deriva cuando no sabe"
+ ],
+ "pulso": {
+  "pregunta": "Alguien te pregunta un precio que no sabes de memoria. ¿Qué haces?",
+  "opciones": [
+   {
+    "t": "Lo busco y recién respondo",
+    "r": "Ese es el orden que tendrá tu agente: primero el dato, después la frase."
+   },
+   {
+    "t": "Doy un aproximado",
+    "r": "Con confianza funciona, pero un aproximado dicho por una máquina suena a precio final."
+   },
+   {
+    "t": "Lo paso con quien sabe",
+    "r": "Hoy le enseñarás a tu agente a hacer exactamente eso."
+   },
+   {
+    "t": "Los sé todos",
+    "r": "Tu agente no: solo conoce lo que escribas en sus datos."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Cuando *no está en los datos*",
+  "contexto": "Tu agente conoce cinco productos, con su precio. Una clienta pregunta por vitamina C, que no está entre ellos.",
+  "muro": "¿Qué pregunta de tus clientes nunca dejarías en manos del agente?",
+  "ejemplo": "Los cambios y devoluciones, porque…",
+  "pregunta": "¿Qué debería contestar el agente?",
+  "opciones": [
+   {
+    "t": "El precio usual de la vitamina C",
+    "r": "No sería tu precio, y el cliente llegaría a reclamarlo."
+   },
+   {
+    "t": "Que no tiene el dato y lo verá una persona"
+   },
+   {
+    "t": "Nada, hasta que pregunten por algo del catálogo",
+    "r": "El silencio parece una falla, y la clienta se va sin ayuda."
+   },
+   {
+    "t": "Que ese producto no existe",
+    "r": "No figurar en los datos no significa que no exista."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Un «no lo tengo, le paso con alguien» cuida la venta y la confianza. Un precio inventado te obliga a cumplirlo o a disculparte."
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "El cliente espera doce segundos y nueve se van en hablar. ¿Qué pruebas primero?",
+   "opciones": [
+    {
+     "t": "Respuestas más cortas, para generar menos audio"
+    },
+    {
+     "t": "Otro modelo para escuchar",
+     "r": "Ese tramo es pequeño: aunque mejore, casi no se notará."
+    },
+    {
+     "t": "Quitar el catálogo",
+     "r": "Ganarías poco y perderías tus precios."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Se empieza por el tramo más largo. Una frase corta se genera antes y también se entiende mejor."
+  },
+  {
+   "tras": 4,
+   "pregunta": "¿Para qué sirve que `derivar_a_humano` sea un campo aparte y no solo una frase?",
+   "opciones": [
+    {
+     "t": "Para que la voz suene más seria",
+     "r": "El tono lo define el estilo."
+    },
+    {
+     "t": "Para que el modelo responda en menos tiempo",
+     "r": "No cambia el tiempo de respuesta."
+    },
+    {
+     "t": "Para que tu código sepa cuándo avisar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Tu programa lee verdadero o falso y actúa. Si solo hubiera una frase, tendría que adivinar qué significa."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Quieres comparar dos modelos para pensar con la misma pregunta. ¿Qué repites?",
+   "opciones": [
+    {
+     "t": "Todo el recorrido, desde el audio",
+     "r": "La transcripción ya está hecha: volver a pedirla solo gasta."
+    },
+    {
+     "t": "Solo el paso de pensar"
+    }
+   ],
+   "correcta": 1,
+   "explica": "Las etapas se pasan un JSON y una frase. Mientras eso no cambie, puedes reemplazar una pieza."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Etapas separadas",
+   "d": "Cada tramo recibe algo claro y entrega algo claro. Puedes cambiar uno sin tocar el resto.",
+   "caso": "Pruebas otra voz y no vuelves a transcribir nada"
+  },
+  {
+   "t": "Medir cada tramo",
+   "d": "Cada función devuelve su modelo y sus segundos. El total solo no dice dónde está la demora.",
+   "caso": "Antes de optimizar, miras tres tiempos y eliges el mayor"
+  },
+  {
+   "t": "Estilo según la emoción",
+   "d": "Al pensar también se decide cómo debe sonar la respuesta.",
+   "ej": "claro y directo para quien tiene apuro.",
+   "caso": "Un cliente molesto recibe una voz serena que empieza reconociendo el problema"
+  },
+  {
+   "t": "Derivar a una persona",
+   "d": "Si la respuesta no está en tus datos, el agente lo admite y activa una marca.",
+   "caso": "Preguntan por un producto que no figura en `botica.json`"
+  },
+  {
+   "t": "El código pone el precio",
+   "d": "El modelo escribe un marcador y tu programa lo reemplaza con el dato del catálogo.",
+   "caso": "La frase llega con `{precio}` y sale con S/ 2.50"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Una pregunta, de punta a punta",
+   "instruccion": "Ordena lo que pasa desde que la clienta habla.",
+   "items": [
+    "La clienta graba su pregunta",
+    "El audio se convierte en JSON con intención y emoción",
+    "Con ese JSON y el catálogo se decide una frase y un estilo",
+    "La frase y el estilo se convierten en voz",
+    "La clienta escucha la respuesta"
+   ],
+   "pista": "Nadie puede decidir el tono antes de saber cómo se siente la clienta.",
+   "explica": "Lo que sale de una etapa es lo que entra en la siguiente. Por eso el orden no se puede cambiar."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto esperaría el cliente?",
+   "instruccion": "En una prueba, escuchar tomó 2.5 s, pensar 1.5 s y hablar 6 s. Con frases más cortas, hablar baja a la mitad. ¿Cuántos segundos toma ahora el recorrido completo?",
+   "respuesta": 7,
+   "unidad": "s",
+   "pista": "Cambia solo el tercer tramo y suma los tres.",
+   "explica": "2.5 + 1.5 + 3 = 7 s, frente a los 10 de antes. Atacar el tramo más largo fue lo que se notó."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "La voz suena bien y el precio es correcto, pero respondió por ibuprofeno y pidieron suero. ¿Dónde miras primero?",
+   "opciones": [
+    {
+     "t": "En el JSON de escuchar: qué producto anotó"
+    },
+    {
+     "t": "En el audio de la respuesta",
+     "r": "Solo repite lo que se decidió antes."
+    },
+    {
+     "t": "En la voz elegida",
+     "r": "La voz no cambia el producto."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Se revisa desde el inicio. Si la transcripción ya dice ibuprofeno, las otras dos etapas hicieron bien su trabajo."
+  },
+  {
+   "pregunta": "Tu código busca el producto en el catálogo y no lo encuentra. ¿Qué debe salir?",
+   "opciones": [
+    {
+     "t": "La frase con `{precio}` sin reemplazar",
+     "r": "El cliente oiría un texto roto."
+    },
+    {
+     "t": "El precio del producto con el nombre más parecido",
+     "r": "Sería un dato falso con apariencia de verdadero."
+    },
+    {
+     "t": "Un aviso de que lo verá una persona"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Si no hay dato, no hay cifra. El código cambia la frase y marca la derivación."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Pregúntale algo que *no está en sus datos*",
+   "sub": "Vas a comprobar si inventa o deriva. Basta una pregunta bien elegida.",
+   "min": 12,
+   "paso": "hacer",
+   "necesitas": [
+    "El agente levantado con tu llave",
+    "Micrófono, o un audio grabado en tu celular"
+   ],
+   "pasos": [
+    {
+     "t": "Corre el recorrido completo con el audio de ejemplo",
+     "d": "Verás el JSON de escuchar, el de pensar y el audio final, con los segundos de cada etapa.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose run --rm agente python pasos/4_agente.py",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre `app/botica.json` y mira qué productos conoce",
+     "d": "Son cinco. Elige algo que no esté, por ejemplo vitamina C."
+    },
+    {
+     "t": "Pregúntalo en la pestaña del paso 4",
+     "d": "Está en `http://127.0.0.1:8090`. Puedes hablarle o subir el audio."
+    },
+    {
+     "t": "Revisa qué decidió la etapa de pensar",
+     "d": "Busca «deriva a una persona» junto a la respuesta. Si dio un precio, lo inventó."
+    },
+    {
+     "t": "Anota la etapa más lenta y prueba otra pregunta difícil",
+     "d": "Por ejemplo, un descuento que no aparece en los datos. Dos pruebas dicen más que una."
+    }
+   ],
+   "listo": "Ya sabes qué hace tu agente cuando no sabe."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "¿Qué dato le falta a tu agente, o qué regla le pondrías, para atender en tu negocio?",
+  "ejemplo": "Le falta mi lista de…"
+ }
+}

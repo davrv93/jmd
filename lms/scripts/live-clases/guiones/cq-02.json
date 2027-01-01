@@ -1,0 +1,537 @@
+{
+ "id": "cq-02",
+ "curso": "Culqi: pasarela de pagos y tienda web",
+ "titulo": "Cobra con tarjeta o Yape y vende con links de pago",
+ "pronuncia": {
+  "Culqi": "Culqui",
+  "webhook": "web juk",
+  "token": "tóken",
+  "email": "imeil",
+  "Yape": "Yape"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Tarjeta, Yape y *links para WhatsApp*",
+   "pregunta": "¿Cómo cobras a quien no tiene tarjeta, o ni siquiera entra a tu tienda?",
+   "vp": 1,
+   "voz": [
+    "Hola. Florería Lila vende ramos en su web y también por mensajes.",
+    "Unos clientes quieren pagar con Yape, y otros nunca abren la página.",
+    "Vamos a cubrir los dos casos, siempre con confirmación y sin fiarte de capturas."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dos ventas, *dos herramientas*",
+   "a": {
+    "t": "Botón en la tienda",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "El cliente está en tu web",
+      "v": 0
+     },
+     {
+      "t": "Tú programas el cargo",
+      "v": 0.6
+     },
+     {
+      "t": "Precio desde tu catálogo",
+      "v": 0.9
+     }
+    ]
+   },
+   "b": {
+    "t": "Link de pago",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "El cliente está en el chat",
+      "v": 1
+     },
+     {
+      "t": "Lo creas en el panel",
+      "v": 1.4
+     },
+     {
+      "t": "No necesitas programar",
+      "v": 1.8
+     }
+    ]
+   },
+   "voz": [
+    "Cuando el cliente compra en tu web, el botón de pago es lo natural.",
+    "Cuando el pedido nace en una conversación, sirve un link de pago.",
+    "Ambos terminan en Culqi y quedan registrados en tu cuenta."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Yape, dentro del *mismo formulario*",
+   "url": "florerialila.example/pagar",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Ramo de rosas · S/ 65.00",
+     "v": 0
+    },
+    {
+     "tipo": "boton",
+     "t": "Pagar con Yape",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Celular",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Código de aprobación",
+     "v": 2
+    },
+    {
+     "tipo": "aviso",
+     "t": "Si el código venció, genera otro",
+     "v": 3
+    },
+    {
+     "tipo": "texto",
+     "t": "Datos ficticios.",
+     "v": 0
+    }
+   ],
+   "acciones": [
+    {
+     "v": 0.5,
+     "bloque": 1
+    },
+    {
+     "v": 1,
+     "bloque": 2,
+     "escribe": "Celular: 900 000 000"
+    },
+    {
+     "v": 2,
+     "bloque": 3,
+     "escribe": "Código de aprobación: ••••••"
+    }
+   ],
+   "voz": [
+    "El ramo cuesta sesenta y cinco soles. En el formulario, el cliente elige Yape.",
+    "Escribe su número de celular.",
+    "Luego abre su app, copia el código de aprobación y lo pega.",
+    "Ese código dura poco: si vence, se pide uno nuevo."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Con Yape también se obtiene *un token*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.4,
+     "y": 1.4,
+     "t": "Cliente",
+     "objeto": "celular",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "q",
+     "x": 6,
+     "y": 1.4,
+     "t": "Culqi",
+     "objeto": "nube",
+     "color": "teal",
+     "v": 0
+    },
+    {
+     "id": "s",
+     "x": 8.8,
+     "y": 4.8,
+     "t": "Tu servidor",
+     "objeto": "servidor",
+     "color": "oro",
+     "v": 0
+    },
+    {
+     "id": "p",
+     "x": 1.4,
+     "y": 4.8,
+     "t": "Pedido",
+     "objeto": "documento",
+     "color": "azul",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "q"
+    },
+    {
+     "de": "q",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "p"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "c",
+      "q"
+     ],
+     "t": "código"
+    },
+    {
+     "v": 1.5,
+     "ruta": [
+      "q",
+      "s"
+     ],
+     "t": "token",
+     "color": "verde"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "s",
+      "q"
+     ],
+     "t": "cargo",
+     "color": "oro"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "s",
+      "p"
+     ],
+     "t": "pagado",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Por dentro, el camino es conocido.",
+    "El formulario manda los datos a Culqi y recibe un token.",
+    "Tu servidor lo usa como origen del cargo, igual que con la tarjeta.",
+    "El resultado vuelve y marcas el pedido."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un solo *servidor* para los dos medios",
+   "archivo": "cobro.py",
+   "codigo": "PRECIOS = {\"ramo\": 6500}\n\ndef cobrar(token, pedido):\n    datos = {\n        \"amount\": PRECIOS[pedido[\"producto\"]],\n        \"currency_code\": \"PEN\",\n        \"email\": pedido[\"email\"],\n        \"source_id\": token,\n        \"metadata\": {\"pedido\": pedido[\"id\"]}}\n    r = requests.post(URL, headers=AUTH,\n                      json=datos, timeout=30)\n    if r.status_code == 201:\n        pedido[\"estado\"] = \"pagado\"\n    return r.status_code == 201",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      8,
+      8
+     ],
+     "nota": "Tarjeta o Yape"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "6500 = S/ 65.00",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      12,
+      13
+     ],
+     "nota": "Solo así queda pagado",
+     "color": "violeta"
+    }
+   ],
+   "pie": "URL es la de cargos; AUTH lleva la llave secreta.",
+   "voz": [
+    "Buena noticia: la función de cobro casi no cambia.",
+    "Recibe el token, sea de tarjeta o de Yape.",
+    "El monto sigue saliendo de tu catálogo: seis mil quinientos céntimos.",
+    "Si Culqi no responde con un doscientos uno, el pedido no se marca."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Un link de pago se arma *en el panel*",
+   "url": "panel de Culqi · links de pago",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Nuevo link de pago",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Descripción",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Monto",
+     "v": 2
+    },
+    {
+     "tipo": "boton",
+     "t": "Crear y copiar link",
+     "v": 3
+    },
+    {
+     "tipo": "texto",
+     "t": "Pantalla ilustrativa; el panel real puede verse distinto.",
+     "v": 0
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 1,
+     "escribe": "Descripción: Pedido R-014, ramo"
+    },
+    {
+     "v": 2,
+     "bloque": 2,
+     "escribe": "Monto: S/ 65.00"
+    },
+    {
+     "v": 3,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "Para el cliente del chat, entras a tu panel de Culqi.",
+    "Creas un link con una descripción que identifique el pedido.",
+    "Pones el monto exacto.",
+    "Copias el enlace que te entrega."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El mensaje de WhatsApp *lo deja claro*",
+   "nombre": "Florería Lila",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Pedido R-014: ramo de rosas, S/ 65. Paga aquí: [tu link]",
+     "v": 0
+    },
+    {
+     "t": "Listo, ya pagué.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Lo reviso en el panel y te confirmo.",
+     "v": 2
+    },
+    {
+     "yo": true,
+     "t": "Confirmado. Sale tu ramo.",
+     "v": 2.7
+    }
+   ],
+   "voz": [
+    "Envías el enlace con el detalle del pedido, para que nadie pague a ciegas.",
+    "El cliente paga desde su celular.",
+    "Antes de entregar, confirmas el cobro en tu panel."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "La captura *no es un comprobante*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.6,
+     "y": 3,
+     "t": "Captura",
+     "color": "ambar",
+     "s": "«pago exitoso»"
+    },
+    {
+     "id": "p",
+     "x": 5.8,
+     "y": 3,
+     "t": "Revisar panel",
+     "color": "violeta",
+     "s": "¿existe el cobro?"
+    },
+    {
+     "id": "e",
+     "x": 10.2,
+     "y": 1.2,
+     "t": "Entregar",
+     "color": "verde",
+     "s": "monto correcto"
+    },
+    {
+     "id": "n",
+     "x": 10.2,
+     "y": 4.8,
+     "t": "Pendiente",
+     "color": "rojo",
+     "s": "no figura"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "e"
+    },
+    {
+     "de": "p",
+     "a": "n"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "c",
+      "p"
+     ],
+     "t": "imagen",
+     "color": "ambar"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "p",
+      "e"
+     ],
+     "t": "sí figura",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "p",
+      "n"
+     ],
+     "t": "no figura",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Aquí está el error más caro. Alguien envía una imagen que dice pago exitoso.",
+    "Una imagen se edita en minutos, o puede ser de otra compra.",
+    "La regla: se entrega solo cuando el cobro aparece en Culqi, con el monto correcto.",
+    "Si no figura, el pedido sigue pendiente."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "Lleva la cuenta: *pedidos contra cobros*",
+   "pilas": [
+    {
+     "t": "Links enviados",
+     "color": "violeta"
+    },
+    {
+     "t": "Cobrados",
+     "color": "verde"
+    },
+    {
+     "t": "Pendientes",
+     "color": "ambar"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      10,
+      0,
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      10,
+      7,
+      0
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      10,
+      7,
+      3
+     ]
+    }
+   ],
+   "unidad": "und",
+   "voz": [
+    "Un ejemplo de fin de jornada. Hay diez pedidos con link enviado.",
+    "En el panel figuran siete cobros.",
+    "Los tres restantes no se entregan todavía. A esos les escribes para recordarles."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Te envían una captura de *S/ 65*, pero en el panel no hay cobro. ¿Qué haces?",
+   "opciones": [
+    "Entregar: la captura basta",
+    "Esperar y confirmar en el panel",
+    "Crear un cargo a su nombre"
+   ],
+   "correcta": 1,
+   "respuesta": "Sin cobro en Culqi *no hay pago confirmado*. Escribe al cliente con amabilidad.",
+   "voz": [
+    {
+     "t": "Decide como el dueño. Llega la captura, abres el panel y no hay nada. ¿Qué haces? Pausa.",
+     "pausa": 5
+    },
+    "Esperas y confirmas. Le explicas al cliente que todavía no figura, y revisan juntos."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Web: botón. Chat: link de pago",
+     "v": 0
+    },
+    {
+     "t": "Yape termina en token y cargo, como la tarjeta",
+     "v": 1
+    },
+    {
+     "t": "Entrega solo con el *cobro visible en Culqi*",
+     "v": 1.6
+    },
+    {
+     "t": "Tarea: un link de práctica y su mensaje",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Botón para quien está en la web, link para quien está en el chat.",
+    "Yape usa el mismo camino de token y cargo.",
+    "Tu tarea: crea un link de práctica y redacta el mensaje que enviarías, con pedido y monto. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,417 @@
+{
+ "id": "avz-00",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "Un agente que escucha, piensa y habla",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Un agente que *escucha, piensa y habla*",
+   "pregunta": "¿Quién contesta la pregunta del cliente cuando tienes las manos ocupadas?",
+   "vp": 1,
+   "voz": [
+    "Hola. Estás acomodando cajas en tu botica y alguien pregunta por voz si tienen paracetamol.",
+    "Quieres una respuesta hablada, rápida y con tu precio real, no con uno inventado.",
+    "Vas a ver las piezas de ese agente y cómo dejarlo encendido en tu computadora."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Tres etapas, y cada una *hace una sola cosa*",
+   "nodos": [
+    {
+     "id": "e",
+     "x": 1.8,
+     "y": 3,
+     "t": "Escucha",
+     "color": "teal",
+     "s": "3.5-flash-lite",
+     "v": 0
+    },
+    {
+     "id": "p",
+     "x": 6,
+     "y": 3,
+     "t": "Piensa",
+     "color": "violeta",
+     "s": "3.5-flash-lite",
+     "v": 1
+    },
+    {
+     "id": "h",
+     "x": 10.2,
+     "y": 3,
+     "t": "Habla",
+     "color": "oro",
+     "s": "3.8-flash-tts",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "e",
+     "a": "p"
+    },
+    {
+     "de": "p",
+     "a": "h"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "e",
+      "p"
+     ],
+     "t": "texto y JSON",
+     "color": "teal"
+    },
+    {
+     "v": 1.6,
+     "ruta": [
+      "p",
+      "h"
+     ],
+     "t": "respuesta",
+     "color": "violeta"
+    }
+   ],
+   "pie": "Nombres cortos; completos: gemini-3.5-flash-lite y gemini-3.8-flash-tts.",
+   "voz": [
+    "La primera etapa escucha: Flash-Lite transcribe el audio y anota intención y emoción.",
+    "La segunda piensa: el mismo modelo decide qué contestar usando solo los datos de tu negocio.",
+    "La tercera habla: Flash TTS convierte esa respuesta escrita en voz natural."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Así suena la conversación que *vas a lograr*",
+   "nombre": "Botica · agente de voz",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "¿Tienen paracetamol de 500 y hasta qué hora atienden?",
+     "v": 0.4
+    },
+    {
+     "t": "Sí, la caja de 500 mg está a S/ 12.50.",
+     "v": 1.2
+    },
+    {
+     "t": "Hoy atendemos hasta las 10 de la noche.",
+     "v": 2.2
+    }
+   ],
+   "voz": [
+    "Fíjate en el caso. La clienta pregunta por el producto y por la hora de cierre.",
+    "El agente responde con el precio del catálogo: doce soles con cincuenta.",
+    "Y agrega que hoy se atiende hasta las diez de la noche."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La llave se queda *en tu servidor*",
+   "nodos": [
+    {
+     "id": "n",
+     "x": 1.6,
+     "y": 3,
+     "t": "Navegador",
+     "color": "teal",
+     "objeto": "pc"
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 3,
+     "t": "Tu servidor",
+     "color": "violeta",
+     "objeto": "servidor"
+    },
+    {
+     "id": "g",
+     "x": 10.4,
+     "y": 3,
+     "t": "Gemini",
+     "color": "azul",
+     "objeto": "nube"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "n",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "g"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.2,
+     "ruta": [
+      "n",
+      "s"
+     ],
+     "t": "audio",
+     "color": "teal"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "s",
+      "g"
+     ],
+     "t": "audio + llave",
+     "color": "oro"
+    },
+    {
+     "v": 3.1,
+     "ruta": [
+      "g",
+      "s",
+      "n"
+     ],
+     "t": "respuesta",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0.5,
+     "nodo": "s",
+     "t": "guarda la llave",
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "Para hablar con Gemini necesitas una llave, que es como la clave de tu cuenta.",
+    "El navegador manda el audio a tu propio servidor, sin llave.",
+    "Tu servidor agrega la llave y recién entonces consulta a Google.",
+    "La respuesta vuelve por el mismo camino y la llave nunca llega a la página."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Levántalo con *los mismos pasos*",
+   "donde": "Terminal de Mac",
+   "lineas": [
+    {
+     "c": "git clone https://github.com/davrv93/agente-voz-gemini.git",
+     "v": 0
+    },
+    {
+     "c": "cd agente-voz-gemini"
+    },
+    {
+     "c": "cp .env.example .env",
+     "v": 1
+    },
+    {
+     "n": "En PowerShell: Copy-Item .env.example .env",
+     "v": 2
+    },
+    {
+     "c": "open -e .env   # pega tu llave",
+     "v": 2.5
+    },
+    {
+     "c": "docker compose up -d --build",
+     "v": 3
+    }
+   ],
+   "pie": "En Windows, la primera vez: wsl --install como administrador y reiniciar.",
+   "voz": [
+    "Necesitas Docker instalado. Clonas el repositorio del curso y entras a su carpeta.",
+    "Copias la plantilla de ejemplo a un archivo llamado punto env.",
+    "En Windows cambia solo ese comando de copia; abres el archivo y pegas tu llave.",
+    "Con una sola orden se construye todo y queda funcionando."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El error típico: *falta la llave*",
+   "url": "http://127.0.0.1:8090",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Agente de voz",
+     "v": 0
+    },
+    {
+     "tipo": "texto",
+     "t": "⚠️ Falta GEMINI_API_KEY",
+     "v": 1
+    },
+    {
+     "tipo": "texto",
+     "t": ".env → GEMINI_API_KEY=(tu llave)",
+     "v": 2
+    },
+    {
+     "tipo": "aviso",
+     "t": "Voz: gemini-3.8-flash-tts · Oído: gemini-3.5-flash-lite",
+     "v": 3
+    },
+    {
+     "tipo": "boton",
+     "t": "Hablar con el agente",
+     "v": 3.5
+    }
+   ],
+   "acciones": [
+    {
+     "v": 3.7,
+     "bloque": 4
+    }
+   ],
+   "voz": [
+    "Abres la dirección local en el puerto ocho mil noventa.",
+    "Arriba aparece un aviso: falta la llave. El agente está encendido, pero no puede consultar.",
+    "Revisas el archivo, pegas la llave donde decía el texto de relleno y vuelves a levantar.",
+    "Ahora la cabecera muestra qué modelos usa. Ya puedes preguntar."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dónde guardas la llave *lo cambia todo*",
+   "a": {
+    "t": "Escrita en el código",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Viaja con cada copia del archivo",
+      "v": 0.4
+     },
+     {
+      "t": "Se ve en capturas y en el historial",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "En el archivo .env",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "El programa la lee como variable",
+      "v": 2
+     },
+     {
+      "t": "Git no la sube",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Hay un atajo tentador: escribir la llave dentro del programa.",
+    "Si subes ese archivo o compartes una captura, cualquiera puede gastar tu cuota.",
+    "Con el archivo punto env, la llave queda fuera del código.",
+    "Git lo ignora, así que tu repositorio se comparte sin ese secreto."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Seis pasos, *uno encima del otro*",
+   "capas": [
+    {
+     "t": "1 · Texto a voz",
+     "v": 0.3,
+     "color": "teal"
+    },
+    {
+     "t": "2 · Dos voces",
+     "v": 0.7,
+     "color": "teal"
+    },
+    {
+     "t": "3 · Entender audio",
+     "v": 1,
+     "color": "violeta"
+    },
+    {
+     "t": "4 · Agente completo",
+     "v": 1.5,
+     "color": "violeta"
+    },
+    {
+     "t": "5 · Botica por voz",
+     "v": 2,
+     "color": "oro"
+    },
+    {
+     "t": "6 · Costos y seguridad",
+     "v": 2.5,
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "El recorrido sube por capas. Primero, texto a voz, y después dos voces en una llamada.",
+    "Sigue entender un audio y juntar las tres etapas en un agente.",
+    "Cierran la botica que conversa y el control de costos, cuotas y seguridad."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La página dice «Falta GEMINI_API_KEY». ¿Qué revisas *primero*?",
+   "opciones": [
+    "Que el archivo .env tenga tu llave real",
+    "Que la voz elegida sea la correcta",
+    "Que el micrófono esté conectado"
+   ],
+   "correcta": 0,
+   "respuesta": "El servidor lee la llave del archivo *.env*: revisa nombre y contenido.",
+   "voz": [
+    {
+     "t": "Te toca. La página avisa que falta la llave. ¿Qué revisas primero? Piénsalo un momento.",
+     "pausa": 5
+    },
+    "El archivo punto env: que exista con ese nombre y tenga tu llave, no el texto de ejemplo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Escuchar, pensar y hablar: tres etapas",
+     "v": 0
+    },
+    {
+     "t": "La llave vive en el servidor, nunca en el navegador",
+     "v": 0.6
+    },
+    {
+     "t": "Un solo comando de Docker levanta todo",
+     "v": 1
+    },
+    {
+     "t": "Tarea: levántalo y anota tres preguntas de tus clientes",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Quédate con las tres etapas y con una regla: la llave no sale del servidor.",
+    "Docker te ahorra instalar el resto a mano.",
+    "Tu tarea: levanta el agente y anota tres preguntas que te hacen tus clientes. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

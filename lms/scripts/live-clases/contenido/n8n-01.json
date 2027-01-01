@@ -1,0 +1,265 @@
+{
+ "curso": "n8n-bots",
+ "corte": 1,
+ "llevas": [
+  "Abrir n8n en tu computadora o en la nube",
+  "Encadenar un disparador y tres nodos que se pasan datos",
+  "Encontrar en qué paso se perdió o se torció un dato"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué cuenta repites a mano casi todos los días?",
+  "opciones": [
+   {
+    "t": "Totales de pedidos o ventas",
+    "r": "Igual que Bodega Sol. Hoy armas un flujo que multiplica por ti y deja listo el mensaje."
+   },
+   {
+    "t": "Horas trabajadas, pagos o turnos",
+    "r": "Sirve la misma idea: cantidad por tarifa. Al final puedes cambiar panes por horas."
+   },
+   {
+    "t": "Notas, promedios o reportes",
+    "r": "También son datos con nombre que pasan de un paso a otro. Piensa en los tuyos mientras avanzas."
+   },
+   {
+    "t": "Casi ninguna, pero copio y pego mucho",
+    "r": "Copiar de un sitio a otro también se encadena. Fíjate en cómo viaja cada dato."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "El total de Ana *salió mal*",
+  "contexto": "Ana pidió seis paquetes de galletas a S/ 2.50. En la lista quedó anotado S/ 12.00, y debían ser S/ 15.00. Mañana habrá otros treinta pedidos.",
+  "pregunta": "¿Qué evita que el mismo error vuelva mañana?",
+  "opciones": [
+   {
+    "t": "Corregir el 12.00 por 15.00 en la lista",
+    "r": "Arregla el pedido de Ana, y hay que hacerlo. Pero los treinta de mañana siguen saliendo a mano."
+   },
+   {
+    "t": "Pedir a quien anota que revise dos veces cada pedido",
+    "r": "La persona ya pone cuidado. Con cuentas repetidas, el cansancio termina ganando."
+   },
+   {
+    "t": "Que el flujo haga siempre la cuenta"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Si cantidad y precio entran una sola vez y la cuenta la hace siempre el mismo paso, el error de cálculo desaparece. Queda revisar que los datos de entrada sean correctos.",
+  "muro": "¿Qué cuenta o mensaje de tu trabajo te gustaría que saliera solo?",
+  "ejemplo": "El total de cada cotización, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Un flujo recibe un formulario, guarda los datos y manda un correo. ¿Cuál es su disparador?",
+   "opciones": [
+    {
+     "t": "La llegada del formulario"
+    },
+    {
+     "t": "Guardar los datos",
+     "r": "Ese es un paso: ocurre después de que algo lo puso en marcha."
+    },
+    {
+     "t": "El envío del correo",
+     "r": "Es el último paso, no lo que arranca todo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El disparador es lo que pone en marcha el flujo. Lo demás son nodos que trabajan después, en orden."
+  },
+  {
+   "tras": 5,
+   "pregunta": "El nodo anterior entrega `horas: 3` y `tarifa: 20`. ¿Qué escribes para calcular el pago?",
+   "opciones": [
+    {
+     "t": "`horas * tarifa`",
+     "r": "Sin las dobles llaves, n8n lo toma como un texto cualquiera."
+    },
+    {
+     "t": "`{{ $json.horas * $json.tarifa }}`"
+    },
+    {
+     "t": "`{{ 3 * 20 }}`",
+     "r": "Da 60 hoy, pero daría 60 también cuando las horas cambien."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Las dobles llaves indican que es una expresión, y `$json` apunta a lo que llega del nodo anterior."
+  },
+  {
+   "tras": 7,
+   "pregunta": "La vista previa dice «Hola Ana, son S/ undefined». ¿Qué revisas primero?",
+   "opciones": [
+    {
+     "t": "El nombre del cliente en el nodo Pedido",
+     "r": "Ese salió bien: dice Ana."
+    },
+    {
+     "t": "El disparador",
+     "r": "Funcionó, porque el mensaje llegó a armarse."
+    },
+    {
+     "t": "El campo del total en la expresión"
+    }
+   ],
+   "correcta": 2,
+   "explica": "`undefined` avisa que ese campo no existe con ese nombre. Compáralo letra por letra con lo que muestra la entrada del nodo."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Disparador",
+   "d": "Lo que pone en marcha el flujo. El manual arranca cuando tú lo pides.",
+   "caso": "Pulsas un botón y recién entonces empieza todo lo demás"
+  },
+  {
+   "t": "Nodo",
+   "d": "Un paso del flujo con una tarea concreta: traer, calcular o redactar.",
+   "ej": "Pedido, Total y Mensaje son tres nodos.",
+   "caso": "Una de las cajas del lienzo solo redacta el saludo"
+  },
+  {
+   "t": "Expresión",
+   "d": "Una cuenta o un texto que usa datos del paso anterior. Va entre dobles llaves.",
+   "ej": "`{{ $json.cantidad * $json.precio }}`",
+   "caso": "En lugar de escribir 15, escribes la cuenta que da 15"
+  },
+  {
+   "t": "Incluir los otros campos",
+   "d": "Opción de Edit Fields que deja pasar lo que ya venía, además de lo nuevo.",
+   "caso": "El total llegó al mensaje, pero el nombre de Ana desapareció"
+  },
+  {
+   "t": "Entrada y salida",
+   "d": "En cada nodo ves qué recibió, a la izquierda, y qué entregó, a la derecha.",
+   "caso": "Abres un paso y comparas lo que entró con lo que salió"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Sigue el pedido de Ana",
+   "instruccion": "Toca lo que ocurre, en orden, desde que ejecutas el flujo.",
+   "items": [
+    "El disparador manual da la señal",
+    "Pedido entrega cliente, producto, cantidad y precio",
+    "Total multiplica cantidad por precio",
+    "Mensaje junta el nombre y el total",
+    "Lees «Hola Ana, son S/ 15» en la salida"
+   ],
+   "explica": "Cada nodo necesita lo que entregó el anterior. Mensaje no puede escribir un total que todavía no existe.",
+   "pista": "Pregúntate qué dato le hace falta a cada paso."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Qué entrega el nodo Total?",
+   "instruccion": "Llega un pedido con `cantidad: 7` y `precio: 4.5`. Escribe lo que entrega el nodo Total.",
+   "respuesta": 31.5,
+   "antes": "S/",
+   "pista": "Es la misma expresión de la clase: cantidad por precio.",
+   "explica": "7 × 4.50 = 31.50. El flujo no cambió: solo cambiaron los datos que entraron."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Mañana el pan especial sube a S/ 5. ¿Qué cambias en el flujo?",
+   "opciones": [
+    {
+     "t": "La fórmula del nodo Total",
+     "r": "La cuenta sigue siendo cantidad por precio."
+    },
+    {
+     "t": "El texto que redacta el nodo Mensaje",
+     "r": "El mensaje toma el total que le llega; no guarda precios."
+    },
+    {
+     "t": "El precio que entrega el nodo Pedido"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El dato se corrige donde entra. Todo lo que viene después se recalcula con el valor nuevo."
+  },
+  {
+   "pregunta": "Los pedidos empiezan a llegar con el campo `cant` y tu expresión usa `$json.cantidad`. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Uso en la expresión el nombre que llega: `cant`"
+    },
+    {
+     "t": "Escribo la cantidad a mano dentro de la expresión",
+     "r": "Serviría solo para ese pedido."
+    },
+    {
+     "t": "Agrego un segundo disparador",
+     "r": "El flujo sí arranca; lo que falla es el nombre del campo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La expresión busca un nombre exacto. También podrías renombrar el campo antes, siempre que los dos coincidan."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Arma *tu propio pedido*, de la cantidad al mensaje",
+   "sub": "Con un producto tuyo y un cliente inventado.",
+   "min": 20,
+   "necesitas": [
+    "Node.js o Docker instalado, o una cuenta en la versión en la nube de n8n",
+    "Un pedido de ejemplo: cliente, producto, cantidad y precio"
+   ],
+   "pasos": [
+    {
+     "t": "Abre n8n",
+     "d": "Elige una de las dos vías; los comandos son iguales en Windows, macOS y Linux. Después entra a `http://localhost:5678`. Si usas la nube, entra a tu cuenta y sigue.",
+     "copia": [
+      {
+       "titulo": "Con Node.js",
+       "texto": "npx n8n",
+       "terminal": true
+      },
+      {
+       "titulo": "Con Docker",
+       "texto": "docker run -it --rm -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Crea el flujo y el nodo Pedido",
+     "d": "Agrega el disparador manual y un nodo Edit Fields llamado `Pedido`, con cuatro campos: `cliente`, `producto`, `cantidad` y `precio`. Los dos últimos, de tipo número."
+    },
+    {
+     "t": "Agrega el nodo Total",
+     "d": "Otro Edit Fields, con el campo `total` de tipo número en modo expresión. Activa la opción de incluir los otros campos de entrada.",
+     "copia": {
+      "titulo": "Valor del campo total",
+      "texto": "{{ $json.cantidad * $json.precio }}"
+     }
+    },
+    {
+     "t": "Agrega el nodo Mensaje",
+     "d": "Un último Edit Fields con el campo `mensaje`, de tipo texto.",
+     "copia": {
+      "titulo": "Valor del campo mensaje",
+      "texto": "Hola {{ $json.cliente }}, son S/ {{ $json.total }}"
+     }
+    },
+    {
+     "t": "Ejecuta y abre nodo por nodo",
+     "d": "Comprueba la cuenta con tu calculadora. Mira qué entró y qué salió en cada paso."
+    },
+    {
+     "t": "Rómpelo a propósito",
+     "d": "Cambia una letra de un campo en Mensaje, mira qué dice la vista previa y corrígelo."
+    }
+   ],
+   "listo": "Tu pedido ya se calcula y se redacta solo."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué flujo armarías ahora con un disparador y tres nodos?",
+  "ejemplo": "Uno que calcule el pago de mis horas y…"
+ }
+}

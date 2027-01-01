@@ -1,0 +1,359 @@
+{
+ "curso": "deepseek-turbo-local",
+ "corte": 1,
+ "llevas": [
+  "Explicar por qué un modelo local escribe lento",
+  "Saber en qué tareas ayuda adivinar varios tokens",
+  "Medir la velocidad sin engañarte con una sola corrida"
+ ],
+ "pulso": {
+  "pregunta": "Mientras un modelo local escribe de a poco, ¿tú qué haces?",
+  "opciones": [
+   {
+    "t": "Lo miro y espero",
+    "r": "Entonces cada mejora se te va a notar. Hoy aprendes a comprobar cuánto cambió de verdad."
+   },
+   {
+    "t": "Me voy a otra ventana y pierdo el hilo",
+    "r": "Es el costo escondido de la espera. Veamos de dónde sale esa lentitud."
+   },
+   {
+    "t": "Vuelvo a la versión en la nube",
+    "r": "Tiene sentido si urge. Con lo de hoy sabrás para qué tareas te conviene quedarte en casa."
+   },
+   {
+    "t": "Aún no he corrido un modelo en mi equipo",
+    "r": "Buen punto de partida: entenderás la idea aquí y al final tienes una práctica que no pide modelo."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Si el viaje es caro, *¿qué harías?*",
+  "contexto": "Para escribir cada token, el modelo de Marco trae de memoria todos sus pesos. Ese viaje tarda más que la cuenta que hace con ellos. Y por cada viaje obtiene un solo token.",
+  "pregunta": "¿Qué idea atacaría la causa de la espera?",
+  "opciones": [
+   {
+    "t": "Pedirle al modelo respuestas más cortas",
+    "r": "Terminaría antes, pero cada token seguiría costando un viaje completo."
+   },
+   {
+    "t": "Poner un disco más rápido",
+    "r": "Ayuda a cargar el modelo al empezar. Después, los pesos se leen de la memoria."
+   },
+   {
+    "t": "Resolver varios tokens en cada viaje"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Si traer los pesos es lo caro, conviene que cada viaje rinda más. La técnica de hoy hace eso: alguien adivina varios tokens y el modelo los revisa juntos.",
+  "muro": "¿Qué otra tarea tuya se hace más rápido juntando varias en un solo viaje?",
+  "ejemplo": "Las compras de la semana, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "El proponente ofrece cuatro tokens. El modelo habría escrito los dos primeros y un tercero distinto. ¿Cuántos propuestos entran?",
+   "opciones": [
+    {
+     "t": "Los cuatro",
+     "r": "Desde el primer desacuerdo, lo que sigue ya no vale."
+    },
+    {
+     "t": "Dos, y el modelo pone el tercero"
+    },
+    {
+     "t": "Ninguno: una falla anula todo",
+     "r": "Los aciertos anteriores a la falla sí se aprovechan."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Entran los que coinciden hasta el primer fallo. Por eso el texto final es el que el modelo habría escrito solo."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Tu laptop va justa de memoria y vas a renombrar una variable en un archivo largo. ¿Con qué empiezas?",
+   "opciones": [
+    {
+     "t": "Con n-gramas"
+    },
+    {
+     "t": "Con un modelo borrador, el más grande que encuentres",
+     "r": "Ocuparía la memoria que ya te falta."
+    },
+    {
+     "t": "Con ninguno: editar código nunca se acelera",
+     "r": "Al contrario: casi todo el archivo se vuelve a escribir igual."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Mucho texto repetido y poca memoria libre: es el caso ideal para copiar fragmentos."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Token",
+   "d": "Un pedacito de texto: una palabra, parte de ella o un signo. El modelo escribe de uno en uno.",
+   "caso": "La palabra «reescribir» aparece en pantalla en dos trozos"
+  },
+  {
+   "t": "Decodificación especulativa",
+   "d": "Alguien adivina varios tokens y el modelo grande los revisa en una sola pasada.",
+   "caso": "El asistente termina antes y su texto es el mismo de siempre"
+  },
+  {
+   "t": "N-gramas",
+   "d": "Proponer lo que venía después la última vez que apareció ese fragmento. No usa otro modelo.",
+   "caso": "Editas un archivo de 300 líneas y casi todo vuelve a salir igual"
+  },
+  {
+   "t": "Modelo borrador",
+   "d": "Un modelo pequeño y compatible que adivina por el grande. Acierta también en texto nuevo.",
+   "caso": "Te sobra memoria y pides un texto que no se parece a nada anterior"
+  },
+  {
+   "t": "Calentamiento",
+   "d": "La primera corrida, que además carga el modelo. Se hace y se descarta.",
+   "caso": "El primer resultado sale mucho más lento que los tres siguientes"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Una vuelta de adivinar y revisar",
+   "instruccion": "Toca los pasos en el orden en que ocurren.",
+   "items": [
+    "El proponente adivina tres tokens",
+    "El modelo grande los revisa en una sola pasada",
+    "Entran los que coinciden, hasta el primer desacuerdo",
+    "En ese lugar, el modelo escribe su propio token",
+    "El proponente adivina de nuevo desde el texto corregido"
+   ],
+   "explica": "El modelo grande siempre tiene la última palabra: por eso se acelera sin cambiar la respuesta."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "El promedio honesto",
+   "instruccion": "Mides cuatro corridas seguidas: 6, 20, 22 y 21 tokens por segundo. La primera incluyó cargar el modelo. ¿Qué promedio anotas?",
+   "respuesta": 21,
+   "unidad": "tokens por segundo",
+   "pista": "La corrida de calentamiento se descarta. Promedia las tres que quedan.",
+   "explica": "(20 + 22 + 21) ÷ 3 = 21. Con la primera dentro saldría 17.25 y culparías al modelo por el tiempo de carga."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Activas la técnica y el resultado es más rápido, pero el texto salió distinto. ¿Qué haces antes de celebrar?",
+   "opciones": [
+    {
+     "t": "Reviso el pedido y la temperatura"
+    },
+    {
+     "t": "Publico la mejora: lo importante es la velocidad",
+     "r": "No sabes si comparaste el mismo trabajo."
+    },
+    {
+     "t": "Borro el modelo y bajo otro",
+     "r": "Primero conviene descartar que la prueba esté mal armada."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Con temperatura cero y el mismo pedido, las salidas deberían coincidir. Si no, estás midiendo dos cosas diferentes."
+  },
+  {
+   "pregunta": "Con un modelo borrador, tu equipo va más lento que sin él. ¿Qué explicación es la más probable?",
+   "opciones": [
+    {
+     "t": "Los borradores solo funcionan en la nube",
+     "r": "Funcionan en tu equipo, si son compatibles y caben."
+    },
+    {
+     "t": "El modelo grande olvidó cómo responder",
+     "r": "Sus pesos no cambian: sigue siendo el mismo."
+    },
+    {
+     "t": "Se aceptan pocas propuestas y adivinar también cuesta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Cada propuesta rechazada es trabajo perdido. Por eso se anota cuántos tokens se aceptan, no solo la velocidad."
+  },
+  {
+   "pregunta": "Un video dice que esta técnica «triplica la velocidad». ¿Qué dato te falta para saber si te servirá?",
+   "opciones": [
+    {
+     "t": "Cuántas visitas tiene el video",
+     "r": "La popularidad no mide tu computadora."
+    },
+    {
+     "t": "Con qué tarea y en qué equipo se midió"
+    },
+    {
+     "t": "Qué editor de código usaba",
+     "r": "El editor no cambia lo que tarda el modelo en escribir."
+    }
+   ],
+   "correcta": 1,
+   "explica": "La ganancia cambia con la tarea y con el equipo. La cifra que vale es la que mides tú."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Comprueba *cuándo acierta* la copia",
+   "sub": "Sin instalar ningún modelo: cuentas cuántas piezas se adivinan en tus propios archivos.",
+   "min": 8,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Un archivo de código o de texto tuyo"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda este programa como `acierta.py`",
+     "d": "Hace de modelo que ya sabe la respuesta y cuenta cuántas piezas entran gratis.",
+     "copia": {
+      "titulo": "acierta.py",
+      "texto": "import re, sys\n\ndef piezas(ruta):\n    texto = open(ruta, encoding=\"utf-8\").read()\n    return re.findall(r\"\\w+|[^\\w\\s]\", texto)[:2000]\n\ndef proponer(previo, k=3):      # busca las 2 últimas piezas\n    for i in range(len(previo) - 3, -1, -1):\n        if previo[i:i + 2] == previo[-2:]:\n            return previo[i + 2:i + 2 + k]\n    return []\n\nantes, nuevo = piezas(sys.argv[1]), piezas(sys.argv[2])\ni = vueltas = 0\nwhile i < len(nuevo):\n    for p in proponer(antes + nuevo[:i]):\n        if i < len(nuevo) and p == nuevo[i]:\n            i += 1              # acierto: entra gratis\n        else:\n            break\n    i += 1                      # la pieza que pone el modelo\n    vueltas += 1\nprint(round(len(nuevo) / vueltas, 2), \"piezas por vuelta\")"
+     }
+    },
+    {
+     "t": "Prepara una edición",
+     "d": "Copia tu archivo con el nombre `editado.txt` y cambia un nombre o un par de líneas. Deja el original como `original.txt`."
+    },
+    {
+     "t": "Mide la edición",
+     "d": "El primer archivo es lo que ya existía; el segundo, lo que se escribe.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 acierta.py original.txt editado.txt",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py acierta.py original.txt editado.txt",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Mide un texto sin relación",
+     "d": "Guarda un texto distinto como `nuevo.txt` y compáralo con el mismo original.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 acierta.py original.txt nuevo.txt",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py acierta.py original.txt nuevo.txt",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Compara los dos números",
+     "d": "Cerca de 1 significa que casi no se acertó. Cuanto más sube, más piezas salen en cada vuelta. Separa por palabras y signos, no por tokens reales: sirve para ver la tendencia."
+    }
+   ],
+   "listo": "Viste con tus archivos dónde hay algo que copiar."
+  },
+  {
+   "titulo": "Mide *tu modelo*, con y sin borrador",
+   "sub": "Si tu equipo ya puede con un modelo local. Si no, guarda el medidor para cuando lo tengas.",
+   "min": 25,
+   "necesitas": [
+    "Espacio en disco y memoria para el modelo",
+    "Un modelo grande y uno pequeño de la misma familia",
+    "Python 3"
+   ],
+   "pasos": [
+    {
+     "t": "Instala el motor de tu sistema",
+     "d": "LM Studio también sirve en Windows, macOS y Linux si prefieres una aplicación con ventanas.",
+     "copia": [
+      {
+       "titulo": "Windows",
+       "texto": "winget install llama.cpp",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS o Linux con Homebrew",
+       "texto": "brew install llama.cpp",
+       "terminal": true
+      },
+      {
+       "titulo": "Mac con chip Apple, otra opción (MLX)",
+       "texto": "pip install mlx-lm",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Enciende el servidor sin la técnica",
+     "d": "Reemplaza el nombre por tu archivo de modelo. Déjalo abierto.",
+     "copia": [
+      {
+       "titulo": "Windows, macOS y Linux",
+       "texto": "llama-server -m grande.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "Mac con MLX",
+       "texto": "mlx_lm.server --model GRANDE --port 8080",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Guarda y ejecuta el medidor",
+     "d": "Como `medir.py`, desde otra ventana. Calienta, repite tres veces con temperatura cero y te dice si las salidas son iguales.",
+     "copia": [
+      {
+       "titulo": "medir.py",
+       "texto": "import json, time, urllib.request\n\nURL = \"http://127.0.0.1:8080/v1/chat/completions\"\nPEDIDO = \"Agrega tipos a esta función: def total(items): return sum(items)\"\n\ndef corrida():\n    datos = json.dumps({\"temperature\": 0, \"max_tokens\": 200,\n        \"messages\": [{\"role\": \"user\", \"content\": PEDIDO}]}).encode()\n    r = urllib.request.Request(URL, datos, {\"Content-Type\": \"application/json\"})\n    t = time.time()\n    res = json.load(urllib.request.urlopen(r))\n    seg = time.time() - t\n    return res[\"usage\"][\"completion_tokens\"] / seg, res[\"choices\"][0][\"message\"][\"content\"]\n\ncorrida()                       # calentamiento: no cuenta\nlista = [corrida() for _ in range(3)]\nprint(\"tokens por segundo:\", [round(v, 1) for v, _ in lista])\nprint(\"promedio:\", round(sum(v for v, _ in lista) / 3, 1))\nprint(\"salidas iguales:\", len({s for _, s in lista}) == 1)\nprint(lista[0][1])"
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 medir.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows",
+       "texto": "py medir.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Detén el servidor y enciéndelo con el borrador",
+     "d": "Se detiene con Ctrl + C. Confirma la opción en la ayuda de tu versión.",
+     "copia": [
+      {
+       "titulo": "Windows, macOS y Linux",
+       "texto": "llama-server -m grande.gguf -md chico.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "Mac con MLX",
+       "texto": "mlx_lm.server --model GRANDE --draft-model CHICO --port 8080",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Mide otra vez y anota",
+     "d": "Compara el promedio y también el texto: debe ser el mismo. Cambia `PEDIDO` por una tarea tuya y repite.",
+     "copia": {
+      "titulo": "Tu registro",
+      "texto": "Tarea:\nSin la técnica, tokens por segundo:\nCon la técnica, tokens por segundo:\n¿El texto es el mismo?:"
+     }
+    }
+   ],
+   "listo": "Tienes una cifra tuya, medida en tu equipo."
+  }
+ ],
+ "cierre": {
+  "muro": "¿En qué tarea tuya se repite tanto el texto que valdría la pena acelerarla?",
+  "ejemplo": "Cuando corrijo…"
+ }
+}

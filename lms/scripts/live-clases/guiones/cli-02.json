@@ -1,0 +1,410 @@
+{
+ "id": "cli-02",
+ "curso": "Claude CLI: ingeniería de software agéntica",
+ "titulo": "Ejecutar el plan con pruebas y control",
+ "pronuncia": {
+  "hook": "juk",
+  "diff": "dif",
+  "Grep": "grep",
+  "log": "log"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Del plan al código, *con pruebas*",
+   "pregunta": "¿Cómo sabes que el arreglo de Claude funciona y no rompió otra cosa?",
+   "vp": 1,
+   "voz": [
+    "Hola. La botica ya tiene un plan para su despacho de lotes.",
+    "Toca ejecutarlo sin que un «listo» reemplace a la evidencia.",
+    "Veremos pruebas, automatización, auditoría y cómo cuidar el contexto.",
+    "El ejemplo usa lotes inventados, así puedes repetirlo sin tocar datos reales."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "«Listo» *no es una prueba*",
+   "nombre": "Claude",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Aplica el plan de lotes.",
+     "v": 0
+    },
+    {
+     "t": "Listo, ya quedó corregido.",
+     "v": 0.6
+    },
+    {
+     "yo": true,
+     "t": "¿Qué ejecutaste? Muéstrame la salida.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Primero la prueba que falla. Después cambia solo src/lotes.js.",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Le pides que aplique el arreglo y responde que ya está.",
+    "No muestra qué ejecutó, ni si las pruebas anteriores siguen pasando.",
+    "Mejor exige el orden: prueba que falla, cambio y prueba en verde."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Primero una prueba que *reproduzca el error*",
+   "archivo": "test/lotes.test.js",
+   "codigo": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { disponibles } from \"../src/lotes.js\";\ntest(\"no sale lo que vence hoy\", () => {\n  const lotes = [\n    { id: \"A\", vence: \"2030-03-10\" },\n    { id: \"B\", vence: \"2030-09-01\" },\n    { id: \"C\", vence: \"2030-05-01\" },\n  ];\n  const r = disponibles(lotes, \"2030-03-10\");\n  assert.deepEqual(r.map(l => l.id),\n                   [\"C\", \"B\"]);\n});",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      5,
+      9
+     ],
+     "nota": "A vence hoy"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      11,
+      12
+     ],
+     "nota": "Primero C, luego B",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      12
+     ],
+     "nota": "Hoy debe fallar",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Creamos tres lotes de ejemplo: uno vence hoy, otro tarde y otro pronto.",
+    "Se espera que salga primero el pronto y que el de hoy no aparezca.",
+    "Con el código viejo, esta comprobación tiene que fallar."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El cambio mínimo: *filtrar y ordenar*",
+   "archivo": "src/lotes.js",
+   "codigo": "export function disponibles(lotes, hoy) {\n  return lotes\n    .filter(l => l.vence > hoy)\n    .sort((a, b) =>\n      a.vence.localeCompare(b.vence));\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Solo esta función"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "Fuera lo de hoy",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Sale antes lo que vence antes",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.4,
+    "lineas": [
+     "pass 1",
+     "fail 0"
+    ]
+   },
+   "voz": [
+    "El plan limita el arreglo a una sola función.",
+    "Se descartan los lotes que vencen hoy o ya vencieron.",
+    "Después se ordena por vencimiento, del más cercano al más lejano.",
+    "Nada más cambia: ni los datos, ni el código congelado, ni otras funciones."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Corre *todo*, no solo la prueba nueva",
+   "donde": "botica-fefo",
+   "lineas": [
+    {
+     "c": "node --test test/lotes.test.js",
+     "v": 0
+    },
+    {
+     "s": "✔ no sale lo que vence hoy",
+     "v": 0.5,
+     "color": "ok"
+    },
+    {
+     "c": "npm test",
+     "v": 1
+    },
+    {
+     "s": "✔ 6 pruebas pasan",
+     "v": 1.5,
+     "color": "ok"
+    },
+    {
+     "n": "Antes: 5 en verde. Ahora: 5 más la nueva",
+     "v": 2
+    },
+    {
+     "c": "git diff --stat",
+     "v": 2.5
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "La prueba nueva en verde no basta: el cambio pudo afectar otra parte.",
+    "Ejecuta la batería completa y compara con la de antes.",
+    "Una prueba que pasaba y ahora falla se llama regresión.",
+    "Revisa también el resumen de cambios: solo deben aparecer los archivos previstos."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Automatiza la prueba *después de editar*",
+   "archivo": ".claude/settings.json",
+   "codigo": "{ \"hooks\": { \"PostToolUse\": [ {\n  \"matcher\": \"Edit|Write\",\n  \"hooks\": [ {\n    \"type\": \"command\",\n    \"command\": \"npm test 1>&2 || exit 2\"\n  } ]\n} ] } }",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Después de la herramienta"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Solo al editar",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "La falla regresa a Claude",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Para no depender de la memoria, pon un hook posterior a la edición.",
+    "Corre las pruebas cada vez que Claude escribe o modifica un archivo.",
+    "Si fallan, sale con dos y el error vuelve a Claude para corregirlo.",
+    "Si la batería tarda mucho, limita el hook a las pruebas del módulo tocado."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Audita con *ojos sin permiso de editar*",
+   "nodos": [
+    {
+     "id": "d",
+     "x": 1.8,
+     "y": 3,
+     "t": "Cambio",
+     "color": "violeta",
+     "s": "git diff",
+     "v": 0
+    },
+    {
+     "id": "a",
+     "x": 6,
+     "y": 3,
+     "t": "Revisor",
+     "color": "teal",
+     "s": "Read, Grep, Glob",
+     "v": 0
+    },
+    {
+     "id": "t",
+     "x": 10.2,
+     "y": 3,
+     "t": "Tú",
+     "color": "oro",
+     "s": "decides",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "d",
+     "a": "a"
+    },
+    {
+     "de": "a",
+     "a": "t"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "d",
+      "a"
+     ],
+     "t": "diff + plan"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "a",
+      "t"
+     ],
+     "t": "hallazgos",
+     "color": "ambar"
+    }
+   ],
+   "voz": [
+    "Para revisar, define un subagente con herramientas de solo lectura.",
+    "Recibe el cambio y el plan, y busca lo que se salió del alcance.",
+    "Reporta hallazgos; tú decides cuáles se corrigen.",
+    "Sin herramientas de edición, el revisor no puede maquillar el problema que encontró."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "En un repositorio grande, *busca antes de leer*",
+   "a": {
+    "t": "Gasta de más",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "«Lee todo el proyecto»",
+      "v": 0
+     },
+     {
+      "t": "Pegar el log completo",
+      "v": 0.5
+     },
+     {
+      "t": "Mezclar temas en una sesión",
+      "v": 2
+     }
+    ]
+   },
+   "b": {
+    "t": "Cuida el contexto",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Grep y leer solo lo hallado",
+      "v": 1
+     },
+     {
+      "t": "/clear al cambiar de tarea",
+      "v": 2
+     },
+     {
+      "t": "/compact en una tarea larga",
+      "v": 2.5
+     }
+    ]
+   },
+   "voz": [
+    "Con muchos archivos, pedir que lea todo llena la ventana rápido.",
+    "Empieza buscando quién define y quién llama a la función.",
+    "Entre tareas, limpia la conversación; en una larga, resúmela."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "El ahorro se *mide por tarea*",
+   "capas": [
+    {
+     "t": "Misma tarea",
+     "s": "mismo punto de partida",
+     "v": 0
+    },
+    {
+     "t": "Tokens y archivos",
+     "v": 1
+    },
+    {
+     "t": "Tiempo hasta verde",
+     "v": 1.5
+    },
+    {
+     "t": "Cero regresiones",
+     "v": 2,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Compara la misma tarea antes y después de cambiar tu forma de trabajar.",
+    "Anota tokens, archivos leídos, tiempo hasta verde y regresiones.",
+    "Un ahorro que rompe pruebas no sirve: la calidad va primero."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Tu prueba nueva pasa y también *pasaba antes* del arreglo. ¿Qué significa?",
+   "opciones": [
+    "El arreglo es perfecto",
+    "La prueba no reproduce el error",
+    "Sobra ejecutar la batería"
+   ],
+   "correcta": 1,
+   "respuesta": "Una prueba que ya pasaba *no demuestra* el cambio.",
+   "voz": [
+    {
+     "t": "Te toca: la prueba nueva salía en verde incluso antes de tocar el código. Pausa.",
+     "pausa": 5
+    },
+    "No reproduce el error. Ajústala hasta verla fallar, y recién entonces corrige."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Prueba que falla, cambio mínimo, batería completa",
+     "v": 0
+    },
+    {
+     "t": "Un hook corre las pruebas tras cada edición",
+     "v": 1
+    },
+    {
+     "t": "Revisor de solo lectura y contexto acotado",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: reproduce un error tuyo con una prueba",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Ya puedes pasar de un plan a un cambio comprobado.",
+    "Automatiza lo repetido y pide una segunda mirada sin permisos de escritura.",
+    "Tu tarea: elige un error real y haz que una prueba lo muestre. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

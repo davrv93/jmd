@@ -1,0 +1,300 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 1,
+ "llevas": [
+  "Sacar de un audio las palabras, la intención y la emoción",
+  "Pedir la respuesta siempre con los mismos campos",
+  "Distinguir lo que el esquema asegura de lo que debes confirmar"
+ ],
+ "pulso": {
+  "pregunta": "Te llega una nota de voz larga de un cliente. ¿Qué haces normalmente?",
+  "opciones": [
+   {
+    "t": "La escucho completa, aunque demore",
+    "r": "Cuidas el detalle. Hoy verás cómo tener primero un resumen con la intención y luego decidir si la oyes."
+   },
+   {
+    "t": "La escucho acelerada",
+    "r": "Ganas tiempo, y a veces se escapa un nombre. Al modelo también le puede pasar: lo revisaremos."
+   },
+   {
+    "t": "Le pido que escriba",
+    "r": "Le pasas el trabajo al cliente. Hoy la transcripción la hace tu programa."
+   },
+   {
+    "t": "Se me acumulan",
+    "r": "Entonces ordenarlas por intención y urgencia te va a servir mucho."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Una palabra *no alcanza*",
+  "contexto": "La nota dice: «¿Cuánto sale el envío a Miraflores? Estoy apurada». Tú la entiendes al instante.",
+  "muro": "¿De qué otras formas te preguntan tus clientes si llevas el pedido?",
+  "ejemplo": "«¿Llegan hasta…?»",
+  "pregunta": "Tu programa manda a envíos todo audio que diga «delivery». ¿Qué hace con esta nota?",
+  "opciones": [
+   {
+    "t": "La manda a envíos, porque se entiende",
+    "r": "Lo entiendes tú. El programa busca una palabra que aquí no está."
+   },
+   {
+    "t": "La manda a reclamos, porque hay apuro",
+    "r": "Nadie le enseñó esa regla; además, tener apuro no es reclamar."
+   },
+   {
+    "t": "Se le escapa: esa palabra no aparece"
+   }
+  ],
+  "correcta": 2,
+  "explica": "La gente pide lo mismo de muchas formas: «¿lo traen?», «¿llegan hasta acá?», «envío». Buscar una palabra exacta deja fuera a casi todos."
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Quieres que la intención sea siempre una de siete opciones. ¿Qué parte del pedido lo consigue?",
+   "opciones": [
+    {
+     "t": "La temperatura en cero",
+     "r": "Reduce las variaciones, pero no limita las opciones."
+    },
+    {
+     "t": "La lista cerrada `enum` del esquema"
+    },
+    {
+     "t": "El tipo `audio/wav`",
+     "r": "Eso solo dice en qué formato va el sonido."
+    }
+   ],
+   "correcta": 1,
+   "explica": "`enum` enumera los valores permitidos. Así tu código sabe de antemano qué puede recibir."
+  },
+  {
+   "tras": 2,
+   "pregunta": "Un cliente dice: «Llevo una hora esperando y nadie viene». ¿Qué intención le pondrías?",
+   "opciones": [
+    {
+     "t": "Reclamo"
+    },
+    {
+     "t": "Precio",
+     "r": "No pregunta cuánto cuesta nada."
+    },
+    {
+     "t": "Saludo",
+     "r": "No está saludando: cuenta un problema."
+    }
+   ],
+   "correcta": 0,
+   "explica": "No usa la palabra «reclamo», pero eso es lo que hace. La lista agrupa por intención, no por palabras."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Mandas un archivo OGG directo al servidor, sin usar la página. ¿Qué pasa?",
+   "opciones": [
+    {
+     "t": "Lo convierte solo y responde igual",
+     "r": "La conversión ocurre en la página, dentro del navegador."
+    },
+    {
+     "t": "Lo rechaza con un mensaje"
+    }
+   ],
+   "correcta": 1,
+   "explica": "El servidor del curso solo acepta WAV. Si usas la página, ese paso ocurre sin que hagas nada."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Esquema de respuesta",
+   "d": "Obliga al modelo a devolver siempre los mismos campos. Se escribe en `responseSchema`.",
+   "caso": "Cien notas distintas llegan con los mismos nombres de campo"
+  },
+  {
+   "t": "Lista cerrada",
+   "d": "Enumera los valores que un campo puede tomar.",
+   "ej": "emoción: tranquilo, contento, apurado, molesto o preocupado.",
+   "caso": "El campo solo puede decir una de siete opciones, nunca una inventada"
+  },
+  {
+   "t": "Forma no es verdad",
+   "d": "El formato puede ser perfecto y el contenido, equivocado. Lo delicado se confirma.",
+   "caso": "Todo llegó en orden, pero anotó «ibuprofeno» y la clienta dijo otro producto"
+  },
+  {
+   "t": "32 tokens por segundo",
+   "d": "Así se cuenta el audio que escuchas con el modelo.",
+   "ej": "un minuto son 1920.",
+   "caso": "Estimas el consumo de una nota con solo mirar su duración"
+  },
+  {
+   "t": "Reintento y respaldo",
+   "d": "Si el servicio está saturado, el programa espera, prueba otra vez y luego usa otro modelo.",
+   "caso": "Hubo mucha demanda y la respuesta igual llegó, unos segundos después"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "¿Cumple el esquema?",
+   "instruccion": "El cliente dijo que le faltó una caja. Alguien escribió esta respuesta a mano. La intención sale de la lista del curso, los productos van en lista y `urgente` es `true` o `false`. Toca los tres errores.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "\"transcripcion\": \"Pedí dos cajas de ibuprofeno y llegó una\""
+    },
+    {
+     "t": "\"idioma\": \"es\""
+    },
+    {
+     "t": "\"intencion\": \"queja\"",
+     "mal": true,
+     "r": "No está en la lista del curso. El valor permitido es `reclamo`."
+    },
+    {
+     "t": "\"emocion\": \"molesto\""
+    },
+    {
+     "t": "\"productos\": \"ibuprofeno\"",
+     "mal": true,
+     "r": "Es un texto suelto. Debe ser una lista: `[\"ibuprofeno\"]`."
+    },
+    {
+     "t": "\"urgente\": \"no\"",
+     "mal": true,
+     "r": "Debe ser verdadero o falso: `false`, sin comillas."
+    }
+   ],
+   "explica": "Una persona entiende «queja» y «no». Tu código espera valores exactos, y el esquema se encarga de que lleguen así."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Lo asegura el esquema o lo confirmas tú?",
+   "instruccion": "La respuesta llegó en JSON, con el esquema del curso. Separa las afirmaciones.",
+   "grupos": [
+    "Lo asegura el esquema",
+    "Hay que confirmarlo"
+   ],
+   "items": [
+    {
+     "t": "Existe un campo llamado `intencion`",
+     "g": 0,
+     "r": "Está marcado como obligatorio."
+    },
+    {
+     "t": "El nombre del producto se oyó bien",
+     "g": 1,
+     "r": "Un nombre parecido puede confundirse."
+    },
+    {
+     "t": "`productos` llega como lista",
+     "g": 0,
+     "r": "El esquema fija ese tipo."
+    },
+    {
+     "t": "El cliente está de verdad molesto",
+     "g": 1,
+     "r": "Es una interpretación del tono."
+    },
+    {
+     "t": "`emocion` es una de cinco palabras",
+     "g": 0,
+     "r": "Viene de una lista cerrada."
+    },
+    {
+     "t": "La cantidad transcrita es la que pidió",
+     "g": 1,
+     "r": "«Dos» y «doce» se parecen al oído."
+    }
+   ],
+   "explica": "La forma la garantiza el esquema. El contenido es una lectura del audio, y puede fallar."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "En tu negocio también preguntan por garantías y todo eso cae en «otro». ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Agrego «garantia» a la lista de intenciones"
+    },
+    {
+     "t": "Quito la lista para que escriba lo que quiera",
+     "r": "Volverías a recibir una redacción distinta cada vez."
+    },
+    {
+     "t": "Subo la temperatura",
+     "r": "Habría más variación, no una categoría nueva."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La lista se adapta a tu negocio. Con el valor nuevo, tu programa puede darle su propio camino."
+  },
+  {
+   "pregunta": "El JSON dice que pidieron doce cajas y te parece mucho. ¿Qué hace un buen sistema?",
+   "opciones": [
+    {
+     "t": "Despacha las doce: el formato es correcto",
+     "r": "El formato no prueba que se haya oído bien."
+    },
+    {
+     "t": "Descarta el pedido",
+     "r": "Perderías una venta que quizá era real."
+    },
+    {
+     "t": "Le confirma la cantidad al cliente"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Cantidades, direcciones y nombres se confirman antes de actuar. Cuesta una frase y evita un envío equivocado."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Convierte *una pregunta tuya* en datos",
+   "sub": "Graba tu voz o sube una nota de voz. Usa una pregunta típica, sin datos personales.",
+   "min": 10,
+   "paso": "hacer",
+   "necesitas": [
+    "El agente levantado con tu llave",
+    "Micrófono, o una nota de voz guardada en tu computadora"
+   ],
+   "pasos": [
+    {
+     "t": "Mira la respuesta del audio de ejemplo",
+     "d": "Ubica la transcripción, la intención, la emoción y los productos.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose run --rm agente python pasos/3_entender.py",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre la pestaña del paso 3 en `http://127.0.0.1:8090`",
+     "d": "Ábrela con esa dirección: así el navegador te deja usar el micrófono."
+    },
+    {
+     "t": "Graba o sube tu pregunta",
+     "d": "Habla como lo haría un cliente, con un producto y un lugar."
+    },
+    {
+     "t": "Compara el JSON con lo que dijiste",
+     "d": "¿Están todas las palabras? ¿La intención y la emoción tienen sentido?"
+    },
+    {
+     "t": "Repite la idea con otras palabras",
+     "d": "Pregunta lo mismo sin nombrar la intención. Mira si cae en el mismo valor."
+    }
+   ],
+   "listo": "Tu voz ya es información que un programa puede usar."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "¿Qué intención agregarías o quitarías de la lista para tu negocio?",
+  "ejemplo": "Agregaría «reserva», porque…"
+ }
+}

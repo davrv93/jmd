@@ -1,0 +1,468 @@
+{
+ "id": "gg-02",
+ "curso": "Gemini y Gemma",
+ "titulo": "Function calling y un gateway con respaldo",
+ "pronuncia": {
+  "Gemini": "yéminai",
+  "Gemma": "yéma",
+  "API": "a pe i",
+  "Ollama": "oláma",
+  "429": "cuatrocientos veintinueve"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "El modelo pide; *tu código ejecuta*",
+   "pregunta": "¿Quién consulta de verdad el stock: el modelo o tu programa?",
+   "vp": 1,
+   "voz": [
+    "Hola. En la ferretería Roble preguntan si quedan taladros.",
+    "El modelo no conoce tu almacén. Puede pedir que alguien lo consulte.",
+    "Vas a construir ese pedido, ejecutarlo tú y protegerte cuando algo falle."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Sin herramienta, *adivina*",
+   "nombre": "Ferretería Roble",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "¿Tienen taladros?",
+     "v": 0
+    },
+    {
+     "t": "¡Sí! Tenemos varios disponibles.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Perfecto, voy para allá.",
+     "v": 1.6
+    }
+   ],
+   "voz": [
+    "Un cliente pregunta por un taladro.",
+    "El modelo contesta con seguridad que hay varios.",
+    "En el almacén no queda ninguno, y el cliente ya viene en camino."
+   ],
+   "notas": [
+    {
+     "t": "En el almacén: 0 taladros",
+     "v": 2,
+     "color": "rojo"
+    }
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La llamada de función, *paso a paso*",
+   "nodos": [
+    {
+     "id": "c",
+     "x": 1.3,
+     "y": 3,
+     "t": "Cliente",
+     "objeto": "persona",
+     "color": "violeta"
+    },
+    {
+     "id": "t",
+     "x": 5,
+     "y": 3,
+     "t": "Tu código",
+     "objeto": "servidor",
+     "color": "azul"
+    },
+    {
+     "id": "m",
+     "x": 7.7,
+     "y": 0.7,
+     "t": "Modelo",
+     "objeto": "robot",
+     "color": "teal"
+    },
+    {
+     "id": "a",
+     "x": 10.3,
+     "y": 3,
+     "t": "Almacén",
+     "objeto": "base",
+     "color": "oro"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "c",
+     "a": "t"
+    },
+    {
+     "de": "t",
+     "a": "m"
+    },
+    {
+     "de": "t",
+     "a": "a"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "c",
+      "t",
+      "m"
+     ],
+     "t": "pregunta"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "m",
+      "t"
+     ],
+     "t": "pide función",
+     "color": "teal"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "t",
+      "a",
+      "t"
+     ],
+     "t": "consulta",
+     "color": "oro"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "t",
+      "m",
+      "t",
+      "c"
+     ],
+     "t": "respuesta",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Primero envías la pregunta junto con la lista de funciones disponibles.",
+    "Nada se ejecuta del lado del modelo: devuelve el nombre y los argumentos que quiere.",
+    "Tu código recibe el pedido y consulta el almacén.",
+    "Devuelves el resultado, y recién entonces el modelo redacta."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El pedido del modelo es *solo un dato*",
+   "archivo": "herramientas.py",
+   "codigo": "almacen = {\"taladro\": 0, \"martillo\": 14}\n\ndef consultar_stock(producto):\n    return almacen.get(producto, \"no registrado\")\n\nPERMITIDAS = {\"consultar_stock\": consultar_stock}\n\n# esto lo PIDE el modelo\npedido = {\"name\": \"consultar_stock\",\n          \"args\": {\"producto\": \"taladro\"}}\n\n# esto lo EJECUTA tu código\nfuncion = PERMITIDAS[pedido[\"name\"]]\nprint(funcion(**pedido[\"args\"]))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      8,
+      10
+     ],
+     "nota": "Lo que pide",
+     "color": "violeta"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "Lista permitida",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      12,
+      14
+     ],
+     "nota": "Lo que ejecutas",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "0"
+    ]
+   },
+   "voz": [
+    "Aquí simulamos lo que devuelve el modelo: un nombre y unos argumentos.",
+    "Solo puedes ejecutar funciones que tú registraste.",
+    "Tu programa la busca y la llama.",
+    "El resultado vuelve al modelo como información nueva."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Respuesta libre o *respuesta con forma*",
+   "a": {
+    "t": "Texto libre",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "«Creo que quiere dos taladros…»",
+      "v": 1
+     },
+     {
+      "t": "Difícil de leer con código",
+      "v": 1.6
+     }
+    ]
+   },
+   "b": {
+    "t": "Estructurado",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "producto: taladro, cantidad: 2",
+      "v": 2
+     },
+     {
+      "t": "Validas antes de ejecutar",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Para que tu programa entienda al modelo, pides una estructura fija.",
+    "Un párrafo obliga a adivinar dónde está el producto.",
+    "Campos con nombre se leen directo.",
+    "Aun así, valida tipos y rangos antes de actuar."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Un gateway con *plan de respaldo*",
+   "nodos": [
+    {
+     "id": "g",
+     "x": 1.6,
+     "y": 3,
+     "t": "Gateway",
+     "color": "violeta"
+    },
+    {
+     "id": "a",
+     "x": 5.8,
+     "y": 1.2,
+     "t": "Modelo A",
+     "color": "azul"
+    },
+    {
+     "id": "b",
+     "x": 5.8,
+     "y": 4.8,
+     "t": "Modelo B",
+     "color": "teal"
+    },
+    {
+     "id": "h",
+     "x": 10.2,
+     "y": 4.8,
+     "t": "Persona",
+     "color": "ambar"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "g",
+     "a": "a"
+    },
+    {
+     "de": "g",
+     "a": "b"
+    },
+    {
+     "de": "b",
+     "a": "h"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "g",
+      "a"
+     ],
+     "t": "intento"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "g",
+      "b"
+     ],
+     "t": "respaldo",
+     "color": "ambar"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "b",
+      "h"
+     ],
+     "t": "todo falló",
+     "color": "rojo"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "a",
+     "t": "429: sin cuota",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Entre tu programa y los modelos pones una sola puerta.",
+    "Primero intenta el modelo preferido.",
+    "Si responde que agotaste la cuota, con el error 429, pasa al siguiente.",
+    "Si todos fallan, avisas y ofreces atención humana."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Guarda lo estable, *no el stock*",
+   "archivo": "cache.py (usa preguntar_modelo)",
+   "codigo": "cache = {}\nESTABLES = {\"horario\", \"devoluciones\"}\n\ndef responder(tema, pregunta):\n    clave = pregunta.lower().strip()\n    if tema in ESTABLES and clave in cache:\n        return cache[clave]\n\n    texto = preguntar_modelo(pregunta)\n    if tema in ESTABLES:\n        cache[clave] = texto\n    return texto",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Respuesta ya guardada"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Solo lo estable",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      11
+     ],
+     "nota": "El stock nunca se guarda",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "La caché ahorra llamadas cuando la misma pregunta se repite.",
+    "Sirve para horarios o políticas, que cambian poco.",
+    "El stock cambia a cada venta, así que siempre se consulta.",
+    "Menos llamadas también significa menos gasto y menos espera."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Un benchmark con *tus propias preguntas*",
+   "columnas": [
+    "Modelo",
+    "Aciertos de 10",
+    "Espera típica"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "A (nube)",
+      "9",
+      "2,1 s"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "B (nube ligero)",
+      "7",
+      "0,8 s"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "C (local)",
+      "8",
+      "4,5 s"
+     ],
+     "v": 2.5
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 1,
+     "col": 2,
+     "v": 3
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Para elegir modelo, repite las mismas preguntas en cada uno.",
+    "Anota cuántas acierta, comparando con la respuesta esperada.",
+    "Mide también el tiempo de espera.",
+    "El más rápido no sirve si se equivoca en el stock."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El modelo pide *borrar_inventario*, una función que nunca registraste. ¿Qué haces?",
+   "opciones": [
+    "La escribes y la ejecutas",
+    "La rechazas y registras el intento",
+    "La ejecutas si suena razonable"
+   ],
+   "correcta": 1,
+   "respuesta": "Solo corre lo que está en *tu lista*.",
+   "voz": [
+    {
+     "t": "El modelo devuelve un pedido para borrar el inventario, algo que no registraste. ¿Qué haces? Piénsalo.",
+     "pausa": 5
+    },
+    "Lo rechazas y lo anotas. El pedido es texto, y tu código decide qué se ejecuta."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "El modelo pide; tu código decide y ejecuta",
+     "v": 0
+    },
+    {
+     "t": "Si se agota la cuota, hay respaldo",
+     "v": 1
+    },
+    {
+     "t": "Caché para lo estable y medición propia",
+     "v": 2
+    },
+    {
+     "t": "Tarea: define una función de tu negocio",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Las funciones son tuyas, y el modelo solo propone usarlas.",
+    "Prepara una segunda puerta para cuando la primera se cierre.",
+    "Ahorra donde los datos no cambian y compara con tus casos.",
+    "Tu tarea: escribe una función de consulta y decide quién puede usarla. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

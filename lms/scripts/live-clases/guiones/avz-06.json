@@ -1,0 +1,434 @@
+{
+ "id": "avz-06",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "Costos, cuotas y seguridad del agente",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Antes de abrirlo al público: *ponle límites*",
+   "pregunta": "¿Qué pasa si alguien te manda mil pedidos o un audio de dos horas?",
+   "vp": 1,
+   "voz": [
+    "Hola. Tu agente funciona, y ahora cualquiera que llegue a él puede gastar tu cuota.",
+    "Vas a calcular cuánto consume un audio antes de enviarlo.",
+    "Y vas a cerrar las puertas que dejan escapar la llave o el presupuesto."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Calcula los tokens *antes de enviar*",
+   "filas": [
+    [
+     "Audio",
+     "Segundos",
+     "Tokens por s",
+     "Tokens"
+    ],
+    [
+     "Ejemplo",
+     9.1,
+     32,
+     ""
+    ],
+    [
+     "Nota media",
+     30,
+     32,
+     ""
+    ],
+    [
+     "Máximo",
+     60,
+     32,
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 1,
+     "celda": "D2",
+     "formula": "=REDONDEAR(B2*C2,0)",
+     "valor": "291"
+    },
+    {
+     "v": 2,
+     "celda": "D3",
+     "formula": "=B3*C3",
+     "valor": "960"
+    },
+    {
+     "v": 3,
+     "celda": "D4",
+     "formula": "=B4*C4",
+     "valor": "1920"
+    }
+   ],
+   "pie": "Precios: ai.google.dev/gemini-api/docs/pricing; confirma los vigentes.",
+   "voz": [
+    "La regla es treinta y dos tokens por segundo de audio.",
+    "El audio de ejemplo, de nueve coma un segundos, ronda los doscientos noventa y uno.",
+    "Uno de treinta segundos da novecientos sesenta.",
+    "Y el máximo permitido, un minuto, llega a mil novecientos veinte."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Pregúntale a Google *cuánto cuenta*",
+   "donde": "agente-voz-gemini",
+   "lineas": [
+    {
+     "c": "docker compose run --rm agente python pasos/6_costos.py",
+     "v": 0
+    },
+    {
+     "s": "1-cliente-paracetamol.wav: 9.1 s de audio",
+     "v": 1
+    },
+    {
+     "s": "→ 291 tokens (32 por segundo)",
+     "color": "ok",
+     "v": 2
+    },
+    {
+     "s": "Un minuto de audio ≈ 1923 tokens."
+    }
+   ],
+   "pie": "Salida de ejemplo, resumida.",
+   "voz": [
+    "El sexto paso usa una consulta que solo cuenta tokens y no genera nada.",
+    "Le envía el audio de ejemplo.",
+    "Devuelve el total, y el programa lo compara con la regla de la documentación."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Los topes frenan el abuso *antes de Google*",
+   "columnas": [
+    "Control",
+    "Tope",
+    "Respuesta"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Tamaño del pedido",
+      "8 MB",
+      "413"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Duración del audio",
+      "60 s",
+      "400"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Pedidos por IP",
+      "60 por hora",
+      "429"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Texto a voz",
+      "600 caracteres",
+      "400"
+     ],
+     "v": 3
+    }
+   ],
+   "pie": "Ojo: un pedido del agente completo son tres llamadas a Gemini.",
+   "voz": [
+    "El servidor rechaza cualquier pedido de más de ocho megas.",
+    "También un audio que dure más de sesenta segundos.",
+    "Y deja pasar como máximo sesenta pedidos por hora desde una misma dirección.",
+    "El texto para convertir en voz tiene su propio tope de seiscientos caracteres."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "Un minuto de voz *cabe de sobra*",
+   "lineas": [
+    {
+     "t": "16 000 × 2 = 32 000 bytes/s",
+     "v": 0
+    },
+    {
+     "t": "× 60 s = 1 920 000 bytes",
+     "v": 1
+    },
+    {
+     "t": "× 4/3 (base64) = *2.56 MB* < 8 MB",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La página manda el audio en mono, a dieciséis mil muestras de dos bytes.",
+    "Un minuto pesa un millón novecientos veinte mil bytes.",
+    "Codificado en base sesenta y cuatro crece un tercio, y sigue lejos de ocho megas."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "La llave nunca *llega al navegador*",
+   "nodos": [
+    {
+     "id": "n",
+     "x": 1.6,
+     "y": 3,
+     "t": "Navegador",
+     "color": "teal",
+     "objeto": "pc"
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 3,
+     "t": "Servidor",
+     "color": "violeta",
+     "objeto": "servidor"
+    },
+    {
+     "id": "g",
+     "x": 10.4,
+     "y": 1.4,
+     "t": "Google",
+     "color": "azul",
+     "objeto": "nube"
+    },
+    {
+     "id": "k",
+     "x": 10.4,
+     "y": 4.8,
+     "t": "Llave .env",
+     "color": "oro",
+     "objeto": "candado"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "n",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "g"
+    },
+    {
+     "de": "s",
+     "a": "k"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "n",
+      "s"
+     ],
+     "t": "pedido",
+     "color": "teal"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "k",
+      "s"
+     ],
+     "t": "llave",
+     "color": "oro"
+    },
+    {
+     "v": 2.5,
+     "ruta": [
+      "s",
+      "g"
+     ],
+     "t": "con llave",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "s",
+      "n"
+     ],
+     "t": "hay_llave: sí",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Audita cada camino: la página, el código del navegador, las respuestas y los registros.",
+    "El navegador habla solo con tu servidor.",
+    "El servidor lee la llave de su entorno y llama a Google.",
+    "La ruta de estado responde si hay llave, sí o no, y nunca la muestra."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Qué datos del cliente *viajan*",
+   "columnas": [
+    "Etapa",
+    "Sale hacia Google"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Escuchar",
+      "el audio con su voz"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Pensar",
+      "transcripción, historial y datos"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Hablar",
+      "la frase de respuesta y el estilo"
+     ],
+     "v": 2
+    }
+   ],
+   "pie": "Escríbelo en tu aviso de privacidad.",
+   "voz": [
+    "Para avisar con honestidad, mira qué sale en cada etapa. Al escuchar, viaja la voz del cliente.",
+    "Al pensar, viajan la transcripción, el historial reciente y tus datos.",
+    "Al hablar, la respuesta escrita, que puede repetir lo que contó."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Un aviso corto que *el cliente entiende*",
+   "nombre": "Aviso antes de grabar",
+   "mensajes": [
+    {
+     "t": "Su voz se envía a Google para transcribirla y responder.",
+     "v": 0
+    },
+    {
+     "t": "Si prefiere, lo atiende una persona.",
+     "v": 1
+    },
+    {
+     "t": "No dicte datos de salud que no sean necesarios.",
+     "v": 2
+    }
+   ],
+   "pie": "Texto de ejemplo; revísalo con quien te asesore.",
+   "voz": [
+    "Antes de grabar, dile qué va a pasar con su voz.",
+    "Dile también que puede pedir que lo atienda una persona.",
+    "Y que no dicte datos que no hacen falta, como su historia clínica."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "En tu máquina y *en internet*",
+   "a": {
+    "t": "Como viene",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Publicado en 127.0.0.1",
+      "v": 0
+     },
+     {
+      "t": "Solo tu computadora",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "En internet",
+    "color": "ambar",
+    "puntos": [
+     {
+      "t": "HTTPS obligatorio",
+      "v": 2
+     },
+     {
+      "t": "Una cuenta por usuario",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "El archivo de Docker publica el puerto solo en tu propia computadora.",
+    "Así, nadie de la red llega a él.",
+    "Para abrirlo al público hace falta conexión cifrada.",
+    "Y además una cuenta por usuario, porque el tope por dirección no basta."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "¿Dónde pondrías el tope de *60 segundos* de audio?",
+   "opciones": [
+    "Solo en la página web",
+    "En el servidor",
+    "En el aviso de privacidad"
+   ],
+   "correcta": 1,
+   "respuesta": "La página se puede saltar; el *servidor* siempre revisa.",
+   "voz": [
+    {
+     "t": "Te toca. Quieres impedir audios de más de un minuto. ¿Dónde pones ese control?",
+     "pausa": 5
+    },
+    "En el servidor, porque alguien puede llamarlo sin pasar por tu página."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "32 tokens por segundo de audio",
+     "v": 0
+    },
+    {
+     "t": "Topes en el servidor, llave fuera del navegador",
+     "v": 0.6
+    },
+    {
+     "t": "Di al cliente a dónde viaja su voz",
+     "v": 1
+    },
+    {
+     "t": "Tarea: pide a tu asistente de IA una auditoría de tu copia",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Con esto tu agente queda medido y protegido.",
+    "Los precios cambian: revisa la página oficial antes de hacer cuentas en soles.",
+    "Tu tarea: pide una auditoría de tu copia del repositorio y corrige lo que encuentre. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

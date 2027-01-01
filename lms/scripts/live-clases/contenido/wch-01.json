@@ -1,0 +1,369 @@
+{
+ "curso": "web-clickhouse",
+ "corte": 2,
+ "llevas": [
+  "Encender ClickHouse con Docker sin perder tus datos",
+  "Limpiar con reglas de IA sin entregarle tus filas",
+  "Comprobar que el total y los nombres quedaron bien"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué es lo primero que miras cuando te mandan un archivo de ventas?",
+  "opciones": [
+   {
+    "t": "El total, para ver si me suena",
+    "r": "Buen instinto. Hoy ese total se vuelve un control que debe dar cero, al céntimo."
+   },
+   {
+    "t": "Las primeras filas",
+    "r": "Ayuda a conocer las columnas. Aunque en este archivo la mayoría de las fechas están bien y 502 no: a ojo se te pasan."
+   },
+   {
+    "t": "Armo el gráfico de frente",
+    "r": "Te va a mostrar diez categorías donde hay cinco. Hoy verás por qué."
+   },
+   {
+    "t": "Lo abro y rezo para que esté bien",
+    "r": "Nos ha pasado a todos. Al final de la clase tendrás cómo comprobarlo."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "*Faltan* 111 márgenes",
+  "contexto": "En el archivo de las boticas, 111 de 6144 filas no traen margen. La venta sí está. El gerente quiere ver el margen de cada sede, y alguien propone poner cero en los vacíos «para que no estorben».",
+  "pregunta": "¿Qué haces con esas 111 filas?",
+  "opciones": [
+   {
+    "t": "Pongo cero, así la columna queda completa",
+    "r": "Cero significa que no se ganó nada en esa venta. Bajaría el margen de la sede sin motivo."
+   },
+   {
+    "t": "Borro las 111 filas",
+    "r": "Perderías también sus ventas, que sí son buenas. El total dejaría de cuadrar."
+   },
+   {
+    "t": "Las dejo vacías y aviso cuántas son"
+   },
+   {
+    "t": "Les pongo el promedio de su categoría",
+    "r": "Parece razonable, pero inventa 111 datos y nadie sabrá después cuáles eran reales."
+   }
+  ],
+  "correcta": 2,
+  "explica": "La venta se suma completa. El margen se calcula solo con las filas que lo tienen, y al lado dices cuántas faltan.",
+  "muro": "¿Qué dato suele faltar en los archivos que recibes?",
+  "ejemplo": "Casi siempre falta…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Quieres liberar memoria y seguir mañana con tus tablas. ¿Qué comando usas?",
+   "opciones": [
+    {
+     "t": "docker compose down"
+    },
+    {
+     "t": "docker compose down -v",
+     "r": "Esa -v borra el volumen. Mañana encontrarías la base vacía."
+    },
+    {
+     "t": "Borrar la carpeta del proyecto",
+     "r": "Perderías los comandos y tus archivos, y el contenedor seguiría encendido."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El contenedor se va y el volumen queda. Con `docker compose up -d` vuelves donde estabas."
+  },
+  {
+   "tras": 3,
+   "pregunta": "¿Qué pasaría si la columna fecha se creara como Date desde el comienzo?",
+   "opciones": [
+    {
+     "t": "ClickHouse corregiría solo las 502 fechas que vienen al revés",
+     "r": "No tiene cómo saber qué quiso decir cada archivo. Esa decisión la escribes tú en una regla."
+    },
+    {
+     "t": "Las fechas dd/mm/aaaa darían problemas al cargar"
+    },
+    {
+     "t": "Nada, el tipo es solo decorativo",
+     "r": "El tipo decide qué valores acepta la columna."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Por eso la tabla cruda recibe texto y la limpia guarda fechas de verdad. Así ves el problema en lugar de perder filas."
+  },
+  {
+   "tras": 6,
+   "pregunta": "La diferencia del control da −306.75, no cero. ¿Qué significa?",
+   "opciones": [
+    {
+     "t": "Es un redondeo, se puede ignorar",
+     "r": "Con decimales exactos no hay redondeo que explicar."
+    },
+    {
+     "t": "Hay que sumarle 306.75 a la venta limpia",
+     "r": "Eso tapa el número sin encontrar la causa."
+    },
+    {
+     "t": "Se perdió alguna venta al limpiar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La tabla limpia suma menos de lo previsto. Busca qué regla quitó de más antes de seguir."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Volumen",
+   "d": "El lugar donde Docker guarda los datos, aparte del contenedor.",
+   "caso": "Actualizas el contenedor y tus tablas siguen completas"
+  },
+  {
+   "t": "Tabla cruda",
+   "d": "Una copia del archivo tal como llegó. No se corrige: se conserva.",
+   "caso": "Te preguntan qué decía el archivo original y puedes mostrarlo"
+  },
+  {
+   "t": "Perfil",
+   "d": "Conteos, formatos y valores distintos de una tabla, sin mostrar sus filas.",
+   "caso": "Pides ayuda a una IA sin entregarle ni una fila"
+  },
+  {
+   "t": "Nulo",
+   "d": "Un dato que falta. No es cero ni un texto en blanco.",
+   "ej": "Margen vacío: no sabemos cuánto se ganó.",
+   "caso": "El promedio salta una fila porque nadie anotó ese valor"
+  },
+  {
+   "t": "Cuadre",
+   "d": "Lo que había menos lo que quitaste debe ser lo que quedó.",
+   "ej": "5 614 988.76 − 52 878.08 = 5 562 110.68",
+   "caso": "Demuestras con una resta que no perdiste ninguna venta"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Del archivo a la tabla limpia",
+   "instruccion": "Toca los pasos en el orden en que se hacen.",
+   "items": [
+    "Crear la tabla cruda",
+    "Cargar el archivo en ella",
+    "Sacar el perfil",
+    "Pedir reglas a la IA con ese perfil",
+    "Crear la tabla limpia con las reglas",
+    "Comprobar el total y las categorías"
+   ],
+   "explica": "Sin tabla no hay dónde cargar, y sin carga no hay perfil. La revisión va al final, sobre la tabla limpia."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto debe quedar?",
+   "instruccion": "Un archivo suma S/ 2400.00. Al revisarlo, una venta de S/ 120.00 aparece tres veces y otra de S/ 85.50 aparece dos veces; son copias exactas. Después de quitar las copias, ¿cuánto debe sumar la tabla limpia?",
+   "respuesta": 2074.5,
+   "tolerancia": 0.01,
+   "antes": "S/ ",
+   "pista": "De cada venta se queda una. ¿Cuántas copias sobran?",
+   "explica": "Sobran dos de 120.00 y una de 85.50: 240.00 + 85.50 = 325.50. Entonces 2400.00 − 325.50 = 2074.50."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu archivo tiene nombres de clientes y teléfonos. ¿Qué le das a la IA para que proponga reglas?",
+   "opciones": [
+    {
+     "t": "El archivo completo, así acierta más",
+     "r": "Para escribir reglas de formato no necesita a tus clientes. Los estarías exponiendo sin motivo."
+    },
+    {
+     "t": "Solo conteos y formatos"
+    },
+    {
+     "t": "Una foto de la pantalla con las primeras filas",
+     "r": "En la foto también van los datos de tus clientes."
+    }
+   ],
+   "correcta": 1,
+   "explica": "«240 teléfonos con espacios y 15 vacíos» le basta. Ojo: un perfil que lista valores distintos no debe incluir columnas personales."
+  },
+  {
+   "pregunta": "Después de limpiar, el total cuadra y aparecen siete categorías en vez de cinco. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Sigo: si el total cuadra, está bien",
+     "r": "El total no nota los nombres partidos. El gráfico sí: mostrará dos barras para lo mismo."
+    },
+    {
+     "t": "Borro las dos categorías que sobran",
+     "r": "Te llevarías sus ventas, y entonces sí dejaría de cuadrar."
+    },
+    {
+     "t": "Corrijo la regla y repito"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La tabla cruda sigue intacta, así que puedes cambiar la regla y repetir las veces que necesites."
+  },
+  {
+   "pregunta": "¿Por qué no corriges los errores directamente en la tabla cruda?",
+   "opciones": [
+    {
+     "t": "Porque perdería la evidencia de lo que llegó"
+    },
+    {
+     "t": "Porque ClickHouse no permite modificar ni borrar filas de una tabla",
+     "r": "Sí lo permite. La razón es otra: cuidar el original."
+    },
+    {
+     "t": "Porque ocuparía más espacio",
+     "r": "Dos tablas ocupan más que una. Aquí vale la pena."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Con el original a salvo, una mala regla se arregla. Sin él, habría que pedir el archivo otra vez."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Enciende *ClickHouse* en tu computadora",
+   "sub": "Con los datos ficticios del curso. Los comandos son iguales en los tres sistemas, salvo uno.",
+   "min": 15,
+   "necesitas": [
+    "Docker Desktop abierto (Windows o macOS) o Docker Engine con Compose (Linux)",
+    "En Windows, WSL 2 activado: `wsl --install` en PowerShell como administrador",
+    "Conexión a internet para la primera descarga"
+   ],
+   "pasos": [
+    {
+     "t": "Comprueba Docker",
+     "d": "Debe aparecer «Hello from Docker!».",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker run --rm hello-world",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Descarga el proyecto",
+     "d": "Sin Git: en la página del repositorio, Code y Download ZIP. Descomprime y entra a la carpeta.",
+     "copia": {
+      "titulo": "Con Git",
+      "texto": "git clone https://github.com/davrv93/clickhouse-bi-ejemplos.git\ncd clickhouse-bi-ejemplos",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Crea tu archivo .env",
+     "d": "Guarda el usuario y la clave de práctica.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Copy-Item .env.example .env",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "cp .env.example .env",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Enciende y espera el healthy",
+     "d": "La primera vez tarda unos minutos. Repite el segundo comando hasta verlo.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "docker compose up -d\ndocker compose ps",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda una nota y reinicia todo",
+     "d": "La última vez verás dos notas: la de antes sobrevivió y se agregó otra.",
+     "copia": {
+      "titulo": "Uno por uno",
+      "texto": "docker compose run --rm herramientas sql.py sql/sesion-1/02-persistencia.sql\ndocker compose down\ndocker compose up -d\ndocker compose run --rm herramientas sql.py sql/sesion-1/02-persistencia.sql",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre la consola en tu navegador",
+     "d": "Usuario `taller` y clave `taller123`. Escribe `SELECT * FROM notas` y ejecútalo.",
+     "copia": {
+      "titulo": "Dirección",
+      "texto": "http://127.0.0.1:8123/play"
+     }
+    }
+   ],
+   "listo": "Tu base está encendida y sabes que no pierde la memoria."
+  },
+  {
+   "titulo": "Carga, limpia y *haz que cuadre*",
+   "sub": "Primero verás el error de la IA con tus propios ojos. Después lo corriges.",
+   "min": 20,
+   "necesitas": [
+    "ClickHouse encendido",
+    "Opcional: tu asistente de IA"
+   ],
+   "pasos": [
+    {
+     "t": "Crea la tabla y carga el archivo",
+     "d": "Ejecuta la carga una sola vez. Debe terminar en 6144 filas.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "docker compose run --rm herramientas sql.py sql/sesion-1/03-crear-ventas-crudas.sql\ndocker compose run --rm herramientas cargar.py ventas_crudas datos/ventas-sucio.csv",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Cuenta los problemas",
+     "d": "El segundo comando guarda el perfil en `salida/perfil-sql.json`.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "docker compose run --rm herramientas sql.py sql/sesion-1/04-perfil.sql\ndocker compose run --rm herramientas perfil_sql.py ventas_crudas",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Pide reglas a tu IA y compáralas",
+     "d": "Pega el perfil al final. En `datos/reglas-sql.json` están las del curso.",
+     "copia": {
+      "titulo": "Pedido de reglas",
+      "texto": "Eres analista de datos. Te paso el PERFIL de mi tabla en ClickHouse (no los datos). Propón reglas de limpieza en JSON con la forma {\"reglas\":[...]}. Cada regla tiene: id, columna, problema (lo que ves en el perfil), regla (una frase), sql (una expresión de ClickHouse que devuelve el valor limpio de esa columna a partir de la columna original; para las filas repetidas escribe exactamente DISTINCT) y verificacion (una consulta SQL que compruebe que la regla funcionó). La tabla limpia debe tener fecha de tipo Date. No inventes columnas ni valores que no estén en el perfil. No rellenes los datos que faltan: es mejor dejarlos nulos y decirlo.\n\nPERFIL:\n[pega aquí salida/perfil-sql.json]"
+     }
+    },
+    {
+     "t": "Aplica las reglas del curso sin corregir",
+     "d": "Busca «BebÉs» y «DermocosmÉtica». El control, igual, dice CUADRA.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "docker compose run --rm herramientas aplicar_sql.py\ndocker compose run --rm herramientas sql.py sql/sesion-1/04-verificar-limpieza.sql",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Aplica la corrección y vuelve a comprobar",
+     "d": "Ahora son cinco categorías con 1216 filas cada una.",
+     "copia": {
+      "titulo": "Terminal",
+      "texto": "docker compose run --rm herramientas aplicar_sql.py --correccion datos/correccion-humana.json\ndocker compose run --rm herramientas sql.py sql/sesion-1/04-verificar-limpieza.sql",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Anota tu acta de limpieza",
+     "d": "Es lo que mostrarás si alguien duda del número.",
+     "copia": {
+      "titulo": "Plantilla",
+      "texto": "Filas que llegaron: __  Filas que quedaron: __\nVenta cruda: __  Repetidas: __  Venta limpia: __\nDiferencia: __\nDatos que faltan y no rellené: __\nRegla que corregí a mano y por qué: __"
+     }
+    }
+   ],
+   "listo": "Tu tabla limpia tiene 6080 filas y cuadra al céntimo."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué error encontró tu perfil que no habrías visto a ojo?",
+  "ejemplo": "Había dos nombres para…"
+ }
+}

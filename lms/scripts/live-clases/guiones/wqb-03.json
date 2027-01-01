@@ -1,0 +1,438 @@
+{
+ "id": "wqb-03",
+ "curso": "QA Bots: explora, vigila y repara con IA",
+ "titulo": "Repara: la IA propone la corrección y tú apruebas",
+ "pronuncia": {
+  "QA": "cu a",
+  "IA": "i a",
+  "Docker": "dóquer",
+  "Playwright": "pléi rait",
+  "Page Objects": "péich óbyects",
+  "pull request": "pul ricuést",
+  ".env": "punto env",
+  "GitHub": "guít jab",
+  "gh": "ge hache",
+  "venta.js": "venta punto jota ese"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "La IA propone, *tú apruebas*",
+   "pregunta": "La IA te entrega un arreglo que parece correcto. ¿Qué miras antes de aceptarlo?",
+   "vp": 1,
+   "voz": [
+    "Hola. Un bot encontró que Tienda Sol acepta pagos incompletos.",
+    "Le pasas el fallo a una IA, y en segundos te propone un cambio.",
+    "Hoy aprendes a pedirlo bien, a revisarlo y a comprobarlo antes de aprobar."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Pagó S/ 8 por *una cuenta de S/ 17.01*",
+   "url": "127.0.0.1:3000/venta.html",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Venta",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "Total a pagar",
+     "d": "S/ 17.01",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Efectivo recibido (S/)",
+     "v": 0.5
+    },
+    {
+     "tipo": "boton",
+     "t": "Confirmar venta",
+     "v": 1
+    },
+    {
+     "tipo": "aviso",
+     "t": "Venta N° 8 registrada. Vuelto S/ 0.00",
+     "v": 2
+    }
+   ],
+   "acciones": [
+    {
+     "v": 0.6,
+     "bloque": 2,
+     "escribe": "Efectivo recibido (S/): 8"
+    },
+    {
+     "v": 1.2,
+     "bloque": 3
+    }
+   ],
+   "voz": [
+    "Beto, el bot torpe, compra un café de diecisiete soles y escribe ocho.",
+    "Pulsa confirmar, tal como lo haría una persona distraída.",
+    "La tienda registra la venta. Faltaban nueve soles con un céntimo y nadie avisó."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "La IA responde *en segundos*",
+   "nombre": "Asistente de código",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "La tienda acepta un pago corto. ¿Qué cambio?",
+     "v": 0
+    },
+    {
+     "t": "En venta.js, compara el efectivo con el total.",
+     "v": 1
+    },
+    {
+     "t": "Y esta prueba: page.fill('#cash-input', '5')",
+     "v": 1.6
+    },
+    {
+     "yo": true,
+     "t": "Ese campo no existe en la tienda…",
+     "v": 2
+    }
+   ],
+   "pie": "Resumen de una sugerencia de un modelo local.",
+   "voz": [
+    "Le cuentas el fallo, y señala el archivo y la línea correctos.",
+    "También adjunta una prueba que se ve profesional.",
+    "Pero esa prueba escribe en un campo que no existe. Acertó en una parte e inventó otra."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Dale *con qué trabajar*",
+   "pasos": [
+    {
+     "t": "La prueba que falla",
+     "s": "el criterio de terminado",
+     "v": 0
+    },
+    {
+     "t": "La evidencia del bot",
+     "s": "pasos y captura",
+     "v": 1
+    },
+    {
+     "t": "La regla rota, en una línea",
+     "s": "«no se vende si falta dinero»",
+     "v": 1.6
+    },
+    {
+     "t": "El límite",
+     "s": "arregla la app, no la prueba",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La IA necesita la prueba en rojo: cuando pase a verde, habrá un criterio para decir listo.",
+    "Suma la evidencia del bot y la regla rota, escrita en una sola línea.",
+    "Y pon un límite: que arregle la aplicación, con el cambio más pequeño, sin tocar la prueba."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El defecto cabe *en una línea*",
+   "archivo": "venta.js (simplificado)",
+   "codigo": "// antes: con «exacto» ignora lo que pagaron\nconst antes = (total, efectivo, exacto) => {\n  const pago = exacto ? total : efectivo;\n  return pago < total ? 'rechaza' : 'registra';\n};\n\n// después: manda el efectivo recibido\nconst despues = (total, efectivo) =>\n  efectivo < total ? 'rechaza' : 'registra';\n\nconsole.log(antes(17.01, 8, true));\nconsole.log(despues(17.01, 8));",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "El pago se vuelve igual al total",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      9
+     ],
+     "nota": "Se compara lo que entregaron",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "registra",
+     "rechaza"
+    ]
+   },
+   "voz": [
+    "Este código tenía un modo de cobro exacto, pensado para pagos con tarjeta.",
+    "Con ese modo activo, el pago siempre vale lo mismo que el total, y nunca falta dinero.",
+    "El arreglo usa el efectivo que de verdad entregaron.",
+    "Con ocho soles, antes registraba la venta y ahora la rechaza."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Acertó la línea, *pero no todo*",
+   "columnas": [
+    "Caso",
+    "Solo cambiar la comparación",
+    "Usar siempre el efectivo"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Paga 8 de 17.01",
+      "Rechaza",
+      "Rechaza"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "«Faltan…»",
+      "S/ 0.00",
+      "S/ 9.01"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Paga 50 de 29.50",
+      "Vuelto S/ 0.00",
+      "Vuelto S/ 20.50"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 2,
+     "col": 2,
+     "v": 1.3
+    },
+    {
+     "fila": 3,
+     "col": 2,
+     "v": 2.3
+    }
+   ],
+   "voz": [
+    "Cambiar solo la comparación rechaza el pago corto, y parece suficiente.",
+    "Pero el aviso dice que faltan cero soles, porque la resta sigue usando el pago falso.",
+    "Y quien paga cincuenta recibe un vuelto de cero, cuando le tocan veinte con cincuenta.",
+    "Por eso se corre toda la suite de venta, y no solo la prueba que fallaba."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Arregla la app, *no la prueba*",
+   "a": {
+    "t": "Relajar la prueba",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Se borra lo que exigía el rechazo",
+      "v": 0
+     },
+     {
+      "t": "Sale en verde",
+      "v": 0.6
+     },
+     {
+      "t": "La tienda sigue aceptando S/ 8",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Arreglar la app",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "La prueba queda igual",
+      "v": 2
+     },
+     {
+      "t": "La tienda rechaza el pago corto",
+      "v": 2.4
+     },
+     {
+      "t": "El verde significa algo",
+      "v": 2.8
+     }
+    ]
+   },
+   "voz": [
+    "Hay una forma tramposa de llegar al verde: quitar lo que la prueba exigía.",
+    "El resultado se ve bien en la pantalla, pero la tienda sigue perdiendo dinero.",
+    "Si la IA quiere cambiar la prueba, que se detenga y explique por qué antes de hacerlo."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Tres miradas *antes de aprobar*",
+   "capas": [
+    {
+     "t": "¿Arregló la app?",
+     "s": "la prueba exige lo mismo",
+     "color": "teal",
+     "v": 0
+    },
+    {
+     "t": "¿Es pequeño y claro?",
+     "s": "puedes explicarlo",
+     "color": "oro",
+     "v": 1
+    },
+    {
+     "t": "¿Existe lo que usa?",
+     "s": "sin selectores inventados",
+     "color": "violeta",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Primera mirada: el cambio está en la aplicación, y la prueba sigue exigiendo lo mismo.",
+    "Segunda: es pequeño, y puedes explicar cada línea con tus palabras.",
+    "Tercera: la prueba usa los Page Objects del repositorio, y no campos que la IA imaginó."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Los mismos bots, *la misma semilla*",
+   "columnas": [
+    "Regla",
+    "Antes",
+    "Después"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "promo-aplicada-dos-veces",
+      "2 fichas",
+      "0"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "pago-insuficiente-aceptado",
+      "2 fichas",
+      "0"
+     ],
+     "v": 1.5
+    },
+    {
+     "celdas": [
+      "reporte-no-cuadra",
+      "3 fichas",
+      "3 fichas"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "col": 3,
+     "v": 2.4
+    }
+   ],
+   "pie": "Corridas del repositorio con la semilla 7.",
+   "voz": [
+    "Con la tienda corregida, sueltas a los bots otra vez, con la misma semilla.",
+    "Los fallos de promoción y de pago ya no aparecen.",
+    "El del reporte sigue ahí. Es un falso positivo: compara toda la tienda con las ventas de un solo bot."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El pull request lleva *la evidencia*",
+   "donde": "qa-bots-ejemplos",
+   "lineas": [
+    {
+     "c": "git switch -c fix/pago-insuficiente",
+     "v": 0
+    },
+    {
+     "c": "git add tienda/publico/js/venta.js",
+     "v": 0.5
+    },
+    {
+     "c": "git commit -m \"Rechaza el pago en efectivo insuficiente\"",
+     "v": 1
+    },
+    {
+     "c": "git push -u origin fix/pago-insuficiente",
+     "v": 1.5
+    },
+    {
+     "c": "gh pr create",
+     "v": 2
+    },
+    {
+     "n": "Regla rota · pasos y captura del bot · qué cambió · prueba en verde",
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "El arreglo va en una rama propia, con el nombre de la regla.",
+    "Haces un commit pequeño, que se entienda al leer su mensaje.",
+    "En la descripción van la regla, la evidencia, el cambio y la prueba en verde.",
+    "Nadie lo une todavía: antes lo lee una persona y lo aprueba."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Para que el subtotal deje de bajar, la IA propone *quitar el descuento* del 10 %. ¿Qué haces?",
+   "opciones": [
+    "Lo rechazo: la regla pide el descuento, una sola vez",
+    "Lo apruebo: el subtotal ya no baja",
+    "Lo apruebo y cambio el precio en la prueba"
+   ],
+   "correcta": 0,
+   "respuesta": "Desaparece el síntoma y *también la promoción*. El arreglo tiene que respetar la regla.",
+   "voz": [
+    {
+     "t": "Te toca. Sin descuento, el subtotal ya no cambia. ¿Apruebas ese arreglo? Piénsalo.",
+     "pausa": 5
+    },
+    "No. El cliente perdería su promoción. Pides un arreglo que aplique el descuento una sola vez."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Pide con prueba, evidencia y regla",
+     "v": 0
+    },
+    {
+     "t": "Un verde solo vale si la prueba no cambió",
+     "v": 0.6
+    },
+    {
+     "t": "Comprueba con los bots y la misma semilla",
+     "v": 1
+    },
+    {
+     "t": "Tarea: un pull request con su evidencia",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Dale a la IA un criterio que se pueda comprobar, y un límite.",
+    "Lee el cambio, corre toda la suite y suelta a los bots otra vez.",
+    "Tu tarea: abre un pull request con el arreglo, la prueba en verde y la evidencia del fallo."
+   ]
+  }
+ ]
+}

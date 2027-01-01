@@ -1,0 +1,425 @@
+{
+ "id": "apg-03",
+ "curso": "Auditoría de PostgreSQL con IA",
+ "titulo": "Tu asistente de diagnóstico con DeepSeek",
+ "pronuncia": {
+  "PostgreSQL": "póstgres cu ele",
+  "SQL": "ese cu ele",
+  "EXPLAIN ANALYZE": "explein ánalais",
+  "EXPLAIN": "explein",
+  "ANALYZE": "ánalais",
+  "BUFFERS": "báfers",
+  "Seq Scan": "sec escán",
+  "B-tree": "bi tri",
+  "DeepSeek": "dip sic",
+  "JSON": "yeison",
+  "CONCURRENTLY": "concárrentli",
+  "lock_timeout": "lok táimaut",
+  "pg_stat_activity": "pe ge estat activiti"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "La IA propone; *tu base decide*",
+   "pregunta": "¿Puedes auditar consultas con IA sin entregarle tus datos ni el mando?",
+   "vp": 1,
+   "voz": [
+    "Hola. Mensajería Sol reparte paquetes y su lista de pendientes carga lento.",
+    "Vas a armar un asistente que lea el plan, consulte a DeepSeek y compruebe lo que responda.",
+    "La regla es simple: ninguna sugerencia se aplica sin medirla."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El recorrido del *asistente de diagnóstico*",
+   "nodos": [
+    {
+     "id": "b",
+     "x": 1.3,
+     "y": 4.8,
+     "t": "Base",
+     "color": "azul",
+     "objeto": "base"
+    },
+    {
+     "id": "s",
+     "x": 4.8,
+     "y": 3,
+     "t": "Tu programa",
+     "color": "violeta",
+     "objeto": "pc"
+    },
+    {
+     "id": "d",
+     "x": 10.4,
+     "y": 1,
+     "t": "DeepSeek",
+     "color": "teal",
+     "objeto": "nube",
+     "v": 1
+    },
+    {
+     "id": "c",
+     "x": 10.4,
+     "y": 5,
+     "t": "Copia de prueba",
+     "color": "verde",
+     "objeto": "base",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "b",
+     "a": "s"
+    },
+    {
+     "de": "s",
+     "a": "d"
+    },
+    {
+     "de": "s",
+     "a": "c"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "b",
+      "s"
+     ],
+     "t": "plan JSON",
+     "color": "azul"
+    },
+    {
+     "v": 1.4,
+     "ruta": [
+      "s",
+      "d"
+     ],
+     "t": "plan limpio"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "d",
+      "s"
+     ],
+     "t": "propuesta",
+     "color": "teal"
+    },
+    {
+     "v": 3,
+     "ruta": [
+      "s",
+      "c"
+     ],
+     "t": "probar",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0,
+     "nodo": "b",
+     "t": "solo lectura",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Tu programa pide el plan a la base con un usuario de solo lectura.",
+    "Limpia los valores sensibles y recién entonces envía el texto a DeepSeek.",
+    "La propuesta vuelve a tu programa, no a la base.",
+    "Tú la pruebas en una copia y decides."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Dale un usuario que *no pueda romper*",
+   "donde": "psql · administrador",
+   "lineas": [
+    {
+     "c": "CREATE ROLE auditor LOGIN;",
+     "v": 0
+    },
+    {
+     "c": "GRANT SELECT ON envios TO auditor;",
+     "v": 0.5
+    },
+    {
+     "c": "ALTER ROLE auditor SET statement_timeout='5s';",
+     "v": 1
+    },
+    {
+     "n": "Conectado como auditor",
+     "v": 2
+    },
+    {
+     "c": "DELETE FROM envios;",
+     "v": 2.2
+    },
+    {
+     "s": "ERROR:  permission denied for table envios",
+     "v": 2.6,
+     "color": "mal"
+    }
+   ],
+   "pie": "La clave de acceso se configura aparte, nunca en el código.",
+   "voz": [
+    "Primero creas un rol para auditar, que solo lee la tabla necesaria.",
+    "Le pones un tiempo máximo, porque EXPLAIN ANALYZE ejecuta la consulta.",
+    "Si alguien intenta borrar con él, la base lo rechaza."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "El plan en JSON es *la materia prima*",
+   "donde": "psql · auditor",
+   "lineas": [
+    {
+     "c": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ...",
+     "v": 0
+    },
+    {
+     "s": "\"Node Type\": \"Seq Scan\",",
+     "v": 1
+    },
+    {
+     "s": "\"Total Cost\": 14507.00,"
+    },
+    {
+     "s": "\"Plan Rows\": 282, \"Actual Rows\": 307,",
+     "v": 2.2
+    },
+    {
+     "s": "\"Rows Removed by Filter\": 599693,",
+     "v": 1.5,
+     "color": "mal"
+    },
+    {
+     "s": "\"Shared Hit Blocks\": 5507",
+     "v": 2.5,
+     "color": "mal"
+    }
+   ],
+   "pie": "Salida de ejemplo, recortada y sin el nodo de ordenamiento.",
+   "voz": [
+    "Pides el plan en formato JSON, que tu programa puede recorrer.",
+    "La lectura es un Seq Scan con casi seiscientas mil filas descartadas.",
+    "Para devolver trescientas siete, leyó cinco mil quinientas siete páginas."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Los valores viajan *dentro del plan*",
+   "archivo": "limpiar.py",
+   "codigo": "import re\n\ndef limpiar(texto):\n    texto = re.sub(r\"'[^']*'\", \"'?'\", texto)\n    return re.sub(r\"\\b\\d+\\b\", \"?\", texto)\n\ncond = \"(repartidor_id = 17) AND \"\ncond += \"(estado = 'pendiente')\"\nprint(limpiar(cond))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      7,
+      8
+     ],
+     "nota": "El plan trae valores",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Se reemplazan",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 2.5,
+    "lineas": [
+     "(repartidor_id = ?) AND",
+     "(estado = '?')"
+    ]
+   },
+   "pie": "Aplícalo a las condiciones, no a las cifras de costo y filas. Revisa además nombres sensibles.",
+   "voz": [
+    "Cuidado aquí: las condiciones del plan repiten los valores que usaste.",
+    "Un documento o un nombre saldrían hacia un servicio externo.",
+    "Estas dos expresiones cambian textos y números por marcas antes de enviar."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Un encargo *con reglas claras*",
+   "nombre": "Asistente de diagnóstico",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Resume el plan. Máximo dos cambios y cómo medirlos.",
+     "v": 0
+    },
+    {
+     "yo": true,
+     "t": "No inventes tablas ni columnas. Si falta algo, pídelo.",
+     "v": 1
+    },
+    {
+     "t": "Sugiero un índice en (repartidor_id, fecha_entrega).",
+     "v": 2
+    }
+   ],
+   "notas": [
+    {
+     "t": "La tabla no tiene fecha_entrega",
+     "v": 2.5,
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "El mensaje a DeepSeek pide resumir el plan y proponer como máximo dos cambios.",
+    "Le prohíbes inventar columnas y le pides cómo medir cada cambio.",
+    "Su respuesta sugiere un índice, pero usa una columna que no existe."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Verifica la propuesta *contra el catálogo*",
+   "archivo": "verificar.py",
+   "codigo": "reales = {\"id\", \"repartidor_id\", \"estado\",\n          \"fecha\", \"direccion\"}\n\npropuestas = [\"repartidor_id\", \"fecha_entrega\"]\n\nfaltan = [c for c in propuestas\n          if c not in reales]\n\nif faltan:\n    print(\"Rechazada:\", faltan)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      7
+     ]
+    },
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "De information_schema",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      10
+     ],
+     "nota": "Se devuelve al modelo",
+     "color": "rojo"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "Rechazada: ['fecha_entrega']"
+    ]
+   },
+   "voz": [
+    "Tu programa no confía en la respuesta: compara las columnas propuestas con las reales.",
+    "La lista real sale de la propia base.",
+    "Como falta una, la rechazas y le devuelves el error al modelo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Ahora sí: *antes y después*",
+   "columnas": [
+    "Medida",
+    "Antes",
+    "Con índice parcial"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Costo total",
+      "14519",
+      "1087"
+     ],
+     "v": 0.6
+    },
+    {
+     "celdas": [
+      "Páginas",
+      "5507",
+      "300"
+     ],
+     "v": 1.4
+    },
+    {
+     "celdas": [
+      "Tiempo",
+      "14.2 ms",
+      "0.4 ms"
+     ],
+     "v": 2.3
+    },
+    {
+     "celdas": [
+      "Filas devueltas",
+      "307",
+      "307"
+     ],
+     "v": 2.6
+    }
+   ],
+   "pie": "Índice en (repartidor_id, fecha) WHERE estado = 'pendiente'. Cifras de ejemplo.",
+   "voz": [
+    "La segunda propuesta es un índice parcial, solo para los envíos pendientes.",
+    "Lo creas en la copia y repites la misma consulta.",
+    "Bajó de cinco mil quinientas páginas a trescientas, y el resultado sigue siendo de trescientas siete filas."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La IA propone un índice y asegura que todo irá *mucho más rápido*. ¿Qué haces?",
+   "opciones": [
+    "Lo creo en producción",
+    "Lo pruebo en una copia y mido",
+    "Lo descarto siempre"
+   ],
+   "correcta": 1,
+   "respuesta": "Una promesa no es una medición: *mismo resultado*, menos páginas, en una copia.",
+   "voz": [
+    {
+     "t": "Tu turno. El asistente promete una mejora enorme con un índice. ¿Qué haces con eso? Pausa.",
+     "pausa": 5
+    },
+    "Lo pruebas en una copia, comparas páginas y tiempo, y confirmas que devuelve lo mismo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Usuario de solo lectura y con tiempo límite",
+     "v": 0
+    },
+    {
+     "t": "Limpia valores antes de enviar el plan",
+     "v": 0.5
+    },
+    {
+     "t": "Verifica nombres y *mide cada propuesta*",
+     "v": 1
+    },
+    {
+     "t": "Tarea: audita una consulta propia y anota antes y después",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Un buen asistente lee con permisos mínimos y no filtra datos.",
+    "Lo que sugiere se revisa contra la base y se mide.",
+    "Tu tarea: pasa una consulta por este recorrido y escribe qué aceptaste y por qué. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,434 @@
+{
+ "id": "avz-01",
+ "curso": "Crea un agente de voz con Gemini",
+ "titulo": "Texto a voz: qué dice y cómo lo dice",
+ "pronuncia": {
+  "Gemini": "Yémini",
+  "TTS": "te te ese",
+  "JSON": "yeison",
+  "Flash-Lite": "flash lait",
+  "Flash": "flash",
+  "Docker": "dóquer",
+  "WAV": "uav",
+  "Sulafat": "Súlafat",
+  "Puck": "Pak",
+  "API": "a pe i",
+  "env": "env",
+  "Windows": "Uíndous",
+  "countTokens": "caunt tóquens"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "El texto dice qué; el estilo dice *cómo*",
+   "pregunta": "¿Cómo logras que tu aviso suene amable sin grabarlo tú?",
+   "vp": 1,
+   "voz": [
+    "Hola. Tienes un mensaje para la puerta de tu tienda: bienvenido, pase adelante.",
+    "Escrito se lee bien, pero leído por una máquina puede sonar frío.",
+    "Vamos a convertirlo en voz, eligiendo quién lo dice y con qué ánimo."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "El error: meter la actuación *en el texto*",
+   "nombre": "Lo que se oiría",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Texto: «Di con voz cálida: Bienvenido a mi tienda»",
+     "v": 0
+    },
+    {
+     "t": "«Di con voz cálida… bienvenido a mi tienda»",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Texto: «Bienvenido a mi tienda» · Estilo: cálido",
+     "v": 2
+    },
+    {
+     "t": "«Bienvenido a mi tienda»",
+     "v": 2.6
+    }
+   ],
+   "pie": "Ejemplo ilustrativo del error.",
+   "voz": [
+    "Primer intento: escribes la indicación junto al mensaje, todo en una sola frase.",
+    "El modelo recibe eso como guion, y puede terminar diciendo en voz alta la instrucción.",
+    "La solución es separar las dos cosas: un texto limpio y un estilo aparte."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Tres datos: texto, estilo y *voz*",
+   "archivo": "hola.py",
+   "codigo": "parte = {\n    \"text\": \"Bienvenido a mi tienda\",\n    \"speechMetadata\": {\"style\": \"cálido y tranquilo\"},\n}\nvoz = {\"voiceName\": \"Sulafat\"}\ncuerpo = {\n    \"contents\": [{\"parts\": [parte]}],\n    \"generationConfig\": {\n        \"responseModalities\": [\"AUDIO\"],\n        \"speechConfig\": {\"voiceConfig\": {\n            \"prebuiltVoiceConfig\": voz}},\n    },\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Qué se dice"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "Cómo se dice",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      9,
+      9
+     ],
+     "nota": "Pedimos *audio*"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      11,
+      11
+     ],
+     "nota": "Quién lo dice",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "En el pedido, el texto va como una parte normal.",
+    "Junto a él, el campo de metadatos de voz lleva el estilo, que se actúa y no se lee.",
+    "Pides que la respuesta sea audio, no texto.",
+    "Y nombras la voz; aquí es Sulafat, de carácter cálido."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El audio regresa como *texto codificado*",
+   "nodos": [
+    {
+     "id": "s",
+     "x": 1.6,
+     "y": 3,
+     "t": "Tu script",
+     "color": "violeta",
+     "objeto": "pc"
+    },
+    {
+     "id": "g",
+     "x": 6,
+     "y": 1.2,
+     "t": "Flash TTS",
+     "color": "azul",
+     "objeto": "nube"
+    },
+    {
+     "id": "w",
+     "x": 10.4,
+     "y": 3,
+     "t": "hola.wav",
+     "color": "verde",
+     "objeto": "documento",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "s",
+     "a": "g"
+    },
+    {
+     "de": "s",
+     "a": "w"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "s",
+      "g"
+     ],
+     "t": "texto + estilo",
+     "color": "violeta"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "g",
+      "s"
+     ],
+     "t": "base64",
+     "color": "oro"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "s",
+      "w"
+     ],
+     "t": "WAV",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El pedido viaja al modelo gemini tres punto ocho flash TTS, con tu llave en la cabecera.",
+    "La respuesta no es un archivo, sino el sonido escrito en base sesenta y cuatro.",
+    "Tu programa lo decodifica y lo guarda como un archivo de audio WAV."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Ejecútalo con *tu propia frase*",
+   "donde": "agente-voz-gemini",
+   "lineas": [
+    {
+     "c": "docker compose run --rm agente python pasos/1_hola.py",
+     "v": 0
+    },
+    {
+     "n": "Opcional, al final: \"tu frase\" Puck \"animado\"",
+     "v": 0.5
+    },
+    {
+     "s": "[gemini-3.8-flash-tts · 7.37 s ·",
+     "v": 1
+    },
+    {
+     "s": " 22 tokens de entrada, 187 de salida]",
+     "v": 2
+    },
+    {
+     "s": "Audio guardado en salida/paso1-hola.wav",
+     "color": "ok",
+     "v": 3
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Con el agente levantado, corres el primer script, que también acepta frase, voz y estilo.",
+    "La salida dice qué modelo respondió y cuánto tardó.",
+    "También cuenta los tokens: veintidós de entrada y ciento ochenta y siete de salida.",
+    "El archivo queda en la carpeta de salida."
+   ]
+  },
+  {
+   "tipo": "formula",
+   "titulo": "¿Cuánto pesa un segundo *de voz*?",
+   "lineas": [
+    {
+     "t": "24 000 muestras por segundo",
+     "v": 0
+    },
+    {
+     "t": "× 2 bytes = 48 000 bytes/s",
+     "s": "mono, 16 bits",
+     "v": 1
+    },
+    {
+     "t": "5 s × 48 kB = *240 kB*",
+     "s": "sin contar la pequeña cabecera",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "El audio llega a veinticuatro mil muestras por segundo, en un solo canal.",
+    "Cada muestra ocupa dos bytes, así que un segundo son cuarenta y ocho mil.",
+    "Un saludo de cinco segundos pesa unos doscientos cuarenta kilobytes."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "La misma frase, *tres personajes*",
+   "columnas": [
+    "Voz",
+    "Carácter",
+    "Úsala para"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Sulafat",
+      "cálida",
+      "dar la bienvenida"
+     ],
+     "v": 0.3
+    },
+    {
+     "celdas": [
+      "Kore",
+      "firme",
+      "confirmar un pedido"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Puck",
+      "animada",
+      "anunciar una oferta"
+     ],
+     "v": 2
+    }
+   ],
+   "pie": "30 voces prediseñadas; la página del curso trae 10.",
+   "voz": [
+    "Ahora cambia solo la voz. Sulafat es cálida y le queda bien a una bienvenida.",
+    "Kore es firme: útil para confirmar un pedido.",
+    "Puck es animada, buena para anunciar una oferta.",
+    "Hay treinta voces prediseñadas; elige escuchando, no por el nombre."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Si se acaba la cuota, *hay respaldo*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.8,
+     "y": 3,
+     "t": "Tu pedido",
+     "color": "violeta",
+     "s": "texto + voz"
+    },
+    {
+     "id": "a",
+     "x": 6.2,
+     "y": 1.2,
+     "t": "3.8 Flash TTS",
+     "color": "azul",
+     "s": "principal"
+    },
+    {
+     "id": "b",
+     "x": 6.2,
+     "y": 4.8,
+     "t": "3.8 Flash-Lite TTS",
+     "color": "teal",
+     "s": "respaldo"
+    },
+    {
+     "id": "r",
+     "x": 10.4,
+     "y": 3,
+     "t": "Audio",
+     "color": "verde",
+     "s": "+ nombre del modelo",
+     "v": 2
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "a"
+    },
+    {
+     "de": "p",
+     "a": "b"
+    },
+    {
+     "de": "a",
+     "a": "r"
+    },
+    {
+     "de": "b",
+     "a": "r"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.2,
+     "ruta": [
+      "p",
+      "a"
+     ],
+     "t": "pedido"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "p",
+      "b"
+     ],
+     "t": "reintento",
+     "color": "ambar"
+    },
+    {
+     "v": 2.1,
+     "ruta": [
+      "b",
+      "r"
+     ],
+     "t": "audio",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0.6,
+     "nodo": "a",
+     "t": "429",
+     "color": "rojo"
+    }
+   ],
+   "pie": "Cuotas: confirma las vigentes de tu cuenta.",
+   "voz": [
+    "Puede pasar que Google conteste con el código cuatrocientos veintinueve: cuota agotada.",
+    "En vez de fallar, el programa repite el pedido con el modelo Flash-Lite TTS.",
+    "La respuesta informa cuál contestó, para que sepas qué voz estás oyendo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Quieres que diga la oferta *con entusiasmo*. ¿Dónde pones «con entusiasmo»?",
+   "opciones": [
+    "Al inicio del texto",
+    "En speechMetadata.style",
+    "En el nombre de la voz"
+   ],
+   "correcta": 1,
+   "respuesta": "En el *estilo*: así se actúa y no se lee.",
+   "voz": [
+    {
+     "t": "Te toca. Quieres que la oferta suene con entusiasmo. ¿Dónde escribes esa indicación? Elige una.",
+     "pausa": 5
+    },
+    "En el campo de estilo. Dentro del texto, podría terminar leída en voz alta."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Texto para el qué; estilo para el cómo",
+     "v": 0
+    },
+    {
+     "t": "La voz se elige por su carácter",
+     "v": 0.6
+    },
+    {
+     "t": "La respuesta trae base64 que se guarda como WAV",
+     "v": 1
+    },
+    {
+     "t": "Tarea: una frase en tres voces; elige la de tu negocio",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recuerda la separación: el texto es el guion y el estilo es la dirección de actores.",
+    "Lo que viene codificado lo conviertes tú en un archivo.",
+    "Tu tarea: graba la misma frase con tres voces y decide cuál suena a tu negocio. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

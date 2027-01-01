@@ -1,0 +1,422 @@
+{
+ "curso": "web-qa-bots",
+ "corte": 1,
+ "llevas": [
+  "Explicar por qué el bot recibe la IA y el WhatsApp desde afuera",
+  "Recibir en tu WhatsApp el archivo, el parche y la prueba de un fallo",
+  "Agregar una regla al bot y comprobarla sin llave ni teléfono"
+ ],
+ "pulso": {
+  "pregunta": "Cuando encuentras un fallo en un sistema, ¿cómo lo avisas?",
+  "opciones": [
+   {
+    "t": "Por WhatsApp, con una captura",
+    "r": "Así llega la mayoría. Hoy ese mismo mensaje te devuelve una propuesta de arreglo."
+   },
+   {
+    "t": "En una herramienta de tickets",
+    "r": "Bien ordenado. El bot agrega algo: te dice qué archivo mirar."
+   },
+   {
+    "t": "Lo digo y espero que alguien lo anote",
+    "r": "Se pierden muchos así. Aquí cada mensaje recibe una respuesta."
+   },
+   {
+    "t": "Lo arreglo yo directamente",
+    "r": "Entonces el parche sugerido te ahorra la búsqueda. La revisión sigue siendo tuya."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Probar *sin molestar a nadie*",
+  "contexto": "Quieres comprobar que el bot no responda dos veces al mismo mensaje. Cada prueba real envía mensajes a un teléfono y le paga a una IA. Y la vas a repetir con cada cambio.",
+  "pregunta": "¿Cómo harías la prueba?",
+  "opciones": [
+   {
+    "t": "Con mi número y mi llave, pero pocas veces, para no gastar mucho",
+    "r": "Terminarías probando poco, justo cuando más cambios haces."
+   },
+   {
+    "t": "Con una IA y un WhatsApp de mentira que solo anotan"
+   },
+   {
+    "t": "Leyendo el código con atención",
+    "r": "Ayuda, pero no avisa cuando un cambio futuro rompa esa regla."
+   }
+  ],
+  "correcta": 1,
+  "explica": "El bot no necesita saber si la IA es real. Con piezas de mentira, la prueba corre en segundos, gratis y las veces que quieras.",
+  "muro": "¿Qué servicio de afuera usa tu proyecto y te gustaría reemplazar por uno de mentira al probar?",
+  "ejemplo": "El que envía correos, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Una amiga quiere el mismo bot, pero con otra IA. ¿Qué parte del código de `crearApp` cambia?",
+   "opciones": [
+    {
+     "t": "Ninguna: solo cambia la pieza que recibe"
+    },
+    {
+     "t": "La función que recibe los mensajes y los responde",
+     "r": "Esa función le pide una sugerencia a `llm`, sin saber cuál es."
+    },
+    {
+     "t": "Los filtros de grupos y repetidos",
+     "r": "No dependen de la IA."
+    }
+   ],
+   "correcta": 0,
+   "explica": "`crearApp` trabaja con lo que le entregan. La elección se hace afuera, al arrancar."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Corres las pruebas en una computadora sin internet ni llaves. ¿Qué pasa con las del bot?",
+   "opciones": [
+    {
+     "t": "Fallan todas: no hay IA",
+     "r": "La IA de las pruebas es una función que responde siempre lo mismo."
+    },
+    {
+     "t": "Pasan solo las que no envían mensajes",
+     "r": "El envío también es de mentira: guarda el texto en una lista."
+    },
+    {
+     "t": "Pueden pasar: usan dobles"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Con dobles, la prueba revisa lo que hace tu código y no si un servicio ajeno está disponible."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Le escribes «el cobro acepta menos dinero del total». ¿Qué recibe la IA?",
+   "opciones": [
+    {
+     "t": "Todo el proyecto, para que entienda el contexto",
+     "r": "Más texto, más gasto y más código expuesto sin necesidad."
+    },
+    {
+     "t": "La regla del cobro y su trozo de código"
+    },
+    {
+     "t": "Solo tu mensaje",
+     "r": "Sin ver el código, tendría que inventar el archivo."
+    }
+   ],
+   "correcta": 1,
+   "explica": "`conocimiento.json` une la regla con su archivo y su función. Solo ese trozo sale de tu máquina."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Inyección de dependencias",
+   "d": "El bot no crea la IA ni el WhatsApp: se los entregan al arrancar.",
+   "caso": "Cambias de IA y la función que recibe mensajes queda igual"
+  },
+  {
+   "t": "Doble de prueba",
+   "d": "Una pieza de mentira que responde fijo o solo anota lo que le piden.",
+   "caso": "La prueba «envía» un mensaje y ningún teléfono suena"
+  },
+  {
+   "t": "Lista de permitidos",
+   "d": "Los únicos números a los que el bot responde.",
+   "caso": "Un desconocido le escribe al bot y no recibe respuesta"
+  },
+  {
+   "t": "Mensajes repetidos",
+   "d": "El bot recuerda qué mensajes ya atendió.",
+   "caso": "Llega dos veces el mismo aviso y se contesta una"
+  },
+  {
+   "t": "Mapa de conocimiento",
+   "d": "Une cada regla del negocio con el archivo y la función que la cumplen.",
+   "caso": "Escribes «vuelto» y el bot ya sabe qué función mirar"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Del mensaje al arreglo",
+   "instruccion": "Ordena lo que pasa desde que escribes el fallo.",
+   "items": [
+    "Evolution Go le entrega tu mensaje al bot",
+    "El bot revisa si es un grupo, un repetido o un número no permitido",
+    "Busca la regla en conocimiento.json",
+    "Lee el trozo de código de esa regla",
+    "Le pasa la regla y el trozo a la IA",
+    "Te responde con el parche sugerido",
+    "Tú lo revisas y lo aplicas en una rama"
+   ],
+   "pista": "Primero se descarta, después se gasta.",
+   "explica": "Los filtros van antes de la IA, y tu revisión va antes de tocar el código."
+  },
+  {
+   "tipo": "caza",
+   "codigo": true,
+   "titulo": "Con este .env el bot no va a trabajar",
+   "instruccion": "Quieres usar DeepSeek y escribirle desde tu número. Toca las líneas que lo impiden.",
+   "lineas": [
+    {
+     "t": "WEBHOOK_SECRETO=abc123",
+     "mal": true,
+     "r": "Muy corto: el bot no arranca con menos de 16 caracteres."
+    },
+    {
+     "t": "ADMIN_CLAVE=una-frase-larga-inventada-por-ti",
+     "r": "Bien: larga y solo tuya."
+    },
+    {
+     "t": "NUMEROS_PERMITIDOS=",
+     "mal": true,
+     "r": "Vacío, el bot no le contesta a nadie. Va tu número con código de país, solo dígitos."
+    },
+    {
+     "t": "LLM_PROVEEDOR=deepseek",
+     "r": "Bien: elige la IA sin tocar el código."
+    },
+    {
+     "t": "LLM_API_KEY=",
+     "mal": true,
+     "r": "DeepSeek pide llave. Se escribe aquí, en tu .env, y en ningún otro lugar."
+    },
+    {
+     "t": "WHATSAPP=evolution",
+     "r": "Bien: usa el WhatsApp real."
+    },
+    {
+     "t": "PUERTO_BOT=8090",
+     "r": "Bien: el panel abre en ese puerto."
+    }
+   ],
+   "explica": "Tres líneas de configuración y ninguna de código. El archivo .env no se sube al repositorio."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El bot sugiere un parche que arregla el cobro y de paso borra la prueba que fallaba. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Lo aplico: la prueba ya no falla",
+     "r": "Ya no falla porque ya no existe."
+    },
+    {
+     "t": "Le pido a la IA que lo aplique sola en el proyecto",
+     "r": "Cambiaría tu código sin que nadie lo revise."
+    },
+    {
+     "t": "Conservo la prueba y pido otro parche"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El parche debe corregir la aplicación para que la prueba pase, no quitar la prueba del camino."
+  },
+  {
+   "pregunta": "Un cliente quiere agregar el bot al grupo de su empresa para que todos lo usen. ¿Qué le dices?",
+   "opciones": [
+    {
+     "t": "Que se autoriza número por número, sin grupos"
+    },
+    {
+     "t": "Que lo agregue, cuantos más mejor",
+     "r": "Con decenas de personas escribiendo, la IA gastaría sin control."
+    },
+    {
+     "t": "Que comparta la clave del panel para que todos entren",
+     "r": "La clave abre la administración del bot."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Quien escribe queda identificado y el gasto, medido. Es una decisión de diseño."
+  },
+  {
+   "pregunta": "Cambiaste a un modelo local y las sugerencias llegan, pero nombran archivos que no existen. ¿Dónde miras primero?",
+   "opciones": [
+    {
+     "t": "En la conexión de WhatsApp",
+     "r": "Los mensajes llegan bien."
+    },
+    {
+     "t": "En el trozo de código que recibió la IA"
+    },
+    {
+     "t": "En la base de datos donde se guarda la sesión",
+     "r": "Guarda la sesión de WhatsApp, no las sugerencias."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Si el trozo no corresponde, la IA rellena lo que falta. Si es el correcto, compara con otro modelo."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Levanta el bot y *vincula un número*",
+   "sub": "La primera vez compila Evolution Go y puede tomar varios minutos.",
+   "min": 25,
+   "paso": "levantar",
+   "necesitas": [
+    "Docker Desktop abierto, o Docker con Compose en Linux",
+    "Un número para el bot, de preferencia un chip de práctica",
+    "Tu propio número, distinto, para escribirle"
+   ],
+   "pasos": [
+    {
+     "t": "Descarga el proyecto y crea tu `.env`",
+     "d": "Ejecuta el bloque de tu sistema.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "git clone https://github.com/davrv93/qa-bots-ejemplos.git\ncd qa-bots-ejemplos\ncp .env.example .env",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "git clone https://github.com/davrv93/qa-bots-ejemplos.git\ncd qa-bots-ejemplos\nCopy-Item .env.example .env",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Cambia las cinco claves y pon tu número",
+     "d": "Cada clave, inventada y de 16 caracteres o más. En `NUMEROS_PERMITIDOS` va tu número con código de país, solo dígitos. Deja `LLM_PROVEEDOR=falso`."
+    },
+    {
+     "t": "Levanta las piezas",
+     "d": "Dentro de la carpeta del proyecto.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile whatsapp up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre el panel y escanea el QR",
+     "d": "Usuario `admin` y tu `ADMIN_CLAVE`. En el teléfono del bot, entra a Dispositivos vinculados. Evolution Go no es la API oficial de WhatsApp: no uses el número de tu negocio.",
+     "copia": {
+      "titulo": "Panel",
+      "texto": "http://127.0.0.1:8090"
+     }
+    },
+    {
+     "t": "Escríbele «ayuda» desde tu número",
+     "d": "El que vinculaste es el del bot. Lo que se envía desde ese mismo número, el bot lo toma como propio y no lo responde."
+    }
+   ],
+   "listo": "El panel dice «conectado» y el bot te contesta."
+  },
+  {
+   "titulo": "Pídele *el arreglo de un fallo*",
+   "sub": "Primero con la IA falsa, para ver el recorrido completo sin gastar. Después con la real.",
+   "min": 15,
+   "paso": "sugerencia",
+   "necesitas": [
+    "El bot conectado",
+    "Una llave de DeepSeek con saldo, u Ollama con un modelo de código"
+   ],
+   "pasos": [
+    {
+     "t": "Describe el fallo con tus palabras",
+     "d": "Escríbelo desde tu número. Con la IA falsa llega una respuesta fija: el camino funciona.",
+     "copia": {
+      "titulo": "Mensaje de ejemplo",
+      "texto": "Al cambiar la cantidad de un producto con promoción, el precio baja otra vez."
+     }
+    },
+    {
+     "t": "Elige la IA real en tu `.env`",
+     "d": "Con DeepSeek, escribe tu llave en `LLM_API_KEY`, solo en ese archivo. Ollama no pide llave.",
+     "copia": [
+      {
+       "titulo": "Con DeepSeek",
+       "texto": "LLM_PROVEEDOR=deepseek"
+      },
+      {
+       "titulo": "Con un modelo local",
+       "texto": "LLM_PROVEEDOR=ollama"
+      }
+     ]
+    },
+    {
+     "t": "Aplica el cambio de configuración",
+     "d": "Vuelve a crear el contenedor del bot con el `.env` nuevo.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile whatsapp up -d",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Repite el mismo mensaje",
+     "d": "Espera 20 segundos entre un pedido y otro. Busca cuatro cosas: la causa, el archivo, el parche y la prueba."
+    },
+    {
+     "t": "Revisa antes de aplicar",
+     "d": "¿El archivo existe? ¿El parche corrige la aplicación y no la prueba? ¿Es pequeño?"
+    },
+    {
+     "t": "Pide una segunda sugerencia y guárdalas",
+     "d": "Para el mismo fallo, otra vez o con otra IA. Anota qué acertó cada una: lo usarás al cierre."
+    }
+   ],
+   "listo": "Tienes dos sugerencias para comparar, y tu código sigue intacto."
+  },
+  {
+   "titulo": "Enséñale *una regla nueva*",
+   "sub": "Una regla, su prueba y todo en verde. Sin llave ni teléfono.",
+   "min": 20,
+   "paso": "extender",
+   "necesitas": [
+    "La carpeta `qa-bots-ejemplos`",
+    "Un agente que lea y escriba archivos"
+   ],
+   "pasos": [
+    {
+     "t": "Pide que te explique las piezas",
+     "d": "Compara su respuesta con `bot-qa/src/app.js` y `bot-qa/src/servidor.js` abiertos.",
+     "copia": {
+      "titulo": "Pedido 1",
+      "texto": "Lee bot-qa/src/app.js y bot-qa/src/servidor.js. Explícame en 5 líneas qué es la inyección de dependencias en este bot: qué recibe crearApp, dónde se decide qué IA y qué WhatsApp se usan, y por qué las pruebas de bot-qa/test/ no necesitan llave ni teléfono.",
+      "dsh": true
+     }
+    },
+    {
+     "t": "Elige una regla de la tienda que falte",
+     "d": "Mira las que ya están en `bot-qa/conocimiento.json`. Ubica tú el archivo que la cumple."
+    },
+    {
+     "t": "Pide la regla junto con su prueba",
+     "d": "Completa los corchetes.",
+     "copia": {
+      "titulo": "Pedido 2",
+      "texto": "Agrega a bot-qa/conocimiento.json la regla [id] de la tienda: [qué dice la regla], el archivo que la implementa y el texto exacto de la línea donde empieza ese código.\nLuego escribe una prueba en bot-qa/test/ que mande ese fallo por WhatsApp, con el LLM falso, y compruebe que a la IA le llegó el trozo correcto del archivo.\nNo cambies app.js ni las pruebas que ya existen.",
+      "dsh": true
+     }
+    },
+    {
+     "t": "Construye y corre las pruebas",
+     "d": "La imagen lleva adentro el código y las pruebas: sin construir otra vez, correrías las anteriores.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile whatsapp build bot-qa\ndocker compose --profile whatsapp run --rm --no-deps bot-qa npm test",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Comprueba que tu prueba sirve",
+     "d": "En tu regla, cambia la ruta de `archivos` por una que no exista y repite el paso anterior. Tu prueba debe fallar. Después, déjala como estaba."
+    }
+   ],
+   "listo": "Tu regla tiene una prueba que la cuida."
+  }
+ ],
+ "cierre": {
+  "muro": "Compara tus dos sugerencias para el mismo fallo: ¿qué acertó cada una y qué tuviste que corregir?",
+  "ejemplo": "La primera encontró el archivo, pero…"
+ },
+ "marca": {
+  "caso": "ver",
+  "explica": "inyeccion",
+  "cierre": "reflexion"
+ }
+}

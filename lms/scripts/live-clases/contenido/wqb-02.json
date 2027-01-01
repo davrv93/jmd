@@ -1,0 +1,373 @@
+{
+ "curso": "web-qa-bots",
+ "corte": 2,
+ "llevas": [
+  "Encender un robot y un vigía que miran la tienda todo el día",
+  "Avisar solo cuando algo cambia, sin inundar el chat",
+  "Distinguir un fallo real de una prueba inestable"
+ ],
+ "pulso": {
+  "pregunta": "¿Qué haces con un grupo que te manda avisos todo el día?",
+  "opciones": [
+   {
+    "t": "Lo silencio",
+    "r": "Como casi todos. Y ahí se pierde el aviso que sí importaba: hoy lo evitas desde el diseño."
+   },
+   {
+    "t": "Leo todo, por si acaso",
+    "r": "Gran disciplina, pero cansa. Hoy haces que lleguen dos avisos donde había cuarenta y ocho."
+   },
+   {
+    "t": "Miro solo cuando alguien me llama",
+    "r": "Entonces el sistema de alertas eres tú. Un vigía puede llamar primero."
+   },
+   {
+    "t": "No tengo avisos de ningún tipo",
+    "r": "Buen momento para empezar: con poco ruido y una regla clara."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Pasó las pruebas y *se cayó igual*",
+  "contexto": "Tienda Sol se publicó con todas las pruebas en verde. Tres días después dejó de abrir. Nadie cambió una línea de código en ese tiempo.",
+  "pregunta": "¿Qué habría servido para enterarse a tiempo?",
+  "opciones": [
+   {
+    "t": "Seguir revisando después de publicar, todo el día"
+   },
+   {
+    "t": "Escribir más pruebas antes de publicar",
+    "r": "Habrían pasado igual: el problema llegó tres días después."
+   },
+   {
+    "t": "Prohibir cambios durante la semana",
+    "r": "Nadie cambió nada, y aun así se cayó."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Las pruebas de antes de publicar son una foto. Servidores, certificados y datos siguen moviéndose, así que hace falta mirar también después.",
+  "muro": "¿Cómo te enteraste de la última caída de un sistema que usas?",
+  "ejemplo": "Quise pagar la luz y…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Quieres saber en segundos si el sitio de una clínica dejó de responder. ¿Qué usas?",
+   "opciones": [
+    {
+     "t": "El robot, cada 10 minutos",
+     "r": "Te enterarías, pero podría tardar hasta diez minutos."
+    },
+    {
+     "t": "El vigía, cada 5 segundos"
+    },
+    {
+     "t": "Las pruebas de antes de publicar",
+     "r": "Esas corrieron antes; no miran lo que pasa ahora."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Para saber si vive, conviene una consulta pequeña y frecuente."
+  },
+  {
+   "tras": 5,
+   "pregunta": "La tienda lleva una hora caída. Con la regla de este vigía, ¿cuántos avisos hubo hasta ahora?",
+   "opciones": [
+    {
+     "t": "720, uno por sondeo",
+     "r": "Serían los sondeos de una hora. El vigía solo avisa si el estado cambia."
+    },
+    {
+     "t": "Ninguno hasta que vuelva",
+     "r": "El paso de arriba a caída ya es un cambio."
+    },
+    {
+     "t": "Uno, el de la caída"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Avisó al caer. El segundo mensaje llegará cuando se recupere."
+  },
+  {
+   "tras": 7,
+   "pregunta": "Una prueba falló a las 3, pasó a las 3 y 10, y sigue pasando. ¿Por dónde empiezas?",
+   "opciones": [
+    {
+     "t": "Por sus esperas y por si la tienda estuvo lenta"
+    },
+    {
+     "t": "Por volver a la versión anterior",
+     "r": "Nada indica que un cambio la haya roto."
+    },
+    {
+     "t": "Por borrar la prueba",
+     "r": "Perderías una alarma que quizá solo necesita ajuste."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Un solo rojo entre muchos verdes suele ser inestabilidad o un momento de lentitud."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Vigía",
+   "d": "Consulta seguido si el sistema está vivo y cuánto tarda en contestar.",
+   "ej": "pregunta a /salud cada 5 segundos.",
+   "caso": "Toca la puerta a cada rato solo para saber si hay alguien"
+  },
+  {
+   "t": "Robot",
+   "d": "Repite las pruebas completas cada cierto tiempo y publica el resultado.",
+   "ej": "una venta entera cada 10 minutos.",
+   "caso": "Cada tanto compra algo de verdad y revisa el vuelto"
+  },
+  {
+   "t": "Aviso por cambio",
+   "d": "Se manda un mensaje solo cuando el estado es distinto del anterior.",
+   "caso": "Estuvo caído toda la noche y recibiste solo dos mensajes"
+  },
+  {
+   "t": "Disponibilidad",
+   "d": "De todos los sondeos, qué porcentaje encontró el sistema arriba.",
+   "ej": "2 de 3 es 66.7 %.",
+   "caso": "«Respondió 99 de cada 100 veces», dice el informe"
+  },
+  {
+   "t": "Prueba inestable",
+   "d": "Falla a veces, sin que el sistema haya cambiado.",
+   "ej": "una espera demasiado corta.",
+   "caso": "El martes salió en rojo una vez y nunca más, sin tocar nada"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto estuvo disponible?",
+   "instruccion": "En una hora el vigía hizo 720 sondeos, uno cada 5 segundos. En 18 la tienda no contestó. ¿Cuál fue la disponibilidad, en porcentaje?",
+   "respuesta": 97.5,
+   "tolerancia": 0.05,
+   "unidad": " %",
+   "pista": "Cuenta los sondeos buenos, divídelos entre el total y multiplica por cien.",
+   "explica": "720 − 18 = 702 sondeos buenos. 702 ÷ 720 × 100 = 97.5 %. Esos 18 sondeos son unos 90 segundos sin servicio."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "Lee el rojo antes de actuar",
+   "instruccion": "¿Qué indica cada situación del robot?",
+   "grupos": [
+    "Fallo real",
+    "Prueba inestable",
+    "Infraestructura"
+   ],
+   "items": [
+    {
+     "t": "La prueba del vuelto falla en las últimas ocho corridas",
+     "g": 0,
+     "r": "Se repite siempre igual: algo cambió de verdad."
+    },
+    {
+     "t": "Una prueba falló una vez en la semana y volvió sola",
+     "g": 1,
+     "r": "Un rojo suelto pide revisar esperas y datos."
+    },
+    {
+     "t": "El robot no logró abrir el navegador y no corrió nada",
+     "g": 2,
+     "r": "Ni siquiera llegó a probar la tienda."
+    },
+    {
+     "t": "Desde que cambió un precio, el total no coincide en ninguna corrida",
+     "g": 0,
+     "r": "Es constante y empezó con un cambio de datos."
+    },
+    {
+     "t": "La misma prueba pasa y falla por turnos, sin cambios",
+     "g": 1,
+     "r": "Si el resultado depende del momento, el problema está en la prueba o en sus tiempos."
+    },
+    {
+     "t": "El servidor está apagado y la corrida queda vacía",
+     "g": 2,
+     "r": "Primero hay que levantarlo; el código puede estar perfecto."
+    }
+   ],
+   "explica": "Siempre, a veces o nunca llegó a correr: esa pregunta te dice por dónde empezar."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Tu equipo silenció el chat de alertas porque suena cada minuto. ¿Qué cambias primero?",
+   "opciones": [
+    {
+     "t": "Pido que lo activen de nuevo",
+     "r": "Volverían a silenciarlo mañana, por la misma razón."
+    },
+    {
+     "t": "Hago que avise solo cuando el estado cambia"
+    },
+    {
+     "t": "Paso las alertas a un correo que nadie abre",
+     "r": "El ruido seguiría, solo que más lejos."
+    }
+   ],
+   "correcta": 1,
+   "explica": "El problema es la regla, no las personas. Menos avisos y todos útiles."
+  },
+  {
+   "pregunta": "Un sondeo tardó 1800 ms y los siguientes, 60 ms. El límite es 1500 ms, tres veces seguidas. ¿Sale el aviso «lenta»?",
+   "opciones": [
+    {
+     "t": "Sí, pasó el límite",
+     "r": "Lo pasó una vez; la regla pide tres seguidas."
+    },
+    {
+     "t": "Sí, pero con menor prioridad",
+     "r": "La regla no habla de prioridades: pide tres sondeos seguidos."
+    },
+    {
+     "t": "No, fue uno solo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Pedir tres seguidos evita despertar a alguien por un tropiezo de dos segundos."
+  },
+  {
+   "pregunta": "¿Qué datos pones en un aviso de caída para que sirva de madrugada?",
+   "opciones": [
+    {
+     "t": "Qué se cayó, desde cuándo y qué respondió"
+    },
+    {
+     "t": "«¡Urgente! Revisar»",
+     "r": "Quien lo lee tendría que averiguarlo todo."
+    },
+    {
+     "t": "El registro completo de la noche",
+     "r": "Lo importante quedaría enterrado entre cientos de líneas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Con esos tres datos se decide si levantarse o esperar."
+  }
+ ],
+ "practicas": [
+  {
+   "paso": "robot",
+   "titulo": "Enciende el robot y *tumba la tienda*",
+   "sub": "La apagas tú, a propósito, para ver el aviso.",
+   "min": 15,
+   "necesitas": [
+    "El repositorio `qa-bots-ejemplos` con su archivo `.env` (se prepara en la parte 1)",
+    "Docker abierto"
+   ],
+   "pasos": [
+    {
+     "t": "Levanta el robot y el vigía",
+     "d": "Desde la carpeta del repositorio. También levanta la tienda.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile vigila up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre la página del robot",
+     "d": "En `http://127.0.0.1:3200`. Pulsa «Correr ahora» y mira la película de una prueba que falle."
+    },
+    {
+     "t": "Apaga la tienda y espera unos diez segundos",
+     "d": "Son dos sondeos del vigía.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose stop tienda",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Préndela de nuevo",
+     "d": "Espera otros diez segundos.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose start tienda",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Lee lo que avisó el vigía",
+     "d": "Busca las líneas que empiezan con `>>>`. Si compartes una captura, deja fuera la primera línea: trae el secreto de tu `.env`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose logs --no-log-prefix vigia",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "El vigía avisó la caída y la recuperación, una vez cada una."
+  },
+  {
+   "paso": "lenta",
+   "titulo": "Agrega el aviso *«lenta»*",
+   "sub": "Tu asistente escribe el cambio; tú lo compruebas con una tienda frenada a propósito.",
+   "min": 18,
+   "necesitas": [
+    "El robot y el vigía levantados",
+    "Tu asistente de código abierto en la carpeta del repositorio"
+   ],
+   "pasos": [
+    {
+     "t": "Pide el cambio a tu asistente",
+     "d": "Solo debe tocar el vigía.",
+     "copia": {
+      "titulo": "Pedido para tu asistente",
+      "texto": "Lee vigia/vigia.mjs. Hoy avisa solo cuando el estado cambia (arriba → caído y caído → arriba).\nAgrega un tercer aviso: «lenta», cuando 3 sondeos seguidos tarden más de 1500 ms, y que no se repita hasta que vuelva a estar rápida.\nSin dependencias nuevas y sin tocar el código de la tienda.\nAl terminar, muéstrame las líneas que cambiaste y explícame dónde se reinicia la cuenta."
+     }
+    },
+    {
+     "t": "Reinicia el vigía para que lea el cambio",
+     "d": "Su archivo se monta desde tu carpeta, así que no hace falta reconstruir.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile vigila restart vigia",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Frena la tienda",
+     "d": "En `.env` pon `LATENCIA_MS=2000`, guarda y aplícalo. Al recrearla puede salir también un aviso corto de caída.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d tienda",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Mira los avisos en vivo",
+     "d": "Tras tres sondeos lentos debe salir «lenta», una sola vez. Deja de mirar con Ctrl + C.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose logs -f --no-log-prefix vigia",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Devuélvele la velocidad",
+     "d": "Pon `LATENCIA_MS=0` en `.env`, vuelve a aplicarlo y comprueba que no lleguen más avisos de lentitud.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d tienda",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "Tu vigía distingue tres estados: arriba, lenta y caída."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "cierre": "reglas"
+ },
+ "cierre": {
+  "muro": "Tu regla de alertas: ¿qué avisas, a quién y cada cuánto?",
+  "ejemplo": "Si no abre, a soporte, una vez al caer y otra al volver"
+ }
+}

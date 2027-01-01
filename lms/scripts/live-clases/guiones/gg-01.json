@@ -1,0 +1,446 @@
+{
+ "id": "gg-01",
+ "curso": "Gemini y Gemma",
+ "titulo": "Arquitectura híbrida con Gemini y Gemma",
+ "pronuncia": {
+  "Gemini": "yéminai",
+  "Gemma": "yéma",
+  "API": "a pe i",
+  "Ollama": "oláma",
+  "429": "cuatrocientos veintinueve"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Un modelo en la nube y *otro en tu laptop*",
+   "pregunta": "¿Qué pregunta puede salir de tu computadora?",
+   "vp": 1,
+   "voz": [
+    "Hola. El consultorio dental Brisa quiere ayuda para redactar mensajes.",
+    "Algunos textos son generales. Otros mencionan datos de pacientes.",
+    "Vas a usar Gemini por internet y Gemma en tu máquina, y a decidir cuál toca."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Dos modelos con *ventajas distintas*",
+   "a": {
+    "t": "Gemini por API",
+    "color": "azul",
+    "puntos": [
+     {
+      "t": "Necesita internet y una clave",
+      "v": 0
+     },
+     {
+      "t": "Cuota gratuita limitada",
+      "v": 1.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Gemma local",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Se descarga y corre en tu equipo",
+      "v": 2
+     },
+     {
+      "t": "Limitado por tu memoria",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Gemini se usa por internet a través de una API.",
+    "Suele ser más capaz, pero el texto sale de tu equipo y hay cuotas.",
+    "Gemma es un modelo abierto de Google que puedes descargar.",
+    "Corre sin conexión, aunque tu laptop limita el tamaño y la velocidad."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La primera llamada a *Gemini*",
+   "archivo": "nube.py",
+   "codigo": "# pip install google-genai\nimport os\nfrom google import genai\n\n# lee GEMINI_API_KEY del entorno\ncliente = genai.Client()\n\ndef nube(texto):\n    r = cliente.models.generate_content(\n        model=os.environ[\"MODELO_GEMINI\"],\n        contents=texto)\n    return r.text",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      3
+     ],
+     "nota": "Librería oficial"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Sin claves escritas",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      10
+     ],
+     "nota": "Consulta el nombre vigente",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      11,
+      12
+     ],
+     "nota": "Texto de vuelta",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Instalas la librería oficial y creas tu clave en Google AI Studio.",
+    "La clave va en una variable de entorno, que el cliente lee sola.",
+    "El nombre del modelo también va fuera, porque cambia con el tiempo.",
+    "Envías el texto y lees la respuesta."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Gemma responde *sin salir de casa*",
+   "donde": "laptop del consultorio",
+   "lineas": [
+    {
+     "c": "ollama pull gemma3",
+     "v": 0
+    },
+    {
+     "c": "ollama run gemma3 \"Redacta un recordatorio de cita\"",
+     "v": 1
+    },
+    {
+     "s": "Hola, te recordamos tu cita de mañana.",
+     "color": "ok",
+     "v": 1.6
+    },
+    {
+     "n": "wifi apagado",
+     "v": 2
+    },
+    {
+     "c": "ollama run gemma3 \"Hazlo más corto\""
+    },
+    {
+     "s": "Te esperamos mañana en tu cita.",
+     "color": "ok",
+     "v": 2.6
+    }
+   ],
+   "pie": "Salida de ejemplo. Confirma el nombre vigente del modelo.",
+   "voz": [
+    "Con Ollama descargas Gemma una sola vez.",
+    "Luego le pides un recordatorio de cita.",
+    "Desconectas el wifi, repites y sigue contestando."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Desde tu programa, *una petición local*",
+   "archivo": "local.py",
+   "codigo": "import json, urllib.request\n\ndef local(texto):\n    datos = {\"model\": \"gemma3\", \"prompt\": texto,\n             \"stream\": False}\n    pedido = urllib.request.Request(\n        \"http://localhost:11434/api/generate\",\n        data=json.dumps(datos).encode(),\n        headers={\"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(pedido) as r:\n        return json.load(r)[\"response\"]",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      7,
+      7
+     ],
+     "nota": "Dirección local"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Modelo y texto",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Respuesta",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Ollama abre un servicio en tu propia computadora.",
+    "Tu programa le manda el modelo y el texto.",
+    "Pide la respuesta completa de una vez y lee el campo que la trae."
+   ]
+  },
+  {
+   "tipo": "arbol",
+   "titulo": "Un enrutador decide *a quién preguntar*",
+   "raiz": {
+    "id": "q",
+    "t": "Llega un texto",
+    "h": [
+     {
+      "id": "s",
+      "t": "¿Datos sensibles?",
+      "h": [
+       {
+        "id": "sl",
+        "t": "Gemma local"
+       }
+      ]
+     },
+     {
+      "id": "g",
+      "t": "General y difícil",
+      "h": [
+       {
+        "id": "gn",
+        "t": "Gemini"
+       }
+      ]
+     },
+     {
+      "id": "o",
+      "t": "Sin internet",
+      "h": [
+       {
+        "id": "ol",
+        "t": "Gemma local"
+       }
+      ]
+     }
+    ]
+   },
+   "camino": [
+    {
+     "v": 1,
+     "ids": [
+      "q",
+      "s",
+      "sl"
+     ]
+    },
+    {
+     "v": 2,
+     "ids": [
+      "q",
+      "g",
+      "gn"
+     ]
+    },
+    {
+     "v": 3,
+     "ids": [
+      "q",
+      "o",
+      "ol"
+     ]
+    }
+   ],
+   "voz": [
+    "La arquitectura híbrida pone una decisión antes de los modelos.",
+    "Si el texto trae datos de un paciente, se queda en local.",
+    "Para una tarea general y compleja, va a la nube.",
+    "Y sin internet, todo se resuelve en tu máquina."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El enrutador *en pocas líneas*",
+   "archivo": "router.py",
+   "codigo": "import re\n\ndef sensible(t):\n    return bool(re.search(r\"paciente|\\b\\d{8}\\b\",\n                          t, re.I))\n\ndef responder(texto):\n    if sensible(texto):\n        return local(texto)\n    try:\n        return nube(texto)\n    except Exception:\n        return local(texto)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      8,
+      9
+     ],
+     "nota": "Privacidad primero",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      5
+     ],
+     "nota": "Paciente u ocho dígitos",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      13
+     ],
+     "nota": "Respaldo local",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "La regla de privacidad va primero, y no depende de ningún modelo.",
+    "Aquí marcas como sensibles los textos con la palabra paciente o un documento.",
+    "Si la nube falla, el programa cae al modelo local.",
+    "Es un filtro simple: revísalo con tus casos reales, porque puede dejar pasar datos."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El camino de *cada mensaje*",
+   "nodos": [
+    {
+     "id": "u",
+     "x": 1.3,
+     "y": 3,
+     "t": "Consultorio",
+     "objeto": "persona",
+     "color": "violeta"
+    },
+    {
+     "id": "r",
+     "x": 5,
+     "y": 3,
+     "t": "Enrutador",
+     "objeto": "engranaje",
+     "color": "ambar"
+    },
+    {
+     "id": "n",
+     "x": 10.3,
+     "y": 1,
+     "t": "Gemini",
+     "objeto": "nube",
+     "color": "azul"
+    },
+    {
+     "id": "l",
+     "x": 10.3,
+     "y": 5,
+     "t": "Gemma local",
+     "objeto": "pc",
+     "color": "verde"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "u",
+     "a": "r"
+    },
+    {
+     "de": "r",
+     "a": "n"
+    },
+    {
+     "de": "r",
+     "a": "l"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "u",
+      "r",
+      "n"
+     ],
+     "t": "ideas",
+     "color": "azul"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "u",
+      "r",
+      "l"
+     ],
+     "t": "paciente",
+     "color": "verde"
+    },
+    {
+     "v": 2.4,
+     "ruta": [
+      "r",
+      "l"
+     ],
+     "t": "sin red",
+     "color": "ambar"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "n",
+     "t": "sin conexión",
+     "color": "rojo",
+     "apaga": true
+    }
+   ],
+   "voz": [
+    "Un pedido de ideas para una publicación viaja a la nube.",
+    "El recordatorio con nombre de paciente se queda en la laptop.",
+    "Si se corta internet, también el primero termina en local."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El texto dice *«el paciente Ríos debe control»* y hay buen internet. ¿A dónde va?",
+   "opciones": [
+    "A Gemini, es más capaz",
+    "A Gemma local",
+    "A los dos a la vez"
+   ],
+   "correcta": 1,
+   "respuesta": "La privacidad manda sobre la *capacidad*.",
+   "voz": [
+    {
+     "t": "Hay internet rápido y el mensaje menciona a un paciente. ¿Qué modelo lo recibe? Piénsalo.",
+     "pausa": 5
+    },
+    "Gemma, en tu equipo. Ser más capaz no justifica que ese dato salga de ahí."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Nube para lo general, local para lo sensible",
+     "v": 0
+    },
+    {
+     "t": "Claves y nombres de modelo fuera del código",
+     "v": 1
+    },
+    {
+     "t": "Cae a local si la nube falla",
+     "v": 2
+    },
+    {
+     "t": "Tarea: clasifica diez textos de tu trabajo",
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Elige el modelo según el dato, no por costumbre.",
+    "Deja configurable lo que cambia.",
+    "Y ten siempre un plan sin conexión.",
+    "Tu tarea: toma diez textos tuyos y marca cuáles no deben salir de tu máquina. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

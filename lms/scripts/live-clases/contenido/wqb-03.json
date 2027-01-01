@@ -1,0 +1,451 @@
+{
+ "curso": "web-qa-bots",
+ "corte": 2,
+ "llevas": [
+  "Pedir un arreglo con la prueba, la evidencia y la regla",
+  "Revisar la propuesta de la IA antes de aprobarla",
+  "Abrir un pull request que otra persona pueda entender"
+ ],
+ "pulso": {
+  "pregunta": "Cuando una IA te sugiere código, ¿qué haces primero?",
+  "opciones": [
+   {
+    "t": "Lo pego y veo si funciona",
+    "r": "Rápido, y a veces basta. Hoy verás un arreglo que «funciona» y deja el vuelto en cero."
+   },
+   {
+    "t": "Lo leo línea por línea",
+    "r": "Justo la costumbre que hoy afinamos: qué mirar para no leer a ciegas."
+   },
+   {
+    "t": "Le pido que me lo explique",
+    "r": "Ayuda a entender. Ojo: una explicación convincente tampoco es una prueba."
+   },
+   {
+    "t": "Todavía no uso IA para programar",
+    "r": "Te sirve igual: así se revisa también el cambio de un colega."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Apruebas *esta sugerencia*?",
+  "contexto": "La IA señaló el archivo y la línea correctos. La prueba que adjuntó escribe en `#cash-input`, un campo que no existe en Tienda Sol.",
+  "pregunta": "¿Qué haces con su respuesta?",
+  "opciones": [
+   {
+    "t": "La aplico completa: encontró el error",
+    "r": "La prueba fallaría por no hallar el campo, no por el pago corto."
+   },
+   {
+    "t": "Reviso cada parte y corrijo lo que no calza"
+   },
+   {
+    "t": "La descarto entera: si inventó un campo, nada sirve",
+    "r": "Perderías una pista buena: la línea que señaló era la correcta."
+   }
+  ],
+  "correcta": 1,
+  "explica": "Una sugerencia es un borrador. Cada parte se acepta o se rechaza por lo que puedes comprobar, no por lo segura que suena.",
+  "muro": "¿Qué te ha inventado una IA que sonaba real?",
+  "ejemplo": "Me dio una función que no existía…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Vas a pedir que arreglen un cálculo de envío. ¿Qué le da a la IA un «terminado» claro?",
+   "opciones": [
+    {
+     "t": "«Hazlo lo mejor posible»",
+     "r": "No dice cuándo parar ni qué comprobar."
+    },
+    {
+     "t": "«Es urgente, hay clientes esperando»",
+     "r": "Explica la prisa, no el resultado."
+    },
+    {
+     "t": "Una prueba que hoy falla"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La prueba en rojo muestra el fallo y, al pasar a verde, dice que se resolvió."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Tu prueba del pago corto ya pasa. ¿Por qué correr también las otras de venta?",
+   "opciones": [
+    {
+     "t": "Porque el vuelto pudo quedar mal"
+    },
+    {
+     "t": "Porque la primera quizá mintió",
+     "r": "No mintió: solo mira una regla, y las demás miran otras."
+    },
+    {
+     "t": "Para que el reporte tenga más líneas verdes",
+     "r": "Importa lo que cada una comprueba, no cuántas son."
+    }
+   ],
+   "correcta": 0,
+   "explica": "En la tabla, el cambio a medias rechaza el pago corto y deja el vuelto en cero. Otra prueba lo detecta."
+  },
+  {
+   "tras": 7,
+   "pregunta": "Corregiste el pago. Con la misma semilla, «pago-insuficiente-aceptado» vuelve a salir. ¿Qué piensas primero?",
+   "opciones": [
+    {
+     "t": "Que los bots tuvieron mala suerte en esta corrida",
+     "r": "Con la misma semilla repiten el recorrido: no es azar."
+    },
+    {
+     "t": "Que el arreglo no llegó a la tienda"
+    },
+    {
+     "t": "Que hay que borrar esa regla",
+     "r": "La regla es correcta: no se vende si falta dinero."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Quizá falta reconstruir la tienda, o el arreglo no alcanza. Se comprueba antes de tocar la regla."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Criterio de terminado",
+   "d": "Una prueba que hoy falla y que pasará cuando el arreglo esté bien.",
+   "caso": "Antes de empezar, todos saben qué luz debe cambiar a verde"
+  },
+  {
+   "t": "Cambio mínimo",
+   "d": "Tocar solo lo necesario para cumplir la regla.",
+   "ej": "una línea de venta.js.",
+   "caso": "Cambias la bisagra que chirría, no toda la puerta"
+  },
+  {
+   "t": "Relajar la prueba",
+   "d": "Bajar la exigencia para que salga en verde sin arreglar nada.",
+   "caso": "El termómetro marca fiebre y alguien le corrige el número"
+  },
+  {
+   "t": "Selector inventado",
+   "d": "La IA usa un campo o un botón que suena real, pero no está en tu pantalla.",
+   "ej": "#cash-input.",
+   "caso": "Te dan una dirección muy precisa de una calle que no existe"
+  },
+  {
+   "t": "Pull request",
+   "d": "La propuesta de cambio con su explicación, para que otra persona la lea y la apruebe.",
+   "caso": "El cambio espera en una rama, con su evidencia, hasta que alguien firme"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Revisa la prueba que escribió la IA",
+   "instruccion": "Debe comprobar que la tienda rechaza un pago corto. Toca las líneas que no aprobarías.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "import { test, expect } from '../fixtures';"
+    },
+    {
+     "t": "test('rechaza el pago corto', async ({ page, loginPage, catalogoPage, ventaPage }) => {"
+    },
+    {
+     "t": "  await loginPage.ingresarComoCajero();"
+    },
+    {
+     "t": "  await catalogoPage.agregar('Café Altomayo 200 g');"
+    },
+    {
+     "t": "  await catalogoPage.irAVenta();"
+    },
+    {
+     "t": "  await page.fill('#cash-input', '5');",
+     "mal": true,
+     "r": "Ese campo no existe. El Page Object ya sabe cobrar: `await ventaPage.cobrar(5);`"
+    },
+    {
+     "t": "  await page.waitForTimeout(3000);",
+     "mal": true,
+     "r": "Una espera fija falla si la tienda va lenta y sobra si va rápida. `cobrar` ya espera la respuesta de la pantalla."
+    },
+    {
+     "t": "  await expect(ventaPage.confirmacion).toHaveText(/registrada/);",
+     "mal": true,
+     "r": "Exige lo contrario de la regla. Debe pedir el aviso: `await expect(ventaPage.error).toHaveText(/Efectivo insuficiente/);`"
+    },
+    {
+     "t": "});"
+    }
+   ],
+   "explica": "La estructura era buena. Fallaban un campo inventado, una espera fija y una exigencia al revés: con ella, la prueba pasaría gracias al defecto."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Del rojo a la aprobación",
+   "instruccion": "Ordena el camino de un arreglo.",
+   "items": [
+    "Confirmas que la prueba falla por el motivo correcto",
+    "Pides el arreglo con la prueba, la evidencia y la regla",
+    "Lees el cambio que propuso la IA",
+    "Sueltas a los bots con la misma semilla sobre la tienda corregida",
+    "Abres el pull request con esa evidencia",
+    "Otra persona lo lee y lo aprueba"
+   ],
+   "explica": "El pull request va después de comprobar, porque lleva el resultado como evidencia."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "La IA dice: «Cambié el valor esperado de S/ 68.04 a S/ 61.24 y ahora pasa». ¿Qué respondes?",
+   "opciones": [
+    {
+     "t": "Perfecto: ya está en verde y se puede aprobar",
+     "r": "El verde vendría de exigir el número equivocado."
+    },
+    {
+     "t": "Que borre la prueba, si da problemas",
+     "r": "El defecto seguiría, y ya nadie lo avisaría."
+    },
+    {
+     "t": "Que restaure la prueba y arregle la app"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La regla no cambió: 4 × 17.01 son 68.04. Lo que está mal es la tienda."
+  },
+  {
+   "pregunta": "Para arreglar una línea, la IA modificó 14 archivos y cambió nombres. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Pido el cambio mínimo, y lo demás aparte"
+    },
+    {
+     "t": "Lo apruebo, siempre que las pruebas pasen",
+     "r": "Nadie podrá revisar bien 14 archivos mezclados con el arreglo."
+    },
+    {
+     "t": "Lo apruebo: de paso quedó ordenado",
+     "r": "Ordenar puede ser útil, pero en otro cambio que se lea por separado."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Un cambio pequeño se entiende, se revisa y se deshace fácil si algo sale mal."
+  },
+  {
+   "pregunta": "¿Qué descripción ayuda más a quien aprueba tu pull request?",
+   "opciones": [
+    {
+     "t": "«Arreglo de ventas»",
+     "r": "Tendría que descubrir qué fallaba leyendo el código."
+    },
+    {
+     "t": "«Aceptaba S/ 8 por S/ 17.01. Ahora avisa cuánto falta. Captura y prueba en verde»"
+    },
+    {
+     "t": "«La IA dice que está corregido»",
+     "r": "Quien aprueba necesita evidencia, venga de donde venga el cambio."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Cuenta qué pasaba, qué cambió y cómo se comprobó."
+  }
+ ],
+ "practicas": [
+  {
+   "paso": "pedir",
+   "titulo": "Pide el arreglo de *la app*",
+   "sub": "Con una prueba en rojo como punto de partida.",
+   "min": 15,
+   "necesitas": [
+    "El repositorio `qa-bots-ejemplos` clonado con Git y la tienda levantada",
+    "Node.js y Playwright listos en la carpeta `pruebas` (se preparan en la parte 1)",
+    "Tu asistente de código abierto en la carpeta del repositorio"
+   ],
+   "pasos": [
+    {
+     "t": "Crea una rama para el arreglo",
+     "d": "Si trabajas otra regla, cambia el nombre.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git switch -c fix/pago-insuficiente",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Mira el rojo antes de pedir nada",
+     "d": "Detén los bots y corre esto dentro de `pruebas`. Fallan tres: dos por el pago y una por la promoción.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "BASE_URL=http://127.0.0.1:3000 npx playwright test specs/venta.spec.ts --project=chromium",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:BASE_URL=\"http://127.0.0.1:3000\"; npx playwright test specs/venta.spec.ts --project=chromium",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Pide la corrección",
+     "d": "Completa la regla y la evidencia con las de tu fallo.",
+     "copia": {
+      "titulo": "Pedido para tu asistente",
+      "texto": "Estas pruebas fallan en rojo: E2E-VEN-001 y E2E-VEN-002, en pruebas/specs/venta.spec.ts.\nLa regla que rompe la app es: una venta en efectivo solo se registra si el efectivo cubre el total; si falta, se avisa cuánto falta.\nLa evidencia del bot es: <pasos o captura>.\n\nArregla la APP, no la prueba. Haz el cambio mínimo.\nLa tienda corre en Docker: después de cambiarla, reconstrúyela con docker compose up -d --build tienda.\nLuego, en la carpeta pruebas y con BASE_URL=http://127.0.0.1:3000, corre specs/venta.spec.ts con --project=chromium y muéstrame la salida.\nSi para arreglarlo tienes que cambiar la prueba, detente y explícame por qué antes de hacerlo."
+     }
+    },
+    {
+     "t": "Detenlo si toca la prueba",
+     "d": "Pregúntale qué regla cambió. Si ninguna cambió, la prueba se queda como estaba."
+    },
+    {
+     "t": "Corre tú la prueba",
+     "d": "Reconstruye la tienda en la carpeta del repositorio y repite el comando del segundo paso. Si E2E-VEN-003 sigue en rojo, es la promoción: otra regla y otro arreglo.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d --build tienda",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "La prueba que fallaba pasa en verde, y es la misma prueba."
+  },
+  {
+   "paso": "revisar",
+   "titulo": "Revisa *como quien aprueba*",
+   "sub": "Imagina que el cambio lo mandó alguien que no conoces.",
+   "min": 8,
+   "necesitas": [
+    "El arreglo de la IA, todavía sin guardar en un commit"
+   ],
+   "pasos": [
+    {
+     "t": "Mira qué archivos cambió",
+     "d": "¿Hay alguno que no esperabas?",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git status --short",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Lee el cambio completo",
+     "d": "Explica cada línea con tus palabras. Si no puedes, pregunta antes de aceptar. Se sale con la tecla `q`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git diff",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Pasa las tres miradas",
+     "d": "¿Arregló la app sin relajar la prueba? ¿Es pequeño? ¿Existen los campos y métodos que usa?"
+    },
+    {
+     "t": "Escribe tu revisión en el hilo de la clase",
+     "d": "Aunque lo apruebes todo, di qué miraste.",
+     "copia": {
+      "titulo": "Plantilla",
+      "texto": "Revisé: …\nAcepto: …\nRechazo o pido cambiar: … porque …"
+     }
+    }
+   ],
+   "listo": "Puedes explicar el cambio sin leerlo."
+  },
+  {
+   "paso": "comprobar",
+   "titulo": "Suelta a *los mismos bots*",
+   "sub": "La misma semilla, ahora sobre la tienda corregida.",
+   "min": 8,
+   "necesitas": [
+    "La tienda reconstruida con tu arreglo",
+    "El panel de los bots"
+   ],
+   "pasos": [
+    {
+     "t": "Levanta los bots, si estaban apagados",
+     "d": "Este comando también deja la tienda al día.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose --profile explora up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Inicia con la semilla 7",
+     "d": "En `http://127.0.0.1:3300`. No marques «tienda corregida»: esa casilla apaga los defectos y no probaría tu arreglo."
+    },
+    {
+     "t": "Mira solo las fichas nuevas",
+     "d": "El panel conserva las anteriores; guíate por la hora."
+    },
+    {
+     "t": "Decide sobre lo que siga saliendo",
+     "d": "Puede ser otra regla de la tienda sin arreglar, o un falso positivo como `reporte-no-cuadra`."
+    }
+   ],
+   "listo": "La regla que arreglaste no deja fichas nuevas."
+  },
+  {
+   "paso": "pr",
+   "titulo": "Abre *tu pull request*",
+   "sub": "En tu propia copia del repositorio, con la evidencia del fallo.",
+   "min": 12,
+   "necesitas": [
+    "Una cuenta de GitHub",
+    "GitHub CLI (`gh`) instalado y con la sesión iniciada: `gh auth login`"
+   ],
+   "pasos": [
+    {
+     "t": "Crea tu copia del repositorio",
+     "d": "Si ya trabajas en tu copia, salta este paso. `origin` pasa a ser la tuya.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "gh repo fork --remote",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Guarda el arreglo y la prueba",
+     "d": "Agrega también tu prueba, si escribiste una nueva. No uses `git add .`: podrías sumar archivos de más.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "git add tienda/publico/js/venta.js\ngit commit -m \"Rechaza el pago en efectivo insuficiente\"\ngit push -u origin fix/pago-insuficiente",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Escribe la descripción",
+     "d": "Cuatro partes cortas.",
+     "copia": {
+      "titulo": "Descripción del pull request",
+      "texto": "Regla rota: una venta en efectivo solo se registra si cubre el total.\nEvidencia del bot: pagó S/ … por un total de S/ … y la venta se registró. (Agrega la captura.)\nQué cambié: …\nCómo lo comprobé: salida de la prueba en verde y los bots con la misma semilla."
+     }
+    },
+    {
+     "t": "Abre el pull request en tu copia",
+     "d": "Pon tu usuario de GitHub en el comando y pega la descripción cuando la pida.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "gh pr create --repo TU_USUARIO/qa-bots-ejemplos --base main",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Léelo como si fuera de otra persona",
+     "d": "Todavía no lo unas. Si alguien puede revisarlo, comparte el enlace."
+    }
+   ],
+   "listo": "Tu arreglo está en GitHub, con su historia completa."
+  }
+ ],
+ "marca": {
+  "caso": "ver"
+ },
+ "cierre": {
+  "muro": "¿Qué le habrías rechazado a la IA en este arreglo?",
+  "ejemplo": "La prueba, porque usaba un campo…"
+ }
+}

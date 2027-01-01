@@ -1,0 +1,286 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 1,
+ "llevas": [
+  "Escribir un diálogo en el que cada línea dice quién habla",
+  "Poner una pausa o una risa en el punto exacto",
+  "Resolver una escena de tres personas uniendo audios"
+ ],
+ "pulso": {
+  "pregunta": "¿Para qué te serviría un diálogo grabado entre un cliente y quien atiende?",
+  "opciones": [
+   {
+    "t": "Para mostrar cómo se hace un pedido",
+    "r": "Es el caso de hoy: tres líneas bastan para explicar un envío."
+   },
+   {
+    "t": "Para capacitar a quien recién entra a trabajar",
+    "r": "Muy útil: puedes grabar el trato amable y también la pregunta difícil."
+   },
+   {
+    "t": "Para un anuncio",
+    "r": "Cuida que la conversación suene posible: una pausa bien puesta ayuda más que un grito."
+   },
+   {
+    "t": "No se me ocurre todavía",
+    "r": "Piensa en la última duda que resolviste hablando. Ese ya es un guion."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Quién dice *cada línea*?",
+  "contexto": "El guion tiene una pregunta, una respuesta y un cierre. Ya elegiste dos voces: una para el cliente y otra para la boticaria.",
+  "muro": "Escribe la primera línea de un diálogo que pasa seguido en tu negocio",
+  "ejemplo": "Cliente: ¿Todavía tienen…?",
+  "pregunta": "Mandas las tres frases seguidas, sin nombres. ¿Qué puede pasar?",
+  "opciones": [
+   {
+    "t": "El modelo no sabe qué voz le toca a cada frase"
+   },
+   {
+    "t": "Suena igual: por el sentido se nota quién es quién",
+    "r": "Tú lo notas al leerlo. El programa necesita que se lo digas."
+   },
+   {
+    "t": "Se genera un audio por cada frase",
+    "r": "Un pedido devuelve un solo audio, tenga o no nombres."
+   }
+  ],
+  "correcta": 0,
+  "explica": "Con dos personas hace falta decir quién dice cada frase y qué voz usa cada quien. Es lo mismo que haces en un guion de teatro."
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "En la lista de voces declaraste «Cliente» y «Vendedora». Una línea dice «vendedor». ¿Qué ocurre?",
+   "opciones": [
+    {
+     "t": "Usa la voz de Vendedora, porque se parece",
+     "r": "El nombre se compara tal cual, no por parecido."
+    },
+    {
+     "t": "Inventa una voz nueva",
+     "r": "Solo hay voces para los nombres declarados."
+    },
+    {
+     "t": "El servidor rechaza el pedido"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Para el programa son nombres distintos. Escríbelo idéntico en las líneas y en la lista de voces."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Quieres que toda la respuesta suene amable y que haya una pausa justo antes del precio. ¿Cómo lo pides?",
+   "opciones": [
+    {
+     "t": "«Amable» en el estilo y la pausa como etiqueta dentro del texto"
+    },
+    {
+     "t": "Las dos cosas en el estilo",
+     "r": "El estilo vale para la línea entera: no señala un punto exacto."
+    },
+    {
+     "t": "Las dos cosas escritas en el texto",
+     "r": "«Amable» quedaría en el guion y podría oírse."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El estilo cubre la línea completa. La etiqueta `<short pause>` marca el lugar."
+  },
+  {
+   "tras": 6,
+   "pregunta": "En `unir.py`, ¿por qué se copia el formato del primer archivo?",
+   "opciones": [
+    {
+     "t": "Porque el primero suena mejor que los demás",
+     "r": "No compara calidad; solo lee canales, bytes y frecuencia."
+    },
+    {
+     "t": "Porque todos los turnos lo comparten"
+    }
+   ],
+   "correcta": 1,
+   "explica": "Salieron del mismo modelo, así que basta leerlo una vez y pegar las muestras de cada turno."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Una parte por línea",
+   "d": "Cada intervención viaja separada, con su personaje y, si quieres, su estilo.",
+   "caso": "El guion tiene tres intervenciones y la lista también tiene tres elementos"
+  },
+  {
+   "t": "Una voz por nombre",
+   "d": "Aparte de las líneas declaras qué voz usa cada personaje. Los nombres deben coincidir.",
+   "ej": "Cliente con Puck y Boticaria con Kore.",
+   "caso": "Escribiste «Boticario» en una frase y el pedido fue rechazado"
+  },
+  {
+   "t": "Máximo dos personajes",
+   "d": "Es el límite de Gemini para un solo pedido de diálogo.",
+   "caso": "Sumas a un repartidor en la misma llamada y recibes un error 400"
+  },
+  {
+   "t": "Etiqueta en el texto",
+   "d": "Marca un sonido o una pausa en un punto exacto. Se interpreta, no se lee.",
+   "ej": "`<laugh>` o `<short pause>`.",
+   "caso": "Necesitas un silencio corto justo antes de la palabra «gratis»"
+  },
+  {
+   "t": "Generar por turnos y unir",
+   "d": "Cada intervención se pide con una sola voz y luego se pegan los audios en orden.",
+   "caso": "La escena tiene una familia de cuatro y todos hablan"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Revisa el diálogo antes de enviarlo",
+   "instruccion": "Este pedido de un restaurante va en una sola llamada. Toca las tres líneas con problemas.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "lineas = ["
+    },
+    {
+     "t": "  (\"Cliente\", \"¿Tienen mesa para hoy?\", \"curioso\"),"
+    },
+    {
+     "t": "  (\"Anfitriona\", \"Sí. <short pause> A las ocho.\", \"amable\"),",
+     "r": "Bien: la etiqueta está en el punto exacto."
+    },
+    {
+     "t": "  (\"Anfitrion\", \"¿Para cuántas personas?\", \"amable\"),",
+     "mal": true,
+     "r": "Ese nombre no tiene voz. Escribe `Anfitriona`, igual que en la lista."
+    },
+    {
+     "t": "  (\"Cliente\", \"Con risa: somos cuatro\", \"contento\"),",
+     "mal": true,
+     "r": "«Con risa» podría oírse. Usa `<laugh>` al inicio de la frase."
+    },
+    {
+     "t": "]"
+    },
+    {
+     "t": "voces = {\"Cliente\": \"Puck\","
+    },
+    {
+     "t": "  \"Anfitriona\": \"Kore\","
+    },
+    {
+     "t": "  \"Cocinero\": \"Orus\"}",
+     "mal": true,
+     "r": "Es un tercer personaje. El pedido admite dos: quítalo o genera por turnos."
+    }
+   ],
+   "explica": "Antes de generar, revisa tres cosas: nombres idénticos, dos personajes y las indicaciones fuera de lo que se lee."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "Arma una escena de tres",
+   "instruccion": "Hablan cliente, boticaria y repartidor. Toca los pasos en orden.",
+   "items": [
+    "Escribir el guion completo y numerar los turnos",
+    "Generar el audio de cada turno con la voz de su personaje",
+    "Leer el primer audio y copiar su formato al archivo final",
+    "Agregar las muestras de cada turno según el guion",
+    "Escuchar la escena completa"
+   ],
+   "pista": "No puedes copiar el formato de un audio que aún no existe.",
+   "explica": "El límite de dos es por pedido, no por escena. Con turnos sueltos puedes sumar a quien haga falta."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "La pausa debía ir antes del precio y se oye al inicio de la frase. ¿Qué mueves?",
+   "opciones": [
+    {
+     "t": "El estilo, de «amable» a «pausado»",
+     "r": "Haría más lenta toda la línea, no ese punto."
+    },
+    {
+     "t": "El nombre del personaje que dice el precio",
+     "r": "El nombre solo decide la voz."
+    },
+    {
+     "t": "La etiqueta `<short pause>`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "La etiqueta actúa donde la escribes. El estilo no señala un lugar."
+  },
+  {
+   "pregunta": "Tu diálogo tiene dos personajes y ocho líneas. ¿Cuántos pedidos necesitas?",
+   "opciones": [
+    {
+     "t": "Uno solo, con las ocho líneas"
+    },
+    {
+     "t": "Ocho, uno por línea",
+     "r": "Eso hace falta cuando hay más de dos voces."
+    },
+    {
+     "t": "Dos, uno por personaje",
+     "r": "Recibirías las voces separadas y tendrías que intercalarlas."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El límite está en los personajes. Las ocho líneas viajan juntas y vuelve una conversación completa."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Graba *un diálogo real* de tu negocio",
+   "sub": "Un cliente y quien atiende, con al menos una etiqueta que se note.",
+   "min": 12,
+   "paso": "hacer",
+   "necesitas": [
+    "El agente levantado con tu llave",
+    "Una conversación que se repita en tu negocio, sin nombres ni datos reales"
+   ],
+   "pasos": [
+    {
+     "t": "Oye primero el ejemplo del curso",
+     "d": "Deja el audio en `salida/paso2-dialogo.wav`. Fíjate en la pausa antes de «gratis» y en la risa.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose run --rm agente python pasos/2_dialogo.py",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Escribe tu guion de tres o cuatro líneas",
+     "d": "Usa esta forma y cambia todo el contenido.",
+     "copia": {
+      "titulo": "Plantilla del guion",
+      "texto": "Cliente (curioso): ¿…?\nVendedora (amable): Sí. <short pause> …\nCliente (contento): <laugh> …"
+     }
+    },
+    {
+     "t": "Pásalo a la pestaña del paso 2 en `http://127.0.0.1:8090`",
+     "d": "Pon el nombre y la voz de cada personaje. En cada línea, el texto va en un campo y el estilo en otro."
+    },
+    {
+     "t": "Genera y escucha sin mirar el guion",
+     "d": "¿Se distinguen las dos voces? ¿La etiqueta se nota donde la pusiste?"
+    },
+    {
+     "t": "Mueve la etiqueta a otro punto y vuelve a generar",
+     "d": "Compara los dos audios y quédate con el que suena más natural."
+    }
+   ],
+   "listo": "Tienes una conversación de tu negocio a dos voces."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "¿Qué cambiarías de tu diálogo antes de mostrárselo a un cliente: voz, estilo o texto?",
+  "ejemplo": "La voz de quien atiende, porque…"
+ }
+}

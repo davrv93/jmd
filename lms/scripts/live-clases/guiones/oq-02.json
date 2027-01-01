@@ -1,0 +1,475 @@
+{
+ "id": "oq-02",
+ "curso": "Orquestación con Qwen Coder",
+ "titulo": "Herramientas, memoria y contexto: agentes que no se pisan",
+ "pronuncia": {
+  "Qwen": "cuen",
+  "Coder": "coder",
+  "JSON": "yeison",
+  "S/": "soles"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Dos agentes, un archivo: *¿quién gana?*",
+   "pregunta": "¿Qué pasa cuando dos agentes editan lo mismo al mismo tiempo?",
+   "vp": 1,
+   "voz": [
+    "Hola. En Taller Ríos dos agentes trabajan a la vez sobre el mismo sistema.",
+    "Uno agrega el control de stock y el otro la boleta. Los dos terminan sin errores.",
+    "Sin embargo, uno de los cambios desapareció. Veamos por qué."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "El último en guardar *borra al otro*",
+   "nodos": [
+    {
+     "id": "a",
+     "x": 1.6,
+     "y": 1.2,
+     "t": "Agente stock",
+     "color": "teal"
+    },
+    {
+     "id": "f",
+     "x": 6.5,
+     "y": 3,
+     "t": "ventas.py",
+     "color": "azul",
+     "s": "un solo archivo"
+    },
+    {
+     "id": "b",
+     "x": 1.6,
+     "y": 4.8,
+     "t": "Agente boleta",
+     "color": "oro"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "a",
+     "a": "f"
+    },
+    {
+     "de": "b",
+     "a": "f"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "f",
+      "a"
+     ],
+     "t": "copia v1"
+    },
+    {
+     "v": 0.3,
+     "ruta": [
+      "f",
+      "b"
+     ],
+     "t": "copia v1"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "a",
+      "f"
+     ],
+     "t": "+ stock",
+     "color": "teal"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "b",
+      "f"
+     ],
+     "t": "+ boleta",
+     "color": "oro"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1.7,
+     "nodo": "f",
+     "t": "con stock",
+     "color": "verde",
+     "hasta": 2.8
+    },
+    {
+     "v": 3,
+     "nodo": "f",
+     "t": "stock perdido",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Los dos leen la misma versión del archivo de ventas.",
+    "El agente de stock guarda primero su función.",
+    "El de boleta guarda después, partiendo de la copia vieja.",
+    "La función de stock ya no está, y nadie vio un aviso."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Cada archivo tiene *un solo dueño*",
+   "archivo": "permisos.py",
+   "codigo": "duenos = {\n    \"agente_stock\":  [\"stock.py\"],\n    \"agente_boleta\": [\"boleta.py\"],\n}\n\ndef permitir(agente, archivo):\n    if archivo in duenos[agente]:\n        return \"escribe\"\n    return \"bloqueado: pide el cambio al dueño\"\n\nprint(permitir(\"agente_boleta\", \"boleta.py\"))\nprint(permitir(\"agente_boleta\", \"stock.py\"))",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      4
+     ],
+     "nota": "Reparto antes de arrancar"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      6,
+      9
+     ],
+     "nota": "La herramienta *impone* la regla",
+     "color": "violeta"
+    }
+   ],
+   "salida": {
+    "v": 2,
+    "lineas": [
+     "escribe",
+     "bloqueado: pide el cambio…"
+    ]
+   },
+   "voz": [
+    "La primera defensa es repartir el terreno antes de empezar.",
+    "Cada agente tiene una lista de archivos que puede escribir.",
+    "Si intenta tocar otro, la herramienta lo bloquea y le dice a quién pedirlo."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "A cada papel, *solo las herramientas que usa*",
+   "columnas": [
+    "Papel",
+    "Puede",
+    "No puede"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Planificador",
+      "leer",
+      "escribir código"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Ejecutor",
+      "editar lo suyo",
+      "tocar lo ajeno"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "Revisor",
+      "leer y ejecutar",
+      "corregir"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "Las herramientas son lo que un agente puede hacer en tu máquina.",
+    "El que planifica solo necesita leer.",
+    "El que escribe puede editar sus archivos y correr sus pruebas.",
+    "El que revisa ejecuta, pero no corrige: si arregla él mismo, nadie lo revisa."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Un contexto enorme *no es más memoria*",
+   "a": {
+    "t": "Todo adentro",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Todos los archivos del proyecto",
+      "v": 1
+     },
+     {
+      "t": "La charla completa de otros",
+      "v": 1.4
+     },
+     {
+      "t": "La instrucción queda enterrada",
+      "v": 1.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Contexto acotado",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "La tarea y su criterio",
+      "v": 2
+     },
+     {
+      "t": "El contrato entre módulos",
+      "v": 2.3
+     },
+     {
+      "t": "Solo los archivos que toca",
+      "v": 2.6
+     }
+    ]
+   },
+   "voz": [
+    "El contexto es lo que el modelo tiene a la vista en cada llamada, y tiene un límite.",
+    "Si le metes todo el proyecto y la charla entera, lo importante se diluye o queda fuera.",
+    "Con la tarea, su contrato y los dos archivos que toca, trabaja mejor.",
+    "Acotar también ahorra tokens en cada llamada."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La memoria compartida es *un archivo corto*",
+   "donde": "Taller Ríos · decisiones.md",
+   "lineas": [
+    {
+     "c": "cat decisiones.md",
+     "v": 0
+    },
+    {
+     "s": "stock: descontar(codigo, cantidad)",
+     "v": 1
+    },
+    {
+     "s": "stock: si no alcanza, devuelve False",
+     "color": "av",
+     "v": 1.4
+    },
+    {
+     "n": "El agente de boleta lo lee antes de escribir",
+     "v": 2
+    },
+    {
+     "c": "grep descontar boleta.py",
+     "v": 3
+    },
+    {
+     "s": "if not descontar(codigo, cantidad):",
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "¿Cómo se entera un agente de lo que decidió otro? Con notas escritas, no con la charla.",
+    "Stock anota la firma de su función y para qué sirve.",
+    "Boleta lee esas dos líneas antes de empezar.",
+    "Así usa el nombre correcto sin abrir el código ajeno."
+   ]
+  },
+  {
+   "tipo": "cola3d",
+   "titulo": "Si dos necesitan lo mismo, *hacen turno*",
+   "productor": "Plan",
+   "mensaje": "cambio",
+   "n": 6,
+   "modo": "cola",
+   "consumidores": [
+    {
+     "t": "Ejecutor de ventas.py"
+    }
+   ],
+   "voz": [
+    "A veces dos tareas sí deben tocar el mismo archivo.",
+    "Entonces no corren juntas: se forman en una cola.",
+    "El ejecutor toma una, la termina y recién después toma la siguiente, sobre la versión ya actualizada.",
+    "Se pierde algo de velocidad, pero ningún cambio desaparece."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El sistema completo: *carriles y un punto de cruce*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.2,
+     "y": 3,
+     "t": "Planificador",
+     "color": "violeta",
+     "objeto": "persona"
+    },
+    {
+     "id": "a",
+     "x": 5,
+     "y": 0.8,
+     "t": "Stock",
+     "color": "teal",
+     "objeto": "caja"
+    },
+    {
+     "id": "b",
+     "x": 5,
+     "y": 5.2,
+     "t": "Boleta",
+     "color": "oro",
+     "objeto": "documento"
+    },
+    {
+     "id": "n",
+     "x": 5,
+     "y": 3,
+     "t": "Notas",
+     "color": "azul",
+     "objeto": "carpeta"
+    },
+    {
+     "id": "r",
+     "x": 10.4,
+     "y": 3,
+     "t": "Revisor",
+     "color": "verde",
+     "objeto": "chip"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "a"
+    },
+    {
+     "de": "p",
+     "a": "b"
+    },
+    {
+     "de": "a",
+     "a": "n"
+    },
+    {
+     "de": "b",
+     "a": "n"
+    },
+    {
+     "de": "a",
+     "a": "r"
+    },
+    {
+     "de": "b",
+     "a": "r"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "p",
+      "a"
+     ],
+     "t": "stock.py"
+    },
+    {
+     "v": 0.5,
+     "ruta": [
+      "p",
+      "b"
+     ],
+     "t": "boleta.py"
+    },
+    {
+     "v": 1.2,
+     "ruta": [
+      "a",
+      "n"
+     ],
+     "t": "firma"
+    },
+    {
+     "v": 1.6,
+     "ruta": [
+      "n",
+      "b"
+     ],
+     "t": "firma"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "a",
+      "r"
+     ],
+     "t": "stock"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "b",
+      "r"
+     ],
+     "t": "boleta"
+    }
+   ],
+   "voz": [
+    "Junta las piezas. El planificador reparte dueños.",
+    "Cada agente trabaja en su carril y lee las notas compartidas.",
+    "El revisor prueba la unión, que es donde fallan los acuerdos.",
+    "Si dos firmas no coinciden, aparece aquí y no en la caja."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Boleta necesita cambiar una función de *stock.py*, que no es suyo. ¿Qué debe hacer?",
+   "opciones": [
+    "Editarlo rápido y avisar luego",
+    "Copiar la función en boleta.py",
+    "Pedir el cambio al dueño"
+   ],
+   "correcta": 2,
+   "respuesta": "El dueño lo hace y actualiza las notas. *Copiar* crea dos reglas que se separan.",
+   "voz": [
+    {
+     "t": "Te toca. El agente de boleta necesita un cambio en un archivo ajeno. ¿Qué hace? Pausa y elige.",
+     "pausa": 5
+    },
+    "Pide el cambio al dueño, que lo aplica y lo anota. Copiar la función dejaría dos reglas distintas para el mismo stock."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Un dueño por archivo",
+     "v": 0
+    },
+    {
+     "t": "Herramientas y contexto *a la medida*",
+     "v": 0.6
+    },
+    {
+     "t": "Acuerdos escritos en una nota corta",
+     "v": 1
+    },
+    {
+     "t": "Tarea: reparte los archivos de un proyecto tuyo entre dos agentes",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Para que no se pisen, reparte el terreno antes de arrancar.",
+    "Da poco contexto y deja los acuerdos por escrito.",
+    "Tu tarea: toma un proyecto tuyo, asigna dueño a cada archivo y marca dónde se cruzan. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

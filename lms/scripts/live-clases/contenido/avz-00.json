@@ -1,0 +1,314 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 2,
+ "llevas": [
+  "Explicar las tres etapas de un agente de voz con un ejemplo tuyo",
+  "Levantar el agente en tu computadora con Docker",
+  "Guardar tu llave de Gemini donde nadie más la vea"
+ ],
+ "pulso": {
+  "pregunta": "Estás con las manos ocupadas y un cliente pregunta algo por audio. ¿Qué pasa hoy?",
+  "opciones": [
+   {
+    "t": "Lo escucho más tarde y a veces ya compró en otro lado",
+    "r": "Es lo más común. El agente de hoy contesta en el momento, con tus datos."
+   },
+   {
+    "t": "Dejo lo que hago y respondo",
+    "r": "El cliente lo agradece y tu trabajo se corta. Piensa cuántas de esas preguntas son siempre las mismas."
+   },
+   {
+    "t": "Alguien más responde por mí",
+    "r": "Entonces ya sabes qué necesita esa persona: precios, horario y reglas claras. El agente necesita lo mismo."
+   },
+   {
+    "t": "Casi no recibo audios",
+    "r": "También sirve si atiendes por teléfono o en mostrador: la entrada es una voz y la salida, otra."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Dónde *vive la llave*?",
+  "contexto": "Para usar Gemini necesitas una llave: identifica tu cuenta y cada pedido gasta tu cuota. Tu agente tiene una página que abre el cliente y un servidor que tú controlas.",
+  "muro": "Explícaselo a un colega en una línea: ¿por qué la llave se queda en el servidor?",
+  "ejemplo": "Porque en la página cualquiera…",
+  "pregunta": "¿Qué pasaría si la llave de Gemini estuviera en el JavaScript de la página?",
+  "opciones": [
+   {
+    "t": "Nada: el visitante solo ve los botones",
+    "r": "El navegador recibe el código completo, y cualquiera puede abrirlo y leerlo."
+   },
+   {
+    "t": "El agente contestaría más rápido, porque se ahorra un paso",
+    "r": "La velocidad casi no cambia. Lo que cambia es quién puede usar tu llave."
+   },
+   {
+    "t": "Cualquiera podría copiarla y usarla"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Todo lo que llega al navegador se puede leer. Quien copie la llave hace pedidos a tu nombre, desde cualquier lugar y sin pasar por tu página."
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "¿Qué manda el navegador a tu servidor cuando el cliente habla?",
+   "opciones": [
+    {
+     "t": "El audio, sin ninguna llave"
+    },
+    {
+     "t": "El audio y la llave",
+     "r": "La llave la agrega tu servidor, después."
+    },
+    {
+     "t": "Solo la respuesta ya escrita",
+     "r": "La respuesta todavía no existe: se decide más adelante."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El navegador entrega el audio. Tu servidor le suma la llave y recién entonces consulta a Google."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Pegaste tu llave en `.env` con el agente ya encendido y el aviso sigue ahí. ¿Qué falta?",
+   "opciones": [
+    {
+     "t": "Abrir la página en otro navegador o en el celular",
+     "r": "El aviso viene del servidor: saldría igual en cualquier navegador."
+    },
+    {
+     "t": "Volver a levantar el agente"
+    }
+   ],
+   "correcta": 1,
+   "explica": "El programa recibe esos valores cuando arranca. Repite `docker compose up -d` y recarga la página."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Vas a compartir tu repositorio con un colega. ¿Qué recibe él?",
+   "opciones": [
+    {
+     "t": "El código y tu llave, porque van juntos",
+     "r": "Así sería si la hubieras escrito dentro del programa."
+    },
+    {
+     "t": "Nada, porque el repositorio queda bloqueado",
+     "r": "El repositorio se comparte con normalidad."
+    },
+    {
+     "t": "El código y la plantilla `.env.example`, sin tu llave"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Git ignora `.env`. Tu colega copia la plantilla y pone su propia llave."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Escuchar",
+   "d": "Convierte el audio en texto y anota intención y emoción en un JSON.",
+   "ej": "«¿Tienen paracetamol?» queda escrito y marcado como consulta.",
+   "caso": "Un audio de nueve segundos termina como texto con etiquetas"
+  },
+  {
+   "t": "Pensar",
+   "d": "Decide qué contestar usando solo los datos de tu negocio.",
+   "ej": "busca el precio en tu catálogo.",
+   "caso": "Hay que elegir entre dar un precio o admitir que no se sabe"
+  },
+  {
+   "t": "Hablar",
+   "d": "Convierte la respuesta escrita en una voz natural.",
+   "caso": "La frase ya está decidida y falta que el cliente la oiga"
+  },
+  {
+   "t": "Archivo .env",
+   "d": "Guarda la llave fuera del código. El servidor la lee al arrancar y Git no la sube.",
+   "caso": "Compartes el proyecto completo y tu secreto no viaja con él"
+  },
+  {
+   "t": "Docker",
+   "d": "Arma y enciende el agente con lo que necesita, sin instalar cada parte a mano.",
+   "caso": "Con una sola orden queda funcionando igual en Windows y en Mac"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "Deja el agente encendido",
+   "instruccion": "Docker ya está instalado. Toca los pasos en orden.",
+   "items": [
+    "Clonar el repositorio",
+    "Entrar a la carpeta del proyecto",
+    "Copiar `.env.example` como `.env`",
+    "Pegar tu llave en `.env`",
+    "Correr `docker compose up -d --build`",
+    "Abrir la página en el puerto 8090"
+   ],
+   "pista": "El servidor lee la llave al arrancar: tiene que estar lista antes.",
+   "explica": "Primero los archivos, después la llave y al final el arranque. Así la página ya sale con los modelos y sin el aviso."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Qué etapa lo hace?",
+   "instruccion": "Lleva cada tarea a la etapa que la resuelve.",
+   "grupos": [
+    "Escucha",
+    "Piensa",
+    "Habla"
+   ],
+   "items": [
+    {
+     "t": "Anotar que la clienta suena apurada",
+     "g": 0,
+     "r": "La emoción se saca del audio, al escuchar."
+    },
+    {
+     "t": "Buscar el precio del paracetamol en tus datos",
+     "g": 1,
+     "r": "Decidir con tus datos es pensar."
+    },
+    {
+     "t": "Pasar la pregunta de voz a texto",
+     "g": 0,
+     "r": "Transcribir es el primer trabajo."
+    },
+    {
+     "t": "Producir el audio de la respuesta",
+     "g": 2,
+     "r": "Flash TTS convierte el texto en voz."
+    },
+    {
+     "t": "Resolver que mejor siga una persona",
+     "g": 1,
+     "r": "Es una decisión sobre qué contestar."
+    },
+    {
+     "t": "Hacer que la frase suene amable",
+     "g": 2,
+     "r": "El tono se escucha en la voz que sale."
+    }
+   ],
+   "explica": "Cada etapa tiene un solo trabajo. Por eso, cuando algo falla, sabes dónde mirar."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El agente responde con una voz clara, pero da un precio que no es tuyo. ¿Qué etapa revisas?",
+   "opciones": [
+    {
+     "t": "Escuchar",
+     "r": "Si la pregunta se transcribió bien, aquí no está la falla."
+    },
+    {
+     "t": "Hablar",
+     "r": "Esta etapa solo lee la frase que recibe."
+    },
+    {
+     "t": "Pensar"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El precio se decide al pensar, con los datos de tu negocio. La voz repite lo que esa etapa escribió."
+  },
+  {
+   "pregunta": "Mandaste por error una captura donde se ve tu llave. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "La reemplazo por una nueva y elimino la anterior en mi cuenta"
+    },
+    {
+     "t": "Borro la captura y sigo igual",
+     "r": "Alguien pudo verla o guardarla antes."
+    },
+    {
+     "t": "Muevo la llave del código al `.env`",
+     "r": "Está bien hacerlo, pero la llave vieja ya se vio y sigue sirviendo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Una llave que se mostró se da por perdida. La nueva va directo al archivo `.env`."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Levanta *tu agente* en tu computadora",
+   "sub": "La primera vez demora más, porque Docker descarga lo que necesita.",
+   "min": 20,
+   "paso": "levantar",
+   "necesitas": [
+    "Docker Desktop instalado y abierto (en Linux, Docker con Compose)",
+    "Git",
+    "Una llave de Gemini, creada con tu cuenta en `aistudio.google.com/apikey`"
+   ],
+   "pasos": [
+    {
+     "t": "Comprueba que Docker responde",
+     "d": "Debe mostrar los datos de la versión, sin error de conexión. En Windows, la primera vez corre antes `wsl --install` en PowerShell como administrador y reinicia.",
+     "copia": {
+      "titulo": "Los tres sistemas",
+      "texto": "docker version",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Descarga el repositorio y entra a su carpeta",
+     "d": "Son los mismos comandos en todos los sistemas.",
+     "copia": {
+      "titulo": "Los tres sistemas",
+      "texto": "git clone https://github.com/davrv93/agente-voz-gemini.git\ncd agente-voz-gemini",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Copia la plantilla como `.env` y ábrela",
+     "d": "En Linux, la última orden permite que el agente guarde sus audios en `salida`.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "Copy-Item .env.example .env\nnotepad .env",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS",
+       "texto": "cp .env.example .env\nopen -e .env",
+       "terminal": true
+      },
+      {
+       "titulo": "Linux",
+       "texto": "cp .env.example .env\nnano .env\nchmod o+w salida",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Pega tu llave y guarda",
+     "d": "Reemplaza el texto `pega-aqui-tu-llave`. No la compartas por chat ni en capturas."
+    },
+    {
+     "t": "Enciende el agente",
+     "d": "Si luego cambias el `.env`, repite el mismo comando.",
+     "copia": {
+      "titulo": "Los tres sistemas",
+      "texto": "docker compose up -d --build",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Abre `http://127.0.0.1:8090`",
+     "d": "Arriba debe decir qué modelos usa. Si dice «Falta GEMINI_API_KEY», revisa que el archivo se llame `.env` y no `.env.txt`."
+    }
+   ],
+   "listo": "Tu agente está encendido y la llave quedó en tu servidor."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "piensa": "llave"
+ },
+ "cierre": {
+  "muro": "¿Cuál es la pregunta que más te repiten tus clientes?",
+  "ejemplo": "Si tenemos envío a…"
+ }
+}

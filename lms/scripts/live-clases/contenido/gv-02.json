@@ -1,0 +1,314 @@
+{
+ "curso": "generacion-de-voces",
+ "corte": 2,
+ "llevas": [
+  "Preparar un diálogo por turnos que se corrige línea por línea",
+  "Detectar y arreglar audios con distinto formato",
+  "Calcular en qué segundo entra cada voz y cada subtítulo"
+ ],
+ "pulso": {
+  "pregunta": "Cuando un video corto te atrapa, ¿qué suele ser?",
+  "opciones": [
+   {
+    "t": "Una conversación entre dos personas",
+    "r": "Una pregunta deja ganas de oír la respuesta. Hoy armas ese ida y vuelta."
+   },
+   {
+    "t": "Alguien que me habla directo",
+    "r": "También funciona. El diálogo suma algo: dos voces que se reconocen sin mirar."
+   },
+   {
+    "t": "La música",
+    "r": "Hoy la pondrás en su capa, para que baje cuando alguien habla."
+   },
+   {
+    "t": "Las imágenes: casi siempre lo veo sin sonido",
+    "r": "Entonces los subtítulos son para ti. Hoy los haces calzar con cada voz."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cómo *sonará Alba*?",
+  "contexto": "Cada segundo de la voz de Teo está guardado en 24 000 muestras. Cada segundo de Alba, en 22 050. Al pegar los dos archivos sin convertirlos, todo se reproduce a 24 000 muestras por segundo.",
+  "pregunta": "¿Qué le pasará a la voz de Alba?",
+  "opciones": [
+   {
+    "t": "Nada: cada archivo recuerda su velocidad",
+    "r": "Recordaba. Al pegarlos quedó un solo archivo, con una sola velocidad."
+   },
+   {
+    "t": "Sonará más lenta y más grave",
+    "r": "Sería al revés: sus muestras se gastan antes de tiempo, no después."
+   },
+   {
+    "t": "Sonará más rápida y más aguda"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Las 22 050 muestras que eran un segundo ahora se gastan en menos de un segundo. La frase se acorta y la voz sube de tono.",
+  "muro": "¿Qué dos personajes pondrías a conversar en un video tuyo?",
+  "ejemplo": "Una clienta apurada y…"
+ },
+ "pausas": [
+  {
+   "tras": 3,
+   "pregunta": "Un turno de Teo está a 24 000 Hz, como los demás, pero en dos canales. ¿Qué parte del comando lo deja igual al resto?",
+   "opciones": [
+    {
+     "t": "`-ar 24000`",
+     "r": "Esa es la frecuencia, y ya coincidía."
+    },
+    {
+     "t": "`-ac 1`"
+    },
+    {
+     "t": "`-c copy`",
+     "r": "Copia sin convertir nada: el problema seguiría ahí."
+    }
+   ],
+   "correcta": 1,
+   "explica": "`-ac` es el número de canales y `-ar` la frecuencia. Para unir copiando, los dos tienen que coincidir."
+  },
+  {
+   "tras": 4,
+   "pregunta": "El turno 01 dura 2.6 segundos y decides quitar la pausa de 0.4 que le seguía. ¿Cuándo entra Alba?",
+   "opciones": [
+    {
+     "t": "A los 2.6 segundos"
+    },
+    {
+     "t": "A los 3.0 segundos",
+     "r": "Ese era el inicio con la pausa incluida."
+    },
+    {
+     "t": "A los 2.2 segundos",
+     "r": "Ahí Teo todavía está hablando: quitaste la pausa y además la restaste."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Sin pausa, entra justo donde acaba Teo. Suele sonar atropellado: unas décimas de aire ayudan."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Cambias el turno 04, que es el último, y ahora dura un segundo más. ¿Qué subtítulos corriges?",
+   "opciones": [
+    {
+     "t": "Todos, desde el primero",
+     "r": "Los anteriores no se movieron: nada cambió antes de ellos."
+    },
+    {
+     "t": "Ninguno",
+     "r": "El texto desaparecería mientras Alba sigue hablando."
+    },
+    {
+     "t": "Solo el final del turno 04"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Un cambio solo empuja lo que viene después. Detrás del último no hay nada que correr."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Ficha de personaje",
+   "d": "Quién es, cómo habla y qué voz le toca. Se define antes de generar.",
+   "caso": "Anotas que Teo es curioso y rápido antes de elegir cómo sonará"
+  },
+  {
+   "t": "Turnos numerados",
+   "d": "Cada línea del guion tiene un número, y su archivo lleva el mismo.",
+   "caso": "Corriges la línea 03 y las otras tres quedan intactas, en su orden"
+  },
+  {
+   "t": "Frecuencia de muestreo",
+   "d": "Cuántas muestras de sonido hay en cada segundo. Si no coincide entre archivos, uno cambia de velocidad al unirlos.",
+   "caso": "Un archivo dice 24 000 Hz y el otro 22 050 Hz"
+  },
+  {
+   "t": "Línea de tiempo",
+   "d": "El inicio de un turno es el inicio anterior, más su duración, más su pausa.",
+   "caso": "Con tres sumas sabes que Teo vuelve a hablar a los 5.2 segundos"
+  },
+  {
+   "t": "Ruido de sala",
+   "d": "Un fondo muy suave y continuo, debajo de todas las voces.",
+   "caso": "Entre frase y frase el sonido se apaga por completo y se nota el corte"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "¿En qué segundo entra el turno 03?",
+   "instruccion": "El diálogo empieza en 0. El turno 01 dura 3.2 segundos y le sigue una pausa de 0.5. El turno 02 dura 2.4 y le sigue una pausa de 0.3.",
+   "respuesta": 6.4,
+   "tolerancia": 0.01,
+   "unidad": "segundos",
+   "pista": "Suma las dos duraciones y las dos pausas.",
+   "explica": "3.2 + 0.5 = 3.7, que es donde entra el turno 02. Luego 3.7 + 2.4 + 0.3 = 6.4."
+  },
+  {
+   "tipo": "ordena",
+   "titulo": "De la idea al diálogo unido",
+   "instruccion": "Toca los pasos en el orden que evita rehacer trabajo.",
+   "items": [
+    "Escribir la ficha de cada personaje",
+    "Escribir el guion con turnos numerados",
+    "Generar un audio por cada turno",
+    "Convertir todos los audios al mismo formato",
+    "Unir los audios convertidos",
+    "Escuchar el resultado completo"
+   ],
+   "explica": "La conversión va antes de unir. Si lo dejas para después, la voz ya quedó acelerada dentro del archivo."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "En el turno 03, la voz pronuncia mal una palabra. Lo demás está bien. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Regenero los cuatro turnos para que combinen",
+     "r": "Arriesgas tres que ya estaban bien."
+    },
+    {
+     "t": "Regenero solo el 03 y recalculo lo que sigue"
+    },
+    {
+     "t": "Subo la música en ese momento",
+     "r": "Taparías la frase, y el subtítulo diría algo que no se oye."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Para eso sirve un archivo por turno. Si la duración cambió, los inicios siguientes también se mueven."
+  },
+  {
+   "pregunta": "El audio empieza diciendo «alegre, hola, pase». ¿De dónde salió ese «alegre»?",
+   "opciones": [
+    {
+     "t": "La indicación de ánimo quedó dentro del texto"
+    },
+    {
+     "t": "La voz elegida es demasiado expresiva",
+     "r": "La voz solo lee lo que recibe."
+    },
+    {
+     "t": "Los archivos se unieron con distinta frecuencia",
+     "r": "Eso cambia la velocidad y el tono, no agrega palabras."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El ánimo va en su propia columna. Al texto llega solo lo que se debe pronunciar."
+  },
+  {
+   "pregunta": "Quieres que Alba suene igual que una actriz conocida. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "La imito y lo aclaro en la descripción",
+     "r": "Aclararlo no reemplaza su permiso."
+    },
+    {
+     "t": "La imito, pero cambio un poco el tono",
+     "r": "Sigue siendo su voz, apenas disfrazada."
+    },
+    {
+     "t": "Busco ese carácter en el catálogo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Lo que necesitas es calma y claridad, no la voz de otra persona. Eso se busca en el catálogo."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Arma *un diálogo de cuatro turnos* con subtítulos",
+   "sub": "Usa tu herramienta de voces. Si hoy no la tienes, graba los turnos con tu teléfono.",
+   "min": 20,
+   "necesitas": [
+    "ffmpeg instalado, que trae también ffprobe",
+    "Tu herramienta de voces o un teléfono",
+    "Un editor de texto y tu editor de video"
+   ],
+   "pasos": [
+    {
+     "t": "Comprueba que tienes ffmpeg",
+     "d": "Si responde con una versión, sigue. Si no, instálalo y abre una terminal nueva.",
+     "copia": [
+      {
+       "titulo": "Comprobar",
+       "texto": "ffmpeg -version",
+       "terminal": true
+      },
+      {
+       "titulo": "Instalar en Windows",
+       "texto": "winget install Gyan.FFmpeg",
+       "terminal": true
+      },
+      {
+       "titulo": "Instalar en macOS (con Homebrew)",
+       "texto": "brew install ffmpeg",
+       "terminal": true
+      },
+      {
+       "titulo": "Instalar en Linux (Debian o Ubuntu)",
+       "texto": "sudo apt install ffmpeg",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Escribe tu guion por turnos",
+     "d": "Cambia personajes y frases. Una idea corta por línea.",
+     "copia": {
+      "titulo": "dialogo.csv",
+      "texto": "turno,personaje,animo,texto\n01,Teo,curioso,¿Esta planta aguanta sombra?\n02,Alba,serena,Sí. Prefiere luz suave.\n03,Teo,dudoso,¿Cada cuánto la riego?\n04,Alba,amable,Toca la tierra antes."
+     }
+    },
+    {
+     "t": "Genera un audio por turno",
+     "d": "Copia en la herramienta solo la columna de texto. Guárdalos como `01.wav`, `02.wav`, `03.wav` y `04.wav`."
+    },
+    {
+     "t": "Iguala el formato",
+     "d": "Un comando por archivo. Los originales no se tocan.",
+     "copia": {
+      "titulo": "Convertir los cuatro",
+      "texto": "ffmpeg -i 01.wav -ar 24000 -ac 1 ok01.wav\nffmpeg -i 02.wav -ar 24000 -ac 1 ok02.wav\nffmpeg -i 03.wav -ar 24000 -ac 1 ok03.wav\nffmpeg -i 04.wav -ar 24000 -ac 1 ok04.wav",
+      "terminal": true
+     }
+    },
+    {
+     "t": "Únelos y escucha la conversación",
+     "d": "Crea `lista.txt` con las cuatro líneas y une. Todavía no hay pausas: esas las pones en tu editor.",
+     "copia": [
+      {
+       "titulo": "lista.txt",
+       "texto": "file 'ok01.wav'\nfile 'ok02.wav'\nfile 'ok03.wav'\nfile 'ok04.wav'"
+      },
+      {
+       "titulo": "Unir",
+       "texto": "ffmpeg -f concat -i lista.txt -c copy dialogo.wav",
+       "terminal": true
+      },
+      {
+       "titulo": "Ver cuánto dura un turno",
+       "texto": "ffprobe -v error -show_entries format=duration -of default=nw=1 ok01.wav",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Calcula los inicios y escribe los subtítulos",
+     "d": "Inicio anterior + duración + pausa. Coloca cada voz en ese segundo de tu editor y usa los mismos tiempos aquí.",
+     "copia": {
+      "titulo": "video.srt",
+      "texto": "1\n00:00:00,000 --> 00:00:02,600\n¿Esta planta aguanta sombra?\n\n2\n00:00:03,000 --> 00:00:04,800\nSí. Prefiere luz suave."
+     }
+    }
+   ],
+   "listo": "Dos voces, cuatro turnos y unos subtítulos que entran a tiempo."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué duda de tus clientes convertirías en un diálogo corto?",
+  "ejemplo": "La de los envíos, porque…"
+ }
+}

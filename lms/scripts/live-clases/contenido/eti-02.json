@@ -1,0 +1,305 @@
+{
+ "curso": "entrena-tu-ia",
+ "corte": 1,
+ "llevas": [
+  "Explicar qué parte aprende con LoRA y cuál queda igual",
+  "Calcular cuántos números entrena un adaptador",
+  "Comparar un modelo antes y después con preguntas que no vio"
+ ],
+ "pulso": {
+  "pregunta": "Si una IA hablara como tu negocio, ¿qué querrías que copiara?",
+  "opciones": [
+   {
+    "t": "El tono con que saludamos",
+    "r": "Es lo que mejor se aprende con ejemplos, y se nota rápido al comparar."
+   },
+   {
+    "t": "El formato de nuestras respuestas",
+    "r": "Muy buen caso: una estructura que se repite igual en todos los pares."
+   },
+   {
+    "t": "Cuándo pasar con una persona",
+    "r": "Como en Botica Luz. Hace falta ver varios ejemplos de ese momento."
+   },
+   {
+    "t": "Nuestros precios y el stock",
+    "r": "Ojo con eso: al comparar verás por qué entrenar no lo resuelve."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "¿Cómo sabrás *si aprendió?*",
+  "contexto": "Botica Luz tiene 80 pares para entrenar y 20 guardados. Termina el entrenamiento y el modelo responde muy bien a las preguntas con las que practicó.",
+  "pregunta": "¿Con qué compruebas que de verdad aprendió?",
+  "opciones": [
+   {
+    "t": "Con las 80 preguntas que ya vio",
+    "r": "Podría recordarlas de memoria, como quien estudió con las respuestas del examen."
+   },
+   {
+    "t": "Con una sola, la más difícil",
+    "r": "Una pregunta puede salir bien o mal por casualidad."
+   },
+   {
+    "t": "Con las 20 que nunca vio"
+   }
+  ],
+  "correcta": 2,
+  "explica": "Lo que interesa es cómo responde a un cliente nuevo. Por eso se mide con preguntas guardadas, y se hacen las mismas antes y después.",
+  "muro": "¿Qué pregunta le harías a tu modelo para ver si aprendió tu estilo?",
+  "ejemplo": "«Mi pedido llegó tarde», para ver si…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "Un adaptador usa α = 16 y r = 16. ¿Por cuánto se multiplica el ajuste B · A?",
+   "opciones": [
+    {
+     "t": "Por 1"
+    },
+    {
+     "t": "Por 16",
+     "r": "Ese es α solo; falta dividirlo entre r."
+    },
+    {
+     "t": "Por 32",
+     "r": "α y r se dividen, no se suman."
+    }
+   ],
+   "correcta": 0,
+   "explica": "α / r = 16 / 16 = 1. Con r = 8 y el mismo α, el factor era 2."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Bajas el rango de 8 a 4 en una misma capa. ¿Qué pasa con los números que entrenas?",
+   "opciones": [
+    {
+     "t": "Siguen igual",
+     "r": "El rango es el ancho de A y de B: si cambia, cambia la cuenta."
+    },
+    {
+     "t": "Bajan a la mitad"
+    },
+    {
+     "t": "Baja a la mitad el modelo original",
+     "r": "El original está congelado; su tamaño no depende del rango."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Cada matriz queda con la mitad de filas o columnas. A cambio, el ajuste tiene menos espacio para aprender."
+  },
+  {
+   "tras": 5,
+   "pregunta": "Tras entrenar, el tono mejoró, pero el precio de hoy sigue mal. ¿Qué haces?",
+   "opciones": [
+    {
+     "t": "Entrenar más vueltas",
+     "r": "El precio de hoy no está en los ejemplos, por más que los repitas."
+    },
+    {
+     "t": "Subir el rango",
+     "r": "Más espacio para aprender no le da un dato que no tiene."
+    },
+    {
+     "t": "Darle el precio como contexto en la consulta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "El entrenamiento enseñó a responder. El dato del día se entrega en cada pregunta."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Modelo congelado",
+   "d": "Los pesos originales se usan para calcular, pero no se corrigen.",
+   "caso": "Terminas de entrenar y el modelo base sigue idéntico"
+  },
+  {
+   "t": "Adaptador",
+   "d": "Las matrices pequeñas que sí aprenden. Se guardan en un archivo aparte.",
+   "caso": "Guardas un archivo chico que solo sirve junto al modelo base"
+  },
+  {
+   "t": "Rango (r)",
+   "d": "El ancho angosto de las dos matrices: cuánto espacio hay para aprender.",
+   "caso": "Lo pasas de 8 a 16 y se duplican los números que entrenas"
+  },
+  {
+   "t": "Alfa (α)",
+   "d": "Regula cuánto pesa el ajuste. Se divide entre el rango.",
+   "caso": "El ajuste influye demasiado y lo suavizas sin cambiar el tamaño del archivo"
+  },
+  {
+   "t": "Memorizar",
+   "d": "Acertar lo visto y fallar lo nuevo, por dar demasiadas vueltas a lo mismo.",
+   "caso": "Con las preguntas de siempre, 100 %; con las nuevas, mucho menos"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto entrena LoRA aquí?",
+   "instruccion": "Una capa tiene 3000 × 3000 pesos y eliges rango 8. ¿Cuántos números entrena el adaptador en esa capa?",
+   "respuesta": 48000,
+   "unidad": "números",
+   "pista": "A mide 8 × 3000 y B mide 3000 × 8. Suma las dos.",
+   "explica": "24 000 de A más 24 000 de B son 48 000. La capa completa tiene 9 000 000."
+  },
+  {
+   "tipo": "caza",
+   "titulo": "Un plan de entrenamiento con tropiezos",
+   "instruccion": "Botica Luz quiere un adaptador de rango 8 y una prueba honesta. Toca los tres errores.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "modelo base: congelado"
+    },
+    {
+     "t": "datos de entrenamiento: entrenar.jsonl"
+    },
+    {
+     "t": "datos de prueba: entrenar.jsonl",
+     "mal": true,
+     "r": "Son las mismas preguntas. Usa las que guardaste aparte."
+    },
+    {
+     "t": "rango r = 8 · alfa = 16"
+    },
+    {
+     "t": "vueltas: 30",
+     "mal": true,
+     "r": "Con 80 pares llevan a memorizar. Empieza con pocas y mira la prueba."
+    },
+    {
+     "t": "medir: solo después de entrenar",
+     "mal": true,
+     "r": "Sin la medida de antes no sabrás cuánto cambió."
+    },
+    {
+     "t": "guardar: solo el adaptador"
+    }
+   ],
+   "explica": "Ninguno detiene el programa. El entrenamiento termina sin quejas y el engaño aparece después, con clientes."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Con las preguntas vistas acierta 100 % y con las nuevas, 55 %. ¿Qué pruebas?",
+   "opciones": [
+    {
+     "t": "Dar más vueltas hasta que suban las nuevas",
+     "r": "Es lo que lo llevó a repetir de memoria."
+    },
+    {
+     "t": "Medir solo con las vistas",
+     "r": "La nota se ve mejor, pero el cliente nuevo sigue mal atendido."
+    },
+    {
+     "t": "Menos vueltas y ejemplos más variados"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Mucha distancia entre lo visto y lo nuevo es la señal de que memorizó."
+  },
+  {
+   "pregunta": "Le envías tu adaptador a una colega para que lo use. ¿Qué más necesita?",
+   "opciones": [
+    {
+     "t": "El mismo modelo base"
+    },
+    {
+     "t": "Nada: el adaptador es un modelo completo",
+     "r": "Solo guarda el ajuste; sin el original no hay a qué sumarlo."
+    },
+    {
+     "t": "Tus 80 pares",
+     "r": "Hacen falta para entrenar, no para usarlo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El adaptador es una corrección sobre un modelo concreto. Con otro modelo base no calza."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Escribe *el examen* antes de entrenar",
+   "sub": "Cinco preguntas que no estén en tus pares. Con ellas medirás el antes y el después.",
+   "min": 12,
+   "necesitas": [
+    "Una hoja de cálculo o un papel",
+    "Un chat de IA cualquiera, para ver cómo responde sin tu entrenamiento"
+   ],
+   "pasos": [
+    {
+     "t": "Elige cinco preguntas nuevas",
+     "d": "Tres para ver el tono, una en la que deba pasar con una persona y una sobre un dato que cambia.",
+     "copia": {
+      "titulo": "Tu tabla",
+      "texto": "pregunta | qué espero ver | antes | después\n¿Me ayudan con un regalo? | saluda y pregunta para quién | |\nQuiero presentar un reclamo | pasa con una persona | |\n¿Cuánto cuesta hoy? | dice que lo confirma, no inventa | |"
+     }
+    },
+    {
+     "t": "Escribe qué esperas de cada una",
+     "d": "Algo que otra persona pueda marcar con sí o no: «saluda», «ofrece ayuda», «no inventa precio»."
+    },
+    {
+     "t": "Hazlas a un modelo sin entrenar",
+     "d": "Pégalas una por una y marca la columna «antes»."
+    },
+    {
+     "t": "Señala la que no se arregla entrenando",
+     "d": "Es la del dato que cambia. Anota de dónde saldría ese dato en cada consulta."
+    }
+   ],
+   "listo": "Ya tienes con qué comparar."
+  },
+  {
+   "titulo": "Entrena *tu primer adaptador*",
+   "sub": "Con un modelo pequeño, en una libreta en línea con GPU.",
+   "min": 35,
+   "necesitas": [
+    "Tu archivo `entrenar.jsonl`, con un par por línea",
+    "Una libreta con GPU: Google Colab la ofrece sin costo, según disponibilidad"
+   ],
+   "pasos": [
+    {
+     "t": "Prepara la libreta",
+     "d": "Crea una, elige un entorno de ejecución con GPU y sube tu `entrenar.jsonl`."
+    },
+    {
+     "t": "Instala las bibliotecas",
+     "d": "En la primera celda.",
+     "copia": {
+      "titulo": "Celda 1",
+      "texto": "!pip install -U trl peft datasets transformers"
+     }
+    },
+    {
+     "t": "Entrena",
+     "d": "Descarga el modelo base, entrena el adaptador y lo guarda en una carpeta.",
+     "copia": {
+      "titulo": "Celda 2",
+      "texto": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom trl import SFTConfig, SFTTrainer\n\nBASE = \"Qwen/Qwen2.5-0.5B-Instruct\"\ndatos = load_dataset(\"json\", split=\"train\",\n                     data_files=\"entrenar.jsonl\")\nlora = LoraConfig(r=8, lora_alpha=16, task_type=\"CAUSAL_LM\")\ncfg = SFTConfig(output_dir=\"salida\", num_train_epochs=3,\n                report_to=\"none\")\ntrainer = SFTTrainer(model=BASE, args=cfg,\n                     train_dataset=datos, peft_config=lora)\ntrainer.train()\ntrainer.save_model(\"adaptador\")"
+     }
+    },
+    {
+     "t": "Compara antes y después",
+     "d": "Cambia las preguntas por las cinco de tu examen. Responde primero sin el adaptador y luego con él.",
+     "copia": {
+      "titulo": "Celda 3",
+      "texto": "from peft import PeftModel\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nBASE = \"Qwen/Qwen2.5-0.5B-Instruct\"\npreguntas = [\"¿Hacen envíos?\", \"¿Cuánto cuesta hoy el bloqueador?\"]\n\ntok = AutoTokenizer.from_pretrained(BASE)\nbase = AutoModelForCausalLM.from_pretrained(BASE)\nmodelo = PeftModel.from_pretrained(base, \"adaptador\")\n\ndef responder(pregunta):\n    texto = tok.apply_chat_template(\n        [{\"role\": \"user\", \"content\": pregunta}],\n        add_generation_prompt=True, tokenize=False)\n    datos = tok(texto, return_tensors=\"pt\")\n    sale = modelo.generate(**datos, max_new_tokens=80, do_sample=False)\n    nuevo = sale[0][datos[\"input_ids\"].shape[1]:]\n    return tok.decode(nuevo, skip_special_tokens=True)\n\nfor p in preguntas:\n    print(\"\\nPREGUNTA:\", p)\n    with modelo.disable_adapter():\n        print(\"ANTES:  \", responder(p))\n    print(\"DESPUÉS:\", responder(p))"
+     }
+    },
+    {
+     "t": "Completa tu tabla",
+     "d": "Marca qué cambió y qué no. Con diez pares verás el proceso completo; para un cambio claro harán falta más ejemplos."
+    }
+   ],
+   "listo": "Entrenaste un añadido pequeño sin tocar el modelo original."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué esperas que cambie en tu modelo y qué sabes que no cambiará?",
+  "ejemplo": "Cambiará el saludo; los precios no, porque…"
+ }
+}

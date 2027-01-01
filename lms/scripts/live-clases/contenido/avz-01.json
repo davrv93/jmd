@@ -1,0 +1,288 @@
+{
+ "curso": "web-agente-voz",
+ "corte": 1,
+ "llevas": [
+  "Separar lo que se dice de la forma en que se dice",
+  "Elegir una voz por su carácter y no por su nombre",
+  "Leer en la respuesta qué modelo contestó y cuántos tokens usó"
+ ],
+ "pulso": {
+  "pregunta": "Si tu negocio tuviera una voz, ¿cómo sonaría?",
+  "opciones": [
+   {
+    "t": "Cálida, como quien recibe en casa",
+    "r": "Anótalo así, con esas palabras: hoy lo escribirás en un campo aparte del texto."
+   },
+   {
+    "t": "Firme y precisa",
+    "r": "Va bien para confirmar pedidos y horarios. Hoy oirás una voz con ese carácter."
+   },
+   {
+    "t": "Animada, con chispa",
+    "r": "Buena para ofertas. Verás que la misma voz puede sonar distinta si cambias la indicación."
+   },
+   {
+    "t": "Nunca lo había pensado",
+    "r": "Hoy sales con una elegida, después de oír tres con la misma frase."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Una frase, *dos ánimos*",
+  "contexto": "Tu aviso dice: «Hoy cerramos a las seis». Lo quieres alegre para la fiesta de aniversario de la tienda, y sereno para quienes ya esperan un pedido.",
+  "muro": "¿Qué frase dices todos los días que suena distinta según a quién se la dices?",
+  "ejemplo": "«Ya lo atiendo», porque…",
+  "pregunta": "Mismo texto, dos públicos. ¿Qué cambias entre un audio y otro?",
+  "opciones": [
+   {
+    "t": "Agrego «dilo con calma» al inicio de la frase",
+    "r": "Eso pasa a ser parte del guion y podría oírse en voz alta."
+   },
+   {
+    "t": "Solo la indicación de tono"
+   },
+   {
+    "t": "El volumen del parlante",
+    "r": "Sonaría más fuerte o más bajo, pero con el mismo ánimo."
+   }
+  ],
+  "correcta": 1,
+  "explica": "La noticia es la misma; lo que cambia es la intención. Con una indicación aparte sale un audio festivo y otro sereno, sin reescribir el aviso."
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "En el pedido, ¿qué línea cambias para que hable Kore y no Sulafat?",
+   "opciones": [
+    {
+     "t": "`text`",
+     "r": "Ahí va la frase que se escucha."
+    },
+    {
+     "t": "`style`",
+     "r": "Cambia el ánimo, pero sigue hablando la misma voz."
+    },
+    {
+     "t": "`voiceName`"
+    }
+   ],
+   "correcta": 2,
+   "explica": "`voiceName` elige quién habla. La frase y el estilo pueden quedar iguales."
+  },
+  {
+   "tras": 2,
+   "pregunta": "Abres la respuesta y ves una fila enorme de letras y números. ¿Qué es?",
+   "opciones": [
+    {
+     "t": "El sonido codificado en base64"
+    },
+    {
+     "t": "Un error del modelo, escrito en clave",
+     "r": "Un error llega con un código y un mensaje, no con datos de audio."
+    },
+    {
+     "t": "La transcripción de tu frase",
+     "r": "El texto ya lo tenías; pediste audio."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Tu programa decodifica ese texto y lo guarda como WAV para que puedas oírlo."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Tu audio salió con el modelo Flash-Lite TTS. ¿Qué es lo más probable?",
+   "opciones": [
+    {
+     "t": "Elegiste una voz que el modelo principal no tiene",
+     "r": "La voz no decide qué modelo responde."
+    },
+    {
+     "t": "Se agotó la cuota del principal"
+    }
+   ],
+   "correcta": 1,
+   "explica": "Con el código 429, el programa repite el pedido en el modelo de respaldo y te dice cuál respondió."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Texto: el qué",
+   "d": "Lo que el cliente va a oír, palabra por palabra. Nada más.",
+   "ej": "«Bienvenido a mi tienda».",
+   "caso": "Corriges una palabra mal escrita del aviso"
+  },
+  {
+   "t": "Estilo: el cómo",
+   "d": "La indicación de actuación. Va en `speechMetadata.style`, así que se actúa y no se lee.",
+   "ej": "«cálido y tranquilo».",
+   "caso": "La misma frase debe sonar más alegre el día de la oferta"
+  },
+  {
+   "t": "Voz: el quién",
+   "d": "Una de las 30 voces prediseñadas. Se elige por su carácter.",
+   "ej": "Sulafat es cálida, Kore es firme y Puck es animada.",
+   "caso": "Pasas de Kore a Puck y dejas todo lo demás igual"
+  },
+  {
+   "t": "Audio en base64",
+   "d": "El sonido llega escrito como texto. Tu programa lo decodifica y guarda un WAV.",
+   "caso": "La respuesta trae letras y números, y de ahí sale un archivo que suena"
+  },
+  {
+   "t": "Tokens",
+   "d": "La unidad con que se mide el uso: unos de entrada, por tu pedido, y otros de salida, por el audio.",
+   "caso": "El programa informa 22 de entrada y 187 de salida"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Texto, estilo o voz?",
+   "instruccion": "Cada pedido cambia una sola cosa. ¿En qué campo la escribes?",
+   "grupos": [
+    "Texto",
+    "Estilo",
+    "Voz"
+   ],
+   "items": [
+    {
+     "t": "«Que suene más pausado»",
+     "g": 1,
+     "r": "Es una indicación de actuación."
+    },
+    {
+     "t": "«Agrega que hoy hay envío gratis»",
+     "g": 0,
+     "r": "El cliente tiene que oír esa información."
+    },
+    {
+     "t": "«Que hable Puck»",
+     "g": 2,
+     "r": "Cambia quién habla."
+    },
+    {
+     "t": "«Con entusiasmo, es una oferta»",
+     "g": 1,
+     "r": "El ánimo se actúa; no se lee."
+    },
+    {
+     "t": "«Di “buenas tardes” y no “hola”»",
+     "g": 0,
+     "r": "Cambian las palabras que se oyen."
+    },
+    {
+     "t": "«Prueba con Kore, la firme»",
+     "g": 2,
+     "r": "Es otra de las voces prediseñadas."
+    }
+   ],
+   "explica": "Si el cliente debe oírlo, va en el texto. Si solo dirige la actuación, va en el estilo. Si cambia la persona que habla, es la voz."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto pesará tu aviso?",
+   "instruccion": "Cada segundo de este audio ocupa 48 kB. Tu aviso dura 8 segundos. ¿Cuántos kB pesa, sin contar la cabecera?",
+   "respuesta": 384,
+   "unidad": "kB",
+   "pista": "Multiplica los segundos por lo que pesa cada uno.",
+   "explica": "8 × 48 = 384 kB. Con eso sabes si conviene mandarlo por mensaje o acortarlo."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El audio dice en voz alta «con alegría: hoy dos por uno». ¿Qué corriges?",
+   "opciones": [
+    {
+     "t": "Paso «con alegría» al campo de estilo"
+    },
+    {
+     "t": "Pongo «con alegría» entre paréntesis",
+     "r": "Sigue dentro del guion, y podría volver a oírse."
+    },
+    {
+     "t": "Cambio a una voz más animada",
+     "r": "Otra voz leería la misma frase completa."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El modelo toma todo el texto como guion. Lo que dirige la actuación va aparte."
+  },
+  {
+   "pregunta": "Un colega eligió la voz por su nombre y a sus clientes les suena dura. ¿Qué le sugieres?",
+   "opciones": [
+    {
+     "t": "Alargar el texto con saludos para que suene amable",
+     "r": "Más palabras no cambian el carácter de la voz."
+    },
+    {
+     "t": "Bajar la calidad del audio",
+     "r": "Solo se oiría peor."
+    },
+    {
+     "t": "Comparar varias voces con la misma frase"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Con la misma frase y el mismo estilo, la única diferencia es la voz. Así la comparación es justa."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Una frase, *tres voces*: elige la tuya",
+   "sub": "Trabaja en la página del agente: allí cada audio se guarda con un nombre distinto.",
+   "min": 12,
+   "paso": "hacer",
+   "necesitas": [
+    "El agente levantado con tu llave",
+    "Audífonos o parlante",
+    "Una frase real de tu negocio, de una o dos líneas"
+   ],
+   "pasos": [
+    {
+     "t": "Enciende el agente y abre `http://127.0.0.1:8090`",
+     "d": "Corre el comando dentro de la carpeta `agente-voz-gemini`.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose up -d",
+      "terminal": true
+     }
+    },
+    {
+     "t": "En la pestaña del paso 1, escribe tu frase",
+     "d": "En el texto va solo lo que se oirá. Escribe el estilo en su propio campo."
+    },
+    {
+     "t": "Genera el audio con Sulafat, Kore y Puck",
+     "d": "Cambia solo la voz entre uno y otro. Debajo de cada audio verás el modelo, los segundos y los tokens."
+    },
+    {
+     "t": "Abre la carpeta `salida`",
+     "d": "Hay tres archivos que empiezan con `hablar-`, uno por cada voz. Escúchalos seguidos."
+    },
+    {
+     "t": "Elige uno y anota por qué",
+     "d": "Cierra los ojos y piensa en tu cliente: ¿cuál le daría confianza?"
+    },
+    {
+     "t": "Opcional: repítelo desde la terminal",
+     "d": "Este comando siempre escribe `paso1-hola.wav`, así que el nuevo audio reemplaza al anterior.",
+     "copia": {
+      "titulo": "Windows, macOS y Linux",
+      "texto": "docker compose run --rm agente python pasos/1_hola.py \"Bienvenido a mi tienda\" Puck \"animado\"",
+      "terminal": true
+     }
+    }
+   ],
+   "listo": "Tu negocio ya tiene voz, y la elegiste escuchando."
+  }
+ ],
+ "marca": {
+  "caso": "ver",
+  "ideas": "idea",
+  "cierre": "pensar"
+ },
+ "cierre": {
+  "muro": "Anota un cambio para tu negocio: ¿qué voz y qué estilo usarás, y en qué aviso?",
+  "ejemplo": "Kore, tranquila, para avisar que…"
+ }
+}

@@ -1,0 +1,372 @@
+{
+ "id": "dp-02",
+ "curso": "Docker vs Podman: el versus DevOps",
+ "titulo": "Compose, redes, volúmenes y rootless",
+ "pronuncia": {
+  "Docker": "dóquer",
+  "Podman": "pódman",
+  "Dockerfile": "dóquer fail",
+  "Compose": "compóus",
+  "compose": "compóus",
+  "rootless": "rut les",
+  "root": "rut",
+  "daemon": "dímon",
+  "Quadlet": "cuádlet",
+  "systemd": "sístem de",
+  "SELinux": "ese e linux",
+  "PostgreSQL": "póstgres cu ele",
+  "API": "a pe i"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Dos contenedores que *se encuentren*",
+   "pregunta": "¿Cómo levantas la app y su base sin perder datos ni usar root?",
+   "vp": 1,
+   "voz": [
+    "Hola. Taller Ríos registra sus reparaciones en una aplicación web con base de datos.",
+    "Arrancar cada contenedor a mano es fácil de olvidar y de equivocar.",
+    "Vamos a describirlos en un solo archivo y a probarlo sin permisos de administrador."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un archivo describe *todo el conjunto*",
+   "archivo": "compose.yaml",
+   "codigo": "services:\n  web:\n    build: .\n    ports: [\"8080:8000\"]\n    environment:\n      DB_HOST: db\n  db:\n    image: docker.io/library/postgres:17\n    environment:\n      POSTGRES_PASSWORD: ${CLAVE}\n    volumes:\n      - datos:/var/lib/postgresql/data\nvolumes:\n  datos:",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      7
+     ],
+     "nota": "Dos servicios"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      6,
+      6
+     ],
+     "nota": "*db* es el nombre",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      11,
+      14
+     ],
+     "nota": "Los datos sobreviven",
+     "color": "verde"
+    }
+   ],
+   "pie": "La clave va en un archivo .env que no se sube a git. La ruta del volumen cambia en PostgreSQL 18.",
+   "voz": [
+    "En el archivo de Compose declaras dos servicios: la aplicación y la base.",
+    "La aplicación busca la base por su nombre de servicio, no por una dirección numérica.",
+    "Y los datos se guardan en un volumen con nombre."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "En la misma red, *se llaman por nombre*",
+   "nodos": [
+    {
+     "id": "n",
+     "x": 1.3,
+     "y": 3,
+     "t": "Navegador",
+     "color": "violeta",
+     "objeto": "celular",
+     "v": 1
+    },
+    {
+     "id": "w",
+     "x": 5.5,
+     "y": 3,
+     "t": "web",
+     "color": "teal",
+     "objeto": "servidor",
+     "v": 0
+    },
+    {
+     "id": "d",
+     "x": 10.3,
+     "y": 3,
+     "t": "db",
+     "color": "oro",
+     "objeto": "base",
+     "v": 0
+    }
+   ],
+   "aristas": [
+    {
+     "de": "n",
+     "a": "w"
+    },
+    {
+     "de": "w",
+     "a": "d"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.3,
+     "ruta": [
+      "n",
+      "w"
+     ],
+     "t": ":8080",
+     "color": "violeta"
+    },
+    {
+     "v": 2.3,
+     "ruta": [
+      "w",
+      "d"
+     ],
+     "t": "db:5432",
+     "color": "teal"
+    },
+    {
+     "v": 2.7,
+     "ruta": [
+      "d",
+      "w"
+     ],
+     "t": "filas",
+     "color": "oro"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "d",
+     "t": "sin puerto público",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Compose crea una red para el proyecto y conecta allí los dos contenedores.",
+    "El navegador entra por el puerto publicado de tu equipo.",
+    "La aplicación pregunta por la base y la red resuelve ese nombre.",
+    "La base no publica puertos, así que desde fuera no se alcanza."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Levanta con *uno u otro*",
+   "donde": "Terminal",
+   "lineas": [
+    {
+     "c": "docker compose up -d",
+     "v": 0
+    },
+    {
+     "n": "Con Podman hace falta un proveedor:",
+     "v": 1
+    },
+    {
+     "n": "docker-compose o podman-compose",
+     "v": 1.3
+    },
+    {
+     "c": "podman compose up -d",
+     "v": 1.6
+    },
+    {
+     "c": "podman compose ps",
+     "v": 2
+    },
+    {
+     "s": "web   Up   0.0.0.0:8080->8000/tcp",
+     "v": 2.3,
+     "color": "ok"
+    },
+    {
+     "s": "db    Up   5432/tcp",
+     "v": 2.6,
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida de ejemplo, resumida.",
+   "voz": [
+    "Con Docker usas el subcomando compose.",
+    "Con Podman también existe, pero es un intermediario: llama a un proveedor de Compose que debes tener instalado.",
+    "Ambos leen el mismo archivo, aunque conviene probarlo porque no todo se comporta igual."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El volumen *decide qué sobrevive*",
+   "columnas": [
+    "Orden",
+    "Contenedores",
+    "Reparaciones"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "down, luego up",
+      "se recrean",
+      "siguen las 3"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "down -v, luego up",
+      "se recrean",
+      "quedan 0"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 2,
+     "col": 3,
+     "v": 2.3
+    }
+   ],
+   "voz": [
+    "Registras tres reparaciones y apagas el conjunto.",
+    "Al bajarlo de la forma normal y volver a subir, las tres siguen ahí.",
+    "Si agregas la opción de borrar volúmenes, desaparecen. Úsala solo a propósito."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Sin root, *el puerto ochenta no*",
+   "donde": "Terminal · Podman rootless",
+   "lineas": [
+    {
+     "c": "podman run -p 80:8000 localhost/taller",
+     "v": 0
+    },
+    {
+     "s": "Error: ... puerto 80:",
+     "v": 1,
+     "color": "mal"
+    },
+    {
+     "s": "  bind: permission denied",
+     "color": "mal"
+    },
+    {
+     "c": "podman run -p 8080:8000 localhost/taller",
+     "v": 2
+    },
+    {
+     "s": "contenedor en marcha",
+     "v": 2.5,
+     "color": "ok"
+    }
+   ],
+   "pie": "Salida resumida; el texto cambia según la versión. Docker rootless tiene el mismo límite.",
+   "voz": [
+    "Ahora intentas publicar en el puerto ochenta con Podman, como usuario normal.",
+    "Falla: en Linux, los puertos menores de mil veinticuatro están reservados.",
+    "Lo simple es usar un puerto alto, como el ocho mil ochenta."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El otro choque: *permisos en carpetas*",
+   "archivo": "permisos.sh",
+   "codigo": "# Entra a tu espacio de usuarios y cambia dueño\npodman unshare chown 1000:1000 ./fotos\n\n# Monta la carpeta; :Z la etiqueta en SELinux\npodman run -v ./fotos:/app/fotos:Z \\\n  localhost/taller",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Carpeta montada"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Los números cambian",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Dueño correcto",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Solo para carpetas propias",
+     "color": "violeta"
+    }
+   ],
+   "pie": "No uses :Z sobre carpetas del sistema ni sobre tu carpeta personal completa.",
+   "voz": [
+    "Si montas una carpeta de tu equipo, el usuario de dentro no siempre es el tuyo.",
+    "En rootless, los usuarios del contenedor se traducen a otros números fuera.",
+    "Puedes ajustar el dueño desde ese mismo espacio de usuarios.",
+    "Y en equipos con SELinux, la marca Z permite que el contenedor lea la carpeta."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "La web no conecta porque usa *localhost* para llegar a la base. ¿Qué pones?",
+   "opciones": [
+    "El nombre del servicio, db",
+    "La IP de tu router",
+    "localhost con otro puerto"
+   ],
+   "correcta": 0,
+   "respuesta": "Dentro de web, *localhost es web*. La base se llama por su servicio: db.",
+   "voz": [
+    {
+     "t": "Piensa en esto. La aplicación busca la base en localhost y falla. ¿Qué escribes en su lugar? Pausa.",
+     "pausa": 5
+    },
+    "Escribes db, porque dentro de un contenedor localhost apunta a sí mismo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Compose describe servicios, red y volúmenes",
+     "v": 0
+    },
+    {
+     "t": "Entre contenedores, usa el nombre del servicio",
+     "v": 0.5
+    },
+    {
+     "t": "En rootless: puertos altos y ojo con los dueños",
+     "v": 1
+    },
+    {
+     "t": "Tarea: tu app con base de datos, apagada y vuelta a subir",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "En resumen: un archivo, una red con nombres y un volumen para lo importante.",
+    "Sin root ganas seguridad y debes cuidar puertos y permisos.",
+    "Tu tarea: levanta una app con su base, guarda un dato, bájala, súbela y comprueba. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

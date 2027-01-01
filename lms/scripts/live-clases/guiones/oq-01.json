@@ -1,0 +1,466 @@
+{
+ "id": "oq-01",
+ "curso": "Orquestación con Qwen Coder",
+ "titulo": "Planificador, ejecutor y revisor: quién aprueba el código",
+ "pronuncia": {
+  "Qwen": "cuen",
+  "Coder": "coder",
+  "JSON": "yeison",
+  "S/": "soles"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "¿Quién decide que el código *está bien*?",
+   "pregunta": "Si el mismo modelo escribe y se aprueba, ¿en qué estás confiando?",
+   "vp": 1,
+   "voz": [
+    "Hola. Bodega Sol necesita calcular el total de una venta con descuento.",
+    "Se lo pides a un modelo y responde que ya está listo. ¿Cómo lo sabes?",
+    "Vamos a repartir el trabajo entre varios agentes y a poner un juez en medio."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "«Listo, ya funciona» *sin haber probado*",
+   "nombre": "Qwen Coder",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Total con 10 % de descuento",
+     "v": 0
+    },
+    {
+     "t": "return precio - porcentaje / 100",
+     "v": 0.6
+    },
+    {
+     "t": "Listo, ya funciona.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Vendí S/ 100 y cobró S/ 99.90",
+     "v": 2
+    }
+   ],
+   "notas": [
+    {
+     "t": "Nadie ejecutó la función",
+     "v": 1.3,
+     "color": "rojo"
+    },
+    {
+     "t": "Debía cobrar S/ 90",
+     "v": 3,
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Pides la función y el modelo entrega código en segundos.",
+    "Afirma que funciona, pero no ejecutó nada.",
+    "Lo usas en la caja: una venta de cien soles sale en noventa y nueve coma nueve.",
+    "Restó diez céntimos en lugar de diez por ciento."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Tres papeles, *tres encargos distintos*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.2,
+     "y": 3,
+     "t": "Planificador",
+     "color": "violeta",
+     "objeto": "persona",
+     "v": 0
+    },
+    {
+     "id": "e",
+     "x": 4.4,
+     "y": 3,
+     "t": "Ejecutor",
+     "color": "teal",
+     "objeto": "robot",
+     "v": 1
+    },
+    {
+     "id": "r",
+     "x": 7.6,
+     "y": 3,
+     "t": "Revisor",
+     "color": "oro",
+     "objeto": "chip",
+     "v": 2
+    },
+    {
+     "id": "j",
+     "x": 10.8,
+     "y": 3,
+     "t": "Proyecto",
+     "color": "verde",
+     "objeto": "carpeta",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "e"
+    },
+    {
+     "de": "e",
+     "a": "r"
+    },
+    {
+     "de": "r",
+     "a": "j"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.6,
+     "ruta": [
+      "p",
+      "e"
+     ],
+     "t": "tarea 1"
+    },
+    {
+     "v": 1.5,
+     "ruta": [
+      "e",
+      "r"
+     ],
+     "t": "código"
+    },
+    {
+     "v": 3.3,
+     "ruta": [
+      "r",
+      "j"
+     ],
+     "t": "aprobado",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El planificador parte el pedido en tareas chicas, cada una con su criterio de aceptación.",
+    "El ejecutor, aquí Qwen Coder en tu máquina, escribe una sola tarea.",
+    "El revisor la ejecuta y la compara con el criterio.",
+    "Solo lo aprobado se integra al proyecto."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Una tarea chica es una tarea *que se puede comprobar*",
+   "columnas": [
+    "Tarea",
+    "Se aprueba si…"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Total con descuento",
+      "100 con 10 % da 90"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Sumar el carrito",
+      "12 + 8 da 20"
+     ],
+     "v": 1.5
+    },
+    {
+     "celdas": [
+      "Validar descuento",
+      "150 % se rechaza"
+     ],
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Para Bodega Sol, el planificador no escribe «haz la caja».",
+    "Escribe tres tareas, y cada una dice qué número tiene que salir.",
+    "La última cubre el caso raro: un descuento imposible debe rechazarse."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Si el revisor rechaza, *vuelve con la evidencia*",
+   "nodos": [
+    {
+     "id": "e",
+     "x": 2,
+     "y": 3,
+     "t": "Ejecutor",
+     "color": "teal",
+     "s": "escribe"
+    },
+    {
+     "id": "r",
+     "x": 7,
+     "y": 3,
+     "t": "Revisor",
+     "color": "oro",
+     "s": "ejecuta y compara"
+    },
+    {
+     "id": "o",
+     "x": 11,
+     "y": 3,
+     "t": "Integrar",
+     "color": "verde",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "e",
+     "a": "r"
+    },
+    {
+     "de": "r",
+     "a": "o"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "e",
+      "r"
+     ],
+     "t": "versión 1"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "r",
+      "e"
+     ],
+     "t": "esperaba 90",
+     "color": "rojo"
+    },
+    {
+     "v": 3.0,
+     "ruta": [
+      "e",
+      "r"
+     ],
+     "t": "versión 2"
+    },
+    {
+     "v": 3.6,
+     "ruta": [
+      "r",
+      "o"
+     ],
+     "t": "aprobada",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1,
+     "nodo": "r",
+     "t": "salió 99.9",
+     "color": "rojo",
+     "hasta": 3.2
+    },
+    {
+     "v": 3.4,
+     "nodo": "r",
+     "t": "salió 90",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El ejecutor entrega su primera versión.",
+    "Al correrla, el revisor obtiene noventa y nueve coma nueve.",
+    "La devuelve con ese dato: esperaba noventa.",
+    "Con el error concreto, la segunda versión sale bien. Un «inténtalo otra vez» no le diría nada."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El ciclo tiene *un tope de intentos*",
+   "archivo": "orquestar.py",
+   "codigo": "def orquestar(tarea, ejecutor, revisor):\n    error = None\n    for intento in range(1, 4):\n        codigo = ejecutor(tarea, error)\n        error = revisor(codigo)\n        print(intento, error or \"aprobado\")\n        if error is None:\n            return codigo\n    return \"escalar a una persona\"",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "El error viaja de vuelta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      8
+     ],
+     "nota": "Aprueba o rechaza",
+     "color": "violeta"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      9,
+      9
+     ],
+     "nota": "Salida segura: *escalar*",
+     "color": "verde"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "1 100@10%: salió 99.9",
+     "2 aprobado"
+    ]
+   },
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Este es el ciclo completo en pocas líneas.",
+    "El ejecutor recibe la tarea y el error anterior.",
+    "El revisor devuelve un mensaje si algo falla, o nada si aprueba.",
+    "Tras tres rechazos se detiene y llama a una persona, para no girar sin fin."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "La prueba del ejecutor *no basta*",
+   "a": {
+    "t": "Se corrige solo",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "Escribe el código",
+      "v": 0
+     },
+     {
+      "t": "Escribe la prueba a su medida",
+      "v": 0.4
+     },
+     {
+      "t": "Se aprueba a sí mismo",
+      "v": 0.8
+     }
+    ]
+   },
+   "b": {
+    "t": "Revisión separada",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Otro agente prueba desde la tarea",
+      "v": 1
+     },
+     {
+      "t": "Caso oculto que nadie ve",
+      "v": 2
+     },
+     {
+      "t": "Aprueba el resultado, no la promesa",
+      "v": 2.5
+     }
+    ]
+   },
+   "voz": [
+    "Si el ejecutor escribe también sus pruebas, puede repetir el mismo malentendido.",
+    "Por eso las escribe otro agente, que lee la tarea y no ve el código.",
+    "Y tú guardas un caso oculto que ningún agente conoce: ese no se puede maquillar.",
+    "Así cada criterio se lee desde el pedido, no desde lo que el código ya hace."
+   ]
+  },
+  {
+   "tipo": "capas3d",
+   "titulo": "Comprueba *de lo barato a lo caro*",
+   "capas": [
+    {
+     "t": "Sintaxis",
+     "s": "¿se puede leer?",
+     "v": 1,
+     "color": "azul"
+    },
+    {
+     "t": "Pruebas",
+     "s": "¿da lo esperado?",
+     "v": 2,
+     "color": "teal"
+    },
+    {
+     "t": "Caso oculto",
+     "s": "nadie lo ve antes",
+     "v": 3,
+     "color": "oro"
+    },
+    {
+     "t": "Revisión final",
+     "s": "antes de integrar",
+     "v": 3.5,
+     "color": "violeta"
+    }
+   ],
+   "voz": [
+    "Ordena las revisiones como una escalera.",
+    "Primero, que el archivo se pueda leer: cuesta casi nada.",
+    "Después, las pruebas que se ejecutan.",
+    "Luego el caso oculto, y al final una revisión con criterio antes de integrar.",
+    "Cada escalón que falla evita gastar en el siguiente."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El revisor rechaza y el ejecutor entrega *exactamente lo mismo* dos veces. ¿Qué haces?",
+   "opciones": [
+    "Repetir hasta que cambie",
+    "Parar y escalar con el error",
+    "Aprobar lo que hay"
+   ],
+   "correcta": 1,
+   "respuesta": "Si se repite, el ciclo no avanza. *Escala* con la tarea, el código y el error.",
+   "voz": [
+    {
+     "t": "Te toca. El ejecutor devuelve dos veces el mismo código rechazado. ¿Qué haces? Pausa y decide.",
+     "pausa": 5
+    },
+    "Detienes el ciclo y escalas. Más vueltas iguales solo gastan tiempo, y aprobar sería meter el error a la caja."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Planificador parte; ejecutor escribe; revisor ejecuta",
+     "v": 0
+    },
+    {
+     "t": "Rechazo = error concreto de vuelta",
+     "v": 0.6
+    },
+    {
+     "t": "Tope de intentos y *caso oculto*",
+     "v": 1
+    },
+    {
+     "t": "Tarea: parte un encargo tuyo en tres tareas comprobables",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Recuerda el reparto: uno planifica, otro escribe y otro comprueba.",
+    "Un rechazo útil lleva la evidencia, y el ciclo siempre tiene salida.",
+    "Tu tarea: parte un pedido tuyo en tres tareas y anota qué resultado aprueba cada una. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

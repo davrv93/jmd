@@ -1,0 +1,345 @@
+{
+ "curso": "gemini-y-gemma",
+ "corte": 1,
+ "llevas": [
+  "Dejar que el modelo pida una función y que tu código decida",
+  "Atender a la gente aunque un modelo agote su cuota",
+  "Elegir qué guardar en caché y comparar modelos con tus preguntas"
+ ],
+ "pulso": {
+  "pregunta": "¿Te ha pasado que una IA responda con seguridad algo que no era cierto?",
+  "opciones": [
+   {
+    "t": "Sí, y me di cuenta a tiempo",
+    "r": "Bien visto. Hoy haces que consulte el dato en lugar de suponerlo."
+   },
+   {
+    "t": "Sí, y me causó un problema",
+    "r": "Como al cliente de Ferretería Roble, que ya iba en camino por un taladro que no había."
+   },
+   {
+    "t": "Creo que sí, pero no estoy seguro",
+    "r": "Es lo más difícil de notar: suena igual de bien cuando acierta que cuando adivina."
+   },
+   {
+    "t": "No que yo sepa",
+    "r": "Haz la prueba: pregúntale por un dato que solo tú tengas y mira qué contesta."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "«Tenemos *varios disponibles*»",
+  "contexto": "El modelo contestó que había taladros. En el almacén de Ferretería Roble quedaban cero, y nadie le había dado esa información.",
+  "pregunta": "¿Qué le faltaba para contestar bien?",
+  "opciones": [
+   {
+    "t": "Un tono más seguro y más amable con el cliente",
+    "r": "Sonaba muy seguro, y ese fue parte del problema."
+   },
+   {
+    "t": "El dato del almacén en ese momento"
+   },
+   {
+    "t": "Haber leído más sobre ferreterías",
+    "r": "Sabría mucho de taladros, y seguiría sin saber cuántos te quedan a ti."
+   }
+  ],
+  "correcta": 1,
+  "explica": "El stock vive en tu sistema y cambia con cada venta. Alguien tiene que consultarlo justo cuando preguntan.",
+  "muro": "¿Qué dato de tu trabajo tendría que consultar una IA antes de responder?",
+  "ejemplo": "Las citas libres de hoy, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 2,
+   "pregunta": "El modelo pide `consultar_stock` con el producto «sierra», que no está en la lista del almacén. ¿Qué devuelve la función?",
+   "opciones": [
+    {
+     "t": "0",
+     "r": "Sería afirmar que se agotó, y en realidad nadie la registró."
+    },
+    {
+     "t": "Un error que detiene el programa",
+     "r": "`get` trae un valor de reserva para este caso."
+    },
+    {
+     "t": "«no registrado»"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Distinguir «no hay» de «no lo conozco» permite que el modelo dé la respuesta correcta."
+  },
+  {
+   "tras": 4,
+   "pregunta": "El modelo A agotó su cuota y el gateway funciona bien. ¿Qué nota el cliente?",
+   "opciones": [
+    {
+     "t": "Su respuesta, quizá con algo más de espera"
+    },
+    {
+     "t": "Un «error 429» en la pantalla",
+     "r": "Ese mensaje es para tu programa, no para el cliente."
+    },
+    {
+     "t": "Silencio hasta que se renueve la cuota mañana",
+     "r": "Para eso está el segundo modelo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El tropiezo se resuelve detrás de la puerta. Tú sí lo registras, para saber cuántas veces pasa."
+  },
+  {
+   "tras": 6,
+   "pregunta": "Debes contestar consultas técnicas sin prisa, y un error sale caro. Con las cifras de ejemplo de la tabla, ¿cuál eliges?",
+   "opciones": [
+    {
+     "t": "B, porque es el que menos espera",
+     "r": "Falla 3 de 10, y aquí la prisa no manda."
+    },
+    {
+     "t": "A, porque acierta 9 de 10"
+    },
+    {
+     "t": "C, porque queda en medio",
+     "r": "No es el que más acierta ni el más rápido."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Primero decides qué importa en tu caso y después miras la columna que corresponde."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "Function calling",
+   "d": "El modelo devuelve qué función necesita y con qué datos. No la ejecuta.",
+   "caso": "El modelo contesta con un nombre y unos argumentos, y se queda esperando"
+  },
+  {
+   "t": "Lista permitida",
+   "d": "Las funciones que registraste. Lo que no está ahí, no corre.",
+   "caso": "Llega un pedido de borrar todo y tu programa lo rechaza"
+  },
+  {
+   "t": "Respuesta estructurada",
+   "d": "Campos con nombre en lugar de un párrafo.",
+   "ej": "producto: taladro, cantidad: 2.",
+   "caso": "Lees la cantidad directamente, sin buscarla dentro de una frase"
+  },
+  {
+   "t": "Gateway con respaldo",
+   "d": "Una sola puerta que prueba un modelo y, si falla, el siguiente.",
+   "caso": "Uno se queda sin cuota a media tarde y contesta otro"
+  },
+  {
+   "t": "Caché",
+   "d": "Guardar una respuesta estable para no volver a pedirla.",
+   "caso": "Preguntan el horario por décima vez y no gastas otra llamada"
+  },
+  {
+   "t": "Benchmark propio",
+   "d": "Las mismas preguntas para cada modelo, con la respuesta que esperas.",
+   "caso": "Tres modelos rinden el mismo examen de diez preguntas"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "ordena",
+   "titulo": "¿Quedan martillos?",
+   "instruccion": "Ordena lo que pasa entre la pregunta y la respuesta.",
+   "items": [
+    "Tu código envía la pregunta y la lista de funciones",
+    "El modelo devuelve qué función quiere y sus argumentos",
+    "Tu código comprueba que esa función esté permitida",
+    "Tu código la ejecuta y obtiene 14",
+    "Tu código envía ese resultado al modelo",
+    "El modelo redacta: «Sí, quedan 14 martillos»"
+   ],
+   "explica": "El modelo habla dos veces: una para pedir y otra para redactar. En medio, todo lo hace tu código.",
+   "pista": "El permiso se revisa antes de ejecutar."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Guardar o consultar?",
+   "instruccion": "Decide qué respuestas de la ferretería pueden salir de la caché.",
+   "grupos": [
+    "Se puede guardar",
+    "Se consulta siempre"
+   ],
+   "items": [
+    {
+     "t": "El horario de atención",
+     "g": 0,
+     "r": "Cambia muy poco. Si cambia, vacías esa respuesta."
+    },
+    {
+     "t": "Cuántos martillos quedan",
+     "g": 1,
+     "r": "Cambia con cada venta."
+    },
+    {
+     "t": "La política de devoluciones",
+     "g": 0,
+     "r": "Es un texto estable."
+    },
+    {
+     "t": "Si el pedido de un cliente ya salió",
+     "g": 1,
+     "r": "Cambia durante el día, y además es distinto para cada persona."
+    },
+    {
+     "t": "La dirección de la tienda",
+     "g": 0,
+     "r": "Casi nunca se mueve."
+    },
+    {
+     "t": "El precio con la oferta de esta hora",
+     "g": 1,
+     "r": "Una respuesta guardada mostraría una oferta vencida."
+    }
+   ],
+   "explica": "Pregúntate qué pasa si la respuesta guardada quedó vieja. Si alguien haría un viaje en vano, consúltala."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "El modelo pide `reservar` con cantidad -5. La función sí está en tu lista. ¿Qué hace tu código?",
+   "opciones": [
+    {
+     "t": "La ejecuta, porque está permitida",
+     "r": "Estar en la lista no vuelve válido cualquier dato."
+    },
+    {
+     "t": "Cambia -5 por 5, que debe ser lo que quiso la persona",
+     "r": "Estarías adivinando lo que quiso la persona."
+    },
+    {
+     "t": "Rechaza el pedido por la cantidad"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Son dos controles distintos: qué función se pide y con qué valores. Hacen falta los dos."
+  },
+  {
+   "pregunta": "Cambiaste el horario de la tienda y el asistente sigue dando el anterior. ¿Qué revisas?",
+   "opciones": [
+    {
+     "t": "La respuesta guardada en caché"
+    },
+    {
+     "t": "La cuota del modelo, por si se agotó",
+     "r": "Si faltara cuota habría un aviso, no un horario viejo."
+    },
+    {
+     "t": "La función de stock",
+     "r": "No interviene en esa pregunta."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Guardar ahorra llamadas, pero alguien tiene que vaciar lo guardado cuando el dato cambia."
+  },
+  {
+   "pregunta": "Un modelo nuevo sale primero en una lista de internet. ¿Lo pones en tu ferretería?",
+   "opciones": [
+    {
+     "t": "Sí, si está primero será mejor para todos",
+     "r": "Esa lista no incluyó tus productos ni tus clientes."
+    },
+    {
+     "t": "Lo pruebo antes con mis propias preguntas"
+    },
+    {
+     "t": "No, nunca conviene cambiar",
+     "r": "Podrías perderte algo mejor. Medir te saca de la duda."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Las listas dan candidatos. Tu examen, con tus preguntas y tus tiempos, decide."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Escribe una función y *decide quién la usa*",
+   "sub": "Con modelos simulados: no necesitas clave ni conexión.",
+   "min": 20,
+   "necesitas": [
+    "Python 3 en Windows, macOS o Linux",
+    "Cinco productos o servicios tuyos"
+   ],
+   "pasos": [
+    {
+     "t": "Guarda el programa",
+     "d": "Crea `gateway.py`. Reúne la función, la lista permitida y la puerta con respaldo.",
+     "copia": {
+      "titulo": "gateway.py",
+      "texto": "almacen = {\"taladro\": 0, \"martillo\": 14}\n\ndef consultar_stock(producto):\n    return almacen.get(producto, \"no registrado\")\n\nPERMITIDAS = {\"consultar_stock\": consultar_stock}\n\ndef ejecutar(pedido):\n    funcion = PERMITIDAS.get(pedido[\"name\"])\n    if funcion is None:\n        return \"rechazado: \" + pedido[\"name\"]\n    producto = pedido[\"args\"].get(\"producto\")\n    if not isinstance(producto, str) or not producto.strip():\n        return \"rechazado: falta el producto\"\n    return funcion(producto.lower().strip())\n\n# Dos modelos simulados: el primero ya agotó su cuota\ndef modelo_a(texto):\n    raise RuntimeError(\"429: sin cuota\")\n\ndef modelo_b(texto):\n    return \"B responde: \" + texto\n\ndef gateway(texto):\n    for modelo in (modelo_a, modelo_b):\n        try:\n            return modelo(texto)\n        except RuntimeError as e:\n            print(\"  aviso:\", modelo.__name__, e)\n    return \"Te atiende una persona en un momento.\"\n\nprint(ejecutar({\"name\": \"consultar_stock\", \"args\": {\"producto\": \"Martillo\"}}))\nprint(ejecutar({\"name\": \"borrar_inventario\", \"args\": {}}))\nprint(ejecutar({\"name\": \"consultar_stock\", \"args\": {}}))\nprint(gateway(\"¿Cuál es su horario?\"))"
+     }
+    },
+    {
+     "t": "Ejecútalo",
+     "d": "Debes ver un stock de 14, dos rechazos, el aviso 429 y la respuesta del modelo B.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 gateway.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "py gateway.py",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Ponle tus datos",
+     "d": "Cambia el almacén por tus productos y prueba uno que exista y otro que no."
+    },
+    {
+     "t": "Agrega una segunda función de consulta",
+     "d": "Por ejemplo, el horario de un día. Regístrala en `PERMITIDAS` y haz un pedido que la use; `ejecutar` le pasará el valor de `producto`."
+    },
+    {
+     "t": "Haz fallar también al modelo B",
+     "d": "Cambia su `return` por `raise RuntimeError(\"429: sin cuota\")`. ¿Qué lee el cliente?"
+    }
+   ],
+   "listo": "El modelo propone, y tú decides qué corre."
+  },
+  {
+   "titulo": "Compara dos modelos *con tus preguntas*",
+   "sub": "Un examen pequeño que puedes repetir cuando salga un modelo nuevo.",
+   "min": 15,
+   "necesitas": [
+    "Dos modelos a los que ya tengas acceso, en la nube o en tu equipo",
+    "Un reloj"
+   ],
+   "pasos": [
+    {
+     "t": "Escribe cinco preguntas con su respuesta correcta",
+     "d": "Que sean de tu trabajo y sin datos de personas. Incluye una que el modelo no pueda saber.",
+     "copia": {
+      "titulo": "Tu tabla",
+      "texto": "pregunta | respuesta correcta | A acierta | A segundos | B acierta | B segundos"
+     }
+    },
+    {
+     "t": "Hazle las mismas a cada modelo",
+     "d": "Con las mismas palabras y en una conversación nueva cada vez."
+    },
+    {
+     "t": "Marca aciertos y segundos",
+     "d": "En la que no puede saber, acierta el que lo reconoce."
+    },
+    {
+     "t": "Elige para una tarea concreta",
+     "d": "Escribe una frase: «para esto uso A, porque…»."
+    }
+   ],
+   "listo": "Tu elección ya tiene razones que puedes mostrar."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué función le darías a tu asistente y cuál nunca?",
+  "ejemplo": "Consultar horarios sí; borrar pedidos…"
+ }
+}

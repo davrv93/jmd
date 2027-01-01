@@ -1,0 +1,514 @@
+{
+ "id": "eti-03",
+ "curso": "Aprende a entrenar tu propia IA",
+ "titulo": "Rank y ReRank: que tu IA encuentre lo correcto",
+ "pronuncia": {
+  "LoRA": "lora",
+  "Qwen": "cuen",
+  "DeepSeek": "dip sik",
+  "Llama": "yama",
+  "AION Coder R1": "aion coder erre uno",
+  "ReRank": "ri rank",
+  "Rank": "rank",
+  "JSONL": "yeison ele",
+  "peft": "peft"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "La respuesta existe. *¿La encuentra?*",
+   "pregunta": "¿Cómo haces que tu IA lea el documento correcto antes de contestar?",
+   "vp": 1,
+   "voz": [
+    "Una clienta de Botica Luz pregunta si puede devolver un bloqueador ya abierto.",
+    "La regla está escrita en los documentos de la botica, pero hay muchos otros textos que hablan de bloqueadores.",
+    "Vamos a ordenarlos en dos pasadas para que llegue el correcto."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Primero buscas, *después respondes*",
+   "nodos": [
+    {
+     "id": "q",
+     "x": 1.6,
+     "y": 3,
+     "t": "Pregunta",
+     "color": "violeta",
+     "s": "¿puedo devolver?"
+    },
+    {
+     "id": "b",
+     "x": 5.8,
+     "y": 3,
+     "t": "Buscador",
+     "color": "teal",
+     "s": "ordena"
+    },
+    {
+     "id": "d",
+     "x": 5.8,
+     "y": 0.8,
+     "t": "Documentos",
+     "color": "azul",
+     "s": "políticas y fichas"
+    },
+    {
+     "id": "m",
+     "x": 10.2,
+     "y": 3,
+     "t": "Modelo",
+     "color": "oro",
+     "s": "responde"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "q",
+     "a": "b"
+    },
+    {
+     "de": "d",
+     "a": "b"
+    },
+    {
+     "de": "b",
+     "a": "m",
+     "v": 1
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "q",
+      "b"
+     ],
+     "t": "pregunta"
+    },
+    {
+     "v": 0.8,
+     "ruta": [
+      "d",
+      "b"
+     ],
+     "t": "candidatos",
+     "color": "azul"
+    },
+    {
+     "v": 1.3,
+     "ruta": [
+      "b",
+      "m"
+     ],
+     "t": "contexto",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 2,
+     "nodo": "m",
+     "t": "respuesta mala",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Antes de que el modelo conteste, un buscador revisa tus documentos: políticas, fichas de producto y avisos al personal.",
+    "Elige unos pocos y se los entrega como contexto.",
+    "Si elige mal, la respuesta sale mal, aunque el modelo esté bien entrenado."
+   ]
+  },
+  {
+   "tipo": "nube3d",
+   "titulo": "Rank: cercanía *por significado*",
+   "grupos": [
+    {
+     "t": "Bloqueador",
+     "palabras": [
+      "marcas",
+      "modo de uso",
+      "tamaños"
+     ]
+    },
+    {
+     "t": "Devoluciones",
+     "palabras": [
+      "cambios",
+      "boleta",
+      "abiertos"
+     ]
+    },
+    {
+     "t": "Atención",
+     "palabras": [
+      "horario",
+      "envíos",
+      "pagos"
+     ]
+    }
+   ],
+   "pregunta": {
+    "t": "devolver bloqueador",
+    "grupo": 0,
+    "v": 2
+   },
+   "voz": [
+    "La primera pasada convierte cada texto en una lista de números, según su significado.",
+    "Los temas parecidos quedan cerca, aunque usen palabras distintas.",
+    "La pregunta cae junto a los textos de bloqueador, no necesariamente junto a la regla."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "El primer orden *se deja engañar*",
+   "datos": [
+    {
+     "t": "Marcas y tamaños",
+     "n": 82,
+     "txt": "0,82",
+     "v": 0,
+     "color": "oro"
+    },
+    {
+     "t": "Cómo aplicarlo",
+     "n": 79,
+     "txt": "0,79",
+     "v": 1,
+     "color": "oro"
+    },
+    {
+     "t": "Devoluciones",
+     "n": 74,
+     "txt": "0,74",
+     "v": 2,
+     "color": "teal"
+    }
+   ],
+   "fuente": "Puntajes de ejemplo",
+   "voz": [
+    "Estos son los tres primeros de ese orden, con puntajes de ejemplo. Gana la ficha de marcas y tamaños.",
+    "Le sigue cómo aplicarlo.",
+    "La política de devoluciones quedó tercera, aunque es la que responde."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "ReRank *lee la pareja completa*",
+   "a": {
+    "t": "Rank",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Compara vectores ya calculados",
+      "v": 0
+     },
+     {
+      "t": "Rápido: sirve para miles",
+      "v": 0.5
+     },
+     {
+      "t": "Puede premiar el tema, no la respuesta",
+      "v": 0.8
+     }
+    ]
+   },
+   "b": {
+    "t": "ReRank",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "Lee pregunta y documento juntos",
+      "v": 1
+     },
+     {
+      "t": "Puntúa si contesta",
+      "v": 2
+     },
+     {
+      "t": "Lento: solo para pocos",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Rank mira cada texto por separado, y por eso es rápido.",
+    "El ReRank recibe la pregunta y un documento juntos.",
+    "Los lee relacionando sus palabras y decide si de verdad contesta.",
+    "Es más lento, así que solo revisa a los finalistas."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El orden cambia en *la segunda pasada*",
+   "columnas": [
+    "Documento",
+    "Rank",
+    "ReRank"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Devoluciones",
+      "3.º · 0,74",
+      "1.º · 0,96"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Cómo aplicarlo",
+      "2.º · 0,79",
+      "2.º · 0,21"
+     ],
+     "v": 0.5
+    },
+    {
+     "celdas": [
+      "Marcas y tamaños",
+      "1.º · 0,82",
+      "3.º · 0,08"
+     ],
+     "v": 1
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 1,
+     "v": 0.6
+    }
+   ],
+   "pie": "Puntajes de ejemplo.",
+   "voz": [
+    "Con el ReRank, la regla de devoluciones salta al primer lugar.",
+    "La ficha de marcas se hunde, porque no dice nada sobre devolver.",
+    "Ahora el modelo recibe el texto correcto y puede contestar con la regla."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Las dos pasadas *en código*",
+   "archivo": "buscar.py",
+   "codigo": "from sentence_transformers import (\n    SentenceTransformer, CrossEncoder)\nrapido = SentenceTransformer(MODELO_RANK)\nfino = CrossEncoder(MODELO_RERANK)\n\nsim = rapido.similarity(\n    rapido.encode(pregunta), rapido.encode(docs))[0]\nfinal = sim.argsort(descending=True)[:20].tolist()\n\npares = [(pregunta, docs[i]) for i in final]\npuntos = fino.predict(pares)\norden = sorted(zip(puntos, final), reverse=True)\ncontexto = [docs[i] for _, i in orden[:3]]",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Cercanía con todos"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      8,
+      8
+     ],
+     "nota": "*20* finalistas",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      10,
+      11
+     ],
+     "nota": "Pareja por pareja",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      12,
+      13
+     ],
+     "nota": "Los 3 mejores"
+    }
+   ],
+   "pie": "MODELO_RANK, MODELO_RERANK, pregunta y docs los defines tú.",
+   "voz": [
+    "Con la biblioteca sentence transformers, primero mides la cercanía de la pregunta con todos los documentos.",
+    "Te quedas con los veinte mejores.",
+    "El segundo modelo puntúa cada pareja.",
+    "Y entregas al modelo que redacta solo los tres primeros del nuevo orden."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "El error: el correcto *ni llegó a la final*",
+   "nodos": [
+    {
+     "id": "r",
+     "x": 1.6,
+     "y": 2.4,
+     "t": "Rank",
+     "color": "oro",
+     "s": "regla: puesto 5"
+    },
+    {
+     "id": "c",
+     "x": 6,
+     "y": 2.4,
+     "t": "Finalistas",
+     "color": "violeta",
+     "s": "¿cuántos?"
+    },
+    {
+     "id": "f",
+     "x": 10.4,
+     "y": 2.4,
+     "t": "ReRank",
+     "color": "teal",
+     "s": "reordena"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "r",
+     "a": "c"
+    },
+    {
+     "de": "c",
+     "a": "f"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.3,
+     "ruta": [
+      "r",
+      "c"
+     ],
+     "t": "top 3",
+     "color": "rojo"
+    },
+    {
+     "v": 1,
+     "ruta": [
+      "c",
+      "f"
+     ],
+     "t": "sin regla",
+     "color": "rojo"
+    },
+    {
+     "v": 2.1,
+     "ruta": [
+      "r",
+      "c"
+     ],
+     "t": "top 20",
+     "color": "verde"
+    },
+    {
+     "v": 2.5,
+     "ruta": [
+      "c",
+      "f"
+     ],
+     "t": "con regla",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0.6,
+     "nodo": "c",
+     "t": "regla fuera",
+     "color": "rojo",
+     "hasta": 2
+    },
+    {
+     "v": 2.4,
+     "nodo": "c",
+     "t": "regla dentro",
+     "color": "verde"
+    },
+    {
+     "v": 2.8,
+     "nodo": "f",
+     "t": "puesto 1",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Si pasas solo tres candidatos y la regla estaba quinta, queda fuera.",
+    "El ReRank no puede rescatar lo que nunca recibió.",
+    "La solución es ampliar la final, por ejemplo a veinte, y ahí sí la encuentra."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Para un cliente, *mide y ten un plan*",
+   "pasos": [
+    {
+     "t": "20 preguntas con su documento correcto",
+     "s": "tu examen",
+     "v": 0
+    },
+    {
+     "t": "Aciertos en el primer puesto",
+     "s": "de 12 a 17, por ejemplo",
+     "v": 1
+    },
+    {
+     "t": "Puntaje bajo: derivar",
+     "s": "mejor eso que inventar",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Si lo ofreces como servicio, arma preguntas reales con su documento esperado.",
+    "Cuenta cuántas veces queda primero el correcto, antes y después del ReRank.",
+    "Y cuando ningún puntaje sea alto, que el asistente lo diga y derive la consulta a una persona."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "El documento correcto queda en el puesto 8 del primer orden y pasas 5 al ReRank. ¿Qué haces?",
+   "opciones": [
+    "Cambiar el modelo que redacta",
+    "Pasar más candidatos al ReRank",
+    "Borrar documentos"
+   ],
+   "correcta": 1,
+   "respuesta": "El ReRank solo ordena *lo que recibe*.",
+   "voz": [
+    {
+     "t": "Diagnostica. La regla está octava y solo pasas cinco al ReRank. ¿Qué cambias? Tómate un momento.",
+     "pausa": 5
+    },
+    "Pasa más candidatos. El ReRank solo ordena lo que recibe."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Rank trae; ReRank reordena",
+     "v": 0
+    },
+    {
+     "t": "Pasa suficientes finalistas",
+     "v": 0.6
+    },
+    {
+     "t": "Mide con preguntas reales",
+     "v": 1
+    },
+    {
+     "t": "Tarea: cinco preguntas con su documento",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Rank trae candidatos con rapidez y ReRank escoge con cuidado.",
+    "Mide con preguntas reales antes de prometerle algo a un cliente.",
+    "Tu tarea: escribe cinco preguntas y anota qué documento debe salir en cada una. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

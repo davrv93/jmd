@@ -1,0 +1,474 @@
+{
+ "id": "tl-01",
+ "curso": "Charla: Entrena un tiro libre con IA",
+ "titulo": "Entrena un tiro libre: intentos, puntaje y mejora",
+ "pronuncia": {},
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Una computadora que *aprende a patear*",
+   "pregunta": "¿Cómo mejora un tiro libre si nadie le dice el ángulo correcto?",
+   "vp": 1,
+   "voz": [
+    "Hola. En este juego hay una pelota, una barrera y un arco.",
+    "El programa no sabe patear: solo puede probar y recibir un puntaje.",
+    "Verás cómo aprende, por qué al principio se queda atascado y cómo destrabarlo."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "El reto: *pasar y bajar* a tiempo",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.3,
+     "y": 3,
+     "t": "Pelota: 0 m",
+     "color": "oro",
+     "objeto": "moneda",
+     "v": 0
+    },
+    {
+     "id": "b",
+     "x": 5.6,
+     "y": 3,
+     "t": "Barrera: 9,15 m",
+     "color": "rojo",
+     "objeto": "persona",
+     "v": 1
+    },
+    {
+     "id": "a",
+     "x": 10.4,
+     "y": 3,
+     "t": "Arco: 20 m",
+     "color": "verde",
+     "objeto": "caja",
+     "v": 0.5
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "b",
+     "v": 1
+    },
+    {
+     "de": "b",
+     "a": "a",
+     "v": 2
+    }
+   ],
+   "viajes": [
+    {
+     "v": 2.3,
+     "ruta": [
+      "p",
+      "b",
+      "a"
+     ],
+     "t": "meta: 2,1 m",
+     "color": "oro"
+    }
+   ],
+   "pie": "Vista simplificada: sin viento, efecto ni arquero.",
+   "voz": [
+    "La pelota parte desde veinte metros del arco.",
+    "La barrera está a nueve metros con quince, y en este ejemplo alcanza dos metros veinte al saltar.",
+    "El travesaño mide dos metros cuarenta y cuatro; apuntamos a llegar a dos metros diez."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "La física predice *la altura*",
+   "archivo": "tiro.py",
+   "codigo": "import math, random\n\ndef altura(v, ang, x):          # metros\n    a = math.radians(ang)\n    caida = 4.9 * (x / (v * math.cos(a)))**2\n    return x * math.tan(a) - caida\n\ndef error(v, ang):\n    if altura(v, ang, 9.15) < 2.2:   # barrera\n        return 100\n    return abs(altura(v, ang, 20) - 2.1)",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      4,
+      4
+     ],
+     "nota": "Grados a radianes"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Subida menos caída",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      11
+     ],
+     "nota": "Menor error es mejor",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Con velocidad y ángulo se calcula a qué altura va la pelota en cualquier distancia.",
+    "Una parte sube en línea recta y la otra resta la caída por la gravedad.",
+    "El error inicial es simple: si toca la barrera, cien; si pasa, lo lejos que quedó."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Probar cambios chicos y *quedarse el mejor*",
+   "archivo": "tiro.py (continúa)",
+   "codigo": "random.seed(7)\nv, a = 18, 10                    # primer tiro\nfor i in range(1, 301):\n    nv = v + random.uniform(-1, 1)\n    na = a + random.uniform(-2, 2)\n    if error(nv, na) < error(v, a):\n        v, a = nv, na\n    if i in (1, 10, 25, 50, 200):\n        print(i, round(v, 1), round(a, 1),\n              round(error(v, a), 2))",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "Punto de partida"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Variación al azar",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      6,
+      7
+     ],
+     "nota": "Se queda si mejora",
+     "color": "verde"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      8,
+      10
+     ],
+     "nota": "Bitácora",
+     "color": "oro"
+    }
+   ],
+   "voz": [
+    "El entrenamiento parte de un tiro a dieciocho metros por segundo y diez grados.",
+    "En cada vuelta mueve un poco la velocidad y el ángulo, al azar.",
+    "Solo conserva el cambio si el error baja.",
+    "Repite trescientas veces y va anotando algunos intentos."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "Doscientos intentos y *nada cambia*",
+   "donde": "Terminal",
+   "lineas": [
+    {
+     "c": "python3 tiro.py",
+     "v": 0
+    },
+    {
+     "s": "1 18 10 100",
+     "color": "mal"
+    },
+    {
+     "s": "10 18 10 100",
+     "color": "mal",
+     "v": 1
+    },
+    {
+     "s": "50 18 10 100",
+     "color": "mal",
+     "v": 1.4
+    },
+    {
+     "s": "200 18 10 100",
+     "color": "mal",
+     "v": 1.7
+    }
+   ],
+   "pie": "Columnas: intento, velocidad, ángulo y error.",
+   "voz": [
+    "Lo ejecuto, y el primer intento marca cien.",
+    "En el diez, igual; en el cincuenta, igual; en el doscientos, el mismo tiro.",
+    "La máquina no está fallando al calcular: algo en el puntaje no le sirve."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Si todo fallo vale igual, *no hay pista*",
+   "a": {
+    "t": "Castigo fijo",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "A 0,31 m: error 100",
+      "v": 0
+     },
+     {
+      "t": "A 2,1 m: también 100",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Castigo graduado",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "10 más lo que falta para pasar",
+      "v": 3
+     },
+     {
+      "t": "Subir un poco ya se premia",
+      "v": 3.5
+     }
+    ]
+   },
+   "voz": [
+    "Ese primer tiro pasa a treinta y un centímetros del piso, muy lejos de la barrera.",
+    "Un cambio chico lo levanta un poco, pero sigue chocando y recibe otra vez cien.",
+    "Como no baja el número, el programa descarta una mejora real.",
+    "La salida es premiar el acercamiento: cuanto menos falte, menor el castigo."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Un puntaje que *enseña el camino*",
+   "archivo": "tiro.py (nuevo error)",
+   "codigo": "def error(v, ang):\n    barrera = altura(v, ang, 9.15)\n    if barrera < 2.2:            # cuánto faltó\n        return 10 + (2.2 - barrera)\n    return abs(altura(v, ang, 20) - 2.1)",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Diez más lo que faltó"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      5
+     ],
+     "nota": "Ya pasó: medir en el arco",
+     "color": "verde"
+    }
+   ],
+   "pie": "Vale para tiros cercanos al arco, como los de este ejemplo.",
+   "voz": [
+    "Cambia solo la función de error.",
+    "Si no supera la barrera, suma diez a los metros que le faltaron.",
+    "Cerca del objetivo, un tiro que pasa recibe mejor nota que uno que choca."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Con la misma búsqueda, *ahora aprende*",
+   "columnas": [
+    "Intento",
+    "Velocidad (m/s)",
+    "Ángulo (°)",
+    "Error"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "1",
+      "18",
+      "10",
+      "11,89"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "25",
+      "18,7",
+      "16,4",
+      "10,78"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "50",
+      "20,8",
+      "19,8",
+      "0,03"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "200",
+      "20,1",
+      "21,0",
+      "0,00"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "col": 4,
+     "v": 2.5
+    }
+   ],
+   "pie": "Salida del programa con semilla 7, redondeada.",
+   "voz": [
+    "Con el nuevo puntaje, el primer intento ya marca once coma ochenta y nueve.",
+    "A los veinticinco sube el ángulo, pero todavía no supera la barrera.",
+    "En el cincuenta pasa por encima y queda a tres centímetros del blanco.",
+    "Al llegar a doscientos, el error redondeado es cero."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Intentar, medir y *ajustar*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.6,
+     "y": 1.4,
+     "t": "Proponer",
+     "color": "violeta",
+     "s": "cambio chico",
+     "v": 0
+    },
+    {
+     "id": "s",
+     "x": 6,
+     "y": 1.4,
+     "t": "Simular",
+     "color": "azul",
+     "s": "física",
+     "v": 0.4
+    },
+    {
+     "id": "m",
+     "x": 10.4,
+     "y": 1.4,
+     "t": "Puntuar",
+     "color": "oro",
+     "s": "error",
+     "v": 0.8
+    },
+    {
+     "id": "g",
+     "x": 6,
+     "y": 4.6,
+     "t": "¿Mejoró?",
+     "color": "verde",
+     "s": "guardar o no",
+     "v": 1
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "s",
+     "v": 0.4
+    },
+    {
+     "de": "s",
+     "a": "m",
+     "v": 0.8
+    },
+    {
+     "de": "m",
+     "a": "g",
+     "v": 1
+    },
+    {
+     "de": "g",
+     "a": "p",
+     "v": 1
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "p",
+      "s",
+      "m",
+      "g"
+     ],
+     "t": "un tiro"
+    },
+    {
+     "v": 1.6,
+     "ruta": [
+      "g",
+      "p",
+      "s"
+     ],
+     "t": "el mejor",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Este ciclo es la idea central: proponer un tiro, simularlo y ponerle nota.",
+    "Si mejoró, se guarda; si no, se descarta.",
+    "No es una red neuronal, sino una búsqueda al azar que conserva lo mejor."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Agregas un arquero, pero tu puntaje *solo mira la altura*. ¿Qué aprenderá el programa?",
+   "opciones": [
+    "A esquivar al arquero por sí solo",
+    "Lo mismo que antes: al arquero lo ignora",
+    "A patear más fuerte siempre"
+   ],
+   "correcta": 1,
+   "respuesta": "Aprende lo que *mides*. Si el arquero no está en el puntaje, no existe.",
+   "voz": [
+    {
+     "t": "Ahora pones un arquero en la pantalla, sin cambiar la nota. ¿Qué crees que aprende? Pausa.",
+     "pausa": 5
+    },
+    "Nada nuevo sobre él: solo mejora lo que el puntaje mide, así que habrá que incluirlo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Simular permite probar muchas veces",
+     "v": 0
+    },
+    {
+     "t": "El puntaje debe indicar cercanía",
+     "v": 0.5
+    },
+    {
+     "t": "Guarda solo lo que mejora",
+     "v": 1
+    },
+    {
+     "t": "Tarea: sube la barrera a 2,6 m y compara",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La lección es corta: un programa aprende de la nota que le das.",
+    "Si todos los errores valen lo mismo, no tiene hacia dónde avanzar.",
+    "Tu tarea: cambia la altura de la barrera en los dos sitios y compara los tiros. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -201,6 +201,15 @@ export const LiveAlumno = component$(
           abrirPestana("agente", false); // DeepSeek Harness en el panel, al lado de la escena
           return;
         }
+        // «Seguir» dentro de la escena: lo mismo que la flecha «Escena siguiente».
+        if (d && d.tipo === "ir-escena") {
+          const lista = props.escenas ?? [];
+          const aqui = escenaDelAlumno(local.value, escena.value, !claseEnVivo(props.estado) || !!props.clase, lista);
+          const sig = lista[lista.findIndex((x) => x.id === aqui) + 1];
+          marco.value.contentWindow?.postMessage({ tipo: "ir-ok" }, location.origin);
+          if (sig) local.value = sig.id;
+          return;
+        }
         if (d && d.tipo === "dsh-clave") {
           const w = window.open("/deepseek/?clave=1", "_blank");
           if (w) w.opener = null;

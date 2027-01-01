@@ -1,0 +1,569 @@
+{
+ "id": "n8n-06",
+ "curso": "n8n: automatización de bots",
+ "titulo": "Que tu flujo te avise cuando falla",
+ "pronuncia": {
+  "n8n": "ene ocho ene",
+  "IF": "if",
+  "Webhook": "web juk",
+  "webhook": "web juk",
+  "JSON": "yeison",
+  "Sheets": "chits",
+  "Switch": "suich",
+  "HTTP": "hache te te pe",
+  "undefined": "andefáind",
+  "503": "quinientos tres"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Que el flujo *te avise* cuando falla",
+   "pregunta": "¿Cuántos días pasarían antes de notar que tu automatización se detuvo?",
+   "vp": 1,
+   "voz": [
+    "Hola. Distribuidora Río envía cada noche las ventas al sistema contable.",
+    "Falló tres noches seguidas y lo descubrieron al cerrar la semana.",
+    "Vas a aprender a leer esos fallos y a recibir un aviso en el momento."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "El panel de ejecuciones guarda *la pista*",
+   "url": "localhost:5678/workflow/executions",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "Ejecuciones",
+     "v": 0
+    },
+    {
+     "tipo": "fila",
+     "t": "Noche 1 · correcta",
+     "d": "en verde",
+     "v": 1
+    },
+    {
+     "tipo": "fila",
+     "t": "Noche 2 · error",
+     "d": "en rojo",
+     "v": 1.4
+    },
+    {
+     "tipo": "texto",
+     "t": "Enviar ventas: 503 Service Unavailable",
+     "v": 3
+    }
+   ],
+   "acciones": [
+    {
+     "v": 2,
+     "bloque": 2
+    }
+   ],
+   "voz": [
+    "Cada corrida queda registrada en la pestaña de ejecuciones.",
+    "Las correctas salen en verde y las fallidas en rojo.",
+    "Abres la roja y ves el flujo tal como corrió, con el nodo que se detuvo.",
+    "El nodo señalado es Enviar ventas, con un error quinientos tres."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El mensaje de error dice *dónde mirar*",
+   "columnas": [
+    "Lo que ves",
+    "Revisa primero"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "401 Unauthorized",
+      "la credencial"
+     ],
+     "v": 0.4
+    },
+    {
+     "celdas": [
+      "404 Not Found",
+      "la dirección y la ruta"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "503 Service Unavailable",
+      "el servicio de destino"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "undefined",
+      "el nombre del campo"
+     ],
+     "v": 3
+    }
+   ],
+   "voz": [
+    "El código orienta la búsqueda. Un cuatrocientos uno habla de credenciales.",
+    "Un cuatrocientos cuatro, de una dirección que no existe.",
+    "El quinientos tres dice que el otro servicio no está disponible.",
+    "Y un campo sin valor suele ser una expresión con el nombre equivocado."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Un corte breve se cura *reintentando*",
+   "nodos": [
+    {
+     "id": "f",
+     "x": 2,
+     "y": 3,
+     "t": "Flujo",
+     "objeto": "robot",
+     "color": "violeta",
+     "v": 0
+    },
+    {
+     "id": "s",
+     "x": 9.6,
+     "y": 3,
+     "t": "Contabilidad",
+     "objeto": "servidor",
+     "color": "teal",
+     "v": 0
+    }
+   ],
+   "aristas": [
+    {
+     "de": "f",
+     "a": "s"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "f",
+      "s"
+     ],
+     "t": "ventas"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "f",
+      "s"
+     ],
+     "t": "reintento",
+     "color": "ambar"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "f",
+      "s"
+     ],
+     "t": "ventas",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0,
+     "nodo": "s",
+     "t": "caído",
+     "color": "rojo",
+     "apaga": true,
+     "hasta": 3
+    },
+    {
+     "v": 1.7,
+     "nodo": "f",
+     "t": "espera",
+     "color": "ambar",
+     "hasta": 3
+    },
+    {
+     "v": 3,
+     "nodo": "s",
+     "t": "disponible",
+     "color": "verde",
+     "enciende": true
+    }
+   ],
+   "voz": [
+    "Si el servicio está caído unos segundos, insistir puede bastar.",
+    "El primer envío rebota.",
+    "El flujo espera y vuelve a intentar.",
+    "Cuando el servicio regresa, las ventas entran y la noche se salva."
+   ]
+  },
+  {
+   "tipo": "navegador",
+   "titulo": "Actívalo en los *ajustes del nodo*",
+   "url": "localhost:5678/workflow",
+   "bloques": [
+    {
+     "tipo": "titulo",
+     "t": "HTTP Request · Settings",
+     "v": 0
+    },
+    {
+     "tipo": "campo",
+     "t": "Retry On Fail",
+     "v": 1
+    },
+    {
+     "tipo": "campo",
+     "t": "Max Tries",
+     "v": 2
+    },
+    {
+     "tipo": "campo",
+     "t": "Wait Between Tries (ms)",
+     "v": 2.4
+    },
+    {
+     "tipo": "aviso",
+     "t": "Ojo: un reintento puede repetir un registro",
+     "v": 3
+    }
+   ],
+   "acciones": [
+    {
+     "v": 1,
+     "bloque": 1,
+     "escribe": "Retry On Fail: activado"
+    },
+    {
+     "v": 2,
+     "bloque": 2,
+     "escribe": "Max Tries: 3"
+    },
+    {
+     "v": 2.4,
+     "bloque": 3,
+     "escribe": "Wait Between Tries (ms): 5000"
+    }
+   ],
+   "voz": [
+    "Abre el nodo que hace la petición y entra a sus ajustes.",
+    "Enciendes Retry On Fail.",
+    "Defines tres intentos y cinco segundos entre ellos.",
+    "Úsalo con cuidado al crear cosas: si el primer envío sí llegó, podrías duplicarlo."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Un flujo aparte *atiende los fallos*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.6,
+     "y": 1.2,
+     "t": "Flujo de ventas",
+     "color": "violeta",
+     "s": "falla"
+    },
+    {
+     "id": "t",
+     "x": 1.6,
+     "y": 4.8,
+     "t": "Error Trigger",
+     "color": "rojo",
+     "s": "recibe el fallo"
+    },
+    {
+     "id": "m",
+     "x": 6,
+     "y": 4.8,
+     "t": "Armar aviso",
+     "color": "oro"
+    },
+    {
+     "id": "e",
+     "x": 10.4,
+     "y": 4.8,
+     "t": "Enviar aviso",
+     "color": "verde",
+     "s": "a la encargada"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "t"
+    },
+    {
+     "de": "t",
+     "a": "m"
+    },
+    {
+     "de": "m",
+     "a": "e"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "p",
+      "t"
+     ],
+     "t": "falló",
+     "color": "rojo"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "t",
+      "m"
+     ],
+     "t": "datos",
+     "color": "oro"
+    },
+    {
+     "v": 2.5,
+     "ruta": [
+      "m",
+      "e"
+     ],
+     "t": "aviso",
+     "color": "verde"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0,
+     "nodo": "p",
+     "t": "error",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Cuando los reintentos no alcanzan, entra un segundo flujo.",
+    "Comienza con el nodo Error Trigger.",
+    "Luego arma un texto y lo envía por correo o mensaje.",
+    "En los ajustes del flujo principal eliges este como flujo de error."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El aviso debe decir *qué, dónde y cómo verlo*",
+   "archivo": "Nodo «Armar aviso»",
+   "codigo": "Falló: {{ $json.workflow.name }}\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nVer: {{ $json.execution.url }}",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      1,
+      2
+     ],
+     "nota": "Qué flujo y en qué paso"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      3,
+      3
+     ],
+     "nota": "El mensaje del sistema",
+     "color": "rojo"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      4,
+      4
+     ],
+     "nota": "Enlace a la corrida",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Un aviso que solo diga hubo un error no sirve de mucho.",
+    "Incluye el nombre del flujo y el último nodo ejecutado.",
+    "Añade el mensaje original.",
+    "Y cierra con el enlace a la ejecución, para abrirla directo."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Probar a mano *no dispara* el aviso",
+   "a": {
+    "t": "Corrida manual",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "Ves el error en el editor",
+      "v": 0.4
+     },
+     {
+      "t": "Error Trigger no se activa",
+      "v": 1
+     },
+     {
+      "t": "Sirve para depurar datos",
+      "v": 1.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Corrida automática",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "La lanza el disparador del flujo activo",
+      "v": 2
+     },
+     {
+      "t": "Si falla, avisa al flujo de error",
+      "v": 2.3
+     },
+     {
+      "t": "Queda en Ejecuciones",
+      "v": 2.7
+     }
+    ]
+   },
+   "voz": [
+    "Hay una sorpresa al probar. Ejecutas el flujo a mano, lo rompes y el aviso no llega.",
+    "El flujo de error solo responde a las corridas automáticas.",
+    "Para comprobarlo, activa el principal y deja que falle desde su propio disparador."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "A veces falla *sin dar error*",
+   "nodos": [
+    {
+     "id": "q",
+     "x": 1.8,
+     "y": 3,
+     "t": "Leer ventas",
+     "color": "teal",
+     "s": "0 filas"
+    },
+    {
+     "id": "i",
+     "x": 5.8,
+     "y": 3,
+     "t": "IF",
+     "color": "oro",
+     "s": "¿hay ventas?"
+    },
+    {
+     "id": "o",
+     "x": 10,
+     "y": 1.2,
+     "t": "Enviar ventas",
+     "color": "verde"
+    },
+    {
+     "id": "x",
+     "x": 10,
+     "y": 4.8,
+     "t": "Stop And Error",
+     "color": "rojo",
+     "s": "Sin ventas hoy"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "q",
+     "a": "i"
+    },
+    {
+     "de": "i",
+     "a": "o"
+    },
+    {
+     "de": "i",
+     "a": "x"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 2.4,
+     "ruta": [
+      "q",
+      "i"
+     ],
+     "t": "vacío",
+     "color": "ambar"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "i",
+      "x"
+     ],
+     "t": "sin ventas",
+     "color": "rojo"
+    }
+   ],
+   "estados": [
+    {
+     "v": 0,
+     "nodo": "q",
+     "t": "termina en verde",
+     "color": "verde",
+     "hasta": 2
+    }
+   ],
+   "voz": [
+    "El fallo más traicionero termina en verde: la consulta trae cero ventas y no se envía nada.",
+    "Si ese día debía haber ventas, decláralo tú como fallo.",
+    "Activas Always Output Data en la consulta, para que el vacío llegue al IF.",
+    "Y el nodo Stop And Error detiene la corrida con tu propio mensaje, que también dispara el aviso."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Configuraste el flujo de error y lo pruebas con el botón de ejecutar. No llega aviso. ¿Por qué?",
+   "opciones": [
+    "El aviso falló en silencio",
+    "Las corridas manuales no lo disparan",
+    "Falta reiniciar la computadora"
+   ],
+   "correcta": 1,
+   "respuesta": "Actívalo y provoca el fallo desde una *corrida automática*.",
+   "voz": [
+    {
+     "t": "Última prueba. Rompes el flujo, pulsas ejecutar y el aviso nunca llega. ¿Cuál es la razón? Pausa.",
+     "pausa": 5
+    },
+    "Las corridas manuales no lo disparan. Hay que probar con el flujo activo y su disparador real."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Ejecuciones: nodo y mensaje del fallo",
+     "v": 0
+    },
+    {
+     "t": "Retry On Fail para cortes breves",
+     "v": 1
+    },
+    {
+     "t": "Error Trigger avisa en *corridas automáticas*",
+     "v": 1.5
+    },
+    {
+     "t": "Tarea: flujo de error y un fallo provocado",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Lee la ejecución fallida antes de cambiar nada.",
+    "Reintenta lo pasajero y avisa lo que persiste.",
+    "Tu tarea: crea el flujo de error y provoca un fallo controlado. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "id": "pwa-01",
+ "curso": "PWA: app móvil ágil",
+ "titulo": "Historias de usuario y tu primera PWA instalable",
+ "pronuncia": {
+  "PWA": "pe doble u a",
+  "manifest": "mánifest",
+  "service worker": "sérvis uórker",
+  "Safari": "safari",
+  "Chrome": "crom",
+  "IndexedDB": "indexed de be",
+  "JSON": "yeison"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Historias de usuario y tu *primera PWA instalable*",
+   "pregunta": "¿Puede tu repartidor tener una app en el celular sin pasar por una tienda de apps?",
+   "vp": 1,
+   "voz": [
+    "Hola. Agua Manantial reparte bidones y Julio lleva la ruta en una hoja de papel.",
+    "La dueña quiere que la tenga en su teléfono, con un icono y pantalla completa.",
+    "Empezamos por lo que él necesita hacer, y después convertimos una web en app instalable."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "La hoja de papel *no se actualiza*",
+   "nombre": "Dueña de Manantial",
+   "mensajes": [
+    {
+     "t": "Julio, pedido nuevo: dos bidones en la calle Los Cedros.",
+     "v": 0
+    },
+    {
+     "t": "Y el de las 11 cambió a tres bidones.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Ya pasé por Los Cedros. Regreso.",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "A media mañana entra un pedido nuevo.",
+    "La dueña se lo dicta por mensaje, entre otros veinte avisos.",
+    "Julio ya pasó por esa calle y tiene que volver.",
+    "El costo es real: tiempo, combustible y una clienta que sigue esperando."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "De la idea a la *historia de usuario*",
+   "a": {
+    "t": "Lista de funciones",
+    "color": "rojo",
+    "puntos": [
+     {
+      "t": "«App con mapa, chat y reportes»",
+      "v": 0
+     },
+     {
+      "t": "No dice para quién ni para qué",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "Historia",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Como repartidor",
+      "v": 2
+     },
+     {
+      "t": "quiero ver mis paradas de hoy",
+      "v": 2.6
+     },
+     {
+      "t": "para no volver a la misma calle",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "Una lista de funciones crece sola y nadie sabe qué va primero.",
+    "Tampoco dice a quién le sirve cada una.",
+    "La historia de usuario nombra quién es, qué quiere y para qué.",
+    "Con ese para qué puedes decidir qué entra en la primera versión.",
+    "Si no sabes completar el para qué, pregunta antes de construir."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Cada historia con *cómo se comprueba*",
+   "columnas": [
+    "Historia",
+    "Se comprueba",
+    "Cuándo"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Ver paradas de hoy",
+      "3 paradas, en orden",
+      "Ahora"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "Marcar entrega",
+      "Queda «hecha»",
+      "Ahora"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "Reporte mensual",
+      "Total por mes",
+      "Después"
+     ],
+     "v": 2
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 3,
+     "col": 3,
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La primera historia se cumple si Julio ve las paradas en orden.",
+    "La segunda, si marca una entrega y la parada queda hecha.",
+    "Una tercera, los reportes del mes, espera a otra vuelta.",
+    "Entregas algo pequeño, lo prueba Julio y ajustas."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "El manifiesto le da *identidad de app*",
+   "archivo": "manifest.json",
+   "codigo": "{\n  \"name\": \"Ruta Manantial\",\n  \"short_name\": \"Ruta\",\n  \"start_url\": \"/\",\n  \"display\": \"standalone\",\n  \"theme_color\": \"#0f766e\",\n  \"background_color\": \"#ffffff\",\n  \"icons\": [\n    { \"src\": \"/i192.png\", \"sizes\": \"192x192\",\n      \"type\": \"image/png\" },\n    { \"src\": \"/i512.png\", \"sizes\": \"512x512\",\n      \"type\": \"image/png\" }\n  ]\n}",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "Nombre completo y corto para el icono"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      4,
+      5
+     ],
+     "nota": "Desde dónde abre y sin barra del navegador",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      8,
+      13
+     ],
+     "nota": "Iconos de 192 y 512 píxeles",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "El archivo manifest describe tu web como aplicación. Empieza por sus nombres.",
+    "La dirección de inicio dice qué pantalla abre, y standalone quita la barra del navegador.",
+    "Los iconos en dos tamaños son los que se ven en la pantalla de inicio.",
+    "Si falta un archivo de icono, la instalación puede no ofrecerse, así que ábrelos uno por uno."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Enlázalo y registra *el service worker*",
+   "archivo": "index.html",
+   "codigo": "<link rel=\"manifest\" href=\"/manifest.json\">\n<meta name=\"viewport\"\n  content=\"width=device-width, initial-scale=1\">\n\n<script>\n  if (\"serviceWorker\" in navigator) {\n    navigator.serviceWorker.register(\"/sw.js\");\n  }\n</script>",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "La página anuncia su manifiesto"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      3
+     ],
+     "nota": "Se ve a tamaño de teléfono",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      6,
+      8
+     ],
+     "nota": "Solo si el navegador lo admite",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "En la página enlazas el manifiesto con una sola línea.",
+    "La etiqueta de vista ajusta el ancho al teléfono.",
+    "Luego registras el service worker, un programa que después te permitirá trabajar sin señal."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Sin HTTPS *no hay instalación*",
+   "nodos": [
+    {
+     "id": "s",
+     "x": 1.6,
+     "y": 3,
+     "t": "Servidor",
+     "objeto": "servidor",
+     "color": "azul"
+    },
+    {
+     "id": "p",
+     "x": 6,
+     "y": 1.2,
+     "t": "Tu PC",
+     "objeto": "pc",
+     "color": "violeta"
+    },
+    {
+     "id": "j",
+     "x": 10,
+     "y": 3.6,
+     "t": "Julio",
+     "objeto": "celular",
+     "color": "teal"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "s",
+     "a": "p"
+    },
+    {
+     "de": "s",
+     "a": "j"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1,
+     "ruta": [
+      "s",
+      "j"
+     ],
+     "t": "HTTPS",
+     "color": "verde"
+    },
+    {
+     "v": 2,
+     "ruta": [
+      "s",
+      "p"
+     ],
+     "t": "localhost",
+     "color": "oro"
+    }
+   ],
+   "estados": [
+    {
+     "v": 3,
+     "nodo": "j",
+     "t": "sin HTTPS: no",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Para que se pueda instalar, la web debe publicarse con HTTPS.",
+    "El servidor entrega las páginas y el manifiesto cifrados.",
+    "En tu propia computadora, la dirección local sirve para probar.",
+    "Desde el celular de Julio, una dirección sin cifrado no alcanza."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Instalar *no es igual* en todos",
+   "a": {
+    "t": "Android con Chrome",
+    "color": "verde",
+    "puntos": [
+     {
+      "t": "Puede ofrecer instalar la app",
+      "v": 0
+     },
+     {
+      "t": "También está en el menú",
+      "v": 1
+     }
+    ]
+   },
+   "b": {
+    "t": "iPhone con Safari",
+    "color": "azul",
+    "puntos": [
+     {
+      "t": "Se añade desde Compartir",
+      "v": 2
+     },
+     {
+      "t": "Elegir «Añadir a pantalla de inicio»",
+      "v": 3
+     }
+    ]
+   },
+   "voz": [
+    "En Android, Chrome puede sugerir la instalación cuando se cumplen sus condiciones.",
+    "Si no aparece, la opción suele estar en el menú.",
+    "En iPhone no esperes esa sugerencia: se hace desde el botón Compartir.",
+    "Ahí se elige añadir a la pantalla de inicio, así que explícaselo a Julio.",
+    "Después, pruébalo en su propio teléfono y no solo en el tuyo."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Julio abre la app en su Android *sin HTTPS* y no puede instalarla. ¿Qué revisas?",
+   "opciones": [
+    "El color del tema",
+    "Que se publique con HTTPS",
+    "Que tenga más iconos"
+   ],
+   "correcta": 1,
+   "respuesta": "La instalación exige un *origen seguro*. El color no influye.",
+   "voz": [
+    {
+     "t": "Te toca. En la computadora funcionaba, pero en el celular no instala. ¿Qué miras?",
+     "pausa": 5
+    },
+    "La publicación con HTTPS. La excepción local solo valía en tu propio equipo."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Historia: quién, qué y para qué",
+     "v": 0
+    },
+    {
+     "t": "Manifiesto con nombre, inicio e iconos",
+     "v": 0.6
+    },
+    {
+     "t": "HTTPS e instalación según el teléfono",
+     "v": 1
+    },
+    {
+     "t": "Tarea: escribe dos historias y el manifiesto de una app tuya",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "La idea central: primero la necesidad de una persona, luego la tecnología.",
+    "Con manifiesto y conexión segura, tu web puede vivir en la pantalla de inicio.",
+    "Redacta dos historias de alguien real para ti y arma su manifiesto. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,318 @@
+{
+ "curso": "gsap-avanzado",
+ "corte": 1,
+ "llevas": [
+  "Hacer que una animación empiece cuando alguien llega a verla",
+  "Decidir entre reproducir sola o seguir el scroll",
+  "Animar letras y trazos sin perder a quien usa lector de pantalla"
+ ],
+ "pulso": {
+  "pregunta": "Cuando bajas por una página larga, ¿qué haces normalmente?",
+  "opciones": [
+   {
+    "t": "Bajo rápido y me detengo si algo me llama",
+    "r": "Así lee casi todo el mundo. Lo que se anima lejos de tu vista se pierde."
+   },
+   {
+    "t": "Leo todo, en orden",
+    "r": "Entonces aprecias un proceso contado paso a paso, como el barro que se vuelve taza."
+   },
+   {
+    "t": "Subo y bajo para comparar",
+    "r": "Gran caso de prueba: una animación también tiene que verse bien al volver."
+   },
+   {
+    "t": "Me voy si tarda en decirme algo",
+    "r": "Por eso el movimiento debe acompañar lo que se lee, no retrasarlo."
+   }
+  ]
+ },
+ "piensa": {
+  "titulo": "Nadie vio *los hornos*",
+  "contexto": "La sección de los hornos está muy abajo. Su animación dura dos segundos y empieza apenas carga la página. La visitante tarda unos quince segundos en llegar hasta ahí.",
+  "pregunta": "¿Qué cambio hace que todos la vean?",
+  "opciones": [
+   {
+    "t": "Que dure veinte segundos",
+    "r": "Quien llega rápido la vería a medias, y quien llega tarde, terminada."
+   },
+   {
+    "t": "Que empiece cuando la sección entre en pantalla"
+   },
+   {
+    "t": "Retrasarla quince segundos, que es lo que ella tarda",
+    "r": "Cada persona baja a su ritmo: ningún número sirve para todas."
+   }
+  ],
+  "correcta": 1,
+  "explica": "El tiempo de llegada cambia con cada persona. Lo que no cambia es el momento en que la sección aparece ante sus ojos.",
+  "muro": "¿Qué parte de una página tuya merece moverse recién cuando alguien llega?",
+  "ejemplo": "El antes y después, porque…"
+ },
+ "pausas": [
+  {
+   "tras": 1,
+   "pregunta": "Tu animación usa `start: \"top 80%\"` y te parece que arranca muy pronto. Quieres que espere a que la sección llegue a media pantalla. ¿Qué escribes?",
+   "opciones": [
+    {
+     "t": "`start: \"top 50%\"`"
+    },
+    {
+     "t": "`start: \"top 100%\"`",
+     "r": "Arrancaría antes todavía: apenas la sección asoma por abajo."
+    },
+    {
+     "t": "`markers: false`",
+     "r": "Solo esconde las guías; el momento sigue siendo el mismo."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El segundo valor es una altura de la ventana, medida desde arriba. Cuanto menor, más tiene que subir la sección."
+  },
+  {
+   "tras": 3,
+   "pregunta": "Un engranaje da una vuelta a lo largo de 800 píxeles, con `scrub: true` y `ease: \"none\"`. Bajaste 200. ¿Cuánto giró?",
+   "opciones": [
+    {
+     "t": "Media vuelta",
+     "r": "Eso ocurre a los 400 píxeles."
+    },
+    {
+     "t": "Una vuelta completa",
+     "r": "Le faltan 600 píxeles de recorrido."
+    },
+    {
+     "t": "Un cuarto de vuelta"
+    }
+   ],
+   "correcta": 2,
+   "explica": "200 de 800 es la cuarta parte. Con scrub y sin easing, el giro avanza en la misma proporción."
+  },
+  {
+   "tras": 4,
+   "pregunta": "Al separar un título en letras, la frase completa se guarda en `aria-label`. ¿Para qué?",
+   "opciones": [
+    {
+     "t": "Para que GSAP encuentre el título y lo pueda animar",
+     "r": "GSAP lo busca por su selector, no por esa etiqueta."
+    },
+    {
+     "t": "Para que el lector de pantalla lea la frase entera"
+    },
+    {
+     "t": "Para que las letras entren más rápido",
+     "r": "La velocidad la ponen la duración y el escalonado."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Sin ese dato, quien escucha la página podría oír letras sueltas. El movimiento es para la vista; la frase, para todos."
+  }
+ ],
+ "ideas": [
+  {
+   "t": "trigger",
+   "d": "El elemento cuyo paso por la pantalla se vigila.",
+   "caso": "Le dices a GSAP que esté atento a la sección `.hornos`"
+  },
+  {
+   "t": "scrub",
+   "d": "Ata el avance de la animación al desplazamiento.",
+   "caso": "La visitante sube un poco y la taza gira al revés"
+  },
+  {
+   "t": "pin",
+   "d": "Mantiene una sección fija en pantalla mientras dura el recorrido.",
+   "caso": "Sigues bajando, pero la escena no se va hasta que el barro es taza"
+  },
+  {
+   "t": "markers",
+   "d": "Guías visibles para probar. Se quitan antes de publicar.",
+   "caso": "Aparecen líneas con las palabras start y end"
+  },
+  {
+   "t": "toggleActions",
+   "d": "Qué hace la animación al entrar, salir, volver y regresar arriba.",
+   "caso": "Escribes cuatro palabras: «play none none reverse»"
+  },
+  {
+   "t": "DrawSVG",
+   "d": "Muestra un trazo poco a poco, como si alguien lo dibujara.",
+   "caso": "La silueta de la taza aparece línea por línea"
+  }
+ ],
+ "juegos": [
+  {
+   "tipo": "caza",
+   "titulo": "Casi lista para publicar",
+   "instruccion": "La taza debe girar siguiendo el scroll, y la página sale hoy a internet. El complemento ya está registrado. Toca lo que hay que corregir.",
+   "codigo": true,
+   "lineas": [
+    {
+     "t": "gsap.to(\".taza\", {"
+    },
+    {
+     "t": "  rotation: 360,"
+    },
+    {
+     "t": "  ease: \"none\","
+    },
+    {
+     "t": "  scrollTrigger: {"
+    },
+    {
+     "t": "    trigger: \".hornos\","
+    },
+    {
+     "t": "    start: \"top 80%\","
+    },
+    {
+     "t": "    scrub: false,",
+     "mal": true,
+     "r": "Con false gira sola al llegar. Para seguir el scroll va `scrub: true`."
+    },
+    {
+     "t": "    markers: true",
+     "mal": true,
+     "r": "Las guías eran para probar: quita esta línea antes de publicar."
+    },
+    {
+     "t": "  }"
+    },
+    {
+     "t": "});"
+    }
+   ],
+   "explica": "Uno de los errores lo ve cualquiera: líneas de colores en la página. El otro solo se nota si subes y bajas."
+  },
+  {
+   "tipo": "clasifica",
+   "titulo": "¿Se reproduce sola o sigue el scroll?",
+   "instruccion": "Decide qué forma conviene a cada idea.",
+   "grupos": [
+    "Se reproduce sola al llegar",
+    "Sigue el scroll (scrub)"
+   ],
+   "items": [
+    {
+     "t": "Un título que entra una vez al llegar a su sección",
+     "g": 0,
+     "r": "Es una entrada: basta con el momento de inicio."
+    },
+    {
+     "t": "Una barra que muestra cuánto has leído",
+     "g": 1,
+     "r": "Su tamaño depende de dónde estás, también al subir."
+    },
+    {
+     "t": "Un botón que aparece con un rebote corto",
+     "g": 0,
+     "r": "El rebote necesita su propio ritmo."
+    },
+    {
+     "t": "Una semilla que crece según bajas y se encoge si subes",
+     "g": 1,
+     "r": "Avanza y retrocede con el desplazamiento."
+    },
+    {
+     "t": "Tres tarjetas que entran en fila",
+     "g": 0,
+     "r": "Se disparan juntas y cada una espera su turno."
+    },
+    {
+     "t": "Una ruta en un mapa que se dibuja al ritmo del dedo",
+     "g": 1,
+     "r": "La visitante controla el avance."
+    }
+   ],
+   "explica": "Entradas: que se reproduzcan solas. Procesos que la persona recorre: que sigan el scroll."
+  }
+ ],
+ "preguntas": [
+  {
+   "pregunta": "Escribiste `trigger: \"hornos\"`, la sección es `<section class=\"hornos\">` y la animación no responde al llegar. ¿Qué corriges?",
+   "opciones": [
+    {
+     "t": "Agrego el punto: `\".hornos\"`"
+    },
+    {
+     "t": "Alargo la duración",
+     "r": "Primero tiene que encontrar el elemento que vigila."
+    },
+    {
+     "t": "Cambio `start` a otro porcentaje",
+     "r": "Sin un elemento reconocido, no hay borde que medir."
+    }
+   ],
+   "correcta": 0,
+   "explica": "Es un selector de CSS: las clases llevan punto. Sin él, busca una etiqueta llamada hornos, que no existe."
+  },
+  {
+   "pregunta": "Usas DrawSVG en una hoja que tiene `fill` verde y ningún `stroke`. No se ve que se dibuje. ¿Por qué?",
+   "opciones": [
+    {
+     "t": "El scroll es demasiado corto",
+     "r": "Aunque fuera larguísimo, no habría línea que mostrar."
+    },
+    {
+     "t": "La hoja tiene muchas curvas",
+     "r": "Las curvas no son problema para dibujar un trazo."
+    },
+    {
+     "t": "Anima el borde, y la hoja no tiene"
+    }
+   ],
+   "correcta": 2,
+   "explica": "DrawSVG revela el trazo, no el relleno. Dale un `stroke` visible a la figura y verás aparecer la línea."
+  }
+ ],
+ "practicas": [
+  {
+   "titulo": "Un título que *espera a ser visto*",
+   "sub": "Primero se reproduce solo; después haces que una taza siga tu scroll.",
+   "min": 20,
+   "necesitas": [
+    "Un navegador y un editor de texto, en Windows, macOS o Linux",
+    "Internet, para que la página cargue GSAP y ScrollTrigger"
+   ],
+   "pasos": [
+    {
+     "t": "Crea `hornos.html` y ábrelo con doble clic",
+     "d": "Baja despacio hasta ver las guías de colores.",
+     "copia": {
+      "titulo": "hornos.html",
+      "texto": "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Los hornos</title>\n<style>\n  body { font-family: sans-serif; text-align: center; margin: 0; }\n  .espacio { height: 120vh; padding-top: 30vh; }\n  .hornos { min-height: 80vh; }\n  .taza { width: 120px; height: 100px; margin: 2rem auto; background: #c2703d; border-radius: 8px 8px 40px 40px; }\n</style>\n</head>\n<body>\n<div class=\"espacio\">Baja despacio</div>\n<section class=\"hornos\">\n  <h2>Los hornos</h2>\n  <div class=\"taza\"></div>\n</section>\n<div class=\"espacio\">Ahora vuelve a subir</div>\n\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js\"></script>\n<script>\ngsap.registerPlugin(ScrollTrigger);\n\ngsap.from(\".hornos h2\", {\n  y: 60,\n  autoAlpha: 0,\n  scrollTrigger: {\n    trigger: \".hornos\",\n    start: \"top 80%\",\n    markers: true\n  }\n});\n</script>\n</body>\n</html>"
+     }
+    },
+    {
+     "t": "Cambia dónde arranca",
+     "d": "Prueba `top 50%` y luego `top 100%`, recargando cada vez. Mira en qué momento se cruzan las guías."
+    },
+    {
+     "t": "Agrega la taza que sigue el scroll",
+     "d": "Pégalo antes de `</script>`, debajo de lo que ya está.",
+     "copia": {
+      "titulo": "Dentro de hornos.html",
+      "texto": "gsap.to(\".taza\", {\n  rotation: 360,\n  ease: \"none\",\n  scrollTrigger: {\n    trigger: \".hornos\",\n    start: \"top 80%\",\n    end: \"+=600\",\n    scrub: true,\n    markers: true\n  }\n});"
+     }
+    },
+    {
+     "t": "Sube y baja varias veces",
+     "d": "El título ya se reprodujo; la taza avanza y retrocede contigo. Esa es la diferencia que hace `scrub`."
+    },
+    {
+     "t": "Ponlo en una página tuya",
+     "d": "Cambia `.hornos` por la clase de tu sección, y el título por el tuyo."
+    },
+    {
+     "t": "Quita las guías",
+     "d": "Borra las dos líneas `markers: true` y recarga. Ahora sí se puede publicar."
+    }
+   ],
+   "listo": "Tu animación ya no corre a solas: espera a quien la mira."
+  }
+ ],
+ "cierre": {
+  "muro": "¿Qué sección tuya va a esperar a que la miren?",
+  "ejemplo": "Los testimonios, porque…"
+ }
+}

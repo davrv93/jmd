@@ -1,0 +1,518 @@
+{
+ "id": "tv-03",
+ "curso": "Elaboración de tutoriales en video",
+ "titulo": "Edición, música y publicación de tu tutorial",
+ "pronuncia": {
+  "FFmpeg": "efe efe em peg",
+  "PDF": "pe de efe",
+  "CC BY-NC": "ce ce bai ene ce"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Del borrador al video *que sí puedes publicar*",
+   "pregunta": "¿Cómo sumas música sin tapar la voz ni usar algo que no es tuyo?",
+   "vp": 1,
+   "voz": [
+    "Hola. Carla ya tiene tres escenas de su tutorial para exportar un catálogo en PDF.",
+    "Le falta unirlas, ponerles música suave y compartir el resultado con sus clientes.",
+    "Vas a hacerlo sin que la música gane y con los permisos anotados."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Suma las escenas antes de *elegir la música*",
+   "filas": [
+    [
+     "Escena",
+     "Segundos"
+    ],
+    [
+     "Resultado",
+     "8"
+    ],
+    [
+     "Pasos",
+     "40"
+    ],
+    [
+     "Comprobación",
+     "12"
+    ],
+    [
+     "Despedida",
+     "4"
+    ],
+    [
+     "Total",
+     ""
+    ],
+    [
+     "Inicio del apagado",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 2,
+     "celda": "B6",
+     "formula": "=SUMA(B2:B5)",
+     "valor": "64"
+    },
+    {
+     "v": 3,
+     "celda": "B7",
+     "formula": "=B6-3",
+     "valor": "61"
+    }
+   ],
+   "voz": [
+    "Primero el orden y la duración. El resultado terminado va al inicio, apenas ocho segundos.",
+    "Después entran los pasos, que son el cuerpo del video, y al final la comprobación.",
+    "En total son sesenta y cuatro segundos, incluidos los cuatro de despedida.",
+    "La música se apaga en los últimos tres, así que el desvanecido arranca en el sesenta y uno."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Que sea gratis *no significa* que sea libre",
+   "columnas": [
+    "Licencia",
+    "¿Negocio?",
+    "¿Crédito?"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "Canción comercial",
+      "No sin permiso",
+      "—"
+     ],
+     "v": 0
+    },
+    {
+     "celdas": [
+      "CC0",
+      "Sí",
+      "No obligatorio"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "CC BY",
+      "Sí",
+      "Sí"
+     ],
+     "v": 2.5
+    },
+    {
+     "celdas": [
+      "CC BY-NC",
+      "No",
+      "Sí"
+     ],
+     "v": 3
+    }
+   ],
+   "resalta": [
+    {
+     "fila": 4,
+     "col": 2,
+     "v": 3
+    }
+   ],
+   "pie": "Lee la licencia de cada pista en su página de origen.",
+   "voz": [
+    "Carla encontró una canción famosa y la quiere usar de fondo. No puede: tiene dueño.",
+    "Necesita una pista con una licencia que permita publicarla en un video de su negocio.",
+    "Con dominio público, tipo cero, no debes dar crédito. Con la de atribución, sí.",
+    "Y si dice no comercial, queda fuera para promocionar una tienda."
+   ]
+  },
+  {
+   "tipo": "chat",
+   "titulo": "Anota *de dónde salió* cada archivo",
+   "nombre": "creditos.txt",
+   "mensajes": [
+    {
+     "yo": true,
+     "t": "Música: «Mañana clara», autor de ejemplo, CC BY. Enlace guardado.",
+     "v": 1
+    },
+    {
+     "yo": true,
+     "t": "Voz: modelo Kokoro. Licencia revisada: Apache 2.0.",
+     "v": 2
+    },
+    {
+     "yo": true,
+     "t": "Capturas: hechas por mí, con datos inventados.",
+     "v": 2.5
+    }
+   ],
+   "voz": [
+    "Antes de editar, abre un archivo de créditos y registra cada recurso.",
+    "Van el nombre de la pista, su autor, el enlace y la licencia.",
+    "Haz lo mismo con la voz: tuya, o de un modelo cuyos términos permitan publicar."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Mezcla: la música va *muy por debajo*",
+   "archivo": "mezcla.sh",
+   "codigo": "ffmpeg -i borrador.mp4 -i musica.mp3 \\\n -filter_complex '[1:a]volume=0.1,\n   afade=t=out:st=61:d=3[m];\n   [0:a][m]amix=inputs=2:duration=first\n   :normalize=0[a]' \\\n -map 0:v -map '[a]' -c:v copy final.mp4",
+   "focos": [
+    {
+     "v": 0,
+     "lineas": [
+      1,
+      1
+     ],
+     "nota": "Video y música"
+    },
+    {
+     "v": 1,
+     "lineas": [
+      2,
+      2
+     ],
+     "nota": "Fondo al *0,1*",
+     "color": "violeta"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      3,
+      6
+     ],
+     "nota": "Apagado y mezcla; imagen copiada",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Con el permiso claro, FFmpeg hace la mezcla con un solo comando.",
+    "El volumen cero coma uno deja la música unos veinte decibelios abajo de su nivel original.",
+    "El apagado empieza en sesenta y uno y la imagen se copia sin volver a procesarse.",
+    "Escucha con el celular: si pierdes una palabra, baja todavía más el fondo."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "La voz es *la protagonista*",
+   "unidad": "%",
+   "pilas": [
+    {
+     "t": "Voz",
+     "color": "teal"
+    },
+    {
+     "t": "Música",
+     "color": "oro"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      100,
+      100
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      100,
+      10
+     ]
+    }
+   ],
+   "voz": [
+    "En el primer intento dejó la música al volumen completo, igual que la voz.",
+    "Las instrucciones se volvieron difíciles de entender, sobre todo en un altavoz pequeño.",
+    "Al bajar el fondo al diez por ciento, cada botón vuelve a oírse claro."
+   ]
+  },
+  {
+   "tipo": "comparar",
+   "titulo": "Subtítulos: *revísalos* línea por línea",
+   "a": {
+    "t": "Automático, sin revisar",
+    "color": "oro",
+    "puntos": [
+     {
+      "t": "«Toca Importar»",
+      "v": 2
+     },
+     {
+      "t": "El alumno sigue el paso equivocado",
+      "v": 2.5
+     }
+    ]
+   },
+   "b": {
+    "t": "Revisado con el guion",
+    "color": "teal",
+    "puntos": [
+     {
+      "t": "«Toca Exportar»",
+      "v": 3
+     },
+     {
+      "t": "Coincide con la pantalla",
+      "v": 3.5
+     }
+    ]
+   },
+   "voz": [
+    "Muchas personas miran sin sonido, así que conviene ofrecer subtítulos.",
+    "Un generador automático puede escribir mal el nombre de un botón.",
+    "Carla leyó «importar» donde dijo exportar, justo lo contrario de su tutorial.",
+    "Corrige el texto contra tu guion antes de publicarlo."
+   ]
+  },
+  {
+   "tipo": "flujo",
+   "titulo": "Exporta, revisa y *recién publica*",
+   "nodos": [
+    {
+     "id": "e",
+     "x": 1.5,
+     "y": 1.5,
+     "t": "Exportar",
+     "color": "violeta",
+     "s": "según destino",
+     "v": 0
+    },
+    {
+     "id": "m",
+     "x": 4.7,
+     "y": 1.5,
+     "t": "Ver completo",
+     "color": "azul",
+     "s": "archivo final",
+     "v": 1
+    },
+    {
+     "id": "o",
+     "x": 7.9,
+     "y": 1.5,
+     "t": "Otra persona",
+     "color": "oro",
+     "s": "sigue los pasos",
+     "v": 2
+    },
+    {
+     "id": "p",
+     "x": 10.5,
+     "y": 1.5,
+     "t": "Publicar",
+     "color": "verde",
+     "v": 3
+    },
+    {
+     "id": "c",
+     "x": 4.7,
+     "y": 4.6,
+     "t": "Corregir",
+     "color": "rojo",
+     "s": "esa escena",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "e",
+     "a": "m",
+     "v": 1
+    },
+    {
+     "de": "m",
+     "a": "o",
+     "v": 2
+    },
+    {
+     "de": "o",
+     "a": "p",
+     "v": 3
+    },
+    {
+     "de": "o",
+     "a": "c",
+     "v": 3
+    },
+    {
+     "de": "c",
+     "a": "e",
+     "v": 3
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.5,
+     "ruta": [
+      "e",
+      "m",
+      "o"
+     ],
+     "t": "final.mp4"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "o",
+      "c",
+      "e"
+     ],
+     "t": "se trabó",
+     "color": "rojo"
+    }
+   ],
+   "voz": [
+    "Exporta en el formato que pide el destino: vertical para estados, horizontal para una clase.",
+    "Mira el archivo final completo, no solo la vista previa del editor.",
+    "Pide a una persona que siga los pasos con el video como única ayuda.",
+    "Si llega al PDF, publica; si se traba, corrige esa escena y vuelve a exportar."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Junto al video viaja *lo necesario*",
+   "nodos": [
+    {
+     "id": "v",
+     "x": 1.6,
+     "y": 3,
+     "t": "Video",
+     "color": "violeta",
+     "objeto": "pc",
+     "v": 0
+    },
+    {
+     "id": "d",
+     "x": 6,
+     "y": 0.8,
+     "t": "Descripción",
+     "color": "teal",
+     "objeto": "documento",
+     "v": 1
+    },
+    {
+     "id": "c",
+     "x": 10,
+     "y": 3,
+     "t": "Créditos",
+     "color": "oro",
+     "objeto": "carpeta",
+     "v": 2
+    },
+    {
+     "id": "a",
+     "x": 6,
+     "y": 5.2,
+     "t": "Práctica",
+     "color": "verde",
+     "objeto": "caja",
+     "v": 3
+    }
+   ],
+   "aristas": [
+    {
+     "de": "v",
+     "a": "d",
+     "v": 1
+    },
+    {
+     "de": "v",
+     "a": "c",
+     "v": 2
+    },
+    {
+     "de": "v",
+     "a": "a",
+     "v": 3
+    }
+   ],
+   "viajes": [
+    {
+     "v": 1.2,
+     "ruta": [
+      "v",
+      "d"
+     ],
+     "t": "para quién"
+    },
+    {
+     "v": 2.2,
+     "ruta": [
+      "v",
+      "c"
+     ],
+     "t": "autor",
+     "color": "oro"
+    },
+    {
+     "v": 3.2,
+     "ruta": [
+      "v",
+      "a"
+     ],
+     "t": "ejemplo",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Publica el video con tres compañeros.",
+    "Una descripción que diga para quién es y qué logrará al verlo.",
+    "Los créditos de la música, visibles donde la licencia lo pida.",
+    "Y el archivo de práctica, con datos inventados, nunca de clientes reales."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Hallas una pista *CC BY-NC* preciosa para el video con el que promocionas tu tienda. ¿Qué haces?",
+   "opciones": [
+    "La uso y doy crédito",
+    "Busco otra que permita uso comercial",
+    "La uso muy bajita"
+   ],
+   "correcta": 1,
+   "respuesta": "*NC* es no comercial. El crédito y el volumen no cambian eso.",
+   "voz": [
+    {
+     "t": "Encuentras una pista hermosa, marcada como no comercial, y tu video promociona la tienda. ¿Qué decides?",
+     "pausa": 5
+    },
+    "Buscas otra: dar crédito o bajarle el volumen no te da ese permiso."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Ordena y suma antes de musicalizar",
+     "v": 0
+    },
+    {
+     "t": "Música baja y con licencia anotada",
+     "v": 0.5
+    },
+    {
+     "t": "Revisa subtítulos y el archivo final",
+     "v": 1
+    },
+    {
+     "t": "Tarea: publica tu video con sus créditos",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "Guarda esto: arma las escenas y deja la voz siempre por delante.",
+    "Verifica licencias, corrige subtítulos y prueba el video con alguien.",
+    "Tu tarea: termina tu tutorial y entrégalo junto a su lista de créditos. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}

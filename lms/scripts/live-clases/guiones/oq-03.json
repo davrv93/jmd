@@ -1,0 +1,438 @@
+{
+ "id": "oq-03",
+ "curso": "Orquestación con Qwen Coder",
+ "titulo": "Un proyecto orquestado de punta a punta, medido y verificado",
+ "pronuncia": {
+  "Qwen": "cuen",
+  "Coder": "coder",
+  "JSON": "yeison",
+  "S/": "soles"
+ },
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "Todo en verde… *¿y la boleta está mal?*",
+   "pregunta": "¿Cómo sabes que tu orquesta terminó de verdad y cuánto te costó?",
+   "vp": 1,
+   "voz": [
+    "Hola. Botica Luz encarga un cotizador: precios, descuento, impuesto y boleta.",
+    "La orquesta entrega cuatro módulos y todas sus pruebas pasan.",
+    "Vamos a comprobar si eso basta, y a medir la corrida.",
+    "Y vamos a decidir qué hacer cuando una tarea se atasca."
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El plan: cuatro tareas y *un contrato*",
+   "columnas": [
+    "Módulo",
+    "Recibe",
+    "Entrega"
+   ],
+   "filas": [
+    {
+     "celdas": [
+      "precios",
+      "código",
+      "céntimos"
+     ],
+     "v": 1
+    },
+    {
+     "celdas": [
+      "descuento",
+      "céntimos, %",
+      "céntimos"
+     ],
+     "v": 2
+    },
+    {
+     "celdas": [
+      "impuesto",
+      "céntimos, tasa",
+      "céntimos"
+     ],
+     "v": 2.3
+    },
+    {
+     "celdas": [
+      "boleta",
+      "céntimos",
+      "texto"
+     ],
+     "v": 2.6
+    }
+   ],
+   "voz": [
+    "Antes de escribir, el planificador fija qué recibe y qué entrega cada módulo.",
+    "Precios devuelve céntimos enteros, para no arrastrar decimales.",
+    "Descuento e impuesto trabajan sobre ese número, y la boleta solo muestra.",
+    "Cualquier cambio en esa tabla se avisa antes de seguir escribiendo."
+   ]
+  },
+  {
+   "tipo": "mapa3d",
+   "titulo": "Lo independiente va *en paralelo*",
+   "nodos": [
+    {
+     "id": "p",
+     "x": 1.2,
+     "y": 3,
+     "t": "precios",
+     "color": "teal",
+     "objeto": "moneda"
+    },
+    {
+     "id": "d",
+     "x": 4.5,
+     "y": 0.8,
+     "t": "descuento",
+     "color": "oro",
+     "objeto": "engranaje"
+    },
+    {
+     "id": "i",
+     "x": 4.5,
+     "y": 5.2,
+     "t": "impuesto",
+     "color": "magenta",
+     "objeto": "documento"
+    },
+    {
+     "id": "b",
+     "x": 10,
+     "y": 3,
+     "t": "boleta",
+     "color": "violeta",
+     "objeto": "celular"
+    }
+   ],
+   "aristas": [
+    {
+     "de": "p",
+     "a": "b"
+    },
+    {
+     "de": "d",
+     "a": "b"
+    },
+    {
+     "de": "i",
+     "a": "b"
+    }
+   ],
+   "viajes": [
+    {
+     "v": 0.4,
+     "ruta": [
+      "p",
+      "b"
+     ],
+     "t": "céntimos"
+    },
+    {
+     "v": 0.4,
+     "ruta": [
+      "d",
+      "b"
+     ],
+     "t": "céntimos"
+    },
+    {
+     "v": 0.4,
+     "ruta": [
+      "i",
+      "b"
+     ],
+     "t": "céntimos"
+    }
+   ],
+   "estados": [
+    {
+     "v": 1,
+     "nodo": "b",
+     "t": "esperando",
+     "color": "ambar",
+     "hasta": 2
+    },
+    {
+     "v": 2,
+     "nodo": "b",
+     "t": "lista",
+     "color": "verde"
+    }
+   ],
+   "voz": [
+    "Con el contrato claro, tres módulos se pueden escribir a la vez.",
+    "La boleta espera, porque necesita los otros.",
+    "Si tu equipo atiende una petición por vez, harán cola: compruébalo, no lo supongas.",
+    "Apunta el momento en que arranca cada una y el momento en que termina."
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": "La prueba oculta atrapa *el falso verde*",
+   "donde": "Botica Luz · cotizador",
+   "lineas": [
+    {
+     "c": "python -m unittest tests_equipo",
+     "v": 0
+    },
+    {
+     "s": "Ran 12 tests … OK",
+     "color": "ok"
+    },
+    {
+     "c": "python -m unittest tests_ocultos",
+     "v": 1
+    },
+    {
+     "s": "AssertionError: 1180 != 1181",
+     "color": "mal",
+     "v": 2
+    },
+    {
+     "n": "Contrato: redondear sobre el total",
+     "v": 3
+    }
+   ],
+   "pie": "Salida de ejemplo.",
+   "voz": [
+    "Las pruebas del equipo de agentes pasan completas.",
+    "Pero tú guardaste una venta real que ningún agente vio: tres productos con descuento.",
+    "La boleta suma un céntimo de más.",
+    "Redondeaba producto por producto, y el contrato pide redondear sobre el total."
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "titulo": "Reintenta, pero *detecta el ciclo*",
+   "archivo": "escalar.py",
+   "codigo": "def decidir(intentos):\n    ultimo = intentos[-1]\n    if ultimo is None:\n        return \"integrar\"\n    if intentos.count(ultimo) > 1:\n        return \"escalar: error repetido\"\n    if len(intentos) >= 3:\n        return \"escalar: tope\"\n    return \"reintentar\"\n\nprint(decidir([\"total 99.9\"]))\nprint(decidir([\"total 99.9\", \"total 99.9\"]))",
+   "focos": [
+    {
+     "v": 1,
+     "lineas": [
+      3,
+      4
+     ],
+     "nota": "Aprobado"
+    },
+    {
+     "v": 2,
+     "lineas": [
+      5,
+      6
+     ],
+     "nota": "Misma huella de error",
+     "color": "rojo"
+    },
+    {
+     "v": 3,
+     "lineas": [
+      7,
+      9
+     ],
+     "nota": "Tope de intentos",
+     "color": "violeta"
+    }
+   ],
+   "salida": {
+    "v": 3,
+    "lineas": [
+     "reintentar",
+     "escalar: error repetido"
+    ]
+   },
+   "voz": [
+    "Ahora la decisión después de cada revisión.",
+    "Sin error, se integra.",
+    "Si el mismo fallo vuelve a salir, reintentar ya no sirve: se escala.",
+    "Y aunque los fallos cambien, hay un máximo de tres."
+   ]
+  },
+  {
+   "tipo": "hoja",
+   "titulo": "Mide por tarea, *no por impresión*",
+   "filas": [
+    [
+     "Tarea",
+     "Intentos",
+     "Segundos",
+     "Oculta"
+    ],
+    [
+     "precios",
+     "1",
+     "20",
+     "pasa"
+    ],
+    [
+     "descuento",
+     "2",
+     "35",
+     "pasa"
+    ],
+    [
+     "impuesto",
+     "1",
+     "15",
+     "pasa"
+    ],
+    [
+     "boleta",
+     "3",
+     "70",
+     "pasa"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "formulas": [
+    {
+     "v": 1,
+     "celda": "B6",
+     "formula": "=SUMA(B2:B5)",
+     "valor": "7"
+    },
+    {
+     "v": 2,
+     "celda": "C6",
+     "formula": "=SUMA(C2:C5)",
+     "valor": "140"
+    }
+   ],
+   "resalta": [
+    {
+     "v": 3,
+     "rango": "A5:D5",
+     "nota": "la más cara",
+     "color": "rojo"
+    }
+   ],
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Anota cada tarea: intentos, segundos y si pasó la prueba oculta.",
+    "La suma de intentos es siete, para cuatro tareas.",
+    "El tiempo total llega a ciento cuarenta segundos.",
+    "La boleta se llevó la mayor parte: ahí conviene mejorar la especificación."
+   ]
+  },
+  {
+   "tipo": "barras",
+   "titulo": "Compara contra *un solo agente*",
+   "datos": [
+    {
+     "t": "Un agente: aciertos",
+     "n": 2,
+     "v": 1,
+     "color": "rojo",
+     "txt": "2 de 4"
+    },
+    {
+     "t": "Orquesta: aciertos",
+     "n": 4,
+     "v": 2,
+     "color": "verde",
+     "txt": "4 de 4"
+    }
+   ],
+   "unidad": "módulos",
+   "fuente": "Cifras de ejemplo",
+   "voz": [
+    "¿Valió la pena orquestar? Haz el mismo encargo con un solo agente y la misma prueba oculta.",
+    "En este ejemplo, el agente único termina antes, pero acierta dos de cuatro módulos.",
+    "La orquesta tarda más y acierta los cuatro. Si tu tarea es chica, puede que no lo necesites.",
+    "Compara siempre con el mismo modelo, para que la diferencia venga del reparto."
+   ]
+  },
+  {
+   "tipo": "pilas3d",
+   "titulo": "El costo también se *apila*",
+   "pilas": [
+    {
+     "t": "Boleta",
+     "color": "violeta"
+    }
+   ],
+   "pasos": [
+    {
+     "v": 0,
+     "valores": [
+      0
+     ]
+    },
+    {
+     "v": 1,
+     "valores": [
+      1000
+     ]
+    },
+    {
+     "v": 2,
+     "valores": [
+      3000
+     ]
+    }
+   ],
+   "unidad": "tokens",
+   "pie": "Cifras de ejemplo.",
+   "voz": [
+    "Cada reintento vuelve a enviar contexto, así que los tokens crecen.",
+    "La primera vuelta de la boleta cuesta poco.",
+    "La tercera ya acumula el triple, aunque la tarea sea la misma.",
+    "Por eso el tope de intentos también es un límite de gasto."
+   ]
+  },
+  {
+   "tipo": "reto",
+   "titulo": "Te toca",
+   "pregunta": "Las 12 pruebas del equipo pasan y la *oculta falla*. ¿Qué reportas?",
+   "opciones": [
+    "Terminado: hay 12 en verde",
+    "No terminado, con el caso que falla",
+    "Borrar la prueba oculta"
+   ],
+   "correcta": 1,
+   "respuesta": "Manda el resultado contra lo que pide el negocio. Luego agrega ese caso al contrato.",
+   "voz": [
+    {
+     "t": "Te toca. Doce pruebas en verde y una oculta en rojo. ¿Qué informas? Pausa.",
+     "pausa": 5
+    },
+    "Informas que no está terminado y muestras el caso. Las pruebas del equipo compartían el mismo malentendido que el código."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Para llevarte",
+   "puntos": [
+    {
+     "t": "Contrato primero, paralelo solo lo independiente",
+     "v": 0
+    },
+    {
+     "t": "Prueba oculta contra el *falso verde*",
+     "v": 0.6
+    },
+    {
+     "t": "Mide intentos, tiempo y aciertos",
+     "v": 1
+    },
+    {
+     "t": "Tarea: tu caso oculto antes de lanzar la orquesta",
+     "v": 2
+    }
+   ],
+   "voz": [
+    "De punta a punta: contrato, reparto y revisión.",
+    "Guarda un caso propio y corta los ciclos que repiten error.",
+    "Tu tarea: escribe un caso oculto de tu proyecto antes de pedir una sola línea. Nos vemos en la siguiente."
+   ]
+  }
+ ]
+}
