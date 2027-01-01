@@ -35,6 +35,16 @@ function rolLegible(roles: string[]): string {
   return r.length === 1 ? r[0] : `${r.slice(0, -1).join(", ")} e ${r[r.length - 1].toLowerCase()}`;
 }
 
+/** Recuerda si en este navegador hay sesión: con ella, root.tsx pide los datos de la página por adelantado. */
+function dentro(si: boolean) {
+  try {
+    if (si) localStorage.setItem("lms.dentro", "1");
+    else localStorage.removeItem("lms.dentro");
+  } catch {
+    /* sin almacenamiento: la página pide los datos como siempre */
+  }
+}
+
 type Tema = "auto" | "light" | "dark";
 const TEMAS: { id: Tema; label: string; icon: string }[] = [
   { id: "dark", label: "Noche", icon: "moon" },
@@ -110,9 +120,11 @@ export default component$(() => {
   useVisibleTask$(async () => {
     try {
       session.me = await api.me();
+      dentro(true);
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 401)) console.error(e);
       session.me = null;
+      if (e instanceof ApiError && e.status === 401) dentro(false);
     }
     session.loaded = true;
   });
@@ -162,6 +174,7 @@ export default component$(() => {
     try {
       const r = await api.logout();
       session.me = null;
+      dentro(false);
       location.href = r.end_session_url ? r.end_session_url : "/";
     } catch (e) {
       console.error(e);

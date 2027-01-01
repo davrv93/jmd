@@ -4,7 +4,7 @@ import baseConfig from "../../vite.config";
 
 // Build estático: cada ruta queda como HTML en dist/ y el servidor Go la sirve tal cual.
 // Las rutas con parámetro ([slug], [id]) se enumeran en su onStaticGenerate leyendo ../content.
-export default extendConfig(baseConfig, () => {
+export default extendConfig((env) => baseConfig({ ...env, isSsrBuild: true }), () => {
   return {
     build: {
       ssr: true,

@@ -24,7 +24,7 @@ const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 export default component$(() => {
   useStyles$(CSS);
   const session = useContext(SessionContext);
-  const st = useStore<{ cat: Catalogo | null; error: string }>({ cat: null, error: "" });
+  const st = useStore<{ cat: Catalogo | null; error: string }>({ cat: null, error: "" }, { deep: false });
   const vista = useSignal<Vista>("tarjetas");
   const area = useSignal("");
   const q = useSignal("");

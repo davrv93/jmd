@@ -36,7 +36,7 @@ function diaRelativo(t: number, ahora: number): string {
 export default component$(() => {
   useStyles$(CSS);
   const session = useContext(SessionContext);
-  const st = useStore<St>({ horario: null, cursos: null, certs: [], catalogo: null, error: "" });
+  const st = useStore<St>({ horario: null, cursos: null, certs: [], catalogo: null, error: "" }, { deep: false }); // llegan completos y no se editan
   const ahora = useSignal(Date.now());
 
   const load = $(async () => {
@@ -83,8 +83,10 @@ export default component$(() => {
   const vencidas = (st.cursos ?? []).reduce((n, c) => n + c.assignments.filter((a) => a.status === "overdue").length, 0);
 
   // Cursos activos: con clases por delante (o sin fechas y a medio hacer). Los cerrados van al camino.
-  const finDe = (slug: string) => Math.max(0, ...clases.filter((k) => k.curso_slug === slug).map((k) => Date.parse(k.fin)));
-  const totalSes = (slug: string) => clases.filter((k) => k.curso_slug === slug).length;
+  const porCurso = new Map<string, HorarioClase[]>();
+  for (const k of clases) if (k.curso_slug) porCurso.set(k.curso_slug, [...(porCurso.get(k.curso_slug) ?? []), k]);
+  const finDe = (slug: string) => Math.max(0, ...(porCurso.get(slug) ?? []).map((k) => Date.parse(k.fin)));
+  const totalSes = (slug: string) => porCurso.get(slug)?.length ?? 0;
   const activos = (st.cursos ?? []).filter((c) => {
     const f = finDe(c.slug);
     return f > now || (f === 0 && c.modules.some((m) => m.lessons.some((l) => l.steps_done > 0 && l.steps_done < l.steps)));

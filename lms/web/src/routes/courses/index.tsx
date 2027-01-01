@@ -1,6 +1,6 @@
 import { component$, useContext, useStore, useStyles$, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, type DocumentHead } from "@builder.io/qwik-city";
-import { api, crucesPendientes, errMsg, proximaClase, requireLogin, type Certificate, type Course, type Horario, type LessonSummary } from "~/lib/api";
+import { api, crucesPendientes, errMsg, proximaClase, requireLogin, type Certificate, type Course, type Horario, type HorarioClase, type LessonSummary } from "~/lib/api";
 import { SessionContext, isStaff } from "~/lib/session";
 import { setTitle } from "~/lib/url";
 import { avanceCurso, fDia, fHora, identidadDe, nombreDe } from "~/lib/marca";
@@ -37,6 +37,9 @@ function pctPasos(c: Course): number {
   return t ? (100 * d) / t : 0;
 }
 
+/** Cuántas tarjetas se dibujan por tanda. */
+const TANDA = 12;
+
 const ATAJOS = [
   { href: "/horario/", icon: "calendar", t: "Mi horario" },
   { href: "/projects/", icon: "task", t: "Proyectos y tareas" },
@@ -44,16 +47,63 @@ const ATAJOS = [
   { href: "/studio/", icon: "wand", t: "Estudio" },
 ];
 
+/** Tarjeta de un curso. Es un componente aparte para que, al llegar más tarjetas, las que ya están no se vuelvan a dibujar. */
+const TarjetaMia = component$((p: { c: Course; total: number; inicio?: string; cerrado: boolean }) => {
+  const c = p.c;
+  const id = identidadDe(c);
+  const nombre = nombreDe(c);
+  const v = avanceCurso(c, p.total);
+  const pct = v.sesiones ? Math.round((100 * v.hechas) / v.sesiones) : 0;
+  return (
+    <li>
+      <Link class="mc-card" href={`/courses/${c.slug}/`} data-idc={id.color} data-testid="curso">
+        <Portada class="mc-portada" nombre={nombre} area={c.area} identidad={id} aspecto={2.6} />
+        <span class="mc-cuerpo">
+          <b class="mc-nombre">{nombre}</b>
+          <span class="mc-grupo">{c.grupo || (c.title.split(" · ").slice(1).join(" · ") || " ")}</span>
+          <span class="mc-prox">
+            {p.inicio ? (
+              <><Icon name="calendar" size={13} /> Próxima: {fDia(p.inicio)}, {fHora(p.inicio)}</>
+            ) : p.cerrado ? (
+              v.hechas >= v.sesiones ? <><Icon name="checkCircle" size={13} /> Terminado</> : <><Icon name="clock" size={13} /> Cerrado · puedes repasarlo</>
+            ) : (
+              <>{v.sesiones} {v.sesiones === 1 ? "sesión" : "sesiones"}</>
+            )}
+          </span>
+          <span class="mc-barra" role="img" aria-label={`${v.hechas} de ${v.sesiones} sesiones hechas`}>
+            <i style={`width:${pct}%`} />
+          </span>
+          <span class="mc-pie">
+            {v.hechas} de {v.sesiones} {v.sesiones === 1 ? "sesión hecha" : "sesiones hechas"}
+            {v.tareas > 0 && ` · ${v.entregadas} de ${v.tareas} ${v.tareas === 1 ? "tarea" : "tareas"}`}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+});
+
 export default component$(() => {
   useStyles$(CSS);
   const session = useContext(SessionContext);
-  const st = useStore<{ courses: Course[] | null; error: string; faltaCert: boolean; ahora: AhoraCurso | null; horario: Horario | null; certs: Certificate[] }>({
+  const st = useStore<{ courses: Course[] | null; error: string; faltaCert: boolean; ahora: AhoraCurso | null; horario: Horario | null; certs: Certificate[]; tope: number }>({
+    tope: TANDA,
     courses: null,
     certs: [],
     error: "",
     faltaCert: false,
     ahora: null,
     horario: null,
+  }, { deep: false }); // los datos llegan completos y no se editan: vigilar cada campo de cada curso costaba medio segundo
+
+  // Con muchos cursos, las primeras tarjetas salen enseguida y las demás se agregan por tandas, sin trabar la página.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    const hay = track(() => st.courses?.length ?? 0);
+    const van = track(() => st.tope);
+    if (van >= hay) return;
+    const t = setTimeout(() => (st.tope = van + TANDA), 60);
+    cleanup(() => clearTimeout(t));
   });
 
   const load = $(async () => {
@@ -94,9 +144,12 @@ export default component$(() => {
   const cruces = crucesPendientes(clases, ahoraMs).length;
   const ah = st.ahora;
   const claseN = (c: Course, id: string) => `Clase ${c.modules.flatMap((m) => m.lessons).filter((x) => x.published).findIndex((x) => x.id === id) + 1}`;
-  const finDe = (slug: string) => Math.max(0, ...clases.filter((k) => k.curso_slug === slug).map((k) => Date.parse(k.fin)));
-  const totalSes = (slug: string) => clases.filter((k) => k.curso_slug === slug).length;
-  const proxima = (slug: string) => proximaClase(clases.filter((k) => k.curso_slug === slug), ahoraMs);
+  const porCurso = new Map<string, HorarioClase[]>();
+  for (const k of clases) if (k.curso_slug) porCurso.set(k.curso_slug, [...(porCurso.get(k.curso_slug) ?? []), k]);
+  const de = (slug: string) => porCurso.get(slug) ?? [];
+  const finDe = (slug: string) => Math.max(0, ...de(slug).map((k) => Date.parse(k.fin)));
+  const totalSes = (slug: string) => de(slug).length;
+  const proxima = (slug: string) => proximaClase(de(slug), ahoraMs);
   const terminado = (c: Course) => {
     const f = finDe(c.slug);
     return f > 0 ? f < ahoraMs : pctPasos(c) >= 100;
@@ -106,38 +159,8 @@ export default component$(() => {
   const hechos = (st.courses ?? []).filter(terminado).sort((a, b) => finDe(b.slug) - finDe(a.slug));
 
   const tarjeta = (c: Course) => {
-    const id = identidadDe(c);
-    const nombre = nombreDe(c);
-    const v = avanceCurso(c, totalSes(c.slug));
     const k = proxima(c.slug);
-    const pct = v.sesiones ? Math.round((100 * v.hechas) / v.sesiones) : 0;
-    return (
-      <li key={c.id}>
-        <Link class="mc-card" href={`/courses/${c.slug}/`} data-idc={id.color} data-testid="curso">
-          <Portada class="mc-portada" nombre={nombre} area={c.area} identidad={id} aspecto={2.6} />
-          <span class="mc-cuerpo">
-            <b class="mc-nombre">{nombre}</b>
-            <span class="mc-grupo">{c.grupo || (c.title.split(" · ").slice(1).join(" · ") || " ")}</span>
-            <span class="mc-prox">
-              {k ? (
-                <><Icon name="calendar" size={13} /> Próxima: {fDia(k.inicio)}, {fHora(k.inicio)}</>
-              ) : terminado(c) ? (
-                v.hechas >= v.sesiones ? <><Icon name="checkCircle" size={13} /> Terminado</> : <><Icon name="clock" size={13} /> Cerrado · puedes repasarlo</>
-              ) : (
-                <>{v.sesiones} {v.sesiones === 1 ? "sesión" : "sesiones"}</>
-              )}
-            </span>
-            <span class="mc-barra" role="img" aria-label={`${v.hechas} de ${v.sesiones} sesiones hechas`}>
-              <i style={`width:${pct}%`} />
-            </span>
-            <span class="mc-pie">
-              {v.hechas} de {v.sesiones} {v.sesiones === 1 ? "sesión hecha" : "sesiones hechas"}
-              {v.tareas > 0 && ` · ${v.entregadas} de ${v.tareas} ${v.tareas === 1 ? "tarea" : "tareas"}`}
-            </span>
-          </span>
-        </Link>
-      </li>
-    );
+    return <TarjetaMia key={c.id} c={c} total={totalSes(c.slug)} inicio={k?.inicio} cerrado={terminado(c)} />;
   };
 
   return (
@@ -204,13 +227,13 @@ export default component$(() => {
       {enCurso.length > 0 && (
         <section aria-labelledby="mc-curso-t">
           <h2 id="mc-curso-t" class="mc-h2">En curso</h2>
-          <ul class="mc-grid">{enCurso.map(tarjeta)}</ul>
+          <ul class="mc-grid">{enCurso.slice(0, st.tope).map(tarjeta)}</ul>
         </section>
       )}
-      {hechos.length > 0 && (
+      {hechos.length > 0 && st.tope > enCurso.length && (
         <section aria-labelledby="mc-hechos-t">
           <h2 id="mc-hechos-t" class="mc-h2">Terminados</h2>
-          <ul class="mc-grid">{hechos.map(tarjeta)}</ul>
+          <ul class="mc-grid">{hechos.slice(0, st.tope - enCurso.length).map(tarjeta)}</ul>
         </section>
       )}
       {st.courses && st.courses.length > 0 && (

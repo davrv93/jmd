@@ -21,7 +21,7 @@ interface Hallazgo {
 
 export default component$(() => {
   const session = useContext(SessionContext);
-  const st = useStore<{ cursos: Course[] | null; ej: Record<string, ExampleSummary[]>; error: string }>({ cursos: null, ej: {}, error: "" });
+  const st = useStore<{ cursos: Course[] | null; ej: Record<string, ExampleSummary[]>; error: string }>({ cursos: null, ej: {}, error: "" }, { deep: false });
   const q = useSignal("");
 
   const load = $(async () => {
@@ -34,7 +34,7 @@ export default component$(() => {
         return;
       }
       const cursos = list;
-      const ejs = await Promise.all(cursos.map((c) => api.examples(c.id).catch(() => [] as ExampleSummary[])));
+      const ejs = await Promise.all(cursos.map((c) => (c.examples_total === 0 ? [] : api.examples(c.id).catch(() => [] as ExampleSummary[]))));
       st.ej = Object.fromEntries(cursos.map((c, i) => [c.id, ejs[i]]));
       st.cursos = cursos;
     } catch (e) {

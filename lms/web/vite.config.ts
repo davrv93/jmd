@@ -2,7 +2,7 @@
  * This is the base config for vite.
  * When building, the adapter config is used which loads this file and extends it.
  */
-import { defineConfig, type UserConfig } from "vite";
+import { defineConfig, type Plugin, type UserConfig } from "vite";
 import { qwikVite } from "@builder.io/qwik/optimizer";
 import { qwikCity } from "@builder.io/qwik-city/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -17,11 +17,45 @@ const { dependencies = {}, devDependencies = {} } = pkg as any as {
 errorOnDuplicatesPkgDeps(devDependencies, dependencies);
 
 /**
+ * Qwik City pide por adelantado los datos y el código de cada enlace en cuanto aparece en pantalla: «Mis cursos» hacía más de
+ * cien peticiones de más. Con este cambio lo pide al pasar el puntero, al enfocar o al tocar el enlace.
+ */
+function enlacesSinPrecarga(): Plugin {
+  const buscar = "if (!isDev && anchorRef.value) {\n      handlePrefetch?.(void 0, anchorRef.value);\n    }";
+  return {
+    name: "enlaces-sin-precarga",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/qwik-city[\\/]lib[\\/]index\.qwik\.mjs$/.test(id.split("?")[0])) return;
+      if (!code.includes(buscar)) throw new Error("enlaces-sin-precarga: cambió el componente Link de Qwik City; revisa vite.config.ts");
+      return { code: code.replace(buscar, ""), map: null };
+    },
+  };
+}
+
+/**
+ * Junta el código por página. Qwik parte cada función en su archivo y una lección pedía unos 125; así son unos pocos:
+ * lo común a todas las páginas, lo de cada ruta y lo de cada componente grande.
+ */
+const COMUN = /\/src\/(root|routes\/layout|components\/(icon|ui|help-tip|portada|live-entrada|router-head\/router-head)|lib\/(api|session|url|help|kolb|marca|atlas|movimiento|live))\.tsx?/;
+function grupo(ruta: string): string | undefined {
+  const id = ruta.replace(/\\/g, "/");
+  if (COMUN.test(id) || id.includes("/qwik-city/lib/") || id.includes("@qwik-city-plan")) return "comun";
+  if (/\/src\/components\/(tutor|mascota-arpa)\.tsx/.test(id)) return "mime";
+  const c = /\/src\/components\/([\w-]+)\.tsx/.exec(id);
+  if (c) return `c-${c[1]}`;
+  const r = /\/src\/routes\/(.*?)\/(index|layout)\.tsx/.exec(id);
+  if (r) return `r-${r[1].replace(/[^\w-]+/g, "-")}`;
+}
+
+/**
  * Note that Vite normally starts from `index.html` but the qwikCity plugin makes start at `src/entry.ssr.tsx` instead.
  */
-export default defineConfig(({ command, mode }): UserConfig => {
+export default defineConfig(({ isSsrBuild }): UserConfig => {
   return {
-    plugins: [qwikCity(), qwikVite(), tsconfigPaths({ root: "." })],
+    plugins: [enlacesSinPrecarga(), qwikCity(), qwikVite(), tsconfigPaths({ root: "." })],
+    // Solo el código del navegador: el que arma las páginas no se descarga.
+    build: isSsrBuild ? {} : { rollupOptions: { output: { manualChunks: grupo } } },
     // This tells Vite which dependencies to pre-build in dev mode.
     optimizeDeps: {
       // Put problematic deps that break bundling here, mostly those with binaries.

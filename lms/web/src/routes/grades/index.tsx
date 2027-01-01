@@ -16,7 +16,8 @@ import { ESTADO_TXT, Hex, limpiarClase, rutaDe, type Habilidad } from "~/compone
 const CSS = `
 .lg-resumen { margin: -.4rem 0 1.1rem; color: var(--muted); font-size: .95rem; }
 .lg-resumen b { color: var(--fg); font-variant-numeric: tabular-nums; }
-.lg-curso { margin: 0 0 1.4rem; border: 1px solid var(--line); border-radius: var(--r2); background: var(--s1); box-shadow: var(--shadow-xs); }
+/* Lo que está fuera de la pantalla no se calcula ni se pinta hasta que se acerca. */
+.lg-curso { content-visibility: auto; contain-intrinsic-size: auto 24rem; margin: 0 0 1.4rem; border: 1px solid var(--line); border-radius: var(--r2); background: var(--s1); box-shadow: var(--shadow-xs); }
 .lg-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1rem; padding: 1rem 1.1rem .85rem; border-bottom: 1px solid var(--line); }
 .lg-cab h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; text-wrap: balance; }
 .lg-cab p { margin: .2rem 0 0; font-size: .86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -56,36 +57,8 @@ const CSS = `
 }
 `;
 
-export default component$(() => {
-  useStyles$(CSS);
+const Compartir = component$(({ c, nombre }: { c: Certificate; nombre: string }) => {
   const session = useContext(SessionContext);
-  const st = useStore<{ list: Grade[] | null; certs: Certificate[]; cursos: Course[]; error: string }>({ list: null, certs: [], cursos: [], error: "" });
-  const tab = useSignal("habilidades");
-
-  const load = $(async () => {
-    st.error = "";
-    try {
-      const [list, certs, resumen] = await Promise.all([api.grades(), api.misCertificados().catch(() => [] as Certificate[]), api.courses()]);
-      // El personal ve todos los cursos: para él, solo los cursos donde tiene algo.
-      const conCert = new Set(certs.map((c) => c.course_id));
-      const elegidos = isStaff(session.me) ? resumen.filter((c) => conCert.has(c.id)) : resumen;
-      const cursos = await Promise.all(elegidos.map((c) => api.course(c.slug).catch(() => null)));
-      st.certs = certs;
-      st.cursos = cursos.filter((c): c is Course => !!c);
-      st.list = list;
-    } catch (e) {
-      if (!requireLogin(e)) st.error = errMsg(e);
-    }
-  });
-
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(async () => {
-    session.help = "notas";
-    setTitle("Logros");
-    tab.value = getParam("ver") === "notas" ? "notas" : "habilidades";
-    await load();
-  });
-
   const copiar = $(async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
@@ -94,26 +67,7 @@ export default component$(() => {
       toast(session, "No se pudo copiar; abre «Ver en línea» y copia la dirección", "bad");
     }
   });
-
-  if (st.error) return <ErrorState message={st.error} retry$={load} />;
-  if (st.list === null) return <Loading lines={5} />;
-
-  const list = st.list;
-  const graded = list.filter((g) => g.score != null);
-  const avg = graded.length ? graded.reduce((s, g) => s + (20 * (g.score ?? 0)) / (g.max_score || 20), 0) / graded.length : null;
-  const rutas = st.cursos
-    .map((c) => ({ c, r: rutaDe(c, st.certs) }))
-    .filter((x) => x.r.clases.length > 0)
-    // Primero donde ya ganaste algo, luego el resto; dentro, por título.
-    .sort((a, b) => Number(b.r.ganadas > 0) - Number(a.r.ganadas > 0) || a.c.title.localeCompare(b.c.title));
-  const vigentes = st.certs.filter((c) => c.estado === "valido");
-  const habilidades = vigentes.filter((c) => c.ambito === "clase").length;
-  const certificados = vigentes.filter((c) => c.ambito !== "clase").length;
-  // Logros de cursos que ya no se ven (grupos cerrados): se listan igual, sin ruta.
-  const visibles = new Set(st.cursos.map((c) => c.id));
-  const sueltos = st.certs.filter((c) => !visibles.has(c.course_id ?? ""));
-
-  const compartir = (c: Certificate, nombre: string) => (
+  return (
     <details class="lg-comp">
       <summary>
         <span class="btn ghost sm"><Icon name="share" size={14} /> Compartir</span>
@@ -134,49 +88,166 @@ export default component$(() => {
       </div>
     </details>
   );
+});
 
-  const fila = (h: Habilidad) => {
-    const extra = h.objetivos.length - 3;
-    return (
-      <li key={h.l.id} class="lg-fila" data-e={h.estado}>
-        {h.cert?.url_insignia_png ? <img class="lg-img" src={h.cert.url_insignia_png} alt={`Insignia de la clase ${h.num}`} width={44} height={48} loading="lazy" /> : <Hex estado={h.estado} n={h.num} />}
+const fila = (h: Habilidad) => {
+  const extra = h.objetivos.length - 3;
+  return (
+    <li key={h.l.id} class="lg-fila" data-e={h.estado}>
+      {h.cert?.url_insignia_png ? <img class="lg-img" src={h.cert.url_insignia_png} alt={`Insignia de la clase ${h.num}`} width={44} height={48} loading="lazy" /> : <Hex estado={h.estado} n={h.num} />}
+      <div style="min-width:0">
+        <h3 class="lg-t"><span class="lg-num">Clase {h.num}</span>{h.titulo}</h3>
+        {h.objetivos.length > 0 && (
+          <>
+            <ul class="lg-sab" aria-label={h.estado === "ganada" ? "Lo que ya sabes hacer" : "Lo que vas a poder hacer"}>
+              {h.objetivos.slice(0, 3).map((o) => (
+                <li key={o}><Icon name={h.estado === "ganada" ? "check" : "target"} size={13} /><span>{o}</span></li>
+              ))}
+            </ul>
+            {extra > 0 && (
+              <details>
+                <summary class="lg-mas">y {extra} {extra === 1 ? "más" : "más"}</summary>
+                <ul class="lg-sab">
+                  {h.objetivos.slice(3).map((o) => (
+                    <li key={o}><Icon name={h.estado === "ganada" ? "check" : "target"} size={13} /><span>{o}</span></li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+      </div>
+      <div class="lg-est">
+        {h.cert ? (
+          <span class="badge gold"><Icon name="check" size={12} /> Ganada · {fmtDate(h.cert.emitido_en, false)}</span>
+        ) : (
+          <>
+            <span class={`badge ${h.estado === "camino" ? "accent" : ""}`}>{ESTADO_TXT[h.estado]}</span>
+            <span>{h.l.steps_done} de {h.l.steps} pasos</span>
+            <Link class="btn ghost sm" href={`/lessons/${h.l.id}/`}>Ir a la clase <Icon name="chevronRight" size={13} /></Link>
+          </>
+        )}
+      </div>
+      {h.cert && <Compartir c={h.cert} nombre={`la clase ${h.num}`} />}
+    </li>
+  );
+};
+
+/** La ruta de un curso: una fila por clase y, al final, el certificado. */
+const RutaCurso = component$(({ c, certs }: { c: Course; certs: Certificate[] }) => {
+  const r = rutaDe(c, certs);
+  const partes = c.title.split(" · ");
+  const grupo = partes.length > 1 && /^grupo\b/i.test(partes[partes.length - 1]) ? partes.pop() : "";
+  const titulo = partes.join(" · ");
+  const n = r.clases.length;
+  const certEstado = r.certCurso ? "ganada" : r.ganadas === n ? "camino" : "pendiente";
+  return (
+    <section class="lg-curso" aria-labelledby={`lg-${c.id}`} data-testid="ruta-logros">
+      <header class="lg-cab">
         <div style="min-width:0">
-          <h3 class="lg-t"><span class="lg-num">Clase {h.num}</span>{h.titulo}</h3>
-          {h.objetivos.length > 0 && (
-            <>
-              <ul class="lg-sab" aria-label={h.estado === "ganada" ? "Lo que ya sabes hacer" : "Lo que vas a poder hacer"}>
-                {h.objetivos.slice(0, 3).map((o) => (
-                  <li key={o}><Icon name={h.estado === "ganada" ? "check" : "target"} size={13} /><span>{o}</span></li>
-                ))}
-              </ul>
-              {extra > 0 && (
-                <details>
-                  <summary class="lg-mas">y {extra} {extra === 1 ? "más" : "más"}</summary>
-                  <ul class="lg-sab">
-                    {h.objetivos.slice(3).map((o) => (
-                      <li key={o}><Icon name={h.estado === "ganada" ? "check" : "target"} size={13} /><span>{o}</span></li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </>
-          )}
+          <h2 id={`lg-${c.id}`}>
+            <Link href={`/courses/${c.slug}/`} style="color:inherit">{titulo}</Link>
+          </h2>
+          <p>
+            {grupo && `${grupo} · `}
+            {r.ganadas} de {n} {n === 1 ? "habilidad" : "habilidades"}
+            {r.certCurso ? " · certificado obtenido" : ""}
+          </p>
         </div>
-        <div class="lg-est">
-          {h.cert ? (
-            <span class="badge gold"><Icon name="check" size={12} /> Ganada · {fmtDate(h.cert.emitido_en, false)}</span>
-          ) : (
-            <>
-              <span class={`badge ${h.estado === "camino" ? "accent" : ""}`}>{ESTADO_TXT[h.estado]}</span>
-              <span>{h.l.steps_done} de {h.l.steps} pasos</span>
-              <Link class="btn ghost sm" href={`/lessons/${h.l.id}/`}>Ir a la clase <Icon name="chevronRight" size={13} /></Link>
-            </>
-          )}
-        </div>
-        {h.cert && compartir(h.cert, `la clase ${h.num}`)}
-      </li>
-    );
-  };
+        <span class="lg-tramos" aria-hidden="true">
+          {r.clases.map((h) => <i key={h.l.id} data-e={h.estado} />)}
+          <i data-e={certEstado === "ganada" ? "ganada" : "pendiente"} />
+        </span>
+      </header>
+      <ol class="lg-lista">
+        {r.clases.map(fila)}
+        <li class="lg-fila" data-cert data-e={certEstado}>
+          <Hex estado={certEstado} cert />
+          <div style="min-width:0">
+            <h3 class="lg-t"><span class="lg-num">Certificado del curso</span>{titulo}</h3>
+            <p class="sm muted" style="margin:.3rem 0 0">
+              {r.certCurso
+                ? `${r.certCurso.tipo_texto ? r.certCurso.tipo_texto[0].toUpperCase() + r.certCurso.tipo_texto.slice(1) : "Certificado"} · ${r.certCurso.horas} horas · verificable con su código.`
+                : `Se entrega al completar las ${n} clases. ${n - r.ganadas > 0 ? `Te ${n - r.ganadas === 1 ? "falta 1" : `faltan ${n - r.ganadas}`}.` : "Ya completaste todas: está en camino."}`}
+            </p>
+          </div>
+          <div class="lg-est">
+            {r.certCurso ? (
+              <span class="badge gold"><Icon name="check" size={12} /> Obtenido · {fmtDate(r.certCurso.emitido_en, false)}</span>
+            ) : (
+              <span class={`badge ${certEstado === "camino" ? "accent" : ""}`}>{certEstado === "camino" ? "En camino" : "Por ganar"}</span>
+            )}
+          </div>
+          {r.certCurso && <Compartir c={r.certCurso} nombre="el certificado" />}
+        </li>
+      </ol>
+    </section>
+  );
+});
+
+/** Cuántos cursos se dibujan por tanda. */
+const TANDA = 4;
+
+export default component$(() => {
+  useStyles$(CSS);
+  const session = useContext(SessionContext);
+  const st = useStore<{ list: Grade[] | null; certs: Certificate[]; cursos: Course[]; error: string }>({ list: null, certs: [], cursos: [], error: "" }, { deep: false }); // llegan completos y no se editan
+  const tope = useSignal(TANDA);
+  const tab = useSignal("habilidades");
+
+  const load = $(async () => {
+    st.error = "";
+    try {
+      const [list, certs] = await Promise.all([api.grades(), api.misCertificados().catch(() => [] as Certificate[])]);
+      // El personal ve todos los cursos: para él, solo los cursos donde tiene algo.
+      const conCert = new Set(certs.map((c) => c.course_id));
+      const staff = isStaff(session.me);
+      const cursos = await api.coursesFull((c) => !staff || conCert.has(c.id));
+      st.certs = certs;
+      st.cursos = cursos;
+      st.list = list;
+    } catch (e) {
+      if (!requireLogin(e)) st.error = errMsg(e);
+    }
+  });
+
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(async ({ track }) => {
+    session.help = "notas";
+    setTitle("Logros");
+    tab.value = getParam("ver") === "notas" ? "notas" : "habilidades";
+    track(() => session.loaded);
+    if (session.loaded) await load();
+  });
+
+  // Con muchos cursos, los primeros salen enseguida y los demás se agregan por tandas, sin trabar la página.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    const hay = track(() => st.cursos.length);
+    const van = track(() => tope.value);
+    if (van >= hay) return;
+    const t = setTimeout(() => (tope.value = van + TANDA), 60);
+    cleanup(() => clearTimeout(t));
+  });
+
+  if (st.error) return <ErrorState message={st.error} retry$={load} />;
+  if (st.list === null) return <Loading lines={5} />;
+
+  const list = st.list;
+  const graded = list.filter((g) => g.score != null);
+  const avg = graded.length ? graded.reduce((s, g) => s + (20 * (g.score ?? 0)) / (g.max_score || 20), 0) / graded.length : null;
+  const rutas = st.cursos
+    .map((c) => ({ c, r: rutaDe(c, st.certs) }))
+    .filter((x) => x.r.clases.length > 0)
+    // Primero donde ya ganaste algo, luego el resto; dentro, por título.
+    .sort((a, b) => Number(b.r.ganadas > 0) - Number(a.r.ganadas > 0) || a.c.title.localeCompare(b.c.title))
+    .map((x) => x.c);
+  const vigentes = st.certs.filter((c) => c.estado === "valido");
+  const habilidades = vigentes.filter((c) => c.ambito === "clase").length;
+  const certificados = vigentes.filter((c) => c.ambito !== "clase").length;
+  // Logros de cursos que ya no se ven (grupos cerrados): se listan igual, sin ruta.
+  const visibles = new Set(st.cursos.map((c) => c.id));
+  const sueltos = st.certs.filter((c) => !visibles.has(c.course_id ?? ""));
 
   return (
     <>
@@ -207,55 +278,7 @@ export default component$(() => {
             <Empty icon="award" title="Todavía no tienes cursos" text="Cuando te inscribas en un curso, aquí verás las habilidades que ganas en cada clase y tu certificado." />
           )}
 
-          {rutas.map(({ c, r }) => {
-            const partes = c.title.split(" · ");
-            const grupo = partes.length > 1 && /^grupo\b/i.test(partes[partes.length - 1]) ? partes.pop() : "";
-            const titulo = partes.join(" · ");
-            const n = r.clases.length;
-            const certEstado = r.certCurso ? "ganada" : r.ganadas === n ? "camino" : "pendiente";
-            return (
-              <section key={c.id} class="lg-curso" aria-labelledby={`lg-${c.id}`} data-testid="ruta-logros">
-                <header class="lg-cab">
-                  <div style="min-width:0">
-                    <h2 id={`lg-${c.id}`}>
-                      <Link href={`/courses/${c.slug}/`} style="color:inherit">{titulo}</Link>
-                    </h2>
-                    <p>
-                      {grupo && `${grupo} · `}
-                      {r.ganadas} de {n} {n === 1 ? "habilidad" : "habilidades"}
-                      {r.certCurso ? " · certificado obtenido" : ""}
-                    </p>
-                  </div>
-                  <span class="lg-tramos" aria-hidden="true">
-                    {r.clases.map((h) => <i key={h.l.id} data-e={h.estado} />)}
-                    <i data-e={certEstado === "ganada" ? "ganada" : "pendiente"} />
-                  </span>
-                </header>
-                <ol class="lg-lista">
-                  {r.clases.map(fila)}
-                  <li class="lg-fila" data-cert data-e={certEstado}>
-                    <Hex estado={certEstado} cert />
-                    <div style="min-width:0">
-                      <h3 class="lg-t"><span class="lg-num">Certificado del curso</span>{titulo}</h3>
-                      <p class="sm muted" style="margin:.3rem 0 0">
-                        {r.certCurso
-                          ? `${r.certCurso.tipo_texto ? r.certCurso.tipo_texto[0].toUpperCase() + r.certCurso.tipo_texto.slice(1) : "Certificado"} · ${r.certCurso.horas} horas · verificable con su código.`
-                          : `Se entrega al completar las ${n} clases. ${n - r.ganadas > 0 ? `Te ${n - r.ganadas === 1 ? "falta 1" : `faltan ${n - r.ganadas}`}.` : "Ya completaste todas: está en camino."}`}
-                      </p>
-                    </div>
-                    <div class="lg-est">
-                      {r.certCurso ? (
-                        <span class="badge gold"><Icon name="check" size={12} /> Obtenido · {fmtDate(r.certCurso.emitido_en, false)}</span>
-                      ) : (
-                        <span class={`badge ${certEstado === "camino" ? "accent" : ""}`}>{certEstado === "camino" ? "En camino" : "Por ganar"}</span>
-                      )}
-                    </div>
-                    {r.certCurso && compartir(r.certCurso, "el certificado")}
-                  </li>
-                </ol>
-              </section>
-            );
-          })}
+          {rutas.slice(0, tope.value).map((c) => <RutaCurso key={c.id} c={c} certs={st.certs} />)}
 
           {sueltos.length > 0 && (
             <section class="lg-curso" aria-labelledby="lg-otros">
@@ -277,7 +300,7 @@ export default component$(() => {
                       <p class="sm muted" style="margin:.3rem 0 0">{c.curso}</p>
                     </div>
                     <div class="lg-est">{c.estado === "valido" ? <span class="badge gold">{fmtDate(c.emitido_en, false)}</span> : <span class="badge bad">Anulado</span>}</div>
-                    {c.estado === "valido" && compartir(c, c.ambito === "clase" ? `la clase ${c.clase_num ?? ""}` : "el certificado")}
+                    {c.estado === "valido" && <Compartir c={c} nombre={c.ambito === "clase" ? `la clase ${c.clase_num ?? ""}` : "el certificado"} />}
                   </li>
                 ))}
               </ol>

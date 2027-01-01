@@ -37,7 +37,7 @@ export default component$(() => {
 .pf-h2 { margin: 1.4rem 0 .6rem; font-size: 1.08rem; font-weight: 700; }
 `);
   const session = useContext(SessionContext);
-  const st = useStore<{ horario: Horario | null; certs: Certificate[] }>({ horario: null, certs: [] });
+  const st = useStore<{ horario: Horario | null; certs: Certificate[] }>({ horario: null, certs: [] }, { deep: false });
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(() => {
     session.help = "perfil";

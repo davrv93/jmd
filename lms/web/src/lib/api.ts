@@ -27,7 +27,30 @@ async function leer<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+/**
+ * Lo que el guion de la cabecera (root.tsx) ya pidió mientras bajaba el código de la página. Cada respuesta sirve una sola
+ * vez y durante los primeros segundos; cualquier escritura las descarta.
+ */
+declare global {
+  interface Window {
+    __antes?: Record<string, Promise<Response | null>>;
+  }
+}
+async function adelantada(method: string, path: string): Promise<Response | null> {
+  const a = window.__antes;
+  if (!a) return null;
+  if (method !== "GET" || performance.now() > 15000) {
+    delete window.__antes;
+    return null;
+  }
+  const r = a[path];
+  delete a[path];
+  return r ?? null;
+}
+
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const ya = await adelantada(method, path);
+  if (ya) return leer<T>(ya);
   const res = await fetch(path, {
     method,
     credentials: "same-origin",
@@ -849,9 +872,9 @@ export const api = {
   me: () => req<Me>("GET", "/api/v1/me"),
   courses: () => req<CourseSummary[]>("GET", "/api/v1/courses"),
   // Todos mis cursos con sus sesiones. El LMS en Rust los da en una sola petición; el de Go ignora «detalle» y se piden uno por uno.
-  coursesFull: async (): Promise<Course[]> => {
+  coursesFull: async (sirve: (c: Course | CourseSummary) => boolean = () => true): Promise<Course[]> => {
     const l = await req<(Course | CourseSummary)[]>("GET", "/api/v1/courses?detalle=1");
-    return Promise.all(l.map((c) => ("modules" in c ? (c as Course) : req<Course>("GET", `/api/v1/courses/${encodeURIComponent(c.slug)}`))));
+    return Promise.all(l.filter(sirve).map((c) => ("modules" in c ? (c as Course) : req<Course>("GET", `/api/v1/courses/${encodeURIComponent(c.slug)}`))));
   },
   course: (id: string) => req<Course>("GET", `/api/v1/courses/${encodeURIComponent(id)}`),
   lesson: (id: string) => req<Lesson>("GET", `/api/v1/lessons/${encodeURIComponent(id)}`),
