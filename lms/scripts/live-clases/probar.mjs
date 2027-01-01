@@ -1,4 +1,4 @@
-// Recorre las escenas de una o más clases con la CSP del LMS: node probar.mjs [--fotos <carpeta>] [--hoja] <id> …
+// Recorre las escenas de una o más clases con la CSP del LMS: node probar.mjs [--fotos <carpeta>] [--hoja] [--so=win|linux] <id> …
 // Falla si hay error de JS, desborde a lo ancho, una pieza fuera de la pantalla o un juego que no se puede terminar.
 import http from "node:http";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "../_pw.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), CURSOS = process.env.CURSOS || path.join(AQUI, "../../content/courses");
-const arg = process.argv.slice(2), iF = arg.indexOf("--fotos"), FOTOS = iF >= 0 ? arg.splice(iF, 2)[1] : "", ids = arg.filter((x) => !x.startsWith("--"));
+const arg = process.argv.slice(2), iF = arg.indexOf("--fotos"), FOTOS = iF >= 0 ? arg.splice(iF, 2)[1] : "", ids = arg.filter((x) => !x.startsWith("--")), SO = { win: "Win32", linux: "Linux x86_64" }[(arg.find((x) => x.startsWith("--so=")) || "").slice(5)]; // --so: el sistema que muestra el simulador
 const CSP = fs.readFileSync(path.join(AQUI, "../../api/internal/httpapi/live_escenas.go"), "utf8").match(/const cspEscena = ((?:"[^"]*"\s*\+?\s*)+)/)[1].match(/"[^"]*"/g).map((x) => x.slice(1, -1)).join(""); // la misma que sirve el LMS
 const donde = {}; for (const c of fs.readdirSync(CURSOS)) { const l = path.join(CURSOS, c, "live"); if (fs.existsSync(l)) for (const d of fs.readdirSync(l)) if (d !== "_comun") donde[d] = l; }
 const votos = {}, muros = {};
@@ -29,12 +29,13 @@ const revisa = () => { const R = [], W = document.documentElement.clientWidth; i
 async function clase(id) {
   const err = [], carp = fs.readdirSync(path.join(donde[id], id)).sort();
   for (const [modo, w, hh, tema] of [["pc", 1180, 720, "dark"], ["movil", 390, 800, "light"]]) {
-    const ctx = await nav.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: 1, reducedMotion: modo === "movil" ? "reduce" : "no-preference" }), p = await ctx.newPage(); let nom = ""; const pon = (m) => err.push(`${nom} (${modo}): ${m}`);
+    const ctx = await nav.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: 1, reducedMotion: modo === "movil" ? "reduce" : "no-preference" }), p = await ctx.newPage(); if (SO) await p.addInitScript((v) => Object.defineProperty(navigator, "platform", { get: () => v }), SO); let nom = ""; const pon = (m) => err.push(`${nom} (${modo}): ${m}`);
     p.on("pageerror", (e) => pon("JS " + e.message)); p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) pon(m.text().slice(0, 160)); });
     const foto = async (s) => FOTOS && p.screenshot({ path: path.join(FOTOS, `${id}-${modo}-${s}.png`), fullPage: modo === "movil" }); const mira = async (s) => (await p.evaluate(revisa)).forEach((m) => pon((s ? s + " " : "") + m));
     for (nom of carp) {
       await p.goto(`${B}/${id}/escenas/${nom}/html?tema=${tema}`); await p.waitForSelector(".ruta"); await espera(p, 120); const v = await p.evaluate(() => JSON.parse(document.getElementById("datos").textContent).vista);
       if (v === "visor") { const n = await p.evaluate(() => window.CLASE.total); let ant = -1; for (let k = 0; k < n; k++) { const P = await p.evaluate((k) => { window.CLASE.ir(k, true); const x = window.CLASE.pasos[k]; return { i: x.pausa ? -1 : x.i, ult: !window.CLASE.pasos[k + 1] || window.CLASE.pasos[k + 1].i !== x.i }; }, k); await espera(p, modo === "pc" ? 60 : 25); if (P.i < 0) { const ok = await p.evaluate(() => { const b = [...document.querySelectorAll(".lienzo .op")]; b.forEach((x) => x.disabled || x.click()); return !!document.querySelector(".lienzo .op.bien"); }); if (!ok) pon("pausa sin salida"); } if (P.ult) { await espera(p, FOTOS && modo === "pc" ? 1500 : 90); await mira(`lámina ${P.i}`); await foto(`${nom}-${String(k).padStart(2, "0")}`); } ant = P.i; } void ant; }
+      else if (v === "simula") { const n = await p.evaluate(() => window.SIM.total); for (let k = 0; k < n; k++) { await mira(`paso ${k}`); if (k < 2 || k === n - 1) await foto(`${nom}-${String(k).padStart(2, "0")}a`); await p.evaluate(() => window.SIM.hazlo()); await espera(p, 30); await mira(`paso ${k} hecho`); await foto(`${nom}-${String(k).padStart(2, "0")}b`); await p.evaluate(() => window.SIM.sigue()); await espera(p, 20); } await mira("final"); }
       else {
         if (FOTOS && v !== "cierre") { await espera(p, 600); await foto(nom + "-0"); }
         await p.evaluate(async () => { const s = (n) => new Promise((o) => setTimeout(o, n)), D = JSON.parse(document.getElementById("datos").textContent), q = (x) => [...document.querySelectorAll(x)];

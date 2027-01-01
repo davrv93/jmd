@@ -10,6 +10,8 @@ objectives:
     title: Hacer la prueba a ciegas con seis párrafos y guardar las respuestas para la sesión 2
   - id: sci-01-o3
     title: Dejar SCIENTIA instalado y verificado en tu computadora
+materials:
+  - {id: sci-01-programa, title: "SCIENTIA · carpeta del programa (ZIP)", kind: zip, file: materials/grabaciones/scientia-ai-r1.zip, objective_ids: [sci-01-o3]}
 ---
 ## Sesión 1 · ¿Por qué se puede reconocer un texto generado?
 
@@ -19,6 +21,18 @@ objectives:
 - Prueba a ciegas: seis párrafos, y decides cuáles escribió una persona y cuáles un modelo.
 - Verificación de la instalación de SCIENTIA.
 
+### Instala SCIENTIA antes de la sesión
+
+1. Descarga «SCIENTIA · carpeta del programa (ZIP)» de los materiales de esta sesión y descomprímela. Te queda la carpeta `scientia-ai-r1`.
+2. Abre una terminal dentro de esa carpeta.
+3. Ejecuta el instalador. Pregunta antes de descargar cada cosa y puedes repetirlo las veces que quieras.
+   - **Windows:** `powershell -ExecutionPolicy Bypass -File .\instalar.ps1`
+   - **macOS y Linux:** `bash instalar.sh`
+4. Comprueba que todo está: `uv run scientia doctor`
+5. Abre el programa con `uv run scientia serve` y entra a `http://127.0.0.1:8470`.
+
+Necesitas 8 GB de memoria y unos 6 GB libres en el disco. Los dos modelos pesan cerca de 3 GB y se descargan una sola vez. La guía completa, con la solución de los problemas más comunes, viene dentro de la carpeta: `docs/GUIA_INSTALACION.md`.
+
 Para la sesión 2: reúne de tres a cinco trabajos reales en Word o PDF, sin nombres, y pasa uno por el Radar de IA.
 
-Material de la sesión: se publica antes de la clase.
+El resto del material de la sesión se publica antes de la clase.

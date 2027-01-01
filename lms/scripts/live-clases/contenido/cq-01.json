@@ -1,14 +1,30 @@
 {
  "curso": "culqi-pasarela",
  "corte": 2,
- "llevas": ["Distinguir la llave pública de la secreta y saber dónde va cada una", "Seguir un pago desde el botón hasta el cargo", "Hacer un pago de prueba sin mover dinero real"],
+ "llevas": [
+  "Distinguir la llave pública de la secreta y saber dónde va cada una",
+  "Seguir un pago desde el botón hasta el cargo",
+  "Hacer un pago de prueba sin mover dinero real"
+ ],
  "pulso": {
   "pregunta": "Cuando compras por una página, ¿qué te hace abandonar el pago?",
   "opciones": [
-   {"t": "Me piden hacer un depósito y mandar la captura", "r": "Le pasa a mucha gente: cada paso fuera de la página es una venta que se enfría. Es justo el caso de hoy."},
-   {"t": "No confío en dejar mi tarjeta ahí", "r": "Buena alarma. Hoy verás que la tienda nunca llega a ver el número de la tarjeta."},
-   {"t": "El formulario falla o demora", "r": "Por eso, al final, también se prueba lo que sale mal: una tarjeta rechazada y un formulario cerrado."},
-   {"t": "Casi nunca lo abandono", "r": "Entonces míralo desde el otro lado: cuántos clientes tuyos sí lo hacen."}
+   {
+    "t": "Me piden hacer un depósito y mandar la captura",
+    "r": "Le pasa a mucha gente: cada paso fuera de la página es una venta que se enfría. Es justo el caso de hoy."
+   },
+   {
+    "t": "No confío en dejar mi tarjeta ahí",
+    "r": "Buena alarma. Hoy verás que la tienda nunca llega a ver el número de la tarjeta."
+   },
+   {
+    "t": "El formulario falla o demora",
+    "r": "Por eso, al final, también se prueba lo que sale mal: una tarjeta rechazada y un formulario cerrado."
+   },
+   {
+    "t": "Casi nunca lo abandono",
+    "r": "Entonces míralo desde el otro lado: cuántos clientes tuyos sí lo hacen."
+   }
   ]
  },
  "piensa": {
@@ -16,9 +32,17 @@
   "contexto": "La página de Tienda Luna muestra la taza a S/ 35.90. Cualquier persona puede abrir las herramientas del navegador y cambiar lo que la página envía.",
   "pregunta": "Si la página mandara también el monto, ¿qué podría pasar?",
   "opciones": [
-   {"t": "Nada: Culqi conoce el precio de la taza", "r": "Culqi cobra el monto que le pidan. No sabe cuánto cuesta tu taza."},
-   {"t": "Alguien podría cambiarlo y pagar S/ 1 por la taza"},
-   {"t": "El pago iría más rápido", "r": "El tiempo sería el mismo; lo que cambia es quién decide el precio."}
+   {
+    "t": "Nada: Culqi conoce el precio de la taza",
+    "r": "Culqi cobra el monto que le pidan. No sabe cuánto cuesta tu taza."
+   },
+   {
+    "t": "Alguien podría cambiarlo y pagar S/ 1 por la taza"
+   },
+   {
+    "t": "El pago iría más rápido",
+    "r": "El tiempo sería el mismo; lo que cambia es quién decide el precio."
+   }
   ],
   "correcta": 1,
   "explica": "Lo que sale del navegador se puede alterar. Por eso la página envía solo el producto, y tu servidor busca el precio en su propia lista.",
@@ -26,35 +50,395 @@
   "ejemplo": "El descuento, porque…"
  },
  "pausas": [
-  {"tras": 2, "pregunta": "Vas a subir tu página a internet. ¿Qué llave puede ir escrita en ella?", "opciones": [{"t": "La pública, pk_test"}, {"t": "La secreta, sk_test", "r": "Con ella cualquiera podría crear cargos a tu nombre."}, {"t": "Las dos, si el archivo está comprimido", "r": "Comprimir no oculta nada: el navegador lo abre igual."}], "correcta": 0, "explica": "La pública solo sirve para crear tokens. La secreta se queda en el servidor, en una variable de entorno."},
-  {"tras": 6, "pregunta": "¿Qué recibe tu servidor desde la página?", "opciones": [{"t": "El número de la tarjeta", "r": "Ese dato se queda en el formulario de Culqi."}, {"t": "El monto ya calculado", "r": "El monto lo pone el servidor con su lista de precios."}, {"t": "El token, el producto y el correo"}], "correcta": 2, "explica": "Con eso alcanza: el token representa la tarjeta y el producto permite buscar el precio."}
+  {
+   "tras": 2,
+   "pregunta": "Vas a subir tu página a internet. ¿Qué llave puede ir escrita en ella?",
+   "opciones": [
+    {
+     "t": "La pública, pk_test"
+    },
+    {
+     "t": "La secreta, sk_test",
+     "r": "Con ella cualquiera podría crear cargos a tu nombre."
+    },
+    {
+     "t": "Las dos, si el archivo está comprimido",
+     "r": "Comprimir no oculta nada: el navegador lo abre igual."
+    }
+   ],
+   "correcta": 0,
+   "explica": "La pública solo sirve para crear tokens. La secreta se queda en el servidor, en una variable de entorno."
+  },
+  {
+   "tras": 6,
+   "pregunta": "¿Qué recibe tu servidor desde la página?",
+   "opciones": [
+    {
+     "t": "El número de la tarjeta",
+     "r": "Ese dato se queda en el formulario de Culqi."
+    },
+    {
+     "t": "El monto ya calculado",
+     "r": "El monto lo pone el servidor con su lista de precios."
+    },
+    {
+     "t": "El token, el producto y el correo"
+    }
+   ],
+   "correcta": 2,
+   "explica": "Con eso alcanza: el token representa la tarjeta y el producto permite buscar el precio."
+  }
  ],
  "ideas": [
-  {"t": "Token", "d": "Un código que representa la tarjeta sin revelarla. Lo crea Culqi en el navegador.", "ej": "tu página recibe el token, nunca los números.", "caso": "La clienta termina el formulario y tu página recibe un código"},
-  {"t": "Cargo", "d": "El cobro de verdad. Lo pide tu servidor con la llave secreta.", "ej": "la respuesta 201 dice que se creó.", "caso": "Tu servidor pide que se cobren S/ 35.90"},
-  {"t": "Llave pública", "d": "Identifica tu tienda y crea tokens. Puede verse en la página.", "caso": "Está escrita en el código que ve cualquier visitante"},
-  {"t": "Llave secreta", "d": "Permite crear y consultar cargos. Solo la conoce tu servidor.", "caso": "Se lee de una variable de entorno y no se sube al repositorio"},
-  {"t": "Céntimos", "d": "El monto viaja como número entero: soles por cien.", "ej": "S/ 12.50 se envía como 1250.", "caso": "El recibo decía S/ 0.35 y la taza costaba S/ 35.90"}
+  {
+   "t": "Token",
+   "d": "Un código que representa la tarjeta sin revelarla. Lo crea Culqi en el navegador.",
+   "ej": "tu página recibe el token, nunca los números.",
+   "caso": "La clienta termina el formulario y tu página recibe un código"
+  },
+  {
+   "t": "Cargo",
+   "d": "El cobro de verdad. Lo pide tu servidor con la llave secreta.",
+   "ej": "la respuesta 201 dice que se creó.",
+   "caso": "Tu servidor pide que se cobren S/ 35.90"
+  },
+  {
+   "t": "Llave pública",
+   "d": "Identifica tu tienda y crea tokens. Puede verse en la página.",
+   "caso": "Está escrita en el código que ve cualquier visitante"
+  },
+  {
+   "t": "Llave secreta",
+   "d": "Permite crear y consultar cargos. Solo la conoce tu servidor.",
+   "caso": "Se lee de una variable de entorno y no se sube al repositorio"
+  },
+  {
+   "t": "Céntimos",
+   "d": "El monto viaja como número entero: soles por cien.",
+   "ej": "S/ 12.50 se envía como 1250.",
+   "caso": "El recibo decía S/ 0.35 y la taza costaba S/ 35.90"
+  }
  ],
  "juegos": [
-  {"tipo": "ordena", "titulo": "Arma el viaje de un pago", "instruccion": "Toca los pasos en el orden en que ocurren.", "items": ["La clienta pulsa Pagar en tu página", "Se abre el formulario de Culqi y escribe su tarjeta", "Culqi devuelve un token a la página", "La página envía el token y el producto a tu servidor", "El servidor busca el precio y crea el cargo", "Tu tienda confirma la compra"], "explica": "La tarjeta solo pasa por Culqi; el precio solo lo decide tu servidor."},
-  {"tipo": "calcula", "titulo": "¿Cuánto va en amount?", "instruccion": "Una lámpara cuesta S/ 129.90. Escribe el número que tu servidor envía a Culqi.", "respuesta": 12990, "pista": "Multiplica los soles por cien y quita el punto decimal.", "explica": "129.90 × 100 = 12990 céntimos, entero y sin punto."}
+  {
+   "tipo": "ordena",
+   "titulo": "Arma el viaje de un pago",
+   "instruccion": "Toca los pasos en el orden en que ocurren.",
+   "items": [
+    "La clienta pulsa Pagar en tu página",
+    "Se abre el formulario de Culqi y escribe su tarjeta",
+    "Culqi devuelve un token a la página",
+    "La página envía el token y el producto a tu servidor",
+    "El servidor busca el precio y crea el cargo",
+    "Tu tienda confirma la compra"
+   ],
+   "explica": "La tarjeta solo pasa por Culqi; el precio solo lo decide tu servidor."
+  },
+  {
+   "tipo": "calcula",
+   "titulo": "¿Cuánto va en amount?",
+   "instruccion": "Una lámpara cuesta S/ 129.90. Escribe el número que tu servidor envía a Culqi.",
+   "respuesta": 12990,
+   "pista": "Multiplica los soles por cien y quita el punto decimal.",
+   "explica": "129.90 × 100 = 12990 céntimos, entero y sin punto."
+  }
  ],
  "preguntas": [
-  {"pregunta": "Tu repositorio es público y ves la llave secreta dentro de `cobro.py`. ¿Qué haces primero?", "opciones": [{"t": "Borro la línea y subo el cambio", "r": "La llave sigue en el historial del repositorio."}, {"t": "Genero una llave nueva en Culqi y la paso a una variable de entorno"}, {"t": "Hago privado el repositorio y sigo igual", "r": "Quien ya la copió la puede usar."}], "correcta": 1, "explica": "Una llave que se publicó se da por perdida: se reemplaza, y la nueva vive fuera del código."},
-  {"pregunta": "El banco rechaza la tarjeta. ¿Qué debería hacer tu tienda?", "opciones": [{"t": "Explicar que no se cobró y ofrecer otro medio"}, {"t": "Confirmar la compra y cobrar después", "r": "Entregarías algo sin pago."}, {"t": "Mostrar una pantalla en blanco", "r": "La clienta no sabría si pagó y podría intentarlo dos veces."}], "correcta": 0, "explica": "El rechazo es parte normal del flujo: se dice con claridad y se ofrece otra salida."}
+  {
+   "pregunta": "Tu repositorio es público y ves la llave secreta dentro de `cobro.py`. ¿Qué haces primero?",
+   "opciones": [
+    {
+     "t": "Borro la línea y subo el cambio",
+     "r": "La llave sigue en el historial del repositorio."
+    },
+    {
+     "t": "Genero una llave nueva en Culqi y la paso a una variable de entorno"
+    },
+    {
+     "t": "Hago privado el repositorio y sigo igual",
+     "r": "Quien ya la copió la puede usar."
+    }
+   ],
+   "correcta": 1,
+   "explica": "Una llave que se publicó se da por perdida: se reemplaza, y la nueva vive fuera del código."
+  },
+  {
+   "pregunta": "El banco rechaza la tarjeta. ¿Qué debería hacer tu tienda?",
+   "opciones": [
+    {
+     "t": "Explicar que no se cobró y ofrecer otro medio"
+    },
+    {
+     "t": "Confirmar la compra y cobrar después",
+     "r": "Entregarías algo sin pago."
+    },
+    {
+     "t": "Mostrar una pantalla en blanco",
+     "r": "La clienta no sabría si pagó y podría intentarlo dos veces."
+    }
+   ],
+   "correcta": 0,
+   "explica": "El rechazo es parte normal del flujo: se dice con claridad y se ofrece otra salida."
+  }
  ],
  "practicas": [
-  {"titulo": "Haz *dos pagos de prueba*: uno aprobado y uno rechazado", "sub": "Con cualquier producto tuyo. En el ambiente de prueba no se mueve dinero.", "min": 12,
-   "necesitas": ["Una cuenta de Culqi en modo de prueba", "Python 3 en Windows, macOS o Linux", "El código de la escena «Cómo funciona»"],
-   "pasos": [
-    {"t": "Ubica tus dos llaves de prueba", "d": "En el panel de Culqi, en la sección de desarrollo. Empiezan con `pk_test` y `sk_test`."},
-    {"t": "Guarda la secreta fuera del código", "d": "Reemplaza el texto de ejemplo por tu llave de prueba.", "copia": [{"titulo": "macOS y Linux", "texto": "export CULQI_SK=\"tu_llave_secreta_de_prueba\"", "terminal": true}, {"titulo": "Windows (PowerShell)", "texto": "$env:CULQI_SK=\"tu_llave_secreta_de_prueba\"", "terminal": true}]},
-    {"t": "Pon tu producto y su precio en céntimos", "d": "Cambia la lista del servidor por lo que tú vendes.", "copia": {"titulo": "cobro.py", "texto": "PRECIOS = {\"mi-producto\": 3590}   # S/ 35.90 en céntimos"}},
-    {"t": "Paga con una tarjeta de prueba aprobada", "d": "Usa solo las que Culqi publica en su documentación. Comprueba que tu servidor recibió 201."},
-    {"t": "Repite con una tarjeta de prueba rechazada", "d": "Lee el motivo que devuelve Culqi y mira qué le dice tu tienda a la persona."}
+  {
+   "titulo": "Haz *dos pagos de prueba*: uno aprobado y uno rechazado",
+   "sub": "Con cualquier producto tuyo. En el ambiente de prueba no se mueve dinero.",
+   "min": 12,
+   "necesitas": [
+    "Una cuenta de Culqi en modo de prueba",
+    "Python 3 en Windows, macOS o Linux",
+    "El código de la escena «Cómo funciona»"
    ],
-   "listo": "Ya cobraste sin guardar una sola tarjeta."}
+   "pasos": [
+    {
+     "t": "Ubica tus dos llaves de prueba",
+     "d": "En el panel de Culqi, en la sección de desarrollo. Empiezan con `pk_test` y `sk_test`."
+    },
+    {
+     "t": "Instala `requests`, la librería que usa `cobro.py`",
+     "d": "Python no la trae. En macOS y Linux se instala en un entorno propio de la carpeta. Si en Ubuntu falla la primera línea, instala antes `python3-venv`.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 -m venv .venv\nsource .venv/bin/activate\npython3 -m pip install requests",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "py -m pip install requests",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Guarda la secreta fuera del código",
+     "d": "Reemplaza el texto de ejemplo por tu llave de prueba. Solo la conoce esa terminal: arranca tu servidor en la misma.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "export CULQI_SK=\"tu_llave_secreta_de_prueba\"",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "$env:CULQI_SK=\"tu_llave_secreta_de_prueba\"",
+       "terminal": true
+      }
+     ]
+    },
+    {
+     "t": "Pon tu producto y su precio en céntimos",
+     "d": "Cambia la lista del servidor por lo que tú vendes. Usa el mismo nombre en el `producto` que envía tu página.",
+     "copia": {
+      "titulo": "cobro.py",
+      "texto": "PRECIOS = {\"mi-producto\": 3590}   # S/ 35.90 en céntimos"
+     }
+    },
+    {
+     "t": "Paga con una tarjeta de prueba aprobada",
+     "d": "Usa solo las que Culqi publica en su documentación. Comprueba que tu servidor recibió 201."
+    },
+    {
+     "t": "Repite con una tarjeta de prueba rechazada",
+     "d": "Lee el motivo que devuelve Culqi y mira qué le dice tu tienda a la persona."
+    }
+   ],
+   "listo": "Ya cobraste sin guardar una sola tarjeta."
+  }
  ],
- "cierre": {"muro": "¿Qué producto tuyo sería el primero con botón de pago?", "ejemplo": "Mis tazas, porque…"}
+ "cierre": {
+  "muro": "¿Qué producto tuyo sería el primero con botón de pago?",
+  "ejemplo": "Mis tazas, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "La llave en su sitio, *y el cobro también*",
+  "sub": "Cobra una taza desde tu servidor, con una tarjeta que pasa y otra que no.",
+  "fuente": "Grabado en Windows, macOS y Linux con un servidor local que hace de Culqi: no hubo llamadas a Culqi ni llaves reales. Los motivos de error son de ese servidor.",
+  "ventanas": [
+   "Terminal",
+   "Culqi local",
+   "Otra"
+  ],
+  "archivos": [
+   {
+    "n": "cobro.py",
+    "t": "import os, sys, requests\n\nURL = \"http://127.0.0.1:9000/v2/charges\"   # Culqi de práctica\nPRECIOS = {\"taza\": 3590}                   # céntimos\n\ndef cobrar(token, producto, email):\n    llave = os.environ[\"CULQI_SK\"]\n    return requests.post(URL,\n        headers={\"Authorization\": \"Bearer \" + llave},\n        json={\"amount\": PRECIOS[producto],\n              \"currency_code\": \"PEN\",\n              \"email\": email,\n              \"source_id\": token},\n        timeout=30)\n\nr = cobrar(sys.argv[2], sys.argv[1], \"ana@example.com\")\nprint(r.status_code, r.json())"
+   },
+   {
+    "n": "culqi_practica.py",
+    "t": "# Hace de Culqi en tu computadora: no cobra ni sale a internet\nimport json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nclass Culqi(BaseHTTPRequestHandler):\n    def do_POST(self):\n        d = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n        llave = self.headers.get(\"Authorization\", \"\")\n        if not llave.startswith(\"Bearer sk_test\"):\n            self.responde(401, {\"motivo\": \"esa llave no puede cobrar\"})\n        elif d[\"source_id\"] == \"tkn_rechazada\":\n            self.responde(402, {\"motivo\": \"fondos insuficientes\"})\n        else:\n            self.responde(201, {\"id\": \"chr_practica\", \"amount\": d[\"amount\"]})\n\n    def responde(self, codigo, datos):\n        self.send_response(codigo)\n        self.end_headers()\n        self.wfile.write(json.dumps(datos).encode())\n\n    def log_message(self, *a): pass\n\nprint(\"Culqi de practica en http://127.0.0.1:9000\", flush=True)\nHTTPServer((\"127.0.0.1\", 9000), Culqi).serve_forever()"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Enciende el servidor que hará de Culqi: `culqi_practica.py`.",
+    "cmd": {
+     "win": "py culqi_practica.py",
+     "mac": "python3 culqi_practica.py",
+     "linux": "python3 culqi_practica.py"
+    },
+    "v": 1,
+    "acepta": [
+     "(?:py|python|python3) culqi_practica\\.py"
+    ],
+    "pista": {
+     "win": "En Windows, Python se llama con `py`.",
+     "mac": "En macOS, Python se llama con `python3`.",
+     "linux": "En Linux, Python se llama con `python3`."
+    },
+    "mira": "Queda encendido en su propia ventana. El código de la taza le hablará a él y no a internet.",
+    "salida": "++ Culqi de practica en http://127.0.0.1:9000"
+   },
+   {
+    "haz": "En tu terminal, cobra una `taza` con el token `tkn_aprobada`, usando `cobro.py`.",
+    "cmd": {
+     "win": "py cobro.py taza tkn_aprobada",
+     "mac": "python3 cobro.py taza tkn_aprobada",
+     "linux": "python3 cobro.py taza tkn_aprobada"
+    },
+    "acepta": [
+     "(?:py|python|python3) cobro\\.py taza tkn_aprobada"
+    ],
+    "pista": "Después del archivo van el producto y el token.",
+    "predice": {
+     "pregunta": "Aún no guardaste ninguna llave. ¿Qué pasará?",
+     "opciones": [
+      "Cobrará sin llave",
+      "Se detendrá con un error"
+     ],
+     "correcta": 1
+    },
+    "mira": "Lee la última línea: no existe la variable `CULQI_SK`. Es mejor detenerse aquí que enviar un cobro a medias.",
+    "salida": "~~ Traceback (most recent call last): …\n    llave = os.environ[\"CULQI_SK\"]\n!! KeyError: 'CULQI_SK'"
+   },
+   {
+    "haz": "Guarda en `CULQI_SK` la llave `pk_test_ejemplo`.",
+    "cmd": {
+     "win": "$env:CULQI_SK=\"pk_test_ejemplo\"",
+     "mac": "export CULQI_SK=\"pk_test_ejemplo\"",
+     "linux": "export CULQI_SK=\"pk_test_ejemplo\""
+    },
+    "acepta": [
+     "export CULQI_SK=[\\\"']?pk_test_ejemplo[\\\"']?",
+     "\\$env:CULQI_SK ?= ?[\\\"']pk_test_ejemplo[\\\"']"
+    ],
+    "pista": {
+     "win": "En PowerShell se escribe `$env:NOMBRE=\"valor\"`.",
+     "mac": "Se escribe `export NOMBRE=\"valor\"`, sin espacios junto al `=`.",
+     "linux": "Se escribe `export NOMBRE=\"valor\"`, sin espacios junto al `=`."
+    },
+    "mira": "No responde nada y está bien. Fíjate en cómo empieza esa llave antes de seguir.",
+    "salida": ""
+   },
+   {
+    "haz": "Intenta el cobro otra vez.",
+    "cmd": {
+     "win": "py cobro.py taza tkn_aprobada",
+     "mac": "python3 cobro.py taza tkn_aprobada",
+     "linux": "python3 cobro.py taza tkn_aprobada"
+    },
+    "acepta": [
+     "(?:py|python|python3) cobro\\.py taza tkn_aprobada"
+    ],
+    "predice": {
+     "pregunta": "La llave empieza con `pk_`. ¿Cobrará?",
+     "opciones": [
+      "Sí, es una llave de prueba",
+      "No, es la pública"
+     ],
+     "correcta": 1,
+     "explica": "La pública crea tokens en la página. Cobrar le toca a la secreta."
+    },
+    "mira": "401 significa que no te reconoció como alguien que puede cobrar. Casi siempre son las llaves cambiadas.",
+    "salida": "!! 401 {'motivo': 'esa llave no puede cobrar'}"
+   },
+   {
+    "haz": "Corrige: guarda en `CULQI_SK` la secreta, `sk_test_ejemplo`.",
+    "cmd": {
+     "win": "$env:CULQI_SK=\"sk_test_ejemplo\"",
+     "mac": "export CULQI_SK=\"sk_test_ejemplo\"",
+     "linux": "export CULQI_SK=\"sk_test_ejemplo\""
+    },
+    "acepta": [
+     "export CULQI_SK=[\\\"']?sk_test_ejemplo[\\\"']?",
+     "\\$env:CULQI_SK ?= ?[\\\"']sk_test_ejemplo[\\\"']"
+    ],
+    "pista": "Es el mismo comando, con la otra llave.",
+    "mira": "El valor nuevo reemplaza al anterior. Tu código no cambió ni una letra.",
+    "salida": ""
+   },
+   {
+    "haz": "Cobra la taza.",
+    "cmd": {
+     "win": "py cobro.py taza tkn_aprobada",
+     "mac": "python3 cobro.py taza tkn_aprobada",
+     "linux": "python3 cobro.py taza tkn_aprobada"
+    },
+    "acepta": [
+     "(?:py|python|python3) cobro\\.py taza tkn_aprobada"
+    ],
+    "mira": "201: cargo creado. Tú escribiste «taza» y el servidor puso 3590, que son S/ 35.90.",
+    "salida": "++ 201 {'id': 'chr_practica', 'amount': 3590}"
+   },
+   {
+    "haz": "Ahora una tarjeta que no pasa: usa el token `tkn_rechazada`.",
+    "cmd": {
+     "win": "py cobro.py taza tkn_rechazada",
+     "mac": "python3 cobro.py taza tkn_rechazada",
+     "linux": "python3 cobro.py taza tkn_rechazada"
+    },
+    "acepta": [
+     "(?:py|python|python3) cobro\\.py taza tkn_rechazada"
+    ],
+    "mira": "No es una falla de tu programa: es una respuesta. Muestra el motivo y ofrece otro medio de pago.",
+    "salida": "!! 402 {'motivo': 'fondos insuficientes'}"
+   },
+   {
+    "haz": "Abriste otra terminal. Cobra de nuevo con `tkn_aprobada`.",
+    "cmd": {
+     "win": "py cobro.py taza tkn_aprobada",
+     "mac": "python3 cobro.py taza tkn_aprobada",
+     "linux": "python3 cobro.py taza tkn_aprobada"
+    },
+    "v": 2,
+    "acepta": [
+     "(?:py|python|python3) cobro\\.py taza tkn_aprobada"
+    ],
+    "predice": {
+     "pregunta": "Hace un momento funcionaba. ¿Funcionará aquí?",
+     "opciones": [
+      "Sí, la llave ya está guardada",
+      "No, esta terminal no la conoce"
+     ],
+     "correcta": 1,
+     "explica": "La variable vive solo en la terminal donde la escribiste."
+    },
+    "mira": "Arranca tu servidor en la misma terminal donde pusiste la llave. Al cerrarla, se olvida.",
+    "salida": "~~ Traceback (most recent call last): …\n    llave = os.environ[\"CULQI_SK\"]\n!! KeyError: 'CULQI_SK'"
+   },
+   {
+    "haz": "Antes de publicar, busca `sk_test` en tus archivos `.js`.",
+    "cmd": {
+     "win": "Select-String sk_test *.js",
+     "mac": "grep -n sk_test *.js",
+     "linux": "grep -n sk_test *.js"
+    },
+    "acepta": [
+     "grep (?:-n )?[\\\"']?sk_test[\\\"']? \\*\\.js",
+     "Select-String [\\\"']?sk_test[\\\"']? \\*\\.js"
+    ],
+    "pista": {
+     "win": "`Select-String` busca: primero el texto y después `*.js`.",
+     "mac": "`grep -n` busca y dice la línea: primero el texto y después `*.js`.",
+     "linux": "`grep -n` busca y dice la línea: primero el texto y después `*.js`."
+    },
+    "mira": "Quedó en una prueba vieja, y ese archivo lo recibe cada visitante. Bórrala y pide una llave nueva: la que se publicó ya no es secreta.",
+    "salida": "!! pagina.js:2:const LLAVE = \"sk_test_ejemplo\";"
+   }
+  ],
+  "listo": "La pública en la página, la secreta en tu servidor y el precio lo pones tú."
+ }
 }

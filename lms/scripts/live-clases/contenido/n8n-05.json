@@ -295,7 +295,7 @@
     },
     {
      "t": "Calcula con el precio de la hoja",
-     "d": "Busca la fila del producto y multiplica. Si no hay fila, responde que no está en la lista.",
+     "d": "Busca la fila del producto, con «Always Output Data» activado. Un IF pregunta si llegó un precio: si llegó, multiplica; si no, responde que no está en la lista.",
      "copia": {
       "titulo": "Campo total",
       "texto": "{{ $json.precio * Number($('Limpiar mensaje').first().json.partes[2]) }}"
@@ -332,5 +332,492 @@
  "cierre": {
   "muro": "¿Cuál es el caso más absurdo que le pusiste a tu bot?",
   "ejemplo": "«pedido keke mil», y respondió…"
+ },
+ "simula": {
+  "tipo": "n8n",
+  "titulo": "Ponle a tu bot *mensajes de verdad*",
+  "sub": "Es la rama de pedidos del bot. Pásale mensajes con espacios, letras y saludos, y arregla lo que falle.",
+  "fuente": "Salidas grabadas al ejecutar el flujo en n8n 3.7 con Docker. «Buscar precio» consultó un servidor local que hizo de hoja. Precios de ejemplo.",
+  "nodos": [
+   {
+    "id": "wh",
+    "t": "Webhook",
+    "icono": "webhook",
+    "color": "magenta",
+    "x": 1,
+    "y": 2,
+    "campos": [
+     {
+      "id": "m",
+      "k": "HTTP Method · Path",
+      "valor": "POST · nube"
+     }
+    ]
+   },
+   {
+    "id": "li",
+    "t": "Limpiar mensaje",
+    "icono": "set",
+    "color": "azul",
+    "x": 2,
+    "y": 2,
+    "campos": [
+     {
+      "id": "t",
+      "k": "texto · String",
+      "valor": "{{ $json.body.texto.toLowerCase().trim() }}"
+     },
+     {
+      "id": "partes",
+      "k": "partes · Array",
+      "opciones": [
+       "{{ $json.body.texto.split(' ') }}",
+       "{{ $json.body.texto.toLowerCase().trim().split(/\\s+/) }}"
+      ],
+      "inicio": "{{ $json.body.texto.split(' ') }}"
+     }
+    ]
+   },
+   {
+    "id": "sw",
+    "t": "Switch",
+    "icono": "if",
+    "color": "oro",
+    "x": 3,
+    "y": 2,
+    "campos": [
+     {
+      "id": "r",
+      "k": "Regla 1",
+      "valor": "{{ $json.texto }} starts with pedido → pedido"
+     },
+     {
+      "id": "f",
+      "k": "Fallback Output",
+      "valor": "Extra Output"
+     }
+    ]
+   },
+   {
+    "id": "va",
+    "t": "¿Válida?",
+    "icono": "if",
+    "color": "violeta",
+    "x": 4,
+    "y": 1,
+    "campos": [
+     {
+      "id": "c",
+      "k": "is true",
+      "opciones": [
+       "{{ $json.partes.length > 2 }}",
+       "{{ Number.isInteger(Number($json.partes[2])) && Number($json.partes[2]) > 0 }}"
+      ],
+      "inicio": "{{ $json.partes.length > 2 }}"
+     }
+    ]
+   },
+   {
+    "id": "bu",
+    "t": "Buscar precio",
+    "icono": "hoja",
+    "color": "teal",
+    "x": 5,
+    "y": 1,
+    "campos": [
+     {
+      "id": "p",
+      "k": "producto",
+      "valor": "{{ $json.partes[1] }}"
+     }
+    ]
+   },
+   {
+    "id": "to",
+    "t": "Total",
+    "icono": "set",
+    "color": "magenta",
+    "x": 5,
+    "y": 2,
+    "campos": [
+     {
+      "id": "t",
+      "k": "total · Number",
+      "valor": "{{ $json.precio * Number($('Limpiar mensaje').first().json.partes[2]) }}"
+     }
+    ]
+   },
+   {
+    "id": "co",
+    "t": "Confirmar",
+    "icono": "responde",
+    "color": "verde",
+    "x": 5,
+    "y": 3,
+    "campos": [
+     {
+      "id": "b",
+      "k": "Response Body",
+      "valor": "Son S/ {{ $json.total }}"
+     }
+    ]
+   },
+   {
+    "id": "ay",
+    "t": "Ayuda",
+    "icono": "responde",
+    "color": "ambar",
+    "x": 4,
+    "y": 3,
+    "campos": [
+     {
+      "id": "b",
+      "k": "Response Body",
+      "valor": "Escribe, por ejemplo: pedido keke 2"
+     }
+    ]
+   }
+  ],
+  "conex": [
+   [
+    "wh",
+    "li"
+   ],
+   [
+    "li",
+    "sw"
+   ],
+   [
+    "sw",
+    "va",
+    "pedido"
+   ],
+   [
+    "sw",
+    "ay",
+    "Fallback"
+   ],
+   [
+    "va",
+    "bu",
+    "true"
+   ],
+   [
+    "va",
+    "ay",
+    "false"
+   ],
+   [
+    "bu",
+    "to"
+   ],
+   [
+    "to",
+    "co"
+   ]
+  ],
+  "pasos": [
+   {
+    "haz": "Llega un pedido con espacios de más. Ejecuta hasta *Limpiar mensaje*.",
+    "entrada": {
+     "texto": "  PEDIDO  keke 2 "
+    },
+    "corre": [
+     "wh",
+     "li"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "  PEDIDO  keke 2 "
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "pedido  keke 2",
+       "partes": [
+        "",
+        "",
+        "PEDIDO",
+        "",
+        "keke",
+        "2",
+        ""
+       ]
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "La cantidad se lee en `partes[2]`. ¿Qué habrá ahí?",
+     "opciones": [
+      "El 2",
+      "Otra cosa"
+     ],
+     "correcta": 1,
+     "explica": "Cada espacio suelto creó una parte vacía y corrió las posiciones."
+    },
+    "mira": "Cuenta desde cero: en la posición 2 quedó la orden, todavía en mayúsculas."
+   },
+   {
+    "haz": "Corta el mensaje *después de limpiarlo* y trata varios espacios como uno.",
+    "nodo": "li",
+    "campo": "partes",
+    "valor": "{{ $json.body.texto.toLowerCase().trim().split(/\\s+/) }}",
+    "mira": "`/\\s+/` significa «uno o más espacios seguidos»."
+   },
+   {
+    "haz": "Pasa el mismo mensaje por todo el flujo.",
+    "entrada": {
+     "texto": "  PEDIDO  keke 2 "
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "va",
+     "bu",
+     "to",
+     "co"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "  PEDIDO  keke 2 "
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "pedido  keke 2",
+       "partes": [
+        "pedido",
+        "keke",
+        "2"
+       ]
+      }
+     ],
+     "sw": "pedido (1 item)\n  {\"texto\": \"pedido  keke 2\", \"partes\": [\"pedido\", \"keke\", \"2\"]}\nFallback (0 items)",
+     "va": "true (1 item)\n  {\"texto\": \"pedido  keke 2\", \"partes\": [\"pedido\", \"keke\", \"2\"]}\nfalse (0 items)",
+     "bu": [
+      {
+       "producto": "keke",
+       "precio": 18
+      }
+     ],
+     "to": [
+      {
+       "producto": "keke",
+       "precio": 18,
+       "total": 36
+      }
+     ],
+     "co": "Son S/ 36"
+    },
+    "mira": "Orden, producto y cantidad quedaron en 0, 1 y 2. El precio salió de la lista, no del mensaje."
+   },
+   {
+    "haz": "Ahora escriben la cantidad *con letras*. Ejecuta.",
+    "entrada": {
+     "texto": "pedido keke dos"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "va",
+     "bu",
+     "to"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "pedido keke dos"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "pedido keke dos",
+       "partes": [
+        "pedido",
+        "keke",
+        "dos"
+       ]
+      }
+     ],
+     "sw": "pedido (1 item)\n  {\"texto\": \"pedido keke dos\", \"partes\": [\"pedido\", \"keke\", \"dos\"]}\nFallback (0 items)",
+     "va": "true (1 item)\n  {\"texto\": \"pedido keke dos\", \"partes\": [\"pedido\", \"keke\", \"dos\"]}\nfalse (0 items)",
+     "bu": [
+      {
+       "producto": "keke",
+       "precio": 18
+      }
+     ]
+    },
+    "falla": {
+     "nodo": "to",
+     "msg": "'total' expects a number but we got 'NaN' [item 0]"
+    },
+    "mira": "La validación solo contaba partes, y hay tres. El flujo se rompió al multiplicar y el cliente recibió un error."
+   },
+   {
+    "haz": "Cambia la condición: la cantidad debe ser *un entero mayor que cero*.",
+    "nodo": "va",
+    "campo": "c",
+    "valor": "{{ Number.isInteger(Number($json.partes[2])) && Number($json.partes[2]) > 0 }}",
+    "mira": "Son dos pruebas a la vez: que sea entero y que sea positivo."
+   },
+   {
+    "haz": "Repite el pedido con letras.",
+    "entrada": {
+     "texto": "pedido keke dos"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "va",
+     "ay"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "pedido keke dos"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "pedido keke dos",
+       "partes": [
+        "pedido",
+        "keke",
+        "dos"
+       ]
+      }
+     ],
+     "sw": "pedido (1 item)\n  {\"texto\": \"pedido keke dos\", \"partes\": [\"pedido\", \"keke\", \"dos\"]}\nFallback (0 items)",
+     "va": "true (0 items)\nfalse (1 item)\n  {\"texto\": \"pedido keke dos\", \"partes\": [\"pedido\", \"keke\", \"dos\"]}",
+     "ay": "Escribe, por ejemplo: pedido keke 2"
+    },
+    "mira": "El error se convirtió en un ejemplo de cómo pedir. No se calculó ni se anotó nada."
+   },
+   {
+    "haz": "Alguien solo saluda. Ejecuta y mira dónde termina.",
+    "entrada": {
+     "texto": "hola"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "hola"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "hola",
+       "partes": [
+        "hola"
+       ]
+      }
+     ],
+     "sw": "pedido (0 items)\nFallback (1 item)\n  {\"texto\": \"hola\", \"partes\": [\"hola\"]}"
+    },
+    "predice": {
+     "pregunta": "¿Qué recibe quien escribió «hola»?",
+     "opciones": [
+      "El mensaje de ayuda",
+      "Una respuesta vacía"
+     ],
+     "correcta": 1,
+     "explica": "La salida Fallback existe, pero no lleva a ningún nodo."
+    },
+    "mira": "El saludo salió por Fallback y se quedó ahí. El flujo terminó en verde."
+   },
+   {
+    "haz": "Une la salida Fallback del *Switch* con *Ayuda*.",
+    "conecta": [
+     "sw",
+     "ay"
+    ],
+    "pista": "Primero el nodo de salida, después el de llegada.",
+    "mira": "Ahora toda rama termina en una respuesta."
+   },
+   {
+    "haz": "Repite el saludo.",
+    "entrada": {
+     "texto": "hola"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "ay"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "hola"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "hola",
+       "partes": [
+        "hola"
+       ]
+      }
+     ],
+     "sw": "pedido (0 items)\nFallback (1 item)\n  {\"texto\": \"hola\", \"partes\": [\"hola\"]}",
+     "ay": "Escribe, por ejemplo: pedido keke 2"
+    },
+    "mira": "Guarda estos mensajes: son tu lista de pruebas para el próximo cambio."
+   }
+  ],
+  "listo": "Tres mensajes reales encontraron tres huecos. Ya están cerrados."
  }
 }

@@ -247,5 +247,105 @@
  "cierre": {
   "muro": "¿Qué dato le falta a tu agente, o qué regla le pondrías, para atender en tu negocio?",
   "ejemplo": "Le falta mi lista de…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Escuchar, pensar, hablar: *mide y comprueba*",
+  "sub": "Encuentra la etapa más lenta y quítale al modelo la tarea de decir precios.",
+  "fuente": "Los pasos 3 a 6 se grabaron en Linux con Docker. Los pasos 1 y 2 son salidas de ejemplo, resumidas: salen del README y de una captura del repositorio.",
+  "archivos": [
+   {
+    "n": "pasos/precio.py",
+    "t": "import json\n\nbotica = json.load(open(\"app/botica.json\", encoding=\"utf-8\"))\nprecios = {p[\"nombre\"]: p[\"precio\"] for p in botica[\"productos\"]}\n\ndef completar(d):\n    frase = d[\"respuesta\"]\n    if \"{precio}\" not in frase:\n        return frase\n    precio = precios.get(d[\"producto\"])\n    if precio is None:\n        d[\"derivar_a_humano\"] = True\n        return \"Lo consulto con una persona.\"\n    return frase.replace(\"{precio}\", precio)\n\nfor producto in (\"Suero de rehidratación oral, sobre\", \"Vitamina C\"):\n    d = {\"producto\": producto, \"respuesta\": \"Claro, cuesta {precio}.\",\n         \"derivar_a_humano\": False}\n    print(f\"{producto}: {completar(d)} deriva={d['derivar_a_humano']}\")"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Corre el recorrido completo: `pasos/4_agente.py` en el servicio `agente`.",
+    "cmd": "docker compose run --rm agente python pasos/4_agente.py",
+    "pista": "Empieza con `docker compose run --rm agente`.",
+    "predice": {
+     "pregunta": "¿Qué etapa demorará más?",
+     "opciones": [
+      "Escuchar",
+      "Pensar",
+      "Hablar"
+     ],
+     "correcta": 2,
+     "explica": "Crear la voz tomó 6.57 de los 10.9 segundos."
+    },
+    "mira": "Si quieres un agente más rápido, acorta la *respuesta*: menos texto es menos voz por crear.",
+    "salida": "1 · ESCUCHAR …\n2 · PENSAR\n[gemini-3.5-flash-lite · 1.75 s · 640 tokens de entrada, 61 de salida]\n  \"respuesta\": \"Hola, buenas tardes. Sí tenemos Paracetamol de 500 miligramos a doce soles con cincuenta, …\",\n  \"derivar_a_humano\": false\n3 · HABLAR\n[gemini-3.8-flash-tts · 6.57 s · 37 tokens de entrada, 234 de salida]\n++ Total: 10.9 s"
+   },
+   {
+    "haz": "Repite con otro audio: `ejemplos/2-cliente-envio-miraflores.wav`.",
+    "cmd": "docker compose run --rm agente python pasos/4_agente.py ejemplos/2-cliente-envio-miraflores.wav",
+    "d": "Es el mismo script, con la ruta del audio al final.",
+    "predice": {
+     "pregunta": "Las etapas marcan 5.86, 3.6 y 11.43 segundos. ¿Cuánto dirá el total?",
+     "opciones": [
+      "Unos 21 s, la suma",
+      "Mucho más que la suma"
+     ],
+     "correcta": 1,
+     "explica": "Suman 20.89 y el total fue 46.96."
+    },
+    "mira": "Cada etapa mide solo su intento exitoso. Los reintentos y sus esperas no los cuenta ninguna: por eso conviene medir también el total.",
+    "salida": "1 · ESCUCHAR   5.86 s\n2 · PENSAR     3.6 s\n3 · HABLAR    11.43 s\n!! Total: 46.96 s"
+   },
+   {
+    "haz": "Mira qué productos conoce: busca `nombre` en `app/botica.json`.",
+    "cmd": {
+     "win": "Select-String nombre app/botica.json",
+     "mac": "grep nombre app/botica.json",
+     "linux": "grep nombre app/botica.json"
+    },
+    "pista": {
+     "win": "`Select-String` busca un texto: primero la palabra y después el archivo.",
+     "mac": "`grep` busca un texto: primero la palabra y después el archivo.",
+     "linux": "`grep` busca un texto: primero la palabra y después el archivo."
+    },
+    "mira": "Estos cinco son todo lo que sabe. Lo demás tendría que derivarlo.",
+    "salida": "{\"nombre\": \"Paracetamol 500 mg, caja x 100 tabletas\", \"precio\": \"S/ 12.50\", …\n{\"nombre\": \"Ibuprofeno 400 mg, caja x 100 tabletas\", \"precio\": \"S/ 18.00\", …\n{\"nombre\": \"Amoxicilina 500 mg, caja x 100 cápsulas\", \"precio\": \"S/ 35.00\", …\n{\"nombre\": \"Suero de rehidratación oral, sobre\", \"precio\": \"S/ 2.50\", …\n{\"nombre\": \"Protector solar FPS 50, 120 ml\", \"precio\": \"S/ 59.90\", …"
+   },
+   {
+    "haz": "Busca `vitamina` en el mismo archivo, sin distinguir mayúsculas.",
+    "cmd": {
+     "win": "Select-String vitamina app/botica.json",
+     "mac": "grep -i vitamina app/botica.json",
+     "linux": "grep -i vitamina app/botica.json"
+    },
+    "d": {
+     "win": "`Select-String` ya ignora las mayúsculas.",
+     "mac": "En `grep`, eso se pide con `-i`.",
+     "linux": "En `grep`, eso se pide con `-i`."
+    },
+    "mira": "No respondió nada: no está. Es una buena pregunta de prueba, porque si el agente da un precio, lo inventó.",
+    "salida": ""
+   },
+   {
+    "haz": "Deja el precio en manos de tu código. Corre `pasos/precio.py`.",
+    "cmd": "docker compose run --rm agente python pasos/precio.py",
+    "d": "El modelo escribe «cuesta {precio}» y el programa completa el número. Abre el archivo para verlo.",
+    "predice": {
+     "pregunta": "¿Qué dirá de la vitamina C?",
+     "opciones": [
+      "«Claro, cuesta {precio}.»",
+      "Que lo consulta con una persona",
+      "Un precio parecido"
+     ],
+     "correcta": 1
+    },
+    "mira": "Un producto que no existe ya no puede tener precio, aunque el modelo se equivoque.",
+    "salida": "++ Suero de rehidratación oral, sobre: Claro, cuesta S/ 2.50. deriva=False\n++ Vitamina C: Lo consulto con una persona. deriva=True"
+   },
+   {
+    "haz": "El suero subió a S/ 3.00 y lo cambiaste en `botica.json`. Corre `precio.py` otra vez.",
+    "cmd": "docker compose run --rm agente python pasos/precio.py",
+    "mira": "Cambiaste un dato, no el código ni el pedido al modelo. El precio sale siempre de un solo lugar.",
+    "salida": "++ Suero de rehidratación oral, sobre: Claro, cuesta S/ 3.00. deriva=False\nVitamina C: Lo consulto con una persona. deriva=True"
+   }
+  ],
+  "listo": "Mediste cada etapa y el precio dejó de depender del modelo."
  }
 }

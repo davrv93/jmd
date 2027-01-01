@@ -25,25 +25,25 @@ const USUARIOS = [
 
 const PRODUCTOS = [
   // codigo, nombre, categoria, precio, stock, vencimiento, promo (% descuento)
-  ['P001', 'Inca Kola 500 ml', 'Bebidas', 2.5, 48, '2027-06-30', 0],
-  ['P002', 'Chicha morada Gloria 1 L', 'Bebidas', 4.9, 20, '2027-02-15', 0],
-  ['P003', 'Agua San Luis 625 ml', 'Bebidas', 1.8, 60, '2027-12-31', 0],
-  ['P004', 'Café Altomayo 200 g', 'Abarrotes', 18.9, 12, '2027-09-01', 10],
-  ['P005', 'Arroz Costeño 5 kg', 'Abarrotes', 24.5, 15, '2027-11-30', 0],
-  ['P006', 'Azúcar rubia Dulfina 1 kg', 'Abarrotes', 4.2, 30, '2027-10-10', 0],
-  ['P007', 'Aceite Primor 1 L', 'Abarrotes', 11.9, 18, '2027-08-20', 0],
-  ['P008', 'Leche Gloria azul 400 g', 'Lácteos', 4.1, 40, '2027-05-05', 0],
-  ['P009', 'Yogurt Laive fresa 1 L', 'Lácteos', 7.5, 10, '2026-12-20', 0],
-  ['P010', 'Queso fresco de Cajamarca 500 g', 'Lácteos', 16.0, 6, '2026-11-25', 0],
-  ['P011', 'Galletas Soda Field', 'Snacks', 1.2, 80, '2027-04-01', 0],
-  ['P012', 'Papas Lay\'s clásicas 42 g', 'Snacks', 2.0, 35, '2027-03-15', 0],
-  ['P013', 'Chocolate Sublime 30 g', 'Snacks', 1.5, 50, '2027-07-07', 0],
-  ['P014', 'Cancha serrana 200 g', 'Snacks', 3.5, 22, '2027-01-31', 0],
-  ['P015', 'Panetón D\'Onofrio 900 g', 'Temporada', 32.9, 8, '2027-01-15', 10],
-  ['P016', 'Ají amarillo molido Tarí 400 g', 'Abarrotes', 6.8, 14, '2027-06-01', 0],
-  ['P017', 'Jabón Bolívar 190 g', 'Limpieza', 3.9, 25, '2028-01-01', 0],
-  ['P018', 'Detergente Opal 900 g', 'Limpieza', 9.5, 0, '2028-01-01', 0], // sin stock
-  ['P019', 'Papel higiénico Suave x4', 'Limpieza', 6.5, 30, '2028-06-01', 0],
+  ['P001', 'Inca Kola 500 ml', 'Bebidas', 2.5, 48, '2035-06-30', 0],
+  ['P002', 'Chicha morada Gloria 1 L', 'Bebidas', 4.9, 20, '2035-02-15', 0],
+  ['P003', 'Agua San Luis 625 ml', 'Bebidas', 1.8, 60, '2035-12-31', 0],
+  ['P004', 'Café Altomayo 200 g', 'Abarrotes', 18.9, 12, '2035-09-01', 10],
+  ['P005', 'Arroz Costeño 5 kg', 'Abarrotes', 24.5, 15, '2035-11-30', 0],
+  ['P006', 'Azúcar rubia Dulfina 1 kg', 'Abarrotes', 4.2, 30, '2035-10-10', 0],
+  ['P007', 'Aceite Primor 1 L', 'Abarrotes', 11.9, 18, '2035-08-20', 0],
+  ['P008', 'Leche Gloria azul 400 g', 'Lácteos', 4.1, 40, '2035-05-05', 0],
+  ['P009', 'Yogurt Laive fresa 1 L', 'Lácteos', 7.5, 10, '2035-12-20', 0],
+  ['P010', 'Queso fresco de Cajamarca 500 g', 'Lácteos', 16.0, 6, '2035-11-25', 0],
+  ['P011', 'Galletas Soda Field', 'Snacks', 1.2, 80, '2035-04-01', 0],
+  ['P012', 'Papas Lay\'s clásicas 42 g', 'Snacks', 2.0, 35, '2035-03-15', 0],
+  ['P013', 'Chocolate Sublime 30 g', 'Snacks', 1.5, 50, '2035-07-07', 0],
+  ['P014', 'Cancha serrana 200 g', 'Snacks', 3.5, 22, '2035-01-31', 0],
+  ['P015', 'Panetón D\'Onofrio 900 g', 'Temporada', 32.9, 8, '2035-01-15', 10],
+  ['P016', 'Ají amarillo molido Tarí 400 g', 'Abarrotes', 6.8, 14, '2035-06-01', 0],
+  ['P017', 'Jabón Bolívar 190 g', 'Limpieza', 3.9, 25, '2035-01-01', 0],
+  ['P018', 'Detergente Opal 900 g', 'Limpieza', 9.5, 0, '2035-01-01', 0], // sin stock
+  ['P019', 'Papel higiénico Suave x4', 'Limpieza', 6.5, 30, '2035-06-01', 0],
   ['P020', 'Mazamorra morada Negrita 150 g', 'Postres', 3.2, 9, '2025-01-31', 0], // vencido
 ];
 

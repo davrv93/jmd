@@ -249,12 +249,12 @@
      "d": "Todavía con los datos de Tienda Sol, para comprobar que funciona.",
      "copia": {
       "titulo": "bot.py",
-      "texto": "import json, re, sys, time, urllib.request\n\nMODELO, VECTORES, MINIMO = \"qwen3:0.6b\", \"paraphrase-multilingual\", 0.60\nEJEMPLOS = {  # cómo lo dicen tus clientes\n    \"precio\": [\"cuánto cuesta el polo\", \"qué precio tiene la casaca\", \"a cuánto está\"],\n    \"envio\": [\"hacen envíos a provincia\", \"cuánto cobran por el envío\", \"cuándo llega mi pedido\"],\n    \"pago\": [\"ya pagué\", \"te hice el depósito\", \"ya te yapeé\"],\n}\nRESPUESTAS = {  # los datos los pones tú, no el modelo\n    \"precio\": \"El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.\",\n    \"envio\": \"El envío en Lima cuesta S/ 10 y llega en 2 días.\",\n    \"pago\": \"Gracias por avisar. Una persona del equipo revisa tu pago.\",\n}\nFIJAS = [\"polo\", \"casaca\", \"Lima\", \"pago\"]  # palabras que el modelo no puede cambiar\n\ndef ollama(ruta, datos):\n    pedido = urllib.request.Request(\"http://127.0.0.1:11434/api/\" + ruta, json.dumps(datos).encode())\n    return json.load(urllib.request.urlopen(pedido, timeout=120))\n\ndef vector(textos):\n    return ollama(\"embed\", {\"model\": VECTORES, \"input\": textos})[\"embeddings\"]\n\ndef coseno(a, b):\n    largo = lambda v: sum(x * x for x in v) ** 0.5\n    return sum(x * y for x, y in zip(a, b)) / (largo(a) * largo(b))\n\nMAPA = [(i, v) for i, frases in EJEMPLOS.items() for v in vector(frases)]\n\ndef entender(mensaje):\n    v = vector([mensaje])[0]\n    return max((coseno(v, w), i) for i, w in MAPA)\n\ndef redactar(base):\n    orden = \"Reescribe esta respuesta con tono amable, en una sola frase y sin cambiar ningún dato: \" + base\n    r = ollama(\"chat\", {\"model\": MODELO, \"think\": False, \"stream\": False,\n                        \"messages\": [{\"role\": \"user\", \"content\": orden}]})\n    return r[\"message\"][\"content\"].strip()\n\ndef pasa(texto, base):\n    cifras = lambda t: re.findall(r\"\\d+\", t)\n    fijas = [p for p in FIJAS if p in base]\n    return cifras(texto) == cifras(base) and all(p in texto for p in fijas)\n\ndef responder(mensaje):\n    nota, intencion = entender(mensaje)\n    if nota < MINIMO:\n        return \"persona\", nota, \"Te paso con una persona del equipo.\"\n    base = RESPUESTAS[intencion]\n    texto = redactar(base)\n    return intencion, nota, texto if pasa(texto, base) else base\n\nfor mensaje in sys.argv[1:] or [\"¿a cómo el polo?\"]:\n    inicio = time.time()\n    intencion, nota, texto = responder(mensaje)\n    print(f\"{mensaje} | {intencion} {nota:.2f} | {time.time() - inicio:.1f} s\\n  {texto}\")"
+      "texto": "import json, re, sys, time, urllib.request\n\nsys.stdout.reconfigure(encoding=\"utf-8\")  # para que Windows acepte tildes y emojis\n\nMODELO, VECTORES, MINIMO = \"qwen3:0.6b\", \"paraphrase-multilingual\", 0.60\nEJEMPLOS = {  # cómo lo dicen tus clientes\n    \"precio\": [\"cuánto cuesta el polo\", \"qué precio tiene la casaca\", \"a cuánto está\"],\n    \"envio\": [\"hacen envíos a provincia\", \"cuánto cobran por el envío\", \"cuándo llega mi pedido\"],\n    \"pago\": [\"ya pagué\", \"te hice el depósito\", \"ya te yapeé\"],\n}\nRESPUESTAS = {  # los datos los pones tú, no el modelo\n    \"precio\": \"El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.\",\n    \"envio\": \"El envío en Lima cuesta S/ 10 y llega en 2 días.\",\n    \"pago\": \"Gracias por avisar. Una persona del equipo revisa tu pago.\",\n}\nFIJAS = [\"polo\", \"casaca\", \"Lima\", \"pago\", \"S/\"]  # palabras que el modelo no puede cambiar\n\ndef ollama(ruta, datos):\n    pedido = urllib.request.Request(\"http://127.0.0.1:11434/api/\" + ruta, json.dumps(datos).encode())\n    return json.load(urllib.request.urlopen(pedido, timeout=120))\n\ndef vector(textos):\n    return ollama(\"embed\", {\"model\": VECTORES, \"input\": textos})[\"embeddings\"]\n\ndef coseno(a, b):\n    largo = lambda v: sum(x * x for x in v) ** 0.5\n    return sum(x * y for x, y in zip(a, b)) / (largo(a) * largo(b))\n\nMAPA = [(i, v) for i, frases in EJEMPLOS.items() for v in vector(frases)]\n\ndef entender(mensaje):\n    v = vector([mensaje])[0]\n    return max((coseno(v, w), i) for i, w in MAPA)\n\ndef redactar(base):\n    orden = \"Reescribe esta respuesta con tono amable, en una sola frase y sin cambiar ningún dato: \" + base\n    r = ollama(\"chat\", {\"model\": MODELO, \"think\": False, \"stream\": False,\n                        \"messages\": [{\"role\": \"user\", \"content\": orden}]})\n    return r[\"message\"][\"content\"].strip()\n\ndef pasa(texto, base):\n    cifras = lambda t: re.findall(r\"\\d+\", t)\n    fijas = [p for p in FIJAS if p in base]\n    return cifras(texto) == cifras(base) and all(p in texto for p in fijas)\n\ndef responder(mensaje):\n    nota, intencion = entender(mensaje)\n    if nota < MINIMO:\n        return \"persona\", nota, \"Te paso con una persona del equipo.\"\n    base = RESPUESTAS[intencion]\n    texto = redactar(base)\n    return intencion, nota, texto if pasa(texto, base) else base\n\nfor mensaje in sys.argv[1:] or [\"¿a cómo el polo?\"]:\n    inicio = time.time()\n    intencion, nota, texto = responder(mensaje)\n    print(f\"{mensaje} | {intencion} {nota:.2f} | {time.time() - inicio:.1f} s\\n  {texto}\")"
      }
     },
     {
      "t": "Pregúntale tres cosas",
-     "d": "En la carpeta donde guardaste el archivo. Mira la intención, la nota y el tiempo.",
+     "d": "En la carpeta donde guardaste el archivo. Mira la intención, la nota y el tiempo. Si termina en `URLError`, Ollama está cerrado: ábrelo y repite. Un modelo tan pequeño casi siempre copia tu respuesta tal cual; si quieres más cambio de tono, descarga `qwen3:1.7b` y ponlo en `MODELO`. La compuerta cuida los datos con los dos.",
      "copia": [
       {
        "titulo": "macOS y Linux",
@@ -382,5 +382,141 @@
  },
  "marca": {
   "caso": "ver"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Un bot que entiende, *duda y se equivoca*",
+  "sub": "El bot de Tienda Sol, con sus dos modelos en tu equipo. Escríbele como un cliente.",
+  "fuente": "Salidas grabadas en Linux sin tarjeta gráfica, con Ollama 0.40, qwen3:0.6b y paraphrase-multilingual. Las notas salieron iguales en macOS y Windows; los segundos dependen de tu equipo.",
+  "archivos": [
+   {
+    "n": "bot.py",
+    "t": "import json, re, sys, time, urllib.request\n\nsys.stdout.reconfigure(encoding=\"utf-8\")  # para que Windows acepte tildes y emojis\n\nMODELO, VECTORES, MINIMO = \"qwen3:0.6b\", \"paraphrase-multilingual\", 0.60\nEJEMPLOS = {  # cómo lo dicen tus clientes\n    \"precio\": [\"cuánto cuesta el polo\", \"qué precio tiene la casaca\", \"a cuánto está\"],\n    \"envio\": [\"hacen envíos a provincia\", \"cuánto cobran por el envío\", \"cuándo llega mi pedido\"],\n    \"pago\": [\"ya pagué\", \"te hice el depósito\", \"ya te yapeé\"],\n}\nRESPUESTAS = {  # los datos los pones tú, no el modelo\n    \"precio\": \"El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.\",\n    \"envio\": \"El envío en Lima cuesta S/ 10 y llega en 2 días.\",\n    \"pago\": \"Gracias por avisar. Una persona del equipo revisa tu pago.\",\n}\nFIJAS = [\"polo\", \"casaca\", \"Lima\", \"pago\", \"S/\"]  # palabras que el modelo no puede cambiar\n\ndef ollama(ruta, datos):\n    pedido = urllib.request.Request(\"http://127.0.0.1:11434/api/\" + ruta, json.dumps(datos).encode())\n    return json.load(urllib.request.urlopen(pedido, timeout=120))\n\ndef vector(textos):\n    return ollama(\"embed\", {\"model\": VECTORES, \"input\": textos})[\"embeddings\"]\n\ndef coseno(a, b):\n    largo = lambda v: sum(x * x for x in v) ** 0.5\n    return sum(x * y for x, y in zip(a, b)) / (largo(a) * largo(b))\n\nMAPA = [(i, v) for i, frases in EJEMPLOS.items() for v in vector(frases)]\n\ndef entender(mensaje):\n    v = vector([mensaje])[0]\n    return max((coseno(v, w), i) for i, w in MAPA)\n\ndef redactar(base):\n    orden = \"Reescribe esta respuesta con tono amable, en una sola frase y sin cambiar ningún dato: \" + base\n    r = ollama(\"chat\", {\"model\": MODELO, \"think\": False, \"stream\": False,\n                        \"messages\": [{\"role\": \"user\", \"content\": orden}]})\n    return r[\"message\"][\"content\"].strip()\n\ndef pasa(texto, base):\n    cifras = lambda t: re.findall(r\"\\d+\", t)\n    fijas = [p for p in FIJAS if p in base]\n    return cifras(texto) == cifras(base) and all(p in texto for p in fijas)\n\ndef responder(mensaje):\n    nota, intencion = entender(mensaje)\n    if nota < MINIMO:\n        return \"persona\", nota, \"Te paso con una persona del equipo.\"\n    base = RESPUESTAS[intencion]\n    texto = redactar(base)\n    return intencion, nota, texto if pasa(texto, base) else base\n\nfor mensaje in sys.argv[1:] or [\"¿a cómo el polo?\"]:\n    inicio = time.time()\n    intencion, nota, texto = responder(mensaje)\n    print(f\"{mensaje} | {intencion} {nota:.2f} | {time.time() - inicio:.1f} s\\n  {texto}\")"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Descarga `qwen3:0.6b`, el modelo que redacta.",
+    "cmd": "ollama pull qwen3:0.6b",
+    "pista": "`ollama pull` y el nombre del modelo.",
+    "salida": "~~ pulling manifest\npulling 7f4030143c1c: 100%  522 MB\n~~ verifying sha256 digest\n~~ writing manifest\n++ success",
+    "mira": "Se descarga una sola vez y queda en tu equipo."
+   },
+   {
+    "haz": "Descarga también `paraphrase-multilingual`, el que compara significados.",
+    "cmd": "ollama pull paraphrase-multilingual",
+    "pista": "Es el mismo comando con el otro nombre.",
+    "salida": "~~ pulling manifest\npulling aa99ebfc77f4: 100%  562 MB\n~~ verifying sha256 digest\n~~ writing manifest\n++ success"
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"¿a cómo el polo?\"",
+     "mac": "python3 bot.py \"¿a cómo el polo?\"",
+     "linux": "python3 bot.py \"¿a cómo el polo?\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?a cómo el polo\\??[\\\"']"
+    ],
+    "salida": "¿a cómo el polo? | precio 0.66 | 0.8 s\n++   El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.",
+    "haz": "Pregúntale a `bot.py`: «¿a cómo el polo?».",
+    "pista": "El mensaje va entre comillas, después del nombre del archivo.",
+    "mira": "Primero la intención y su nota; abajo, la respuesta. Casi siempre, este modelo devuelve tu texto sin cambios: poco adorno, pero los datos quedan intactos."
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"ya te deposité\"",
+     "mac": "python3 bot.py \"ya te deposité\"",
+     "linux": "python3 bot.py \"ya te deposité\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?ya te deposité\\??[\\\"']"
+    ],
+    "salida": "ya te deposité | pago 0.93 | 0.5 s\n++   Gracias por avisar. Una persona del equipo revisa tu pago.",
+    "haz": "Ahora avisa un pago: «ya te deposité».",
+    "pista": "Cambia solo el mensaje.",
+    "mira": "Ningún ejemplo decía «deposité», pero sí «te hice el depósito». La nota sube porque significan lo mismo."
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"¿tienen parqueo?\"",
+     "mac": "python3 bot.py \"¿tienen parqueo?\"",
+     "linux": "python3 bot.py \"¿tienen parqueo?\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?tienen parqueo\\??[\\\"']"
+    ],
+    "salida": "¿tienen parqueo? | persona 0.46 | 0.0 s\n++   Te paso con una persona del equipo.",
+    "haz": "Pregunta algo que no le enseñaste: «¿tienen parqueo?».",
+    "predice": {
+     "pregunta": "El mínimo es 0.60. ¿Qué hará?",
+     "opciones": [
+      "Dar el precio",
+      "Inventar un horario",
+      "Pasar a una persona"
+     ],
+     "correcta": 2
+    },
+    "mira": "Además fue inmediato: como dudó, ni siquiera llamó al modelo que redacta."
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"¿cuánto sale mandarlo a Comas?\"",
+     "mac": "python3 bot.py \"¿cuánto sale mandarlo a Comas?\"",
+     "linux": "python3 bot.py \"¿cuánto sale mandarlo a Comas?\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?cuánto sale mandarlo a Comas\\??[\\\"']"
+    ],
+    "salida": "!! ¿cuánto sale mandarlo a Comas? | precio 0.64 | 0.8 s\n  El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.",
+    "haz": "Un cliente quiere saber el envío: «¿cuánto sale mandarlo a Comas?».",
+    "predice": {
+     "pregunta": "¿Qué entenderá?",
+     "opciones": [
+      "Envío",
+      "Precio"
+     ],
+     "correcta": 1,
+     "explica": "«Cuánto sale» se parece más a sus ejemplos de precio."
+    },
+    "mira": "Contesta rápido, con datos correctos y a otra pregunta. Falló la pieza que entiende, no la que redacta."
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"¿cuánto sale mandarlo a Comas?\"",
+     "mac": "python3 bot.py \"¿cuánto sale mandarlo a Comas?\"",
+     "linux": "python3 bot.py \"¿cuánto sale mandarlo a Comas?\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?cuánto sale mandarlo a Comas\\??[\\\"']"
+    ],
+    "salida": "++ ¿cuánto sale mandarlo a Comas? | envio 0.71 | 1.0 s\n  El envío en Lima cuesta S/ 10 y llega en 2 días.",
+    "haz": "Agregaste dos ejemplos de envío: «llegan hasta mi distrito» y «cuánto sale mandarlo a mi casa». Repite la pregunta.",
+    "d": "No copiaste la frase que falló: escribiste otras con la misma idea.",
+    "pista": "Es el mismo comando.",
+    "mira": "Con esos dos ejemplos, el bot pasó de 8 a 9 aciertos en la tanda de diez mensajes."
+   },
+   {
+    "cmd": {
+     "win": "py bot.py \"¿hacen factura?\"",
+     "mac": "python3 bot.py \"¿hacen factura?\"",
+     "linux": "python3 bot.py \"¿hacen factura?\""
+    },
+    "acepta": [
+     "(python3?|py) bot\\.py [\\\"']¿?hacen factura\\??[\\\"']"
+    ],
+    "salida": "!! ¿hacen factura? | precio 0.65 | 0.8 s\n  El polo básico cuesta S/ 39.90 y la casaca S/ 129.90.",
+    "haz": "Prueba un mensaje que nunca usaste para ajustarlo: «¿hacen factura?».",
+    "predice": {
+     "pregunta": "¿Estará listo para este?",
+     "opciones": [
+      "Sí, ya lo corregí",
+      "No, le falta ese tema"
+     ],
+     "correcta": 1
+    },
+    "mira": "Supera el mínimo con una respuesta equivocada. Falta una intención propia para facturas. Por eso se mide también con mensajes nuevos."
+   }
+  ],
+  "listo": "Viste acertar, dudar y fallar al mismo bot. Ahora sabes qué pieza tocar."
  }
 }

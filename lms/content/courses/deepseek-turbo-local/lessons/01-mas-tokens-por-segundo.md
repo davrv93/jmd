@@ -16,7 +16,7 @@ objectives:
 
 - Por qué un modelo local va lento y qué es la decodificación especulativa: proponer varios tokens y
   verificarlos de una sola pasada.
-- Mac: MLX. Windows: llama.cpp (`winget install llama.cpp`) o LM Studio.
+- Mac: MLX. Windows: llama.cpp (`winget install --id ggml.llamacpp -e`) o LM Studio.
 - Medición honesta: calentar, repetir, comparar que la respuesta sea la misma.
 
 Material de la sesión: se publica antes de la clase.

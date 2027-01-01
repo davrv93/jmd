@@ -303,7 +303,7 @@
     },
     {
      "t": "Abre la carpeta como página local",
-     "d": "Ejecuta el comando dentro de la carpeta y entra a `http://localhost:8000`. Prueba también `/i192.png` y `/i512.png`.",
+     "d": "Ejecuta el comando dentro de la carpeta y entra a `http://localhost:8000`. Prueba también `/i192.png` y `/i512.png`. Si Windows no reconoce `py`, usa `python`.",
      "copia": [
       {
        "titulo": "macOS y Linux",
@@ -312,14 +312,14 @@
       },
       {
        "titulo": "Windows",
-       "texto": "python -m http.server 8000",
+       "texto": "py -m http.server 8000",
        "terminal": true
       }
      ]
     },
     {
      "t": "Instálala y ábrela desde su icono",
-     "d": "Busca la opción de instalar en la barra de direcciones o en el menú del navegador. Debe abrir sin barra, con el servidor local encendido. Para tu teléfono, publica la carpeta con HTTPS."
+     "d": "Busca la opción de instalar en la barra de direcciones o en el menú del navegador. Debe abrir sin barra, con el servidor local encendido. Para tu teléfono, publica la carpeta con HTTPS. Si en Windows la consola (F12) rechaza `sw.js` por su tipo, la app se instala igual."
     }
    ],
    "listo": "Tu lista ya tiene icono y ventana propia."
@@ -328,5 +328,173 @@
  "cierre": {
   "muro": "¿Para quién es tu primera app y qué dejará de hacer a mano?",
   "ejemplo": "Para mi hermana, que apunta…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "¿Ya es *instalable*?",
+  "sub": "La carpeta tiene la página, el service worker y el manifiesto. Revisa como lo haría el navegador.",
+  "fuente": "Terminal: grabada en Windows, macOS y Linux, resumida. Consola: grabada con Chrome en macOS. La dirección 192.168.1.20 es de ejemplo.",
+  "ventanas": [
+   "Servidor",
+   "Terminal",
+   "Consola (F12)"
+  ],
+  "archivos": [
+   {
+    "n": "index.html",
+    "t": "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"manifest\" href=\"/manifest.json\">\n<title>Ruta</title>\n</head>\n<body>\n<h1>Paradas de hoy</h1>\n<ol>\n  <li><label><input type=\"checkbox\"> Los Cedros 120 · 2 bidones</label></li>\n  <li><label><input type=\"checkbox\"> Las Flores 45 · 1 bidón</label></li>\n  <li><label><input type=\"checkbox\"> El Sol 300 · 3 bidones</label></li>\n</ol>\n<script>\nif (\"serviceWorker\" in navigator) navigator.serviceWorker.register(\"/sw.js\");\n</script>\n</body>\n</html>"
+   },
+   {
+    "n": "manifest.json",
+    "t": "{\n  \"name\": \"Ruta Manantial\",\n  \"short_name\": \"Ruta\",\n  \"start_url\": \"/\",\n  \"display\": \"standalone\",\n  \"theme_color\": \"#0f766e\",\n  \"background_color\": \"#ffffff\",\n  \"icons\": [\n    { \"src\": \"/i192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\" },\n    { \"src\": \"/i512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\" }\n  ]\n}"
+   },
+   {
+    "n": "sw.js",
+    "t": "// Por ahora deja pasar todo; después guardará copias para abrir sin señal.\nself.addEventListener(\"fetch\", () => {});"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Abre la carpeta como página local, en el puerto 8000.",
+    "cmd": {
+     "win": "py -m http.server 8000",
+     "mac": "python3 -m http.server 8000",
+     "linux": "python3 -m http.server 8000"
+    },
+    "salida": {
+     "win": "Serving HTTP on :: port 8000 (http://[::]:8000/) ...",
+     "mac": "Serving HTTP on :: port 8000 (http://[::]:8000/) ...",
+     "linux": "Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ..."
+    },
+    "acepta": [
+     "(?:py|python|python3) \\-m\\ http\\.server\\ 8000",
+     "(?:py|python|python3) \\-m\\ http\\.server"
+    ],
+    "pista": "Python trae un servidor: el módulo `http.server`.",
+    "mira": "Esta terminal queda ocupada mientras el servidor esté encendido. Para lo demás se usa otra."
+   },
+   {
+    "haz": "Desde la otra terminal, pide solo los encabezados de `/i192.png`.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8000/i192.png",
+     "mac": "curl -I http://localhost:8000/i192.png",
+     "linux": "curl -I http://localhost:8000/i192.png"
+    },
+    "salida": "!! HTTP/1.0 404 File not found\nContent-Type: text/html;charset=utf-8",
+    "v": 1,
+    "acepta": [
+     "curl(?:\\.exe)? (?:-I|-sI|--head) http://localhost:8000/i192\\.png"
+    ],
+    "pista": {
+     "win": "`curl.exe -I` y la dirección completa.",
+     "mac": "`curl -I` y la dirección completa.",
+     "linux": "`curl -I` y la dirección completa."
+    },
+    "predice": {
+     "pregunta": "El manifiesto ya nombra ese icono. ¿Existe el archivo?",
+     "opciones": [
+      "Sí, el manifiesto lo crea",
+      "No: nadie lo ha puesto en la carpeta"
+     ],
+     "correcta": 1,
+     "explica": "El manifiesto solo dice dónde buscarlo."
+    },
+    "mira": "404: no está. Con un icono perdido, el navegador puede no ofrecer la instalación, y no siempre avisa."
+   },
+   {
+    "haz": "Ya descargaste los dos iconos. Muévelos a esta carpeta, de una vez.",
+    "cmd": {
+     "win": "mv ~\\Downloads\\i*.png .",
+     "mac": "mv ~/Downloads/i*.png .",
+     "linux": "mv ~/Descargas/i*.png ."
+    },
+    "v": 1,
+    "acepta": [
+     "(?:mv|move|Move-Item) ~[\\\\/](?:Downloads|Descargas)[\\\\/]i(?:\\*|\\?\\?\\?)\\.png \\.[\\\\/]?"
+    ],
+    "d": {
+     "win": "Están en Descargas, que en la terminal se llama `Downloads`.",
+     "mac": "Están en Descargas, que en la terminal se llama `Downloads`.",
+     "linux": "Están en `~/Descargas`."
+    },
+    "pista": "El asterisco en `i*.png` abarca los dos, y el punto final es esta carpeta.",
+    "mira": "No responde nada, y eso es buena señal. Si el navegador los llamó `i192 (1).png`, cámbiales el nombre."
+   },
+   {
+    "haz": "Pide otra vez los encabezados de `/i192.png`.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8000/i192.png",
+     "mac": "curl -I http://localhost:8000/i192.png",
+     "linux": "curl -I http://localhost:8000/i192.png"
+    },
+    "salida": "++ HTTP/1.0 200 OK\nContent-type: image/png",
+    "v": 1,
+    "acepta": [
+     "curl(?:\\.exe)? (?:-I|-sI|--head) http://localhost:8000/i192\\.png"
+    ],
+    "mira": "200 y tipo `image/png`. Haz lo mismo con `/i512.png`: el manifiesto pide los dos."
+   },
+   {
+    "haz": "En la consola del navegador (F12), pregunta si la página está en un contexto seguro.",
+    "cmd": "isSecureContext",
+    "salida": "++ true",
+    "v": 2,
+    "prompt": ">",
+    "acepta": [
+     "window\\.isSecureContext"
+    ],
+    "d": "La página abierta es `http://localhost:8000`.",
+    "pista": "Es una sola palabra: `isSecureContext`.",
+    "mira": "No tiene HTTPS, pero `localhost` es la excepción: el navegador confía en tu propia computadora."
+   },
+   {
+    "haz": "Ahora abriste la misma página desde el celular: `http://192.168.1.20:8000`. Haz la misma pregunta.",
+    "cmd": "isSecureContext",
+    "salida": "!! false",
+    "v": 2,
+    "prompt": ">",
+    "acepta": [
+     "window\\.isSecureContext"
+    ],
+    "predice": {
+     "pregunta": "Es el mismo servidor y la misma carpeta. ¿Qué responderá?",
+     "opciones": [
+      "true",
+      "false"
+     ],
+     "correcta": 1,
+     "explica": "La excepción es para `localhost`, no para la red de tu casa."
+    },
+    "mira": "Por eso en tu computadora se instala y en el celular no."
+   },
+   {
+    "haz": "En esa misma página, mira si el navegador ofrece service workers.",
+    "cmd": "\"serviceWorker\" in navigator",
+    "salida": "!! false",
+    "v": 2,
+    "prompt": ">",
+    "d": "Es la condición que usa tu `index.html` antes de registrarlo.",
+    "pista": "Es la condición del `if`, en la última parte de `index.html`.",
+    "mira": "Sin contexto seguro, esa función ni aparece. La solución es publicar la carpeta con HTTPS."
+   },
+   {
+    "haz": "Vuelve a la primera ventana y apaga el servidor.",
+    "cmd": "Ctrl + C",
+    "salida": "Keyboard interrupt received, exiting.",
+    "v": 0,
+    "pista": "Son dos teclas: Ctrl y la letra C. En Mac también es Control, no Command.",
+    "mira": "Si recargas ahora, la página no abre: este service worker todavía no guarda copias.",
+    "prompt": "Tecla",
+    "piezas": [
+     "Ctrl + C"
+    ],
+    "acepta": [
+     "ctrl ?\\+ ?c",
+     "control ?\\+ ?c",
+     "\\^c"
+    ]
+   }
+  ],
+  "listo": "Iconos en su sitio y una razón clara para publicar con HTTPS."
  }
 }

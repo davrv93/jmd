@@ -54,6 +54,17 @@ Dentro de los textos, `*así*` resalta y `` `así` `` es código. No uses HTML.
 - Nunca: «ya pe», «principiantes», alcohol, cerdo, mariscos, terror, espíritus, brujería, contenido sexual o político, claves o datos reales de personas.
 - La clase sirve igual a quien entra a solas: no digas «pregúntale a tu compañero» ni «tu grupo de la sala».
 
+## Simulador (`simula`, opcional)
+
+Escena «Simula», antes de «Pruébalo»: el alumno practica sin instalar nada. Cada paso pide algo, el alumno lo hace y ve la salida. **Las salidas son grabaciones de ejecuciones reales**, recortadas; lo que no se pudo ejecutar se declara en `fuente` («Salida de ejemplo»). Modelos: `contenido/dp-01.json` (terminal) y `contenido/n8n-03.json` (n8n).
+
+Las líneas largas bajan de renglón solas; las tablas (columnas con dos espacios o `│`) se deslizan de lado. Para probar los comandos de cada sistema: `node probar.mjs --so=win <id>` y `--so=linux`.
+
+Común: `tipo`, `titulo` (máx. 90, con `*…*`), `sub`, `fuente` (máx. 260: dónde se grabó), `listo`, `pasos` (3 a 14, mejor 6 a 9). En cada paso: `haz` (qué lograr, sin dictar el comando), `d?` (aclaración), `pista?`, `mira?` (qué notar en la salida, máx. 330) y `predice?: {pregunta, opciones (2-3), correcta, explica?}`, que se contesta antes de ver la salida. Al menos un paso lleva `predice`.
+
+- `tipo: "terminal"`: `cmd` (texto, o `{win, mac, linux}` si cambia por sistema), `acepta?` (expresiones regulares de otras formas válidas), `salida` (texto o por sistema, máx. 32 líneas; una línea que empieza con `++ ` sale verde, `!! ` roja, `~~ ` gris), `prompt?` (por ejemplo `postgres=#`), `v?` (índice de `ventanas: [nombres]`, si hay más de una terminal), `piezas?`. Además `archivos?: [{n, t}]`, los que el alumno puede abrir.
+- `tipo: "n8n"`: `nodos: [{id, t, icono, color, x, y, campos?: [{id, k, valor} o {id, k, opciones, inicio}]}]` (x = columna desde 1, y = fila; máx. 5 columnas y 3 filas), `conex: [[de, a, rótulo?]]`. Cada paso hace una sola cosa: `nodo`+`campo`+`valor` (elige un valor), `agrega`+`opciones` (la primera es la correcta; el nodo aparece al elegirlo), `conecta: [de, a]`, `abre: id`, o `corre: [ids en orden]`+`datos: {id: [items] o texto}`+`entrada?`+`falla?: {nodo, msg}`. Íconos: webhook, code, if, http, set, correo, hoja, chat, ia, reloj, responde, base, clic, filtro, archivo.
+
 ## Láminas (guiones/<id>.json)
 
 `{"id", "titulo", "pronuncia", "escenas": [...]}`: `portada` (`titulo`, `pregunta`), 7 a 9 láminas, `reto` y `cierre`. Los guiones que ya existen no se tocan. Modelo: `guiones/cq-01.json`.

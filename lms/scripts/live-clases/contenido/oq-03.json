@@ -256,12 +256,12 @@
      "d": "Anota la hora de inicio y pega el encargo. Guarda su respuesta como `cotizador.py`, solo el código.",
      "copia": {
       "titulo": "Contrato para el ejecutor",
-      "texto": "Escribe solo código Python, sin explicación: una función total_con_descuento(precios, porcentaje). Recibe una lista de precios en céntimos enteros y un porcentaje de descuento. Devuelve un número entero de céntimos. Regla: suma todos los precios, aplica el descuento al total y redondea una sola vez, al final."
+      "texto": "Escribe solo código Python, sin explicación: una función total_con_descuento(precios, porcentaje). Recibe una lista de precios en céntimos enteros y un porcentaje de descuento. Devuelve un número entero de céntimos. Regla: suma todos los precios, aplica el descuento al total sin redondear y redondea una sola vez, al final, al céntimo más cercano."
      }
     },
     {
      "t": "Corre la prueba oculta",
-     "d": "Debe decir «aprobado». Si sale 900, redondeó producto por producto.",
+     "d": "Debe decir «aprobado». Si sale 900, redondeó antes de tiempo: cada producto o el descuento.",
      "copia": [
       {
        "titulo": "Windows",
@@ -277,10 +277,10 @@
     },
     {
      "t": "Si falla, devuelve la regla, no tu caso",
-     "d": "Así la prueba sigue siendo secreta. Como máximo, tres intentos.",
+     "d": "Así la prueba sigue siendo secreta. Si sale otro error, como `NameError`, pégale esa última línea: tampoco revela tu caso. Como máximo, tres intentos.",
      "copia": {
       "titulo": "Rechazo sin revelar el caso",
-      "texto": "Tu función no cumple una regla del contrato: se redondea una sola vez, sobre el total ya descontado, y no producto por producto. Corrige y devuelve el código completo."
+      "texto": "Tu función no cumple una regla del contrato: primero calcula el total ya descontado, con decimales, y solo al final redondea una vez, al céntimo más cercano. No redondees cada producto ni el descuento. Corrige y devuelve el código completo."
      }
     },
     {
@@ -293,7 +293,7 @@
     },
     {
      "t": "Repite con el encargo suelto y compara",
-     "d": "En una conversación nueva pide solo «una función en Python que sume precios en céntimos con descuento». Usa la misma prueba y anota otra línea; quizá tengas que ajustar el nombre de la función."
+     "d": "En una conversación nueva pide solo «una función en Python que sume precios en céntimos con descuento». Usa la misma prueba y anota otra línea. Tendrás que ajustar el nombre, y puede que la función ni acepte una lista: eso también es un dato."
     }
    ],
    "listo": "Tienes un resultado comprobado y números para explicar cuánto costó."
@@ -302,5 +302,150 @@
  "cierre": {
   "muro": "¿Qué parte de tu proyecto crees que se llevaría más intentos?",
   "ejemplo": "La de impuestos, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Pasa la prueba y *aun así está mal*",
+  "sub": "Compara un encargo suelto con uno que lleva contrato, y usa tu caso oculto.",
+  "fuente": "El código lo escribió qwen2.5-coder:1.5b en corridas distintas, en macOS y Linux; se omiten sus explicaciones. La primera entrega es anterior a la versión final del contrato. Las pruebas se corrieron con Python 3. `visible.py` se escribió para este ejemplo.",
+  "archivos": [
+   {
+    "n": "oculta.py",
+    "t": "from cotizador import total_con_descuento\n\nsalio = total_con_descuento([333, 333, 333], 10)\nesperado = 899\nprint(\"aprobado\" if salio == esperado else f\"RECHAZADO: salió {salio}, esperaba {esperado}\")"
+   },
+   {
+    "n": "visible.py",
+    "t": "from cotizador import total_con_descuento\n\nsalio = total_con_descuento([1000, 500], 10)\nesperado = 1350\nprint(\"aprobado\" if salio == esperado else f\"RECHAZADO: salió {salio}, esperaba {esperado}\")"
+   },
+   {
+    "n": "cotizador.py (primera entrega)",
+    "t": "def total_con_descuento(precios, porcentaje):\n    import math\n    total = sum(precios)  # Suma de todos los precios\n    descuento = (total * porcentaje) // 100  # Calcula el descuento\n    precio_total = total - descuento  # Calcula el precio total con descuento\n    return math.ceil(precio_total)  # Redondea hacia arriba el precio total"
+   },
+   {
+    "n": "cotizador.py (segunda entrega)",
+    "t": "def total_con_descuento(precios, porcentaje):\n    # Convertir las listas de precios y porcentaje a floats\n    precios = [float(p) for p in precios]\n    porcentaje = float(porcentaje)\n    \n    # Calcular el total sin descuento\n    total = sum(precios)\n    \n    # Aplicar el descuento\n    total_descuento = total * (1 - porcentaje / 100)\n    \n    # Redondear al céntimo más cercano\n    total_descuento = round(total_descuento)\n    \n    return total_descuento\n\n# Ejemplo de uso\nprecios = [100, 200, 300]\nporcentaje = 20\nprint(total_con_descuento(precios, porcentaje))  # Output: 280"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Haz primero el encargo suelto a `qwen2.5-coder:1.5b`: una función que sume precios en céntimos con descuento.",
+    "cmd": "ollama run qwen2.5-coder:1.5b \"una función en Python que sume precios en céntimos con descuento\"",
+    "pista": "`ollama run`, el modelo y el pedido entre comillas.",
+    "salida": "def sumar_precios_cen_con_descuento(precio_cen, descuento):\n    # Convertir el descuento a un porcentaje\n    descuento_percent = descuento / 100\n    \n    # Calcular el descuento en céntimos\n    descuento_cen = precio_cen * descuento_percent\n    \n    # Sumar el precio original y el descuento\n    total_cen = precio_cen + descuento_cen\n    \n    return total_cen\n\n# Ejemplo de uso\nprecio_cen = 100  # precio original en céntimos\ndescuento = 20    # porcentaje de descuento\n\ntotal_cen = sumar_precios_cen_con_descuento(precio_cen, descuento)\nprint(f\"El total de los precios con descuento es: {total_cen} céntimos\")",
+    "mira": "El nombre, los datos y la regla los eligió el modelo. Lee con calma cómo usa el descuento."
+   },
+   {
+    "haz": "Lo guardaste como `suelto.py`. Corre el ejemplo que trae.",
+    "cmd": {
+     "win": "py suelto.py",
+     "mac": "python3 suelto.py",
+     "linux": "python3 suelto.py"
+    },
+    "acepta": [
+     "python suelto\\.py"
+    ],
+    "pista": "Es Python y el nombre del archivo.",
+    "predice": {
+     "pregunta": "Son 100 céntimos con 20 % de descuento. ¿Qué dirá?",
+     "opciones": [
+      "80",
+      "20",
+      "120"
+     ],
+     "correcta": 2,
+     "explica": "Sumó el descuento en vez de restarlo."
+    },
+    "salida": "!! El total de los precios con descuento es: 120.0 céntimos",
+    "mira": "El cliente paga más por tener descuento. En seis corridas del encargo suelto, ninguna función pasó la prueba oculta."
+   },
+   {
+    "haz": "Ahora entregaste el contrato y guardaste `cotizador.py`. Corre `visible.py`, la prueba que ve todo el equipo.",
+    "cmd": {
+     "win": "py visible.py",
+     "mac": "python3 visible.py",
+     "linux": "python3 visible.py"
+    },
+    "acepta": [
+     "python visible\\.py"
+    ],
+    "pista": "Cambia solo el nombre del archivo.",
+    "salida": "++ aprobado",
+    "mira": "Con 1000 y 500 céntimos las cuentas son redondas. Una prueba así no puede mostrar un problema de redondeo."
+   },
+   {
+    "haz": "Corre tu caso oculto, `oculta.py`: tres productos de 333 céntimos con 10 %.",
+    "cmd": {
+     "win": "py oculta.py",
+     "mac": "python3 oculta.py",
+     "linux": "python3 oculta.py"
+    },
+    "acepta": [
+     "python oculta\\.py"
+    ],
+    "pista": "Igual que la anterior, con el otro archivo.",
+    "predice": {
+     "pregunta": "El total exacto es 899.1. ¿Aprobará?",
+     "opciones": [
+      "Sí, ya pasó la visible",
+      "No, sale otro número"
+     ],
+     "correcta": 1
+    },
+    "salida": "!! RECHAZADO: salió 900, esperaba 899",
+    "mira": "Un falso verde: la prueba visible aprobaba y la venta cobra un céntimo de más."
+   },
+   {
+    "haz": "Busca la causa. El código calcula el descuento con `//`. Compara `999 * 10 // 100` con `999 * 10 / 100`.",
+    "d": "Imprime los dos resultados en una sola línea.",
+    "cmd": {
+     "win": "py -c \"print(999 * 10 // 100, 999 * 10 / 100)\"",
+     "mac": "python3 -c \"print(999 * 10 // 100, 999 * 10 / 100)\"",
+     "linux": "python3 -c \"print(999 * 10 // 100, 999 * 10 / 100)\""
+    },
+    "acepta": [
+     "python -c [\\\"']print\\(999 ?\\* ?10 ?// ?100, ?999 ?\\* ?10 ?/ ?100\\)[\\\"']"
+    ],
+    "pista": "`python3 -c` corre una línea entre comillas; en Windows es `py -c`.",
+    "salida": "99 99.9",
+    "mira": "`//` corta los decimales: el descuento bajó de 99.9 a 99 antes de tiempo. Se redondeó a mitad de camino y no al final."
+   },
+   {
+    "haz": "Devolviste la regla, sin contar tu caso, y guardaste la nueva entrega. Corre la prueba oculta.",
+    "cmd": {
+     "win": "py oculta.py",
+     "mac": "python3 oculta.py",
+     "linux": "python3 oculta.py"
+    },
+    "acepta": [
+     "python oculta\\.py"
+    ],
+    "pista": "Es el mismo comando de hace dos pasos.",
+    "salida": "~~ 480\n++ aprobado",
+    "mira": "La regla decía: sin redondear antes y, al final, al céntimo más cercano. Con el contrato completo pasaron 9 de 10 corridas. El 480 sale del ejemplo que agregó el modelo."
+   },
+   {
+    "haz": "Mira ese ejemplo: corre `cotizador.py` solo. En el código, el modelo anotó `# Output: 280`.",
+    "cmd": {
+     "win": "py cotizador.py",
+     "mac": "python3 cotizador.py",
+     "linux": "python3 cotizador.py"
+    },
+    "acepta": [
+     "python cotizador\\.py"
+    ],
+    "predice": {
+     "pregunta": "Son 600 céntimos con 20 % de descuento. ¿Quién tiene razón?",
+     "opciones": [
+      "El comentario, 280",
+      "La función, 480"
+     ],
+     "correcta": 1,
+     "explica": "600 menos 120 es 480. El comentario lo escribió sin ejecutar nada."
+    },
+    "salida": "480",
+    "mira": "La función está bien y el comentario, mal. Créele a lo que se ejecuta, no a lo que el modelo dice que saldrá."
+   }
+  ],
+  "listo": "El contrato ayudó y la prueba oculta decidió."
  }
 }

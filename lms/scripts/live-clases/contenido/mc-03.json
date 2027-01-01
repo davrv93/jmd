@@ -291,5 +291,131 @@
  "cierre": {
   "muro": "¿Qué pregunta de tus clientes no puede faltar en tu examen?",
   "ejemplo": "«¿Hacen envíos a…?», porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Mide, *busca la causa* y vuelve a medir",
+  "sub": "El bot del gimnasio saca 6 de 8. Averigua por qué antes de tocar nada.",
+  "fuente": "Salidas grabadas en macOS con Python 3.15. Los tres exámenes dan la misma nota en Windows y Linux.",
+  "archivos": [
+   {
+    "n": "evaluar.py",
+    "t": "import re\n\nUMBRAL = 0.25\nVACIAS = set(\"a al de del el en la las los por que qué se un una y cuánto\".split())\n\nAPUNTES = {\n  \"mensualidad\": \"La mensualidad cuesta S/ 90\",\n  \"casillero\": \"El casillero está en alquiler por S/ 15 al mes\",\n  \"clases\": \"Clases de baile\",\n  \"horario\": \"Abren a las 6 y cierran a las 22\",\n}\n\nCASOS = [\n  (\"cuánto cuesta la mensualidad\", \"mensualidad\"),\n  (\"cuánto el casillero\", \"casillero\"),\n  (\"precio del casillero\", \"casillero\"),\n  (\"clases de baile\", \"clases\"),\n  (\"a qué hora abren\", \"horario\"),\n  (\"tienen piscina\", \"nada\"),\n  (\"venden ropa de baile\", \"nada\"),\n  (\"dónde está el vestuario\", \"nada\"),\n]\n\ndef palabras(texto):\n    return set(re.findall(r\"[a-záéíóúñ]{2,}\", texto.lower())) - VACIAS\n\ndef parecido(a, b):\n    a, b = palabras(a), palabras(b)\n    return len(a & b) / len(a | b)\n\ndef buscar(pregunta, umbral):\n    notas = {n: parecido(pregunta, t) for n, t in APUNTES.items()}\n    mejor = max(notas, key=notas.get)\n    return mejor if notas[mejor] >= umbral else \"nada\"\n\nbien = 0\nfor pregunta, esperada in CASOS:\n    salio = buscar(pregunta, UMBRAL)\n    if salio == esperada:\n        bien += 1\n    else:\n        print(\"falló:\", pregunta, \"->\", salio)\nprint(bien, \"de\", len(CASOS))"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Corre el examen y quédate dentro de Python para investigar.",
+    "cmd": {
+     "win": "py -i evaluar.py",
+     "mac": "python3 -i evaluar.py",
+     "linux": "python3 -i evaluar.py"
+    },
+    "acepta": [
+     "python -i evaluar\\.py"
+    ],
+    "pista": "La opción `-i` deja Python abierto al terminar.",
+    "salida": "!! falló: precio del casillero -> nada\n!! falló: venden ropa de baile -> clases\n6 de 8",
+    "mira": "Dos fallos opuestos: en uno el bot calló de más y en el otro contestó lo que no era."
+   },
+   {
+    "haz": "Busca `precio del casillero` con `buscar` y un umbral de 0.10 en vez de 0.25.",
+    "prompt": ">>>",
+    "cmd": "buscar(\"precio del casillero\", 0.10)",
+    "acepta": [
+     "buscar\\([\\\"']precio del casillero[\\\"'], ?0?\\.10?\\)"
+    ],
+    "pista": "`buscar` recibe la pregunta entre comillas, una coma y el umbral.",
+    "salida": "++ 'casillero'",
+    "mira": "Parece resuelto. Antes de celebrar, prueba una que estaba bien."
+   },
+   {
+    "haz": "Con ese mismo umbral, busca `dónde está el vestuario`. El bot no tiene ese dato.",
+    "prompt": ">>>",
+    "cmd": "buscar(\"dónde está el vestuario\", 0.10)",
+    "acepta": [
+     "buscar\\([\\\"']dónde está el vestuario[\\\"'], ?0?\\.10?\\)"
+    ],
+    "pista": "Igual que antes, con la otra pregunta.",
+    "predice": {
+     "pregunta": "Lo correcto es `nada`. ¿Qué dirá?",
+     "opciones": [
+      "casillero",
+      "nada"
+     ],
+     "correcta": 0
+    },
+    "salida": "!! 'casillero'",
+    "mira": "Arreglaste una y rompiste otra."
+   },
+   {
+    "haz": "Busca la causa: ¿qué palabras comparten esa pregunta y el apunte del casillero?",
+    "d": "`palabras(…)` da las palabras de un texto y `&` deja solo las comunes.",
+    "prompt": ">>>",
+    "cmd": "palabras(\"dónde está el vestuario\") & palabras(APUNTES[\"casillero\"])",
+    "pista": "El apunte se lee con `APUNTES[\"casillero\"]`.",
+    "salida": "{'está'}",
+    "mira": "Una sola palabra, y no dice nada del tema. Con un umbral tan bajo, eso basta para contestar."
+   },
+   {
+    "haz": "Sal de Python.",
+    "prompt": ">>>",
+    "cmd": "exit()",
+    "acepta": [
+     "exit",
+     "quit(\\(\\))?"
+    ],
+    "pista": "La orden es `exit()`.",
+    "salida": ""
+   },
+   {
+    "haz": "Cambiaste `UMBRAL` a 0.10 en el archivo. Corre el examen completo.",
+    "cmd": {
+     "win": "py evaluar.py",
+     "mac": "python3 evaluar.py",
+     "linux": "python3 evaluar.py"
+    },
+    "acepta": [
+     "python evaluar\\.py"
+    ],
+    "pista": "Esta vez sin `-i`.",
+    "predice": {
+     "pregunta": "¿Cuál será la nota?",
+     "opciones": [
+      "5 de 8",
+      "7 de 8",
+      "6 de 8"
+     ],
+     "correcta": 2,
+     "explica": "Gana el casillero y pierde el vestuario."
+    },
+    "salida": "!! falló: venden ropa de baile -> clases\n!! falló: dónde está el vestuario -> casillero\n6 de 8",
+    "mira": "La misma nota con otros fallos. Por eso se lee la lista y no solo el número."
+   },
+   {
+    "haz": "Volviste a 0.25 y cambiaste solo el apunte: «El casillero está a un precio de S/ 15 al mes». Corre otra vez.",
+    "cmd": {
+     "win": "py evaluar.py",
+     "mac": "python3 evaluar.py",
+     "linux": "python3 evaluar.py"
+    },
+    "acepta": [
+     "python evaluar\\.py"
+    ],
+    "predice": {
+     "pregunta": "¿Y ahora?",
+     "opciones": [
+      "6 de 8",
+      "7 de 8",
+      "8 de 8"
+     ],
+     "correcta": 1,
+     "explica": "El apunte ya contiene la palabra que usa el cliente, `precio`."
+    },
+    "salida": "!! falló: venden ropa de baile -> clases\n++ 7 de 8",
+    "mira": "El que queda comparte `baile` con «Clases de baile». Contar palabras no alcanza para distinguirlos: ahí ayudan los embeddings."
+   }
+  ],
+  "listo": "Un cambio a la vez, el mismo examen y una causa encontrada."
  }
 }

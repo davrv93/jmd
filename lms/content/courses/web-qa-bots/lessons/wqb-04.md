@@ -43,7 +43,7 @@ cycle:
     title: Extiende el bot
     tool: claude-code
     phase: experimentacion
-    description: "Con los prompts del paso 6, agrega un proveedor de IA o una regla nueva a `conocimiento.json`, con su prueba. Corre `docker compose --profile whatsapp run --rm --no-deps bot-qa npm test`."
+    description: "Con los prompts del paso 6, agrega un proveedor de IA o una regla nueva a `conocimiento.json`, con su prueba. Construye la imagen con `docker compose --profile whatsapp build bot-qa` y después corre `docker compose --profile whatsapp run --rm --no-deps bot-qa npm test`. Sin construirla, correrías las pruebas anteriores."
     check: Todas las pruebas pasan, incluida la tuya
   - id: reflexion
     title: ¿Cuánto le crees a la IA?
@@ -95,8 +95,11 @@ y por qué las pruebas de bot-qa/test/ no necesitan llave ni teléfono.
 # Paso 6 · Proyecto final: el bot QA con la IA inyectada (2 de 3)
 Agrega a bot-qa un proveedor de IA nuevo sin tocar app.js: <nombre> con su URL base compatible
 con OpenAI. Solo cambia bot-qa/src/llm/index.js y .env.example. Agrega una prueba en
-bot-qa/test/ que compruebe que la fábrica lo elige con LLM_PROVEEDOR=<nombre>. Corre
-docker compose run --rm bot-qa npm test y muéstrame que todo pasa.
+bot-qa/test/ que compruebe que la fábrica lo elige con LLM_PROVEEDOR=<nombre>. Después
+construye la imagen y corre las pruebas, con estos dos comandos en este orden:
+docker compose --profile whatsapp build bot-qa
+docker compose --profile whatsapp run --rm --no-deps bot-qa npm test
+Muéstrame que todo pasa.
 ```
 
 ```prompt

@@ -263,10 +263,10 @@
    "pasos": [
     {
      "t": "Crea el servidor de práctica",
-     "d": "Recibe las entregas y reconoce las repetidas. Las recuerda solo mientras está encendido.",
+     "d": "Recibe las entregas y reconoce las repetidas. Las recuerda solo mientras está encendido. Usa el puerto 8020, para que la copia guardada no aparezca luego en otra práctica.",
      "copia": {
       "titulo": "servidor.py",
-      "texto": "import json\nfrom http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\n\nvistos = set()\n\nclass Ruta(SimpleHTTPRequestHandler):\n    def do_POST(self):\n        largo = int(self.headers.get(\"Content-Length\", 0))\n        entrega = json.loads(self.rfile.read(largo))\n        nueva = entrega[\"id\"] not in vistos\n        vistos.add(entrega[\"id\"])\n        print(\"ENTREGA\", entrega[\"casa\"], \"nueva\" if nueva else \"repetida, la ignoro\")\n        self.send_response(200)\n        self.end_headers()\n\nprint(\"Abre http://localhost:8000\")\nThreadingHTTPServer((\"127.0.0.1\", 8000), Ruta).serve_forever()"
+      "texto": "import json\nfrom http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\n\nvistos = set()\n\nclass Ruta(SimpleHTTPRequestHandler):\n    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, \".js\": \"text/javascript\"}\n\n    def do_POST(self):\n        largo = int(self.headers.get(\"Content-Length\", 0))\n        entrega = json.loads(self.rfile.read(largo))\n        nueva = entrega[\"id\"] not in vistos\n        vistos.add(entrega[\"id\"])\n        print(\"ENTREGA\", entrega[\"casa\"], \"nueva\" if nueva else \"repetida, la ignoro\")\n        self.send_response(200)\n        self.end_headers()\n\nprint(\"Abre http://localhost:8020\")\nThreadingHTTPServer((\"127.0.0.1\", 8020), Ruta).serve_forever()"
      }
     },
     {
@@ -285,7 +285,7 @@
     },
     {
      "t": "Enciende el servidor y marca una entrega",
-     "d": "Entra a `http://localhost:8000` y toca la primera dirección. En la terminal aparece la entrega y los pendientes quedan en 0.",
+     "d": "Entra a `http://localhost:8020` y toca la primera dirección. En la terminal aparece la entrega y los pendientes quedan en 0.",
      "copia": [
       {
        "titulo": "macOS y Linux",
@@ -294,14 +294,14 @@
       },
       {
        "titulo": "Windows",
-       "texto": "python servidor.py",
+       "texto": "py servidor.py",
        "terminal": true
       }
      ]
     },
     {
      "t": "Apágalo y recarga la página",
-     "d": "En la terminal, Ctrl + C. Recarga de forma normal: la pantalla abre igual, desde la copia."
+     "d": "En la terminal, Ctrl + C; el aviso `KeyboardInterrupt` es normal. Recarga de forma normal: la pantalla abre igual, desde la copia."
     },
     {
      "t": "Marca dos entregas sin servidor",
@@ -318,7 +318,7 @@
       },
       {
        "titulo": "Windows",
-       "texto": "python servidor.py",
+       "texto": "py servidor.py",
        "terminal": true
       }
      ]
@@ -330,5 +330,150 @@
  "cierre": {
   "muro": "Pon tu teléfono en modo avión y abre una web tuya: ¿qué deja de funcionar primero?",
   "ejemplo": "El formulario, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Apaga el servidor y *sigue trabajando*",
+  "sub": "El servidor hace de señal: encendido hay red, apagado es el sótano.",
+  "fuente": "Grabado en macOS con Chrome y el servidor de la práctica, resumido. En Windows se comprobó que el servidor entrega bien los archivos.",
+  "ventanas": [
+   "Servidor",
+   "Consola (F12)"
+  ],
+  "archivos": [
+   {
+    "n": "servidor.py",
+    "t": "import json\nfrom http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\n\nvistos = set()\n\nclass Ruta(SimpleHTTPRequestHandler):\n    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, \".js\": \"text/javascript\"}\n\n    def do_POST(self):\n        largo = int(self.headers.get(\"Content-Length\", 0))\n        entrega = json.loads(self.rfile.read(largo))\n        nueva = entrega[\"id\"] not in vistos\n        vistos.add(entrega[\"id\"])\n        print(\"ENTREGA\", entrega[\"casa\"], \"nueva\" if nueva else \"repetida, la ignoro\")\n        self.send_response(200)\n        self.end_headers()\n\nprint(\"Abre http://localhost:8020\")\nThreadingHTTPServer((\"127.0.0.1\", 8020), Ruta).serve_forever()"
+   },
+   {
+    "n": "index.html",
+    "t": "<!doctype html>\n<html lang=\"es\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Ruta Manantial</title>\n<h1>Ruta de hoy</h1>\n<button>Los Cedros 120</button>\n<button>Las Flores 45</button>\n<button>El Sol 300</button>\n<p>Pendientes en este teléfono: <b id=\"n\">0</b></p>\n<script>\nconst leer = () => JSON.parse(localStorage.getItem(\"cola\") || \"[]\");\nconst guardar = (c) => {\n  localStorage.setItem(\"cola\", JSON.stringify(c));\n  document.getElementById(\"n\").textContent = c.length;\n};\nasync function enviarPendientes() {\n  for (const entrega of leer()) {\n    try {\n      const r = await fetch(\"/entregas\", { method: \"POST\", body: JSON.stringify(entrega) });\n      if (!r.ok) return;\n    } catch { return; }\n    guardar(leer().filter((x) => x.id !== entrega.id));\n  }\n}\ndocument.querySelectorAll(\"button\").forEach((b) => {\n  b.onclick = () => {\n    guardar([...leer(), { id: crypto.randomUUID(), casa: b.textContent }]);\n    b.disabled = true;\n    enviarPendientes();\n  };\n});\nguardar(leer());\naddEventListener(\"online\", enviarPendientes);\nenviarPendientes();\nif (\"serviceWorker\" in navigator) navigator.serviceWorker.register(\"/sw.js\");\n</script>\n</html>"
+   },
+   {
+    "n": "sw.js",
+    "t": "const CACHE = \"ruta-v1\";\nconst BASE = [\"/\"];\nself.addEventListener(\"install\", (e) => {\n  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)));\n});\nself.addEventListener(\"fetch\", (e) => {\n  if (e.request.method !== \"GET\") return;\n  e.respondWith(caches.match(e.request).then((copia) => copia || fetch(e.request)));\n});"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Enciende el servidor de práctica, `servidor.py`.",
+    "cmd": {
+     "win": "py servidor.py",
+     "mac": "python3 servidor.py",
+     "linux": "python3 servidor.py"
+    },
+    "salida": "Abre http://localhost:8020",
+    "acepta": [
+     "(?:py|python|python3) servidor\\.py"
+    ],
+    "pista": "Es Python y el nombre del archivo.",
+    "mira": "Abres esa dirección en el navegador y ya ves las tres paradas."
+   },
+   {
+    "haz": "En la consola (F12), pregunta qué copias guardó el service worker.",
+    "cmd": "await caches.keys()",
+    "salida": "['ruta-v1']",
+    "v": 1,
+    "prompt": ">",
+    "acepta": [
+     "caches\\.keys\\(\\)"
+    ],
+    "pista": "El almacén se llama `caches` y quieres sus nombres: `keys()`.",
+    "mira": "Es el nombre que pusiste en `sw.js`. Adentro está la página, guardada al instalarse."
+   },
+   {
+    "haz": "Toca la primera parada, Los Cedros 120. Aquí, con código.",
+    "cmd": "document.querySelector(\"button\").click()",
+    "salida": "~~ undefined",
+    "v": 1,
+    "prompt": ">",
+    "d": "En tu navegador basta con tocar el botón.",
+    "pista": "`document.querySelector(\"button\")` encuentra el primero; `.click()` lo toca.",
+    "mira": "En la ventana del servidor salió `ENTREGA Los Cedros 120 nueva`. Los pendientes quedaron en 0."
+   },
+   {
+    "haz": "Llegó el sótano. Apaga el servidor.",
+    "cmd": "Ctrl + C",
+    "salida": "~~ Traceback (most recent call last):\n~~   …\nKeyboardInterrupt",
+    "v": 0,
+    "pista": "Son dos teclas: Ctrl y la letra C. En Mac también es Control.",
+    "mira": "Parece un error, pero es la forma en que Python dice que lo detuviste.",
+    "prompt": "Tecla",
+    "piezas": [
+     "Ctrl + C"
+    ],
+    "acepta": [
+     "ctrl ?\\+ ?c",
+     "control ?\\+ ?c",
+     "\\^c"
+    ]
+   },
+   {
+    "haz": "Sin servidor, pide la página principal y mira su código de estado.",
+    "cmd": "(await fetch(\"/\")).status",
+    "salida": "++ 200",
+    "v": 1,
+    "prompt": ">",
+    "pista": "`fetch(\"/\")` pide la página; `.status` es el código.",
+    "predice": {
+     "pregunta": "El servidor está apagado. ¿Qué pasará?",
+     "opciones": [
+      "Error: no hay conexión",
+      "Responde 200"
+     ],
+     "correcta": 1,
+     "explica": "El service worker contesta con su copia antes de mirar la red."
+    },
+    "mira": "Por eso la app abre en el sótano. Responde la copia, no el servidor."
+   },
+   {
+    "haz": "Tocaste Las Flores 45 y El Sol 300. Mira qué casas hay en la cola.",
+    "cmd": "leer().map(e => e.casa)",
+    "salida": "['Las Flores 45', 'El Sol 300']",
+    "v": 1,
+    "prompt": ">",
+    "acepta": [
+     "leer\\(\\)",
+     "leer\\(\\)\\.map\\(\\(?\\w+\\)? => \\w+\\.casa\\)"
+    ],
+    "d": "La página tiene una función `leer()` que devuelve la cola.",
+    "pista": "`leer()` da la lista; con `.map(e => e.casa)` ves solo las casas.",
+    "mira": "Un POST no sale de la caché. Las dos entregas esperan en el teléfono, aunque cierres la pestaña."
+   },
+   {
+    "haz": "Volvió la señal. Enciende el servidor.",
+    "cmd": {
+     "win": "py servidor.py",
+     "mac": "python3 servidor.py",
+     "linux": "python3 servidor.py"
+    },
+    "salida": "Abre http://localhost:8020\n++ ENTREGA Las Flores 45 nueva\n++ ENTREGA El Sol 300 nueva",
+    "v": 0,
+    "d": "Cuando arranca, recargas la página.",
+    "acepta": [
+     "(?:py|python|python3) servidor\\.py"
+    ],
+    "predice": {
+     "pregunta": "¿Qué hará la página al recargar?",
+     "opciones": [
+      "Enviar las dos pendientes",
+      "Nada: hay que tocarlas de nuevo"
+     ],
+     "correcta": 0,
+     "explica": "Llama a `enviarPendientes()` cada vez que abre."
+    },
+    "mira": "Llegaron las dos, en orden. Si un reintento repite una, el servidor la reconoce por su identificador y responde `repetida, la ignoro`."
+   },
+   {
+    "haz": "Comprueba cuántas entregas quedan en la cola.",
+    "cmd": "leer().length",
+    "salida": "++ 0",
+    "v": 1,
+    "prompt": ">",
+    "pista": "El largo de una lista es `.length`.",
+    "mira": "Cada una salió de la cola solo después de que el servidor la confirmó."
+   }
+  ],
+  "listo": "Tres entregas marcadas, tres en el servidor y ninguna perdida."
  }
 }

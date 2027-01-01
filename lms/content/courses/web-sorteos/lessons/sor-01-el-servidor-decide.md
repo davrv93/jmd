@@ -23,7 +23,7 @@ cycle:
     title: Levanta la ruleta en tu computadora
     tool: docker
     phase: experiencia
-    description: Descarga el repositorio, entra a 01-ruleta-un-premio y ejecuta docker compose up -d --build. Gira desde tu celular o desde otra pestaña.
+    description: Descarga el repositorio, entra a 01-ruleta-un-premio y ejecuta docker compose up -d --build. Gira en http://127.0.0.1:8101 y, para entrar como otra persona, usa otro nombre en una ventana privada de la misma computadora.
     check: La ruleta abre en http://127.0.0.1:8101 y tu giro aparece en el panel
   - id: pensar
     title: ¿Dónde se decide el premio?

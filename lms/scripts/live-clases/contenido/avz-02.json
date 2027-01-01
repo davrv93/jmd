@@ -282,5 +282,110 @@
  "cierre": {
   "muro": "¿Qué cambiarías de tu diálogo antes de mostrárselo a un cliente: voz, estilo o texto?",
   "ejemplo": "La voz de quien atiende, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Dos voces, *y qué pasa con la tercera*",
+  "sub": "Envía diálogos que el servidor rechaza y arma una escena de tres turnos uniendo audios.",
+  "fuente": "Rechazos y uniones grabados en Linux con Docker, con los audios de ejemplo del repositorio. El diálogo del paso 1 es salida de ejemplo: necesita tu llave.",
+  "archivos": [
+   {
+    "n": "tres.json",
+    "t": "{\n \"voces\": {\n  \"Cliente\": \"Puck\",\n  \"Boticaria\": \"Kore\",\n  \"Repartidor\": \"Charon\"\n },\n \"lineas\": [\n  {\n   \"personaje\": \"Cliente\",\n   \"texto\": \"¿Hacen delivery a Surco?\",\n   \"estilo\": \"curioso\"\n  },\n  {\n   \"personaje\": \"Boticaria\",\n   \"texto\": \"Sí. <short pause> Y es gratis desde cincuenta soles.\",\n   \"estilo\": \"amable\"\n  },\n  {\n   \"personaje\": \"Repartidor\",\n   \"texto\": \"Llego en cuarenta minutos.\",\n   \"estilo\": \"animado\"\n  }\n ]\n}"
+   },
+   {
+    "n": "nombre.json",
+    "t": "{\n \"voces\": {\n  \"Cliente\": \"Puck\",\n  \"Boticaria\": \"Kore\"\n },\n \"lineas\": [\n  {\n   \"personaje\": \"Cliente\",\n   \"texto\": \"¿Hacen delivery a Surco?\",\n   \"estilo\": \"curioso\"\n  },\n  {\n   \"personaje\": \"Boticario\",\n   \"texto\": \"Sí. <short pause> Y es gratis desde cincuenta soles.\",\n   \"estilo\": \"amable\"\n  }\n ]\n}"
+   },
+   {
+    "n": "pasos/unir.py",
+    "t": "import wave\n\nturnos = [\"t1.wav\", \"t2.wav\", \"t3.wav\"]\n\nwith wave.open(\"salida/escena.wav\", \"wb\") as salida:\n    for n, ruta in enumerate(turnos):\n        with wave.open(\"ejemplos/\" + ruta, \"rb\") as w:\n            if n == 0:\n                salida.setparams(w.getparams())\n            cuadros, hz = w.getnframes(), w.getframerate()\n            salida.writeframes(w.readframes(cuadros))\n            print(f\"{ruta}: {hz} Hz, {cuadros / hz:.1f} s\")\n\nwith wave.open(\"salida/escena.wav\") as w:\n    print(f\"escena.wav: {w.getnframes() / w.getframerate():.1f} s\")"
+   },
+   {
+    "n": "pasos/unir_seguro.py",
+    "t": "import wave\n\nturnos = [\"t1.wav\", \"t2.wav\", \"t3.wav\"]\n\nwith wave.open(\"salida/escena.wav\", \"wb\") as salida:\n    for n, ruta in enumerate(turnos):\n        with wave.open(\"ejemplos/\" + ruta, \"rb\") as w:\n            if n == 0:\n                salida.setparams(w.getparams())\n                base = w.getframerate()\n            cuadros, hz = w.getnframes(), w.getframerate()\n            if hz != base:\n                raise SystemExit(f\"{ruta} está a {hz} Hz y t1.wav a {base}: conviértelo antes de unir\")\n            salida.writeframes(w.readframes(cuadros))\n            print(f\"{ruta}: {hz} Hz, {cuadros / hz:.1f} s\")\n\nwith wave.open(\"salida/escena.wav\") as w:\n    print(f\"escena.wav: {w.getnframes() / w.getframerate():.1f} s\")"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Genera el diálogo del curso: corre `pasos/2_dialogo.py` en el servicio `agente`.",
+    "cmd": "docker compose run --rm agente python pasos/2_dialogo.py",
+    "pista": "Empieza con `docker compose run --rm agente`.",
+    "mira": "Un solo pedido y un solo archivo, con el cliente (Puck) y la boticaria (Kore).",
+    "salida": "++ Audio guardado en salida/paso2-dialogo.wav"
+   },
+   {
+    "haz": "Suma un repartidor. Envía `tres.json` a `/api/dialogo` de tu servidor.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@tres.json\" http://127.0.0.1:8090/api/dialogo",
+     "mac": "curl -s -d \"@tres.json\" http://127.0.0.1:8090/api/dialogo",
+     "linux": "curl -s -d \"@tres.json\" http://127.0.0.1:8090/api/dialogo"
+    },
+    "d": "El servidor está en `http://127.0.0.1:8090`. Abre el archivo y mira sus tres voces.",
+    "pista": "Usa `curl` con `-s` y `-d \"@archivo\"`.",
+    "predice": {
+     "pregunta": "¿Qué responderá?",
+     "opciones": [
+      "Un audio con tres voces",
+      "Un audio sin el repartidor",
+      "Un error"
+     ],
+     "correcta": 2,
+     "explica": "Son dos personajes por pedido, y tu servidor lo revisa antes de llamar a Google."
+    },
+    "mira": "El rechazo es claro y no gastó cuota.",
+    "salida": "!! {\"error\": \"Un diálogo lleva exactamente 2 personajes, cada uno con su voz, y cada línea con texto.\"}"
+   },
+   {
+    "haz": "Quitaste al repartidor. Envía `nombre.json`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@nombre.json\" http://127.0.0.1:8090/api/dialogo",
+     "mac": "curl -s -d \"@nombre.json\" http://127.0.0.1:8090/api/dialogo",
+     "linux": "curl -s -d \"@nombre.json\" http://127.0.0.1:8090/api/dialogo"
+    },
+    "d": "Antes de enviarlo, ábrelo y léelo con calma.",
+    "predice": {
+     "pregunta": "Ahora hay dos personajes. ¿Pasará?",
+     "opciones": [
+      "Sí, son dos",
+      "No, hay algo mal escrito"
+     ],
+     "correcta": 1,
+     "explica": "La voz es de «Boticaria» y la línea la dice «Boticario»."
+    },
+    "mira": "Para el programa, «Boticario» es otra persona y no tiene voz. El nombre debe ser igual letra por letra.",
+    "salida": "!! {\"error\": \"Un diálogo lleva exactamente 2 personajes, cada uno con su voz, y cada línea con texto.\"}"
+   },
+   {
+    "haz": "Para tres personas se unen audios. Corre `pasos/unir.py` en el servicio `agente`.",
+    "cmd": "docker compose run --rm agente python pasos/unir.py",
+    "d": "Ya tienes `t1.wav`, `t2.wav` y `t3.wav` en la carpeta `ejemplos`.",
+    "mira": "9.1 + 4.7 + 4.6 = 18.4. Cada turno se generó por separado, así que pueden ser tres voces o diez.",
+    "salida": "t1.wav: 24000 Hz, 9.1 s\nt2.wav: 24000 Hz, 4.7 s\nt3.wav: 24000 Hz, 4.6 s\n++ escena.wav: 18.4 s"
+   },
+   {
+    "haz": "Cambiaste `t2.wav` por uno de otra app, a 16000 Hz. Une otra vez.",
+    "cmd": "docker compose run --rm agente python pasos/unir.py",
+    "predice": {
+     "pregunta": "El turno dura lo mismo, 4.7 s. ¿Cuánto durará la escena?",
+     "opciones": [
+      "18.4 s, igual que antes",
+      "Menos de 18.4 s",
+      "Más de 18.4 s"
+     ],
+     "correcta": 1,
+     "explica": "Sus muestras se leen más rápido de lo que se grabaron."
+    },
+    "mira": "No hubo error, y eso es lo peligroso: esa voz ocupa 3.1 s en vez de 4.7 y suena acelerada y aguda.",
+    "salida": "t1.wav: 24000 Hz, 9.1 s\n!! t2.wav: 16000 Hz, 4.7 s\nt3.wav: 24000 Hz, 4.6 s\n!! escena.wav: 16.9 s"
+   },
+   {
+    "haz": "Prueba la versión que compara antes de unir: `pasos/unir_seguro.py`.",
+    "cmd": "docker compose run --rm agente python pasos/unir_seguro.py",
+    "mira": "Comparar cada audio con el primero convierte un sonido raro en un aviso que puedes entender.",
+    "salida": "t1.wav: 24000 Hz, 9.1 s\n++ t2.wav está a 16000 Hz y t1.wav a 24000: conviértelo antes de unir"
+   }
+  ],
+  "listo": "Dos personajes por pedido, nombres idénticos y audios del mismo formato."
  }
 }

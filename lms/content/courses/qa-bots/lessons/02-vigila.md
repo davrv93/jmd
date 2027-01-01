@@ -42,8 +42,8 @@ cycle:
     title: Recibir la primera alerta
     tool: terminal
     phase: experimentacion
-    description: "Apunta el vigía o el robot a tu webhook (`node monitoreo/vigia.mjs --webhook=…`), rompe la tienda con el interruptor «Con bugs» y espera el mensaje."
-    check: Llega a tu WhatsApp un mensaje con la regla rota y la captura
+    description: "Con el robot encendido, abre dos terminales más en la carpeta del kit: `node monitoreo/receptor.mjs` y `node robot/avisa.mjs`. Llegan los fallos nuevos. Detén el robot y lánzalo con `BUGS=0` para recibir los RESUELTO; repite con `BUGS=1` y vuelven como nuevos. Para WhatsApp, pasa la dirección de tu servicio en `WEBHOOK`."
+    check: "Te llega un FALLO NUEVO con la regla rota (en el receptor o en tu WhatsApp) y abres su película en http://localhost:3200"
   - id: reglas
     title: Decidir cuándo avisar
     tool: lms
@@ -67,6 +67,26 @@ un servidor caído, un certificado vencido.
 3. **El webhook** recibe el aviso y lo reenvía a WhatsApp: por la WhatsApp Cloud API de Meta, por Twilio o
    por una pasarela propia.
 
+El vigía llama al webhook con `--webhook=…`. Por el robot lo llama `robot/avisa.mjs`: lee su última corrida, la
+compara con la anterior y manda solo los fallos nuevos y los resueltos. Viene en el kit; si tu copia es anterior y
+no lo trae, vuelve a descargar el kit.
+
+## Rompe y arregla la tienda
+
+El robot elige la versión de la tienda con la variable `BUGS`: `BUGS=1` trae los defectos y `BUGS=0` los corrige.
+El interruptor «Con bugs» de la página no sirve para esta práctica, porque la semilla vuelve a poner los defectos
+antes de cada prueba.
+
+```bash
+# Mac y Linux
+BUGS=0 CADA_MIN=5 BASE_URL=https://jmd-learn.online/tienda-sol/ node robot/robot.mjs
+```
+
+```powershell
+# Windows (PowerShell)
+$env:BUGS="0"; $env:CADA_MIN=5; $env:BASE_URL="https://jmd-learn.online/tienda-sol/"; node robot/robot.mjs
+```
+
 ## Un aviso que sirve
 
 Un buen mensaje dice qué se rompió, dónde y cómo verlo: la regla, la pantalla, la hora y el enlace a la
@@ -77,4 +97,4 @@ Ojo con WhatsApp: los mensajes automáticos fuera de la ventana de 24 horas requ
 ## Entregable 2
 
 La URL (o captura) de tu página de estado con el robot corriendo y la captura del mensaje que te llegó a
-WhatsApp cuando rompiste la tienda.
+WhatsApp (o al receptor, si todavía no tienes un servicio que envíe) cuando rompiste la tienda.

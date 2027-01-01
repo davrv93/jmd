@@ -5,7 +5,7 @@ title: "Sesión 3 · Animación y video con HyperFrames"
 published: true
 objectives:
   - id: dm-03-o1
-    title: Leer un video como una línea de tiempo de escenas, al pulso de la música
+    title: Leer un video como una línea de tiempo de escenas, con cortes al pulso
   - id: dm-03-o2
     title: Animar en 2D y en 3D sin cansar la vista, con siluetas, texto cinético, collage y profundidad
   - id: dm-03-o3
@@ -51,22 +51,22 @@ materials:
     objective_ids: [dm-03-o3]
 cycle:
   - id: ver
-    title: Ver «Difícil de explicar» en pantalla
+    title: Ver «Willie, difícil de explicar» en pantalla
     tool: zoom
     phase: experiencia
-    description: 40 segundos, 12 escenas, siluetas en bits y música sintetizada. Trae el mensaje de tu pieza en una frase.
+    description: 20 segundos, nueve escenas y una silueta en bits, sin sonido. Trae el mensaje de tu pieza en una frase.
     check: Has visto la clase completa (o la grabación)
   - id: abrir
-    title: Abrirlo en Studio
+    title: Abrir un video en Studio
     tool: jmd
     phase: experiencia
-    description: Las escenas como clips en una línea de tiempo. Pide al agente cambiar un texto y míralo al instante.
+    description: Crea un proyecto corto de HyperFrames y mira sus escenas como clips en una línea de tiempo. Pide al agente cambiar un texto y míralo en la vista previa. «Willie» se abre en el navegador, no en Studio.
     check: El texto cambiado se ve en la vista previa
   - id: desarmar
     title: Desarmarlo
     tool: lms
     phase: reflexion
-    description: "Por qué no cansa la vista: cortes al pulso, pasteles de brillo parejo, ningún corte menor de 0,25 s. Anota tres cortes y su segundo."
+    description: "Por qué «Willie» no cansa la vista: cortes al pulso, pasteles de brillo parejo, ningún corte menor de 0,25 s. Anota tres cortes y su segundo."
     check: Tu storyboard de la pieza del taller en el hilo de la sesión
   - id: conceptos
     title: Escenas, línea de tiempo, 2D y 3D
@@ -93,43 +93,68 @@ Esta guía se completa la semana de la sesión.
 ## Avance de la clase
 
 Un video escrito en HTML: escenas al pulso, siluetas en bits, collage que cae letra a letra,
-profundidad en 3D y render a MP4. De la misma pieza salen el flyer y el estado. Vemos el video,
-lo abrimos como lo que es (una página web con una línea de tiempo) y lo convertimos en tu pieza.
+profundidad en 3D y render a MP4. De la misma pieza salen el flyer y el estado. Vemos «Willie,
+difícil de explicar», que está en los materiales; la leemos como lo que es (una página web con una
+línea de tiempo) y después haces la tuya en un proyecto de HyperFrames.
 
 ### El ciclo de esta clase
 
 | Fase | En esta clase |
 |---|---|
-| **1 · Experiencia** | «Difícil de explicar» en pantalla y abierto en Studio. |
+| **1 · Experiencia** | «Willie, difícil de explicar» en pantalla y un proyecto corto abierto en Studio. |
 | **2 · Reflexión** | Por qué no cansa la vista: pulso, color y cortes. |
 | **3 · Conceptos** | Escenas y línea de tiempo; animación 2D y 3D. |
 | **4 · Aplicación** | Tu video en MP4, con flyer y estado. |
 
 ### Bloques de la clase (75 minutos)
 
-- 0:00 a 0:05 · «Difícil de explicar» en pantalla: 40 s, 12 escenas, siluetas en bits y música sintetizada.
-- 0:05 a 0:15 · Lo abrimos en Studio: escenas como clips en una línea de tiempo. Un cambio de texto al instante.
-- 0:15 a 0:23 · Desarmarlo: cortes al pulso, pasteles de brillo parejo, ningún corte de menos de 0,25 s.
+- 0:00 a 0:05 · «Willie, difícil de explicar» en pantalla: 20 s, nueve escenas y una silueta en bits, sin sonido.
+- 0:05 a 0:15 · Un proyecto nuevo en Studio: dos escenas como clips en una línea de tiempo. Un cambio de texto y se ve en la vista previa.
+- 0:15 a 0:23 · Desarmar «Willie»: ocho cortes entre los segundos 4 y 6, pasteles de brillo parejo, ningún corte de menos de 0,25 s.
 - 0:23 a 0:35 · Cómo piensa HyperFrames: inicio y duración por escena; una sola línea de tiempo; render cuadro a cuadro.
 - 0:35 a 0:43 · Animación 2D y 3D: siluetas, texto cinético, collage de PinePaper; tarjetas en perspectiva y un objeto 3D.
 - 0:43 a 1:04 · Tu pieza de 15 a 20 s: brief, storyboard, pedidos, revisión automática y render a MP4.
 - 1:04 a 1:11 · Otra música, flyer y estado.
 - 1:11 a 1:15 · Entregable, «Lo logré» y cierre del taller.
 
-## 1. El video en pantalla y en Studio · Experiencia
+## 1. «Willie» en pantalla y un proyecto en Studio · Experiencia
 
 En una frase: cada escena es una caja que entra en un segundo y dura lo que dura; Studio la
 muestra como un clip en una línea de tiempo.
 
+| Segundos | Escena de «Willie» |
+|---|---|
+| 0 a 2 | Encendido |
+| 2 a 4 | Título letra a letra |
+| 4 a 6 | Ráfaga de ocho cortes, con cuatro tratamientos de la misma silueta |
+| 6 a 10 | Cámara: paneo y zoom |
+| 10 a 13 | Profundidad con capas a distinta velocidad |
+| 13 a 16 | Salto: aplastar y estirar |
+| 16 a 18 | «¿Difícil de explicar?» |
+| 18 a 19 | «¡No!» |
+| 19 a 20 | Créditos |
+
+Ábrela desde los materiales: el botón «Reproducir» la pone en marcha, la barra espaciadora la pausa
+y las flechas avanzan o retroceden un cuarto de segundo. «Willie» lleva su propio reloj en
+JavaScript, así que se ve en el navegador y no en Studio. Para Studio creas un proyecto nuevo:
+
+```bash
+npx hyperframes init mi-video --skip-skills
+cd mi-video
+npx hyperframes preview
+```
+
+Necesitas Node.js 22 o más nuevo y FFmpeg.
+
 ## 2. Por qué no cansa la vista · Reflexión
 
-En una frase: 120 pulsos por minuto, un compás de 2 s, cortes en la rejilla de corcheas, fondo
+En una frase: 120 pulsos por minuto, un compás de 2 s, cortes en la rejilla de 0,25 s, fondo
 tinta y seis pasteles de brillo parejo para que un corte rápido no destelle.
 
 ## 3. Cómo piensa HyperFrames · Conceptos
 
-En una frase: `<section class="clip" data-start="16" data-duration="4">` es la escena;
-`tl.from("h1", { y: 80, opacity: 0 }, 16.5)` es el movimiento en la línea de tiempo; el render
+En una frase: `<section class="clip" data-start="6" data-duration="4">` es la escena, igual que en
+«Willie»; `tl.from("h1", { y: 80, opacity: 0 }, 6.5)` es el movimiento en la línea de tiempo; el render
 recorre la línea cuadro a cuadro y graba un MP4 de 1920 × 1080 a 30 fps.
 
 ## 4. Animación 2D y 3D, con diseño · Conceptos

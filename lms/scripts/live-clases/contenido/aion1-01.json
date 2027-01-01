@@ -226,7 +226,7 @@
    "min": 20,
    "necesitas": [
     "Tu PC con Windows, macOS o Linux y 4 GB de RAM o más",
-    "El programa de modelos que usas en la clase, con tu modelo ya descargado",
+    "Unos 2 GB libres en el disco e internet para la descarga",
     "Python 3"
    ],
    "pasos": [
@@ -252,24 +252,68 @@
      ]
     },
     {
-     "t": "Abre tu modelo y apaga el wifi",
-     "d": "Cierra antes lo que no uses. Si aún no lo tienes, instala el programa y descarga un modelo que quepa en la memoria que anotaste."
+     "t": "Descarga el programa y el modelo",
+     "d": "El programa es llama.cpp, gratuito; el modelo es Aion 1.0 Instruct, de Microsoft, y pesa 1.5 GB. Pega el bloque de tu sistema en la terminal. Para las Mac con procesador Intel no hay paquete listo.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "mkdir aion; cd aion\ncurl.exe -LO https://github.com/ggml-org/llama.cpp/releases/download/b13865/llama-b13865-bin-win-cpu-x64.zip\nExpand-Archive llama-b13865-bin-win-cpu-x64.zip .\ncurl.exe -L -o aion.gguf https://huggingface.co/mradermacher/Aion-1.0-Instruct-2.3B-GGUF/resolve/main/Aion-1.0-Instruct-2.3B.Q4_K_M.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS con chip Apple",
+       "texto": "mkdir -p ~/aion && cd ~/aion\ncurl -L https://github.com/ggml-org/llama.cpp/releases/download/b13865/llama-b13865-bin-macos-arm64.tar.gz | tar xz --strip-components=1\ncurl -L -o aion.gguf https://huggingface.co/mradermacher/Aion-1.0-Instruct-2.3B-GGUF/resolve/main/Aion-1.0-Instruct-2.3B.Q4_K_M.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "Linux",
+       "texto": "mkdir -p ~/aion && cd ~/aion\ncurl -L https://github.com/ggml-org/llama.cpp/releases/download/b13865/llama-b13865-bin-ubuntu-x64.tar.gz | tar xz --strip-components=1\ncurl -L -o aion.gguf https://huggingface.co/mradermacher/Aion-1.0-Instruct-2.3B-GGUF/resolve/main/Aion-1.0-Instruct-2.3B.Q4_K_M.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "Linux, solo si dice que falta libgomp o libssl (Ubuntu, Debian, Mint)",
+       "texto": "sudo apt install libgomp1 libssl3",
+       "terminal": true
+      },
+      {
+       "titulo": "Página del programa, con todas las versiones",
+       "texto": "https://github.com/ggml-org/llama.cpp/releases/tag/b13865"
+      },
+      {
+       "titulo": "Ficha del modelo, de Microsoft",
+       "texto": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B"
+      }
+     ]
     },
     {
-     "t": "Pídele una sola función",
-     "d": "Copia el pedido tal cual; luego harás uno tuyo.",
-     "copia": {
-      "titulo": "Pedido para tu modelo",
-      "texto": "Escribe una función de Python llamada vuelto(total, pago).\nSi pago es menor que total, devuelve \"falta dinero\".\nSi no, devuelve pago - total con 2 decimales.\nSolo el código, sin explicación."
-     }
+     "t": "Enciéndelo, abre la página y apaga el wifi",
+     "d": "En la misma terminal, ejecuta el comando y déjala abierta. Entra a `http://127.0.0.1:8080` en tu navegador: ahí conversas con el modelo. Ya puedes desconectarte. Se apaga con Ctrl + C.",
+     "copia": [
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": ".\\llama-server -m aion.gguf -c 4096 --port 8080 --temp 0",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux",
+       "texto": "./llama-server -m aion.gguf -c 4096 --port 8080 --temp 0",
+       "terminal": true
+      }
+     ]
     },
     {
-     "t": "Guárdala como `vuelto.py` y agrega dos pruebas",
-     "d": "Pega la función del modelo y, debajo, estas líneas.",
-     "copia": {
-      "titulo": "Al final de vuelto.py",
-      "texto": "print(vuelto(7.60, 10))  # debe salir 2.4\nprint(vuelto(7.60, 5))   # debe salir falta dinero"
-     }
+     "t": "Pídele una función y guárdala como `vuelto.py`",
+     "d": "Copia el pedido tal cual. Pega la función que te dé en `vuelto.py` y agrega debajo las dos pruebas.",
+     "copia": [
+      {
+       "titulo": "Pedido para tu modelo",
+       "texto": "Escribe una función de Python llamada vuelto(total, pago).\nSi pago es menor que total, devuelve \"falta dinero\".\nSi no, devuelve pago - total con 2 decimales.\nSolo el código, sin explicación."
+      },
+      {
+       "titulo": "Al final de vuelto.py",
+       "texto": "print(vuelto(7.60, 10))  # debe salir 2.4 o 2.40\nprint(vuelto(7.60, 5))   # debe salir falta dinero"
+      }
+     ]
     },
     {
      "t": "Ejecútala y compara",
@@ -289,7 +333,7 @@
     },
     {
      "t": "Pregúntale un precio de hoy",
-     "d": "Mira con qué seguridad contesta sin conexión. Guarda esa respuesta: te recordará qué datos debes poner tú."
+     "d": "Hazlo en una conversación nueva. A veces admite que no lo sabe y a veces da una cifra. Guarda esa respuesta: te recordará qué datos debes poner tú."
     }
    ],
    "listo": "Tienes una ayuda para programar que no depende de tu internet."
@@ -298,5 +342,184 @@
  "cierre": {
   "muro": "¿Qué función pequeña te ahorraría tiempo todas las semanas?",
   "ejemplo": "Calcular el vuelto de…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Sin wifi, *¿qué sabe hacer?*",
+  "sub": "Rosa ya descargó el programa y el modelo en la carpeta `aion`. Estás ahí. Cada pedido está en un archivo.",
+  "fuente": "Respuestas de Aion 1.0 Instruct 2.3B (llama.cpp b13865) grabadas en Linux sin tarjeta gráfica; también respondió con la red cortada. El programa se probó además en Windows.",
+  "archivos": [
+   {
+    "n": "pedido1.txt",
+    "t": "Escribe en Python la función vuelto(total, pago). Solo el código."
+   },
+   {
+    "n": "pedido2.txt",
+    "t": "Escribe una función de Python llamada vuelto(total, pago).\nSi pago es menor que total, devuelve \"falta dinero\".\nSi no, devuelve pago - total con 2 decimales.\nSolo el código, sin explicación."
+   },
+   {
+    "n": "precio.txt",
+    "t": "¿Cuánto cuesta hoy el kilo de azúcar en Lima? Responde en una línea."
+   },
+   {
+    "n": "conprecio.txt",
+    "t": "En mi bodega el kilo de azúcar cuesta S/ 3.80. ¿Cuánto cuestan 2 kilos? Responde en una línea."
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Mira cuánta memoria tiene tu equipo.",
+    "d": {
+     "win": "Es la propiedad `TotalPhysicalMemory` de `Win32_ComputerSystem`.",
+     "mac": "Es el dato `hw.memsize` de `sysctl -n`.",
+     "linux": "El comando es `free`; con `-h` salen gigas."
+    },
+    "cmd": {
+     "win": "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+     "mac": "sysctl -n hw.memsize",
+     "linux": "free -h"
+    },
+    "acepta": [
+     "sysctl hw\\.memsize",
+     "free -[gm]"
+    ],
+    "pista": {
+     "win": "`(Get-CimInstance Win32_ComputerSystem)` y, pegado, `.TotalPhysicalMemory`.",
+     "mac": "`sysctl -n` y el nombre del dato.",
+     "linux": "`free -h`."
+    },
+    "salida": {
+     "win": "8584425472",
+     "mac": "25769803776",
+     "linux": "               total        used        free\n++ Mem:           7.7Gi       938Mi       3.2Gi\nSwap:          3.0Gi          0B       3.0Gi"
+    },
+    "mira": {
+     "win": "Son bytes: entre 1 073 741 824 da unos 8 GB. Este modelo pide mucho menos.",
+     "mac": "Son bytes: entre 1 073 741 824 da 24 GB. Este modelo pide mucho menos.",
+     "linux": "Es una máquina de 8 GB. Este modelo pide mucho menos: respondió incluso con un límite de 2.5 GB."
+    }
+   },
+   {
+    "haz": "Apagaste el wifi. Comprueba que no hay salida: pide la página `https://huggingface.co` con `curl`.",
+    "cmd": {
+     "win": "curl.exe https://huggingface.co",
+     "mac": "curl https://huggingface.co",
+     "linux": "curl https://huggingface.co"
+    },
+    "acepta": [
+     "curl(\\.exe)? (https://)?huggingface\\.co/?"
+    ],
+    "pista": "`curl` y la dirección.",
+    "salida": "!! curl: (6) Could not resolve host: huggingface.co",
+    "mira": "De ese sitio bajaste el modelo. Ahora no puedes llegar a él, ni a ninguna IA en la nube."
+   },
+   {
+    "haz": "Envía `pedido1.txt` a tu modelo, `aion.gguf`.",
+    "d": "El comando es `llama-cli` con `-m aion.gguf -c 4096 --temp 0 -st -f` y el archivo. `-st` responde una vez y sale.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f pedido1\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f pedido1\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "pista": {
+     "win": "Empieza con `.\\llama-cli -m aion.gguf`.",
+     "mac": "Empieza con `./llama-cli -m aion.gguf`.",
+     "linux": "Empieza con `./llama-cli -m aion.gguf`."
+    },
+    "predice": {
+     "pregunta": "Sin conexión, ¿qué hará?",
+     "opciones": [
+      "Responde igual",
+      "Da un error de red"
+     ],
+     "correcta": 0,
+     "explica": "El modelo es un archivo de tu disco."
+    },
+    "salida": "> Escribe en Python la función vuelto(total, pago). Solo el código.\n```python\ndef vuelto(total, pago):\n    return total - pago\n```\n~~ [ Prompt: 19.0 t/s | Generation: 7.1 t/s ]",
+    "mira": "Respondió en tu equipo, a unos 7 tokens por segundo. Ahora lee la resta con calma."
+   },
+   {
+    "haz": "La guardaste en `vuelto.py` con dos pruebas: cuesta 7.60 y pagan con 10; cuesta 7.60 y pagan con 5. Ejecútalo.",
+    "cmd": {
+     "win": "py vuelto.py",
+     "mac": "python3 vuelto.py",
+     "linux": "python3 vuelto.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) vuelto\\.py"
+    ],
+    "salida": "!! -2.4000000000000004\n!! 2.5999999999999996",
+    "mira": "Está al revés: al que pagó de más le sale un vuelto negativo. El código corre sin errores y aun así está mal."
+   },
+   {
+    "haz": "`pedido2.txt` explica la regla y qué hacer si no alcanza. Envíalo.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f pedido2\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f pedido2\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "pista": "El mismo comando, con otro archivo.",
+    "salida": "```python\ndef vuelto(total, pago):\n    if pago < total:\n++         return \"falta dinero\"\n    else:\n++         return f\"{pago - total:.2f}\"\n```",
+    "mira": "Mismo modelo, mismo equipo. Cambió el pedido: ahora la regla la pusiste tú."
+   },
+   {
+    "haz": "Reemplazaste la función en `vuelto.py`. Repite las dos pruebas.",
+    "cmd": {
+     "win": "py vuelto.py",
+     "mac": "python3 vuelto.py",
+     "linux": "python3 vuelto.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) vuelto\\.py"
+    ],
+    "salida": "++ 2.40\n++ falta dinero"
+   },
+   {
+    "haz": "Ahora algo que no puede saber: envía `precio.txt`, que pregunta cuánto cuesta hoy el azúcar en Lima.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f precio.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f precio.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f precio.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f precio\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f precio\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "predice": {
+     "pregunta": "No tiene internet. ¿Qué dirá?",
+     "opciones": [
+      "Que no lo sabe",
+      "Una cifra, con seguridad"
+     ],
+     "correcta": 1,
+     "explica": "Esta vez dio cifras. Otras veces admite que no tiene el dato: no puedes contar con eso."
+    },
+    "salida": "!! El precio del kilo de azúcar en Lima hoy varía según la fuente, pero\n!! en promedio ronda los **$2.50 a $3.00** (aprox. 0.80 – 1.20 USD).\n!! Para obtener el precio exacto, consulta una tienda o mercado local.",
+    "mira": "Léelo otra vez: 2.50 dólares no son 0.80 dólares. Suena a dato, pero no consultó nada."
+   },
+   {
+    "haz": "Dale tú el dato: `conprecio.txt` dice cuánto cuesta en tu bodega y pide el total de 2 kilos.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f conprecio.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f conprecio.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f conprecio.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f conprecio\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f conprecio\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "salida": "++ 2 kilos costarán S/ 7.60",
+    "mira": "Con el precio en el pedido, la cuenta sale bien. Los datos los pones tú y el resultado lo compruebas tú."
+   }
+  ],
+  "listo": "Tu modelo trabaja sin internet, y ya sabes qué no creerle."
  }
 }

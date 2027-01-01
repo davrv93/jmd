@@ -262,7 +262,7 @@
    "min": 30,
    "necesitas": [
     "Una carpeta `trabajos` con archivos nombrados por código",
-    "SCIENTIA instalado en la carpeta `scientia-ai-r1`",
+    "SCIENTIA instalado, con «SCIENTIA · carpeta del programa (ZIP)» de los materiales de la Sesión 1",
     "Una hoja de cálculo"
    ],
    "pasos": [
@@ -293,7 +293,7 @@
     },
     {
      "t": "Lee tres trabajos con calma",
-     "d": "Uno del grupo alto, uno del bajo y uno sin número. Mira pasajes, archivo y dos citas de cada uno."
+     "d": "Uno del grupo alto, uno del bajo y uno sin número. Mira pasajes, archivo y dos citas de cada uno. Si creas informes, guárdalos fuera de `trabajos`: la siguiente revisión los contaría como trabajos."
     },
     {
      "t": "Registra y corrige tu protocolo",
@@ -310,5 +310,113 @@
  "cierre": {
   "muro": "¿Qué cambiarías de la forma en que te revisaron a ti?",
   "ejemplo": "Que me preguntaran antes de…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Cinco trabajos y *una sorpresa en el 26 %*",
+  "sub": "Estás en `scientia-ai-r1`. En la carpeta `trabajos` hay cinco documentos con código, de T-01 a T-05, todos sobre la escuela y la ciencia.",
+  "fuente": "Salidas grabadas en macOS y recortadas; los comandos son iguales en los tres sistemas. T-01 sale de un libro de 1889; los demás los escribió una IA para esta práctica.",
+  "pasos": [
+   {
+    "haz": "Pasa toda la carpeta `trabajos/` con `lote` y guarda la tabla en `tabla.csv`.",
+    "d": "El programa se llama con `uv run scientia`. La opción para la tabla es `--csv`.",
+    "cmd": "uv run scientia lote trabajos/ --csv tabla.csv",
+    "acepta": [
+     "uv run scientia lote (\\./)?trabajos[/\\\\]? --csv tabla\\.csv"
+    ],
+    "pista": "Van `lote`, la carpeta, `--csv` y el nombre del archivo.",
+    "salida": "archivo            texto                                  %     párrafos medidos\nT-02.docx          Texto generado por IA                  97 %  6\nT-04.docx          Evidencia dividida                     32 %  5\nT-01.docx          Probablemente escrito por una persona  29 %  6\nT-05.docx          Probablemente escrito por una persona  26 %  2\n~~ T-03.docx          Sin veredicto de texto                       0\n5 archivos; 4 con porcentaje, 1 sin él.",
+    "mira": "T-03 no lleva número porque solo trae 16 palabras. Sin número no significa «limpio»: significa que no se pudo medir."
+   },
+   {
+    "haz": "Empieza por el más alto: crea el `informe` de `trabajos/T-02.docx`.",
+    "cmd": "uv run scientia informe trabajos/T-02.docx",
+    "acepta": [
+     "uv run scientia informe (\\./)?trabajos[/\\\\]T-02\\.docx"
+    ],
+    "pista": "`informe` y la ruta del documento.",
+    "salida": "++ Informe escrito en trabajos/informe_T-02.html",
+    "mira": "El informe se abre en el navegador. Fíjate en qué carpeta quedó."
+   },
+   {
+    "haz": "Pasa la carpeta otra vez, con el mismo comando del inicio.",
+    "cmd": "uv run scientia lote trabajos/ --csv tabla.csv",
+    "acepta": [
+     "uv run scientia lote (\\./)?trabajos[/\\\\]? --csv tabla\\.csv"
+    ],
+    "predice": {
+     "pregunta": "No entregó nadie más. ¿Cuántos archivos contará?",
+     "opciones": [
+      "5",
+      "6"
+     ],
+     "correcta": 1,
+     "explica": "Revisa todo lo que encuentra en la carpeta, también tu informe."
+    },
+    "salida": "archivo            texto                                  %     párrafos medidos\nT-02.docx          Texto generado por IA                  97 %  6\n!! informe_T-02.html  Probablemente generado por IA          79 %  11\nT-04.docx          Evidencia dividida                     32 %  5\nT-01.docx          Probablemente escrito por una persona  29 %  6\nT-05.docx          Probablemente escrito por una persona  26 %  2\n~~ T-03.docx          Sin veredicto de texto                       0\n!! 6 archivos; 5 con porcentaje, 1 sin él.",
+    "mira": "Tu propio informe entró como un trabajo más, y con 79 %. Un lote solo vale si en la carpeta están únicamente los trabajos."
+   },
+   {
+    "haz": {
+     "win": "Saca `informe_T-02.html` de `trabajos` y déjalo en la carpeta actual, con `move`.",
+     "mac": "Saca `informe_T-02.html` de `trabajos` y déjalo en la carpeta actual, con `mv`.",
+     "linux": "Saca `informe_T-02.html` de `trabajos` y déjalo en la carpeta actual, con `mv`."
+    },
+    "cmd": {
+     "win": "move trabajos\\informe_T-02.html .",
+     "mac": "mv trabajos/informe_T-02.html .",
+     "linux": "mv trabajos/informe_T-02.html ."
+    },
+    "acepta": [
+     "(move|mv) (\\./)?trabajos[/\\\\]informe_T-02\\.html \\.[/\\\\]?"
+    ],
+    "pista": "La carpeta actual se escribe con un punto.",
+    "salida": "~~ (sin respuesta)"
+   },
+   {
+    "haz": "Ahora compara los trabajos entre sí: el mismo `lote`, con la opción `--similitud` al final.",
+    "cmd": "uv run scientia lote trabajos/ --csv tabla.csv --similitud",
+    "acepta": [
+     "uv run scientia lote (\\./)?trabajos[/\\\\]? (--csv tabla\\.csv --similitud|--similitud --csv tabla\\.csv)"
+    ],
+    "predice": {
+     "pregunta": "T-05 marcó 26 %, «escrito por una persona». ¿Lo dejas sin revisar?",
+     "opciones": [
+      "Sí, el número es bajo",
+      "No, todos pasan por lo mismo"
+     ],
+     "correcta": 1
+    },
+    "salida": "5 archivos; 4 con porcentaje, 1 sin él.\narchivo A  archivo B  nivel    palabras A  % A   palabras B  % B\n!! T-04.docx  T-05.docx  extenso  113         42.2  113         100.0\nT-02.docx  T-04.docx  extenso  105         34.0  104         38.8\n~~ Se comparan solo estos archivos y la biblioteca del proyecto, no\n~~ internet ni otras instituciones.\nPares en tabla-similitud.csv",
+    "mira": "Todo lo que se comparó de T-05 aparece también en T-04. El porcentaje de IA no lo mostraba. Falta leer los pasajes y conversar: puede haber una fuente común."
+   },
+   {
+    "haz": {
+     "win": "Esta vez sí sabes la verdad. Muestra `origen.txt`, donde anotaste quién escribió cada uno, con `type`.",
+     "mac": "Esta vez sí sabes la verdad. Muestra `origen.txt`, donde anotaste quién escribió cada uno, con `cat`.",
+     "linux": "Esta vez sí sabes la verdad. Muestra `origen.txt`, donde anotaste quién escribió cada uno, con `cat`."
+    },
+    "cmd": {
+     "win": "type origen.txt",
+     "mac": "cat origen.txt",
+     "linux": "cat origen.txt"
+    },
+    "acepta": [
+     "(cat|type|Get-Content) (\\.[/\\\\])?origen\\.txt"
+    ],
+    "predice": {
+     "pregunta": "¿Cuántos de los cuatro que llevan porcentaje los escribió una IA?",
+     "opciones": [
+      "Uno",
+      "Dos",
+      "Tres"
+     ],
+     "correcta": 2
+    },
+    "salida": "++ T-01 escrito por una persona (libro de 1889)\nT-02 generado con IA\nT-03 generado con IA\nT-04 generado con IA\n!! T-05 generado con IA",
+    "mira": "T-05 lo escribió una IA y marcó 26 %, menos que el texto de 1889. Son cinco casos, no una medida del detector. Por eso el porcentaje ordena la lectura y no decide."
+   }
+  ],
+  "listo": "Trataste a todos igual y encontraste lo que el porcentaje no mostraba."
  }
 }

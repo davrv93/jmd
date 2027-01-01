@@ -93,7 +93,7 @@
    "pregunta": "Un reporte de ventas corre todos los días. El domingo la tienda no abre y termina en verde con cero filas. ¿Qué haces?",
    "opciones": [
     {
-     "t": "Detenerlo con Stop And Error",
+     "t": "Detenerlo con Stop and Error",
      "r": "Recibirías cada domingo el aviso de un fallo que no existe."
     },
     {
@@ -125,7 +125,7 @@
    "caso": "Un segundo flujo despierta porque el primero se rompió"
   },
   {
-   "t": "Stop And Error",
+   "t": "Stop and Error",
    "d": "Un nodo que detiene la corrida con un mensaje que escribes tú.",
    "caso": "Hubo cero ventas en un día de feria y decides tratarlo como fallo"
   },
@@ -262,7 +262,7 @@
    "pasos": [
     {
      "t": "Crea el flujo «Avisos»",
-     "d": "Empieza con Error Trigger. Conecta un Edit Fields llamado `Armar aviso`, con un campo `texto`. Guárdalo y, si tu versión lo pide, publícalo.",
+     "d": "Empieza con Error Trigger. Conecta un Edit Fields llamado `Armar aviso`, con un campo `texto`. Publícalo con Publish: mientras no lo hagas, el aviso no llega.",
      "copia": {
       "titulo": "Valor del campo texto",
       "texto": "Falló: {{ $json.workflow.name }}\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nVer: {{ $json.execution.url }}"
@@ -270,14 +270,14 @@
     },
     {
      "t": "Crea el flujo «Prueba de fallo»",
-     "d": "Un Schedule Trigger cada minuto, conectado a Stop And Error con el mensaje `Sin ventas hoy`."
+     "d": "Un Schedule Trigger cada minuto, conectado a Stop and Error con el mensaje `Sin ventas hoy`."
     },
     {
      "t": "Une los dos",
      "d": "En los ajustes de «Prueba de fallo», elige «Avisos» como flujo de error y guarda."
     },
     {
-     "t": "Actívalo y espera",
+     "t": "Publícalo y espera",
      "d": "No lo ejecutes a mano: así no se dispara el aviso. Dale un par de minutos."
     },
     {
@@ -286,7 +286,7 @@
     },
     {
      "t": "Apaga la prueba y termina el aviso",
-     "d": "Desactiva «Prueba de fallo» para que no siga fallando cada minuto. Después agrega a «Avisos» un nodo que lo envíe a tu correo o a tus mensajes."
+     "d": "Deja de publicar «Prueba de fallo» para que no siga fallando cada minuto. Después agrega a «Avisos» un nodo que lo envíe a tu correo o a tus mensajes."
     }
    ],
    "listo": "Si algo se rompe de noche, ya no te enteras al final de la semana."
@@ -295,5 +295,247 @@
  "cierre": {
   "muro": "¿A quién le llegaría el aviso de tu flujo y qué haría con él?",
   "ejemplo": "A mí, y lo primero sería revisar…"
+ },
+ "simula": {
+  "tipo": "n8n",
+  "titulo": "Que el fallo *te busque a ti*",
+  "sub": "Arriba, el envío de ventas. Abajo, «Avisos», un flujo aparte que solo corre cuando otro falla.",
+  "fuente": "Salidas grabadas al ejecutar el flujo en n8n 3.7 con Docker. El sistema contable fue un servidor local que se hizo caer a propósito.",
+  "nodos": [
+   {
+    "id": "re",
+    "t": "Schedule Trigger",
+    "icono": "reloj",
+    "color": "violeta",
+    "x": 1,
+    "y": 1,
+    "campos": [
+     {
+      "id": "c",
+      "k": "Trigger Interval",
+      "valor": "Minutes · 1"
+     },
+     {
+      "id": "ew",
+      "k": "Ajustes del flujo · Error workflow",
+      "opciones": [
+       "Ninguno",
+       "Avisos"
+      ],
+      "inicio": "Ninguno"
+     }
+    ]
+   },
+   {
+    "id": "en",
+    "t": "Enviar ventas",
+    "icono": "http",
+    "color": "azul",
+    "x": 3,
+    "y": 1,
+    "campos": [
+     {
+      "id": "retry",
+      "k": "Settings · Retry On Fail",
+      "opciones": [
+       "Apagado",
+       "Activado"
+      ],
+      "inicio": "Apagado"
+     },
+     {
+      "id": "t",
+      "k": "Max Tries",
+      "valor": "3"
+     },
+     {
+      "id": "w",
+      "k": "Wait Between Tries (ms)",
+      "valor": "5000"
+     }
+    ]
+   },
+   {
+    "id": "et",
+    "t": "Error Trigger",
+    "icono": "reloj",
+    "color": "rojo",
+    "x": 1,
+    "y": 2,
+    "campos": [
+     {
+      "id": "pub",
+      "k": "Estado de «Avisos»",
+      "opciones": [
+       "Sin publicar",
+       "Publicado"
+      ],
+      "inicio": "Sin publicar"
+     }
+    ]
+   },
+   {
+    "id": "ar",
+    "t": "Armar aviso",
+    "icono": "set",
+    "color": "oro",
+    "x": 3,
+    "y": 2,
+    "campos": [
+     {
+      "id": "x",
+      "k": "texto",
+      "valor": "Falló: {{ $json.workflow.name }}\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nVer: {{ $json.execution.url }}"
+     }
+    ]
+   }
+  ],
+  "conex": [
+   [
+    "re",
+    "en"
+   ],
+   [
+    "et",
+    "ar"
+   ]
+  ],
+  "pasos": [
+   {
+    "haz": "El sistema contable tiene un corte. Ejecuta el envío de ventas.",
+    "corre": [
+     "re",
+     "en"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:40:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ]
+    },
+    "falla": {
+     "nodo": "en",
+     "msg": "Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)"
+    },
+    "mira": "Es un 503: el servicio de destino no está disponible. El propio mensaje sugiere reintentar."
+   },
+   {
+    "haz": "Haz que *Enviar ventas* insista cuando falle.",
+    "d": "En n8n está en la pestaña Settings del nodo.",
+    "nodo": "en",
+    "campo": "retry",
+    "valor": "Activado",
+    "mira": "Con 3 intentos y 5 segundos entre ellos. Úsalo con cuidado donde repetir pueda duplicar un registro."
+   },
+   {
+    "haz": "El servicio falla dos veces y vuelve. Ejecuta.",
+    "corre": [
+     "re",
+     "en"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:39:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ],
+     "en": [
+      {
+       "recibido": true
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "¿Cómo terminará esta corrida?",
+     "opciones": [
+      "En rojo: hubo dos fallos",
+      "En verde: el tercer intento entra"
+     ],
+     "correcta": 1,
+     "explica": "Los dos primeros intentos fallaron y el tercero entró."
+    },
+    "mira": "El nodo tardó 10 segundos: son las dos esperas de 5. Nadie tuvo que enterarse."
+   },
+   {
+    "haz": "Otra noche, el servicio no vuelve. Ejecuta.",
+    "corre": [
+     "re",
+     "en"
+    ],
+    "falla": {
+     "nodo": "en",
+     "msg": "Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)"
+    },
+    "mira": "Se agotaron los tres intentos. La corrida quedó en rojo en Executions, donde alguien tendría que ir a mirar."
+   },
+   {
+    "haz": "Indica al flujo de ventas *quién atiende* sus fallos.",
+    "nodo": "re",
+    "campo": "ew",
+    "valor": "Avisos",
+    "pista": "Está en *Schedule Trigger*, en los ajustes del flujo.",
+    "mira": "En n8n se elige en los ajustes del flujo, no en un nodo."
+   },
+   {
+    "haz": "Vuelve a fallar. Ejecuta y busca el aviso.",
+    "corre": [
+     "re",
+     "en"
+    ],
+    "falla": {
+     "nodo": "en",
+     "msg": "Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)"
+    },
+    "predice": {
+     "pregunta": "¿Correrá «Avisos»?",
+     "opciones": [
+      "Sí, ya está elegido",
+      "No, todavía falta algo"
+     ],
+     "correcta": 1,
+     "explica": "«Avisos» sigue sin publicar. Así, n8n no lo ejecuta."
+    },
+    "mira": "En la grabación hubo varios fallos con «Avisos» sin publicar y no llegó ni un aviso."
+   },
+   {
+    "haz": "Toca *Error Trigger* y deja «Avisos» *listo para trabajar*.",
+    "nodo": "et",
+    "campo": "pub",
+    "valor": "Publicado",
+    "mira": "El flujo que avisa también se publica, aunque no tenga reloj propio."
+   },
+   {
+    "haz": "El envío vuelve a fallar por su cuenta. Mira qué hace «Avisos».",
+    "corre": [
+     "et",
+     "ar"
+    ],
+    "datos": {
+     "et": [
+      {
+       "workflow": {
+        "id": "s06a",
+        "name": "Envío de ventas"
+       },
+       "execution": {
+        "id": "78",
+        "url": "http://localhost:5678/workflow/s06a/executions/78",
+        "lastNodeExecuted": "Enviar ventas",
+        "mode": "trigger",
+        "error": {
+         "message": "Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)"
+        }
+       }
+      }
+     ],
+     "ar": "Falló: Envío de ventas\nNodo: Enviar ventas\nError: Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)\nVer: http://localhost:5678/workflow/s06a/executions/78"
+    },
+    "mira": "Qué falló, en qué nodo, por qué y el enlace para abrirlo. Falta un nodo que lo envíe a tu correo o a tus mensajes."
+   }
+  ],
+  "listo": "Lo pasajero se reintenta solo. Lo que persiste te llega con todos sus datos."
  }
 }

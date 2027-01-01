@@ -267,7 +267,7 @@
     },
     {
      "t": "Decide con un Switch",
-     "d": "Una regla por pregunta: `{{ $json.texto }}` contiene tu palabra clave. En las opciones del nodo, activa la salida de respaldo."
+     "d": "Una regla por pregunta: `{{ $json.texto }}` contiene tu palabra clave. En las opciones del nodo, agrega «Fallback Output» y elige «Extra Output»: es la salida de respaldo."
     },
     {
      "t": "Responde en cada salida",
@@ -300,5 +300,369 @@
  "cierre": {
   "muro": "¿Cuál sería la primera pregunta que le dejarías a tu bot?",
   "ejemplo": "Si hay estacionamiento, porque…"
+ },
+ "simula": {
+  "tipo": "n8n",
+  "titulo": "Arma el bot *nodo por nodo*",
+  "sub": "Un lienzo de práctica que se comporta como el de n8n. Arma el flujo y mándale mensajes.",
+  "fuente": "Salidas grabadas al ejecutar el flujo en n8n 3.7 con Docker. El bot tiene tres respuestas. De lo que recibe el Webhook se muestra una sola cabecera.",
+  "nodos": [
+   {
+    "id": "wh",
+    "t": "Webhook",
+    "icono": "webhook",
+    "color": "magenta",
+    "x": 1,
+    "y": 2,
+    "campos": [
+     {
+      "id": "metodo",
+      "k": "HTTP Method",
+      "valor": "POST"
+     },
+     {
+      "id": "ruta",
+      "k": "Path",
+      "valor": "mi-bot"
+     },
+     {
+      "id": "resp",
+      "k": "Respond",
+      "opciones": [
+       "Immediately",
+       "When Last Node Finishes",
+       "Using 'Respond to Webhook' Node"
+      ],
+      "inicio": "Immediately"
+     }
+    ]
+   },
+   {
+    "id": "li",
+    "t": "Limpiar",
+    "icono": "set",
+    "color": "azul",
+    "x": 2,
+    "y": 2,
+    "campos": [
+     {
+      "id": "texto",
+      "k": "texto",
+      "opciones": [
+       "{{ $json.texto }}",
+       "{{ $json.body.texto.toLowerCase().trim() }}"
+      ],
+      "inicio": "{{ $json.texto }}"
+     }
+    ]
+   },
+   {
+    "id": "sw",
+    "t": "Switch",
+    "icono": "if",
+    "color": "oro",
+    "x": 3,
+    "y": 2,
+    "campos": [
+     {
+      "id": "r1",
+      "k": "Regla 1",
+      "valor": "{{ $json.texto }} contains precio → precio"
+     },
+     {
+      "id": "r2",
+      "k": "Regla 2",
+      "valor": "{{ $json.texto }} contains horario → horario"
+     },
+     {
+      "id": "otra",
+      "k": "Fallback Output",
+      "opciones": [
+       "None (default)",
+       "Extra Output"
+      ],
+      "inicio": "None (default)"
+     }
+    ]
+   },
+   {
+    "id": "pr",
+    "t": "Responde precio",
+    "icono": "responde",
+    "color": "verde",
+    "x": 4,
+    "y": 1,
+    "campos": [
+     {
+      "id": "b",
+      "k": "Response Body",
+      "valor": "El keke entero cuesta S/ 35 (precio de ejemplo)."
+     }
+    ]
+   },
+   {
+    "id": "ho",
+    "t": "Responde horario",
+    "icono": "responde",
+    "color": "verde",
+    "x": 4,
+    "y": 2,
+    "campos": [
+     {
+      "id": "b",
+      "k": "Response Body",
+      "valor": "Atendemos de 9 a 6."
+     }
+    ]
+   },
+   {
+    "id": "me",
+    "t": "Responde menú",
+    "icono": "responde",
+    "color": "verde",
+    "x": 4,
+    "y": 3,
+    "campos": [
+     {
+      "id": "b",
+      "k": "Response Body",
+      "valor": "Puedo ayudarte con: precio u horario. Escribe una de esas palabras."
+     }
+    ]
+   }
+  ],
+  "conex": [
+   [
+    "wh",
+    "li"
+   ],
+   [
+    "li",
+    "sw"
+   ],
+   [
+    "sw",
+    "pr",
+    "precio"
+   ],
+   [
+    "sw",
+    "ho",
+    "horario"
+   ],
+   [
+    "sw",
+    "me",
+    "Fallback"
+   ]
+  ],
+  "pasos": [
+   {
+    "haz": "Un cliente escribe. Ejecuta y mira qué llega a *Limpiar*.",
+    "entrada": {
+     "texto": "Precio "
+    },
+    "corre": [
+     "wh",
+     "li"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "Precio "
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": null
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "El campo usa `$json.texto`. ¿Encontrará el mensaje?",
+     "opciones": [
+      "Sí",
+      "No, saldrá vacío"
+     ],
+     "correcta": 1,
+     "explica": "El Webhook guarda lo que llega dentro de `body`."
+    },
+    "mira": "Toca el nodo *Webhook*: el texto está en `body.texto`, no suelto."
+   },
+   {
+    "haz": "Corrige *Limpiar*: lee dentro de `body`, pasa a minúsculas y quita espacios.",
+    "nodo": "li",
+    "campo": "texto",
+    "valor": "{{ $json.body.texto.toLowerCase().trim() }}",
+    "mira": "«Precio » y «precio» quedan iguales antes de comparar."
+   },
+   {
+    "haz": "Agrega el nodo que *elige un camino* según el texto.",
+    "agrega": "sw",
+    "opciones": [
+     "Switch",
+     "Merge",
+     "Wait"
+    ],
+    "pista": "Necesitas varias salidas, una por pregunta.",
+    "mira": "Ya trae dos reglas. Cada una abre su propia salida y lleva a una respuesta."
+   },
+   {
+    "haz": "Manda otra vez el mensaje.",
+    "entrada": {
+     "texto": "Precio "
+    },
+    "corre": [
+     "wh"
+    ],
+    "falla": {
+     "nodo": "wh",
+     "msg": "Unused Respond to Webhook node found in the workflow"
+    },
+    "mira": "Hay nodos para responder, pero el Webhook sigue en «Immediately»: contesta antes de que tu bot decida. n8n detecta la contradicción y no arranca."
+   },
+   {
+    "haz": "Haz que la respuesta salga *al final del flujo*, desde el nodo que toque.",
+    "nodo": "wh",
+    "campo": "resp",
+    "valor": "Using 'Respond to Webhook' Node",
+    "pista": "Nombra al nodo que da la respuesta.",
+    "mira": "Las dos piezas van juntas: esta opción y al menos un nodo Respond to Webhook conectado."
+   },
+   {
+    "haz": "Ejecuta con «Precio».",
+    "entrada": {
+     "texto": "Precio "
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "pr"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "Precio "
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "precio"
+      }
+     ],
+     "sw": "precio (1 item)\n  {\"texto\": \"precio\"}\nhorario (0 items)",
+     "pr": "El keke entero cuesta S/ 35 (precio de ejemplo)."
+    },
+    "mira": "Solo se encendió un camino, y eso es lo que recibe el cliente."
+   },
+   {
+    "haz": "Ahora un cliente solo saluda. Ejecuta.",
+    "entrada": {
+     "texto": "Hola, buenas"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "Hola, buenas"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "hola, buenas"
+      }
+     ],
+     "sw": []
+    },
+    "predice": {
+     "pregunta": "No dice precio ni horario. ¿Qué recibe?",
+     "opciones": [
+      "El precio, que es la primera regla",
+      "Una respuesta vacía",
+      "Un mensaje de error"
+     ],
+     "correcta": 1,
+     "explica": "El flujo termina en verde y el cliente recibe un texto vacío."
+    },
+    "mira": "Ninguna regla se cumplió y el mensaje se descartó. Para n8n no hubo ningún fallo."
+   },
+   {
+    "haz": "Abre una salida para *lo que no calza* con ninguna regla.",
+    "nodo": "sw",
+    "campo": "otra",
+    "valor": "Extra Output",
+    "mira": "Aparece una salida más, llamada Fallback. Todavía no lleva a ningún nodo."
+   },
+   {
+    "haz": "Une esa salida del *Switch* con *Responde menú*.",
+    "conecta": [
+     "sw",
+     "me"
+    ],
+    "pista": "Primero el nodo de salida, después el de llegada.",
+    "mira": "Ahora las tres salidas terminan en una respuesta."
+   },
+   {
+    "haz": "Repite el saludo.",
+    "entrada": {
+     "texto": "Hola, buenas"
+    },
+    "corre": [
+     "wh",
+     "li",
+     "sw",
+     "me"
+    ],
+    "datos": {
+     "wh": [
+      {
+       "headers": {
+        "content-type": "application/json"
+       },
+       "params": {},
+       "query": {},
+       "body": {
+        "texto": "Hola, buenas"
+       }
+      }
+     ],
+     "li": [
+      {
+       "texto": "hola, buenas"
+      }
+     ],
+     "sw": "precio (0 items)\nhorario (0 items)\nFallback (1 item)\n  {\"texto\": \"hola, buenas\"}",
+     "me": "Puedo ayudarte con: precio u horario. Escribe una de esas palabras."
+    },
+    "mira": "Nadie quedó sin respuesta: el menú le dice cómo seguir."
+   }
+  ],
+  "listo": "Tu bot entiende dos preguntas y sabe qué hacer con el resto."
  }
 }

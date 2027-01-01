@@ -264,7 +264,7 @@
     },
     {
      "t": "Busca algo por su nombre",
-     "d": "Cambia la ruta por la de tu proyecto y la consulta por una función que conozcas. Para el buscador, `_` separa palabras.",
+     "d": "Cambia la ruta por la de tu proyecto y la consulta por una función que conozcas. Para el buscador, `_` separa palabras. Si la ruta tiene espacios, ponla entre comillas. Si dice «0 archivos leídos», la ruta está mal.",
      "copia": [
       {
        "titulo": "macOS y Linux",
@@ -273,7 +273,7 @@
       },
       {
        "titulo": "Windows",
-       "texto": "python buscar.py ruta\\de\\tu\\proyecto \"aplicar cupon\"",
+       "texto": "py buscar.py ruta\\de\\tu\\proyecto \"aplicar cupon\"",
        "terminal": true
       }
      ]
@@ -301,5 +301,181 @@
  "cierre": {
   "muro": "¿Con qué sinónimo falló tu búsqueda y cómo se llamaba en el código?",
   "ejemplo": "Busqué «cliente» y el código dice…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Lo que tu buscador *ve y no ve*",
+  "sub": "`buscar.py` está al lado de la carpeta `bodega-sol`, un proyecto pequeño con cuatro archivos.",
+  "fuente": "Salidas grabadas en Windows, macOS y Linux: dan los mismos números en los tres.",
+  "archivos": [
+   {
+    "n": "bodega-sol/precios.py",
+    "t": "CUPONES = {\"SOL10\": 0.10, \"SOL20\": 0.20}\n\ndef aplicar_cupon(total, codigo):\n    descuento = CUPONES.get(codigo, 0)\n    return total - total * descuento\n\ndef descuento_por_cantidad(cantidad):\n    return 0.05 if cantidad >= 12 else 0"
+   },
+   {
+    "n": "bodega-sol/boleta.py",
+    "t": "from precios import aplicar_cupon\n\ndef boleta(cliente, productos, codigo=None):\n    subtotal = sum(p[\"precio\"] * p[\"cantidad\"] for p in productos)\n    total = aplicar_cupon(subtotal, codigo)\n    descuento = subtotal - total\n    lineas = [\"Bodega Sol\", \"Cliente: \" + cliente]\n    for p in productos:\n        lineas.append(f\"{p['nombre']} x {p['cantidad']}: {p['precio']}\")\n    lineas.append(f\"Subtotal: {subtotal:.2f}\")\n    if descuento:\n        lineas.append(f\"Tu descuento: {descuento:.2f}\")\n    lineas.append(f\"Total: {total:.2f}\")\n    return \"\\n\".join(lineas)"
+   },
+   {
+    "n": "bodega-sol/stock.py",
+    "t": "inventario = {\"arroz\": 40, \"azucar\": 25}\n\ndef vender(producto, cantidad):\n    if inventario.get(producto, 0) < cantidad:\n        raise ValueError(\"ERR_STOCK_42: no alcanza \" + producto)\n    inventario[producto] -= cantidad\n    return inventario[producto]"
+   },
+   {
+    "n": "bodega-sol/usuarios.py",
+    "t": "usuarios = {\"rosa\": \"caja\", \"luis\": \"almacen\"}\n\ndef puede_cobrar(nombre):\n    return usuarios.get(nombre) == \"caja\""
+   },
+   {
+    "n": "buscar.py",
+    "t": "import math, re, sys\nfrom pathlib import Path\n\ncarpeta, consulta = Path(sys.argv[1]), sys.argv[2].lower()\nSALTA = {\"node_modules\", \".git\", \"venv\", \".venv\", \"dist\"}\nTIPOS = {\".py\", \".js\", \".ts\", \".jsx\", \".tsx\", \".php\", \".go\", \".java\", \".md\"}\npalabras = lambda t: re.findall(r\"[a-záéíóúñü]+\", t.lower().replace(\"_\", \" \"))\n\ndocs = {}\nfor f in carpeta.rglob(\"*\"):\n    if f.is_file() and f.suffix in TIPOS and not SALTA & set(f.parts):\n        docs[f] = palabras(f.read_text(encoding=\"utf-8\", errors=\"ignore\"))\n\ndef peso(p, f):\n    con = sum(p in d for d in docs.values())\n    return docs[f].count(p) / len(docs[f]) * math.log(len(docs) / con) if con and docs[f] else 0\n\nbusca = palabras(consulta)\npuntos = {f: sum(peso(p, f) for p in busca) for f in docs}\nhallados = [f for f in sorted(puntos, key=puntos.get, reverse=True) if puntos[f] > 0][:5]\nprint(len(docs), \"archivos leídos\")\nfor f in hallados:\n    print(round(puntos[f], 4), f)\nif not hallados:\n    print(\"0 archivos: prueba con otra palabra\")"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Busca «aplicar cupon» en la carpeta `bodega-sol`.",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"aplicar cupon\"",
+     "mac": "python3 buscar.py bodega-sol \"aplicar cupon\"",
+     "linux": "python3 buscar.py bodega-sol \"aplicar cupon\""
+    },
+    "salida": {
+     "win": "4 archivos leídos\n++ 0.0555 bodega-sol\\precios.py\n0.038 bodega-sol\\boleta.py",
+     "mac": "4 archivos leídos\n++ 0.0555 bodega-sol/precios.py\n0.038 bodega-sol/boleta.py",
+     "linux": "4 archivos leídos\n++ 0.0555 bodega-sol/precios.py\n0.038 bodega-sol/boleta.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"aplicar\\ cupon\""
+    ],
+    "pista": "Van el programa, la carpeta y, entre comillas, lo que buscas.",
+    "mira": "Primero salió donde vive la función; después, quien la usa. El número es el puntaje TF-IDF."
+   },
+   {
+    "haz": "Ahora busca «descuento».",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"descuento\"",
+     "mac": "python3 buscar.py bodega-sol \"descuento\"",
+     "linux": "python3 buscar.py bodega-sol \"descuento\""
+    },
+    "salida": {
+     "win": "4 archivos leídos\n++ 0.0832 bodega-sol\\precios.py\n0.038 bodega-sol\\boleta.py",
+     "mac": "4 archivos leídos\n++ 0.0832 bodega-sol/precios.py\n0.038 bodega-sol/boleta.py",
+     "linux": "4 archivos leídos\n++ 0.0832 bodega-sol/precios.py\n0.038 bodega-sol/boleta.py"
+    },
+    "d": "`boleta.py` la nombra 4 veces; `precios.py`, 3.",
+    "predice": {
+     "pregunta": "¿Cuál saldrá primero?",
+     "opciones": [
+      "boleta.py, la nombra más",
+      "precios.py"
+     ],
+     "correcta": 1,
+     "explica": "Son 3 de 25 palabras, contra 4 de 73."
+    },
+    "mira": "No gana quien más la repite, sino quien le dedica más parte del archivo.",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"descuento\"",
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ descuento"
+    ]
+   },
+   {
+    "haz": "Te llegó un error con el código `ERR_STOCK_42`. Encuentra de dónde sale.",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"ERR_STOCK_42\"",
+     "mac": "python3 buscar.py bodega-sol \"ERR_STOCK_42\"",
+     "linux": "python3 buscar.py bodega-sol \"ERR_STOCK_42\""
+    },
+    "salida": {
+     "win": "4 archivos leídos\n++ 0.1109 bodega-sol\\stock.py",
+     "mac": "4 archivos leídos\n++ 0.1109 bodega-sol/stock.py",
+     "linux": "4 archivos leídos\n++ 0.1109 bodega-sol/stock.py"
+    },
+    "pista": "Búscalo tal cual, entre comillas.",
+    "mira": "Un solo archivo. Los textos raros y exactos son lo mejor de este método.",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"ERR_STOCK_42\"",
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ ERR_STOCK_42"
+    ]
+   },
+   {
+    "haz": "Un compañero lo llama «rebaja». Búscalo así.",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"rebaja\"",
+     "mac": "python3 buscar.py bodega-sol \"rebaja\"",
+     "linux": "python3 buscar.py bodega-sol \"rebaja\""
+    },
+    "salida": "4 archivos leídos\n!! 0 archivos: prueba con otra palabra",
+    "predice": {
+     "pregunta": "El proyecto maneja descuentos. ¿Aparecerá `precios.py`?",
+     "opciones": [
+      "Sí, significa lo mismo",
+      "No, es otra palabra"
+     ],
+     "correcta": 1
+    },
+    "mira": "Compara letras, no significados. Aquí ayudaría una búsqueda por sentido, con embeddings.",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"rebaja\"",
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ rebaja"
+    ]
+   },
+   {
+    "haz": "Escribe la palabra con buena ortografía: «cupón».",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"cupón\"",
+     "mac": "python3 buscar.py bodega-sol \"cupón\"",
+     "linux": "python3 buscar.py bodega-sol \"cupón\""
+    },
+    "salida": "4 archivos leídos\n!! 0 archivos: prueba con otra palabra",
+    "predice": {
+     "pregunta": "El código dice `aplicar_cupon`, sin tilde. ¿Lo encontrará?",
+     "opciones": [
+      "Sí",
+      "No"
+     ],
+     "correcta": 1
+    },
+    "mira": "Para el programa, `cupón` y `cupon` son palabras distintas. Busca como está escrito en el código.",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"cupón\"",
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ cupón"
+    ]
+   },
+   {
+    "haz": "Prueba con una palabra que está en todos los archivos: «return».",
+    "cmd": {
+     "win": "py buscar.py bodega-sol \"return\"",
+     "mac": "python3 buscar.py bodega-sol \"return\"",
+     "linux": "python3 buscar.py bodega-sol \"return\""
+    },
+    "salida": "4 archivos leídos\n!! 0 archivos: prueba con otra palabra",
+    "predice": {
+     "pregunta": "Está en los cuatro. ¿Cuántos saldrán?",
+     "opciones": [
+      "Cuatro",
+      "Ninguno"
+     ],
+     "correcta": 1,
+     "explica": "IDF = ln(4 / 4) = 0, y todo lo que multiplicas por 0 es 0."
+    },
+    "mira": "Si está en todos, no ayuda a elegir. El mensaje es el mismo, pero el motivo es otro.",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ \"return\"",
+     "(?:py|python|python3) buscar\\.py\\ bodega\\-sol\\ return"
+    ]
+   },
+   {
+    "haz": "Busca «descuento» con la carpeta mal escrita: `bodega`.",
+    "cmd": {
+     "win": "py buscar.py bodega \"descuento\"",
+     "mac": "python3 buscar.py bodega \"descuento\"",
+     "linux": "python3 buscar.py bodega \"descuento\""
+    },
+    "salida": "!! 0 archivos leídos\n0 archivos: prueba con otra palabra",
+    "acepta": [
+     "(?:py|python|python3) buscar\\.py\\ bodega\\ descuento"
+    ],
+    "mira": "Lee primero la línea de arriba. «0 archivos leídos» dice que la ruta está mal; no es culpa de la palabra."
+   }
+  ],
+  "listo": "Ya sabes leer un resultado vacío: otra palabra, una tilde, una demasiado común o una ruta mala."
  }
 }

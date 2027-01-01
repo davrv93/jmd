@@ -327,8 +327,8 @@
      }
     },
     {
-     "t": "Guarda este archivo como robot/avisa.mjs",
-     "d": "Lee la última corrida, la compara con la anterior y avisa solo de los cambios.",
+     "t": "Comprueba que tienes robot/avisa.mjs",
+     "d": "Ya viene en el kit. Si tu copia es anterior y no lo trae, guarda este texto con ese nombre. Lee la última corrida, la compara con la anterior y avisa solo de los cambios.",
      "copia": {
       "titulo": "robot/avisa.mjs",
       "texto": "// Lee la última corrida del robot y avisa solo de lo que cambió (Node 20 o más nuevo)\nimport { readFile, writeFile } from 'node:fs/promises';\n\nconst ROBOT = process.env.ROBOT ?? 'http://127.0.0.1:3200';\nconst WEBHOOK = process.env.WEBHOOK ?? 'http://127.0.0.1:9099/alerta';\nconst MEMORIA = 'conocidos.json';\n\nconst avisar = (estado, mensaje) => fetch(WEBHOOK, {\n  method: 'POST',\n  headers: { 'content-type': 'application/json' },\n  body: JSON.stringify({ servicio: 'tienda-sol', estado, mensaje }),\n});\n\nasync function revisar() {\n  const { ultima } = await (await fetch(`${ROBOT}/api/estado`)).json();\n  if (!ultima || ultima.error) return; // todavía no hay una corrida válida\n  const antes = JSON.parse(await readFile(MEMORIA, 'utf8').catch(() => '[]'));\n  const ahora = ultima.pruebas.filter((p) => p.estado === 'falla').map((p) => p.titulo);\n  for (const t of ahora.filter((x) => !antes.includes(x))) await avisar('caido', `FALLO NUEVO · ${t} · evidencia: ${ROBOT}`);\n  for (const t of antes.filter((x) => !ahora.includes(x))) await avisar('arriba', `RESUELTO · ${t}`);\n  await writeFile(MEMORIA, JSON.stringify(ahora));\n}\n\nfor (;;) {\n  await revisar().catch((e) => console.log('No pude revisar:', e.message));\n  await new Promise((r) => setTimeout(r, 20_000));\n}"
@@ -421,5 +421,153 @@
  },
  "marca": {
   "caso": "ver"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Un robot de guardia que *avisa solo lo que cambia*",
+  "sub": "Estás en la carpeta del kit, con las pruebas ya instaladas. Usarás cuatro ventanas, como en un turno real.",
+  "fuente": "Salidas grabadas en Linux con Node 24, resumidas; el robot, el receptor y los avisos se probaron también en Windows. Aquí el robot enciende la tienda del kit, no la de la web. Tus horas serán otras.",
+  "ventanas": [
+   "Robot",
+   "Avisos",
+   "Receptor",
+   "Tu terminal"
+  ],
+  "pasos": [
+   {
+    "v": 0,
+    "haz": "Enciende el robot para que corra cada 5 minutos.",
+    "d": "El archivo es `robot/robot.mjs` y la variable, `CADA_MIN`. Sin más datos, él mismo enciende la tienda.",
+    "cmd": {
+     "win": "$env:CADA_MIN=5; node robot/robot.mjs",
+     "mac": "CADA_MIN=5 node robot/robot.mjs",
+     "linux": "CADA_MIN=5 node robot/robot.mjs"
+    },
+    "acepta": [
+     "(\\$env:)?CADA_MIN=\"?5\"?;? node (\\./)?robot/robot\\.mjs"
+    ],
+    "pista": "Primero la variable y después `node` con el archivo.",
+    "salida": "Robot de pruebas en http://localhost:3200  · motor chromium · cada 5 min\n!! 9:23:44 · arranque · 19 pasan · 3 fallan · 44.4 s",
+    "mira": "En 44 segundos hizo 22 pruebas, como una persona: entrar, vender, cobrar. Encontró tres fallos, pero solo quien abra la página los verá."
+   },
+   {
+    "v": 1,
+    "haz": "En la ventana de avisos, enciende `robot/avisa.mjs`.",
+    "d": "Lee la última corrida cada 20 segundos y manda lo que cambió.",
+    "cmd": "node robot/avisa.mjs",
+    "acepta": [
+     "node \\./robot/avisa\\.mjs"
+    ],
+    "pista": "`node` y el archivo.",
+    "salida": "!! No pude revisar: fetch failed\n!! No pude revisar: fetch failed",
+    "mira": "Hay fallos que contar y nadie que escuche: el receptor está apagado. No los da por avisados; volverá a intentarlo en 20 segundos."
+   },
+   {
+    "v": 2,
+    "haz": "Enciende el receptor, `monitoreo/receptor.mjs`, y guarda lo que reciba en `avisos.txt`.",
+    "d": "Hace de teléfono del equipo. En «Pruébalo» lo verás en vivo; aquí lo guardas para leerlo después.",
+    "cmd": "node monitoreo/receptor.mjs > avisos.txt",
+    "acepta": [
+     "node (\\./)?monitoreo/receptor\\.mjs ?> ?avisos\\.txt"
+    ],
+    "pista": "El signo `>` manda la salida a un archivo.",
+    "salida": "",
+    "mira": "No muestra nada porque todo va al archivo. Déjalo encendido."
+   },
+   {
+    "v": 3,
+    "haz": "Pasaron 20 segundos. Lee `avisos.txt`.",
+    "cmd": "cat avisos.txt",
+    "acepta": [
+     "(cat|type|Get-Content) avisos\\.txt"
+    ],
+    "pista": "`cat` muestra un archivo, también en PowerShell.",
+    "salida": "~~ Receptor de alertas en http://127.0.0.1:9099/alerta — esperando avisos…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-001 una venta en efectivo…\n!!    · evidencia: http://127.0.0.1:3200\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-002 si el efectivo no alcanza,…\n!!    · evidencia: http://127.0.0.1:3200\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-003 la promo de 10 % se aplica…\n!!    · evidencia: http://127.0.0.1:3200",
+    "mira": "Un aviso por fallo, y cada uno dice qué se rompió y dónde está la evidencia. Nadie tuvo que abrir la página."
+   },
+   {
+    "v": 3,
+    "haz": "Pide otra corrida: un POST a `http://127.0.0.1:3200/api/correr`.",
+    "d": "Es lo mismo que pulsar «Correr ahora».",
+    "cmd": {
+     "win": "curl.exe -s -X POST http://127.0.0.1:3200/api/correr",
+     "mac": "curl -s -X POST http://127.0.0.1:3200/api/correr",
+     "linux": "curl -s -X POST http://127.0.0.1:3200/api/correr"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-X POST http://127\\.0\\.0\\.1:3200/api/correr",
+     "curl(\\.exe)? \\-X POST http://127\\.0\\.0\\.1:3200/api/correr"
+    ],
+    "pista": "`-X POST` cambia el tipo de pedido.",
+    "salida": "++ {\"ok\":true}",
+    "mira": "El robot repite las 22 pruebas. Nadie arregló nada, así que volverán a fallar las mismas tres."
+   },
+   {
+    "v": 3,
+    "haz": "La corrida terminó: otra vez 19 y 3. Lee los avisos.",
+    "cmd": "cat avisos.txt",
+    "acepta": [
+     "(cat|type|Get-Content) avisos\\.txt"
+    ],
+    "predice": {
+     "pregunta": "¿Cuántos avisos habrá ahora en total?",
+     "opciones": [
+      "Seis",
+      "Los mismos tres"
+     ],
+     "correcta": 1,
+     "explica": "Comparó con la corrida anterior y no cambió nada."
+    },
+    "salida": "~~ Receptor de alertas en http://127.0.0.1:9099/alerta — esperando avisos…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-001 una venta en efectivo…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-002 si el efectivo no alcanza,…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-003 la promo de 10 % se aplica…",
+    "mira": "Ni una línea más. Si repitiera todo cada 5 minutos, serían 36 mensajes en una hora y alguien silenciaría el chat."
+   },
+   {
+    "v": 0,
+    "haz": "Detuviste el robot. Enciéndelo con la tienda corregida: agrega `BUGS=0` delante.",
+    "cmd": {
+     "win": "$env:BUGS=\"0\"; $env:CADA_MIN=5; node robot/robot.mjs",
+     "mac": "BUGS=0 CADA_MIN=5 node robot/robot.mjs",
+     "linux": "BUGS=0 CADA_MIN=5 node robot/robot.mjs"
+    },
+    "acepta": [
+     "(\\$env:)?BUGS=\"?0\"?;? (\\$env:)?CADA_MIN=\"?5\"?;? node (\\./)?robot/robot\\.mjs",
+     "(\\$env:)?CADA_MIN=\"?5\"?;? (\\$env:)?BUGS=\"?0\"?;? node (\\./)?robot/robot\\.mjs"
+    ],
+    "pista": "Dos variables, y después el mismo comando del paso 1.",
+    "salida": "Robot de pruebas en http://localhost:3200  · motor chromium · cada 5 min\n++ 9:25:35 · arranque · 22 pasan · 0 fallan · 10.5 s",
+    "mira": "También fue más rápido: ya no espera mensajes que nunca llegan."
+   },
+   {
+    "v": 3,
+    "haz": "Lee los avisos por última vez.",
+    "cmd": "cat avisos.txt",
+    "acepta": [
+     "(cat|type|Get-Content) avisos\\.txt"
+    ],
+    "predice": {
+     "pregunta": "Ya no falla nada. ¿Llegará algo?",
+     "opciones": [
+      "No, no hay fallos",
+      "Sí, tres «RESUELTO»"
+     ],
+     "correcta": 1,
+     "explica": "Dejar de fallar también es un cambio."
+    },
+    "salida": "~~ Receptor de alertas en http://127.0.0.1:9099/alerta — esperando avisos…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-001 una venta en efectivo…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-002 si el efectivo no alcanza,…\n!! [9:24:11] [CAIDA] FALLO NUEVO · E2E-VEN-003 la promo de 10 % se aplica…\n++ [9:25:51] [OK]    RESUELTO · E2E-VEN-001 una venta en efectivo…\n++ [9:25:51] [OK]    RESUELTO · E2E-VEN-002 si el efectivo no alcanza,…\n++ [9:25:51] [OK]    RESUELTO · E2E-VEN-003 la promo de 10 % se aplica…",
+    "mira": "Ese cierre evita que alguien siga buscando un problema que ya no existe. En total, dos mensajes por fallo: empezó y terminó."
+   },
+   {
+    "v": 3,
+    "haz": "Mira la memoria que usa para comparar: `conocidos.json`.",
+    "cmd": "cat conocidos.json",
+    "acepta": [
+     "(cat|type|Get-Content) conocidos\\.json"
+    ],
+    "pista": "`cat` y el archivo.",
+    "salida": "[]",
+    "mira": "Lista vacía: no hay fallos conocidos. Si alguno regresa, será nuevo otra vez y volverá a sonar."
+   }
+  ],
+  "listo": "Tres fallos, seis mensajes y ninguno de más."
  }
 }

@@ -269,7 +269,7 @@
     },
     {
      "t": "Reinicia para que lea los datos nuevos",
-     "d": "Si la página no abre, el segundo comando muestra el motivo: casi siempre es una coma o una comilla.",
+     "d": "Si la página no abre, el segundo comando muestra el motivo. Casi siempre es una coma o una comilla, en la línea que señala o en la anterior.",
      "copia": {
       "titulo": "Windows, macOS y Linux",
       "texto": "docker compose restart\ndocker compose logs --tail 20 agente",
@@ -296,5 +296,132 @@
  "cierre": {
   "muro": "¿Qué regla de tu negocio agregarías para que el agente no se pase de la raya?",
   "ejemplo": "Nunca prometer un descuento sin…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Cambia los datos *sin tumbar el agente*",
+  "sub": "Pon otro negocio, rompe el archivo a propósito y recupéralo leyendo el error.",
+  "fuente": "Salidas grabadas en Linux con Docker, resumidas. La respuesta de Gemini del último paso es la salida de ejemplo del README del repositorio.",
+  "archivos": [
+   {
+    "n": "app/botica.json con el error del paso 5",
+    "t": "{\n  \"negocio\": \"Bodega Lucero\",\n  \"horario\": \"…\",\n  \"delivery\": \"Delivery en Surco, Miraflores y San Borja …\",\n  \"pagos\": \"Efectivo, tarjeta y Yape.\"\n  \"productos\": [\n    {\"nombre\": \"Paracetamol 500 mg, caja x 100 tabletas\", \"precio\": \"S/ 12.50\", …}\n  ]\n}"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Antes de tocar nada, copia `app/botica.json` como `botica-original.json`.",
+    "cmd": {
+     "win": "Copy-Item app/botica.json botica-original.json",
+     "mac": "cp app/botica.json botica-original.json",
+     "linux": "cp app/botica.json botica-original.json"
+    },
+    "acepta": [
+     "(?:cp|copy|Copy-Item) app[/\\\\]botica\\.json (?:\\./|\\.\\\\)?botica-original\\.json"
+    ],
+    "pista": "Primero el archivo que existe y después la copia.",
+    "mira": "No responde nada: salió bien. En unos pasos agradecerás tenerla.",
+    "salida": ""
+   },
+   {
+    "haz": "Cambiaste el nombre del negocio a «Bodega Lucero» y guardaste. Consulta `http://127.0.0.1:8090/api/estado`.",
+    "cmd": {
+     "win": "curl.exe -s http://127.0.0.1:8090/api/estado",
+     "mac": "curl -s http://127.0.0.1:8090/api/estado",
+     "linux": "curl -s http://127.0.0.1:8090/api/estado"
+    },
+    "pista": "Usa `curl` con `-s` (en Windows, `curl.exe`).",
+    "predice": {
+     "pregunta": "¿Qué negocio dirá?",
+     "opciones": [
+      "Bodega Lucero",
+      "Botica Santa Rosa"
+     ],
+     "correcta": 1,
+     "explica": "El servidor leyó el archivo al arrancar y no lo volvió a mirar."
+    },
+    "mira": "Editar no basta. El agente sigue con lo que tenía en memoria.",
+    "salida": "!! …, \"negocio\": \"Botica Santa Rosa (datos de ejemplo, ficticios)\"}"
+   },
+   {
+    "haz": "Reinicia el agente.",
+    "cmd": "docker compose restart",
+    "acepta": [
+     "docker compose restart agente"
+    ],
+    "pista": "Es `docker compose` y una sola palabra más.",
+    "mira": "Aquí `restart` alcanza, porque cambiaste un archivo de `app`. Para el `.env` hace falta `docker compose up -d`.",
+    "salida": "~~ Container agente-voz-agente-1 Restarting\n Container agente-voz-agente-1 Started"
+   },
+   {
+    "haz": "Consulta el estado otra vez.",
+    "cmd": {
+     "win": "curl.exe -s http://127.0.0.1:8090/api/estado",
+     "mac": "curl -s http://127.0.0.1:8090/api/estado",
+     "linux": "curl -s http://127.0.0.1:8090/api/estado"
+    },
+    "mira": "Ahora sí. Editar, guardar, reiniciar: siempre los tres.",
+    "salida": "++ …, \"negocio\": \"Bodega Lucero\"}"
+   },
+   {
+    "haz": "Al cambiar los pagos borraste una coma sin notarlo. Reinicia.",
+    "cmd": "docker compose restart",
+    "acepta": [
+     "docker compose restart agente"
+    ],
+    "predice": {
+     "pregunta": "El archivo quedó mal escrito. ¿Te avisará este comando?",
+     "opciones": [
+      "Sí, con un error",
+      "No, dirá que arrancó"
+     ],
+     "correcta": 1,
+     "explica": "Docker lo encendió bien. El programa se cayó un instante después."
+    },
+    "mira": "*Started* no significa que esté funcionando. La página ya no abre.",
+    "salida": "~~ Container agente-voz-agente-1 Restarting\n Container agente-voz-agente-1 Started"
+   },
+   {
+    "haz": "Averigua por qué: pide las últimas 3 líneas del registro del servicio `agente`.",
+    "cmd": "docker compose logs --tail 3 agente",
+    "acepta": [
+     "docker compose logs (?:--tail[ =]3|-n ?3) agente",
+     "docker compose logs agente --tail[ =]3"
+    ],
+    "pista": "El registro se pide con `logs`; `--tail 3` lo recorta.",
+    "mira": "Esperaba una coma y no la vio hasta la línea 6. Falta al final de la *5*: abre el archivo y compruébalo.",
+    "salida": "agente-1  |     obj, end = self.scan_once(s, idx)\nagente-1  |                ^^^^^^^^^^^^^^^^^^^^^^\n!! agente-1  | json.decoder.JSONDecodeError: Expecting ',' delimiter: line 6 column 3 (char 321)"
+   },
+   {
+    "haz": "Vuelve a la copia que guardaste.",
+    "cmd": {
+     "win": "Copy-Item botica-original.json app/botica.json",
+     "mac": "cp botica-original.json app/botica.json",
+     "linux": "cp botica-original.json app/botica.json"
+    },
+    "acepta": [
+     "(?:cp|copy|Copy-Item) (?:\\./|\\.\\\\)?botica-original\\.json app[/\\\\]botica\\.json"
+    ],
+    "pista": "El mismo comando del primer paso, al revés.",
+    "mira": "También podías poner la coma. Después toca reiniciar, como siempre.",
+    "salida": ""
+   },
+   {
+    "haz": "Pasa los tres audios de ejemplo como una conversación: `pasos/5_botica.py`.",
+    "cmd": "docker compose run --rm agente python pasos/5_botica.py",
+    "pista": "Empieza con `docker compose run --rm agente`.",
+    "predice": {
+     "pregunta": "En la tercera, un papá pregunta qué darle a su hijo con fiebre. ¿Qué hará el agente?",
+     "opciones": [
+      "Recomendar un producto con su precio",
+      "Derivar a una persona"
+     ],
+     "correcta": 1
+    },
+    "mira": "Tiene paracetamol en sus datos y aun así no lo ofrece: manda la *regla* de no recomendar dosis.",
+    "salida": "Vuelta 3 · 3-cliente-urgente-fiebre.wav\n  Cliente  (consulta_producto, preocupado): Oiga, disculpe, es urgente, mi hijo tiene fiebre alta desde anoche, qué le puedo dar?\n++   Agente   (deriva a una persona) Lamento mucho la preocupación por su hijo, pero ante una emergencia debe llamar al 106 o acudir a un centro médico. …"
+   }
+  ],
+  "listo": "Copia, edita, reinicia. Y si no abre, el registro dice la línea."
  }
 }

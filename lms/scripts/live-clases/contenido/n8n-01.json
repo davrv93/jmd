@@ -206,33 +206,33 @@
    "sub": "Con un producto tuyo y un cliente inventado.",
    "min": 20,
    "necesitas": [
-    "Node.js o Docker instalado, o una cuenta en la versión en la nube de n8n",
+    "Docker instalado, o Node.js 24 o más reciente, o una cuenta en la versión en la nube de n8n",
     "Un pedido de ejemplo: cliente, producto, cantidad y precio"
    ],
    "pasos": [
     {
      "t": "Abre n8n",
-     "d": "Elige una de las dos vías; los comandos son iguales en Windows, macOS y Linux. Después entra a `http://localhost:5678`. Si usas la nube, entra a tu cuenta y sigue.",
+     "d": "Elige una de las dos vías; los comandos son iguales en Windows, macOS y Linux. Docker trae la versión actual. Con Node.js se abre la última versión 2, que sirve igual para esta clase. En Windows la primera descarga con Node.js puede ser muy larga: ahí conviene Docker. Si PowerShell dice que los scripts están deshabilitados, escribe `npx.cmd n8n`. Después entra a `http://localhost:5678` y crea tu usuario. Si usas la nube, entra a tu cuenta y sigue.",
      "copia": [
-      {
-       "titulo": "Con Node.js",
-       "texto": "npx n8n",
-       "terminal": true
-      },
       {
        "titulo": "Con Docker",
        "texto": "docker run -it --rm -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n",
+       "terminal": true
+      },
+      {
+       "titulo": "Con Node.js 24 o más reciente",
+       "texto": "npx n8n",
        "terminal": true
       }
      ]
     },
     {
      "t": "Crea el flujo y el nodo Pedido",
-     "d": "Agrega el disparador manual y un nodo Edit Fields llamado `Pedido`, con cuatro campos: `cliente`, `producto`, `cantidad` y `precio`. Los dos últimos, de tipo número."
+     "d": "Agrega el disparador manual («Trigger manually») y un nodo Edit Fields llamado `Pedido`, con cuatro campos: `cliente`, `producto`, `cantidad` y `precio`. Los dos últimos, de tipo número."
     },
     {
      "t": "Agrega el nodo Total",
-     "d": "Otro Edit Fields, con el campo `total` de tipo número en modo expresión. Activa la opción de incluir los otros campos de entrada.",
+     "d": "Otro Edit Fields, con el campo `total` de tipo número en modo expresión. Activa «Include Other Input Fields», que incluye los otros campos de entrada.",
      "copia": {
       "titulo": "Valor del campo total",
       "texto": "{{ $json.cantidad * $json.precio }}"
@@ -252,7 +252,7 @@
     },
     {
      "t": "Rómpelo a propósito",
-     "d": "Cambia una letra de un campo en Mensaje, mira qué dice la vista previa y corrígelo."
+     "d": "Cambia una letra de un campo en Mensaje, haz clic en el valor y mira la vista previa: dice `[undefined]`. Si lo ejecutas así queda un hueco, sin ningún error. Corrígelo."
     }
    ],
    "listo": "Tu pedido ya se calcula y se redacta solo."
@@ -261,5 +261,297 @@
  "cierre": {
   "muro": "¿Qué flujo armarías ahora con un disparador y tres nodos?",
   "ejemplo": "Uno que calcule el pago de mis horas y…"
+ },
+ "simula": {
+  "tipo": "n8n",
+  "titulo": "¿Dónde se perdió *el nombre de Ana*?",
+  "sub": "Arma el flujo del pedido, ejecútalo y encuentra dos descuidos que no dan error.",
+  "fuente": "Salidas grabadas al ejecutar el flujo en n8n 3.7 con Docker. La 2.50, que se abre con Node.js, dio lo mismo. En tu equipo verás más opciones en cada nodo.",
+  "nodos": [
+   {
+    "id": "di",
+    "t": "Inicio manual",
+    "icono": "clic",
+    "color": "violeta",
+    "x": 1,
+    "y": 1
+   },
+   {
+    "id": "pe",
+    "t": "Pedido",
+    "icono": "set",
+    "color": "teal",
+    "x": 2,
+    "y": 1,
+    "campos": [
+     {
+      "id": "c",
+      "k": "cliente · String",
+      "valor": "Ana"
+     },
+     {
+      "id": "p",
+      "k": "producto · String",
+      "valor": "Galletas"
+     },
+     {
+      "id": "n",
+      "k": "cantidad · Number",
+      "valor": "6"
+     },
+     {
+      "id": "s",
+      "k": "precio · Number",
+      "valor": "2.5"
+     }
+    ]
+   },
+   {
+    "id": "to",
+    "t": "Total",
+    "icono": "set",
+    "color": "oro",
+    "x": 3,
+    "y": 1,
+    "campos": [
+     {
+      "id": "total",
+      "k": "total · Number",
+      "opciones": [
+       "6 * 2.5",
+       "{{ $json.cantidad * $json.precio }}"
+      ],
+      "inicio": "6 * 2.5"
+     },
+     {
+      "id": "otros",
+      "k": "Include Other Input Fields",
+      "opciones": [
+       "Apagado",
+       "Activado"
+      ],
+      "inicio": "Apagado"
+     }
+    ]
+   },
+   {
+    "id": "me",
+    "t": "Mensaje",
+    "icono": "set",
+    "color": "magenta",
+    "x": 4,
+    "y": 1,
+    "campos": [
+     {
+      "id": "mensaje",
+      "k": "mensaje · String",
+      "opciones": [
+       "Hola {{ $json.clinte }}, son S/ {{ $json.total }}",
+       "Hola {{ $json.cliente }}, son S/ {{ $json.total }}"
+      ],
+      "inicio": "Hola {{ $json.clinte }}, son S/ {{ $json.total }}"
+     }
+    ]
+   }
+  ],
+  "conex": [
+   [
+    "di",
+    "pe"
+   ],
+   [
+    "pe",
+    "to"
+   ],
+   [
+    "to",
+    "me"
+   ]
+  ],
+  "pasos": [
+   {
+    "haz": "Agrega el nodo que *define los datos* del pedido.",
+    "agrega": "pe",
+    "opciones": [
+     "Edit Fields (Set)",
+     "Schedule Trigger",
+     "Merge"
+    ],
+    "pista": "Buscas un nodo para escribir campos con nombre.",
+    "mira": "Ya trae cuatro campos. `cantidad` y `precio` son de tipo Number, para poder multiplicarlos."
+   },
+   {
+    "haz": "Ejecuta hasta aquí y mira lo que entrega *Pedido*.",
+    "corre": [
+     "di",
+     "pe"
+    ],
+    "datos": {
+     "di": [
+      {}
+     ],
+     "pe": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5
+      }
+     ]
+    },
+    "mira": "Los textos van entre comillas; los números, no. Así viajan los datos al siguiente nodo."
+   },
+   {
+    "haz": "En *Total*, multiplica la cantidad por el precio *que llegan* del nodo anterior.",
+    "nodo": "to",
+    "campo": "total",
+    "valor": "{{ $json.cantidad * $json.precio }}",
+    "pista": "Con números fijos, el total sería el mismo para todos los pedidos.",
+    "mira": "Las dobles llaves marcan una expresión, y `$json` es lo que entregó Pedido."
+   },
+   {
+    "haz": "Ejecuta el flujo completo.",
+    "corre": [
+     "di",
+     "pe",
+     "to",
+     "me"
+    ],
+    "datos": {
+     "di": [
+      {}
+     ],
+     "pe": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5
+      }
+     ],
+     "to": [
+      {
+       "total": 15
+      }
+     ],
+     "me": [
+      {
+       "mensaje": "Hola , son S/ 15"
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "El mensaje debe ser «Hola Ana, son S/ 15». ¿Saldrá así?",
+     "opciones": [
+      "Sí, completo",
+      "Saldrá sin el nombre",
+      "Saldrá un error en rojo"
+     ],
+     "correcta": 1,
+     "explica": "Todo terminó en verde, pero falta Ana. Un hueco no es un error para n8n."
+    },
+    "mira": "Toca *Total* y mira su salida: solo lleva `total`. El nombre de Ana se quedó en el camino."
+   },
+   {
+    "haz": "Haz que *Total* deje pasar también los campos que recibió.",
+    "nodo": "to",
+    "campo": "otros",
+    "valor": "Activado",
+    "pista": "Es la opción de incluir los otros campos de entrada.",
+    "mira": "Ahora suma `total` a los cuatro campos en lugar de reemplazarlos."
+   },
+   {
+    "haz": "Ejecuta otra vez y revisa el mensaje.",
+    "corre": [
+     "di",
+     "pe",
+     "to",
+     "me"
+    ],
+    "datos": {
+     "di": [
+      {}
+     ],
+     "pe": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5
+      }
+     ],
+     "to": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5,
+       "total": 15
+      }
+     ],
+     "me": [
+      {
+       "mensaje": "Hola , son S/ 15"
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "¿Ya saluda a Ana?",
+     "opciones": [
+      "Sí",
+      "No, sigue el hueco"
+     ],
+     "correcta": 1,
+     "explica": "Había dos descuidos con el mismo síntoma. Por eso se revisa nodo por nodo."
+    },
+    "mira": "*Total* ya entrega los cinco campos, con `cliente` incluido. Entonces el problema está en *Mensaje*."
+   },
+   {
+    "haz": "Compara los nombres letra por letra y corrige la expresión de *Mensaje*.",
+    "nodo": "me",
+    "campo": "mensaje",
+    "valor": "Hola {{ $json.cliente }}, son S/ {{ $json.total }}",
+    "pista": "Uno de los dos dice `clinte`.",
+    "mira": "En n8n, la vista previa lo delata antes de ejecutar: muestra `[undefined]` en rojo."
+   },
+   {
+    "haz": "Ejecuta por última vez.",
+    "corre": [
+     "di",
+     "pe",
+     "to",
+     "me"
+    ],
+    "datos": {
+     "di": [
+      {}
+     ],
+     "pe": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5
+      }
+     ],
+     "to": [
+      {
+       "cliente": "Ana",
+       "producto": "Galletas",
+       "cantidad": 6,
+       "precio": 2.5,
+       "total": 15
+      }
+     ],
+     "me": [
+      {
+       "mensaje": "Hola Ana, son S/ 15"
+      }
+     ]
+    },
+    "mira": "6 × 2.5 = 15 y el saludo está completo. Cambia el pedido y la cuenta se rehace sola."
+   }
+  ],
+  "listo": "Encontraste los dos descuidos mirando qué entra y qué sale de cada nodo."
  }
 }

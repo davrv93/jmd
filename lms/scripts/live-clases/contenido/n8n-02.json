@@ -238,7 +238,7 @@
    "pasos": [
     {
      "t": "Crea un flujo con Schedule Trigger",
-     "d": "Ponlo por ahora cada minuto. En los ajustes del flujo elige tu zona horaria."
+     "d": "En la lista aparece como «On a schedule». Ponlo por ahora cada minuto. En los ajustes del flujo elige tu zona horaria."
     },
     {
      "t": "Agrega tus tres productos",
@@ -250,7 +250,7 @@
     },
     {
      "t": "Pon el IF",
-     "d": "Compara números: `{{ $json.stock }}` es menor que `{{ $json.minimo }}`."
+     "d": "Elige una comparación de números (Number, «is less than»). Si la dejas en String, n8n se detiene con un error. La condición: `{{ $json.stock }}` es menor que `{{ $json.minimo }}`."
     },
     {
      "t": "Redacta el aviso en la rama verdadera",
@@ -261,12 +261,12 @@
      }
     },
     {
-     "t": "Actívalo y espera dos minutos",
-     "d": "No pulses ejecutar. Abre la pestaña de ejecuciones y comprueba que aparecen corridas nuevas."
+     "t": "Publícalo y espera dos minutos",
+     "d": "Pulsa Publish, arriba a la derecha; en versiones anteriores es el interruptor de activo. No pulses ejecutar. Abre la pestaña de ejecuciones (Executions) y comprueba que aparecen corridas nuevas."
     },
     {
      "t": "Déjalo a tu hora",
-     "d": "Cambia el reloj a cada día y a la hora que te sirva. Si era solo una prueba, desactívalo."
+     "d": "Cambia el reloj a cada día y a la hora que te sirva. Publica otra vez para que el cambio cuente. Si era solo una prueba, deja de publicarlo."
     }
    ],
    "listo": "Tienes un flujo que trabaja mientras haces otra cosa."
@@ -275,5 +275,326 @@
  "cierre": {
   "muro": "¿A qué hora correría tu primer flujo programado y qué revisaría?",
   "ejemplo": "A las 8, los pedidos que siguen sin…"
+ },
+ "simula": {
+  "tipo": "n8n",
+  "titulo": "Un aviso que *corre sin ti*",
+  "sub": "Pon el reloj, compara el stock con su mínimo y deja el flujo trabajando.",
+  "fuente": "Salidas grabadas al ejecutar el flujo en n8n 3.7 con Docker. Del reloj se muestran solo la hora y la zona.",
+  "nodos": [
+   {
+    "id": "re",
+    "t": "Schedule Trigger",
+    "icono": "reloj",
+    "color": "violeta",
+    "x": 1,
+    "y": 2,
+    "campos": [
+     {
+      "id": "cada",
+      "k": "Trigger Interval",
+      "opciones": [
+       "Days",
+       "Minutes",
+       "Months"
+      ],
+      "inicio": "Days"
+     },
+     {
+      "id": "n",
+      "k": "Minutes Between Triggers",
+      "valor": "1"
+     },
+     {
+      "id": "z",
+      "k": "Timezone (ajustes del flujo)",
+      "valor": "America/Lima"
+     },
+     {
+      "id": "pub",
+      "k": "Estado del flujo",
+      "opciones": [
+       "Sin publicar",
+       "Publicado"
+      ],
+      "inicio": "Sin publicar"
+     }
+    ]
+   },
+   {
+    "id": "st",
+    "t": "Stock",
+    "icono": "code",
+    "color": "teal",
+    "x": 2,
+    "y": 2,
+    "campos": [
+     {
+      "id": "js",
+      "k": "JavaScript",
+      "valor": "return [ …tres productos con stock y minimo… ]"
+     }
+    ]
+   },
+   {
+    "id": "si",
+    "t": "IF",
+    "icono": "if",
+    "color": "oro",
+    "x": 3,
+    "y": 2,
+    "campos": [
+     {
+      "id": "op",
+      "k": "{{ $json.stock }} frente a {{ $json.minimo }}",
+      "opciones": [
+       "String · is equal to",
+       "Number · is less than",
+       "Number · is greater than"
+      ],
+      "inicio": "String · is equal to"
+     }
+    ]
+   },
+   {
+    "id": "av",
+    "t": "Aviso",
+    "icono": "set",
+    "color": "rojo",
+    "x": 4,
+    "y": 1,
+    "campos": [
+     {
+      "id": "texto",
+      "k": "texto",
+      "valor": "Pedir {{ $json.producto }}. Quedan {{ $json.stock }}."
+     }
+    ]
+   }
+  ],
+  "conex": [
+   [
+    "re",
+    "st"
+   ],
+   [
+    "st",
+    "si"
+   ],
+   [
+    "si",
+    "av",
+    "true"
+   ]
+  ],
+  "pasos": [
+   {
+    "haz": "Agrega el disparador que arranca *según el reloj*.",
+    "agrega": "re",
+    "opciones": [
+     "Schedule Trigger",
+     "Webhook",
+     "Error Trigger"
+    ],
+    "pista": "Nadie pulsará un botón ni enviará un mensaje.",
+    "mira": "Su zona horaria ya es America/Lima. Se elige en los ajustes del flujo."
+   },
+   {
+    "haz": "Para verlo trabajar pronto, haz que corra *cada minuto*.",
+    "nodo": "re",
+    "campo": "cada",
+    "valor": "Minutes",
+    "mira": "Es solo para probar: un aviso de stock cada minuto cansaría a cualquiera."
+   },
+   {
+    "haz": "Ejecuta hasta *Stock* y cuenta los elementos.",
+    "corre": [
+     "re",
+     "st"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:40:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ],
+     "st": [
+      {
+       "producto": "Suero",
+       "stock": 3,
+       "minimo": 5
+      },
+      {
+       "producto": "Gasas",
+       "stock": 12,
+       "minimo": 10
+      },
+      {
+       "producto": "Termómetro",
+       "stock": 6,
+       "minimo": 4
+      }
+     ]
+    },
+    "mira": "Tres productos, tres elementos. Lo que sigue se evalúa una vez por cada uno."
+   },
+   {
+    "haz": "El *IF* quedó con su comparación inicial. Ejecuta y mira qué pasa.",
+    "corre": [
+     "re",
+     "st",
+     "si"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:40:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ],
+     "st": [
+      {
+       "producto": "Suero",
+       "stock": 3,
+       "minimo": 5
+      },
+      {
+       "producto": "Gasas",
+       "stock": 12,
+       "minimo": 10
+      },
+      {
+       "producto": "Termómetro",
+       "stock": 6,
+       "minimo": 4
+      }
+     ]
+    },
+    "falla": {
+     "nodo": "si",
+     "msg": "Comparison type expects a string but both fields are a number"
+    },
+    "mira": "El IF esperaba textos y recibió números. El mensaje señala justo eso: el tipo de comparación."
+   },
+   {
+    "haz": "Cambia la comparación: avisa cuando el stock *no llega* al mínimo.",
+    "nodo": "si",
+    "campo": "op",
+    "valor": "Number · is less than",
+    "pista": "Son números, y quedan menos de los que quieres tener.",
+    "mira": "Con «is greater than» avisaría de lo que sobra."
+   },
+   {
+    "haz": "Ejecuta el flujo completo.",
+    "corre": [
+     "re",
+     "st",
+     "si",
+     "av"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:40:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ],
+     "st": [
+      {
+       "producto": "Suero",
+       "stock": 3,
+       "minimo": 5
+      },
+      {
+       "producto": "Gasas",
+       "stock": 12,
+       "minimo": 10
+      },
+      {
+       "producto": "Termómetro",
+       "stock": 6,
+       "minimo": 4
+      }
+     ],
+     "si": "true (1 item)\n  {\"producto\": \"Suero\", \"stock\": 3, \"minimo\": 5}\nfalse (2 items)\n  {\"producto\": \"Gasas\", \"stock\": 12, \"minimo\": 10}\n  {\"producto\": \"Termómetro\", \"stock\": 6, \"minimo\": 4}",
+     "av": [
+      {
+       "texto": "Pedir Suero. Quedan 3."
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "Suero 3 de 5, gasas 12 de 10 y termómetro 6 de 4. ¿Cuántos avisos salen?",
+     "opciones": [
+      "Uno",
+      "Dos",
+      "Tres"
+     ],
+     "correcta": 0,
+     "explica": "Solo el suero está por debajo de su mínimo."
+    },
+    "mira": "Toca el *IF*: un elemento salió por `true` y dos por `false`. Los dos terminan ahí, sin molestar a nadie."
+   },
+   {
+    "haz": "Funciona a mano. Ahora deja que el reloj trabaje *solo*.",
+    "d": "En n8n es el botón Publish, arriba a la derecha.",
+    "nodo": "re",
+    "campo": "pub",
+    "valor": "Publicado",
+    "mira": "Durante la grabación, un flujo igual quedó sin publicar más de tres minutos: cero corridas."
+   },
+   {
+    "haz": "Cierra el editor, espera tres minutos y abre la última corrida en la pestaña Executions.",
+    "corre": [
+     "re",
+     "st",
+     "si",
+     "av"
+    ],
+    "datos": {
+     "re": [
+      {
+       "Readable time": "9:40:42 am",
+       "Timezone": "America/Lima (UTC-05:00)"
+      }
+     ],
+     "st": [
+      {
+       "producto": "Suero",
+       "stock": 3,
+       "minimo": 5
+      },
+      {
+       "producto": "Gasas",
+       "stock": 12,
+       "minimo": 10
+      },
+      {
+       "producto": "Termómetro",
+       "stock": 6,
+       "minimo": 4
+      }
+     ],
+     "si": "true (1 item)\n  {\"producto\": \"Suero\", \"stock\": 3, \"minimo\": 5}\nfalse (2 items)\n  {\"producto\": \"Gasas\", \"stock\": 12, \"minimo\": 10}\n  {\"producto\": \"Termómetro\", \"stock\": 6, \"minimo\": 4}",
+     "av": [
+      {
+       "texto": "Pedir Suero. Quedan 3."
+      }
+     ]
+    },
+    "predice": {
+     "pregunta": "El suero sigue en 3. ¿Cuántos avisos habrá en esos tres minutos?",
+     "opciones": [
+      "Uno: ya avisó",
+      "Uno por minuto"
+     ],
+     "correcta": 1,
+     "explica": "El flujo no recuerda lo que ya avisó: cada corrida revisa todo otra vez."
+    },
+    "mira": "Nadie pulsó nada y el aviso salió, con hora de Lima. Por eso, para el uso diario, pasa el reloj a una vez al día."
+   }
+  ],
+  "listo": "Reloj, condición y flujo publicado: las tres cosas que necesita un aviso diario."
  }
 }

@@ -296,7 +296,7 @@
    "pasos": [
     {
      "t": "Crea los dos archivos",
-     "d": "Con Podman, en los pasos siguientes escribe `podman compose` en lugar de `docker compose`.",
+     "d": "Con Podman, en los pasos siguientes escribe `podman compose` en lugar de `docker compose`. Si usas Podman en Linux, corre antes el último comando, una sola vez: Compose se conecta por ahí.",
      "copia": [
       {
        "titulo": "compose.yaml",
@@ -305,6 +305,11 @@
       {
        "titulo": ".env",
        "texto": "CLAVE=clave-de-practica"
+      },
+      {
+       "titulo": "Solo Podman en Linux",
+       "texto": "systemctl --user enable --now podman.socket",
+       "terminal": true
       }
      ]
     },
@@ -376,5 +381,118 @@
  "cierre": {
   "muro": "¿Qué nota le dejarías a tu equipo junto al comando `down -v`?",
   "ejemplo": "Antes de usarlo, revisa…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Bájalo todo y *recupera el dato*",
+  "sub": "El taller registra reparaciones. Levanta la página y la base, y averigua qué orden conserva los datos.",
+  "fuente": "Salidas grabadas en Linux con Docker Compose 5.1, resumidas. Con `podman compose` el resultado fue el mismo.",
+  "archivos": [
+   {
+    "n": "compose.yaml",
+    "t": "services:\n  web:\n    image: docker.io/library/adminer\n    ports: [\"8080:8080\"]\n  db:\n    image: docker.io/library/postgres:17\n    environment:\n      POSTGRES_PASSWORD: ${CLAVE}\n    volumes:\n      - datos:/var/lib/postgresql/data\nvolumes:\n  datos:"
+   },
+   {
+    "n": ".env",
+    "t": "CLAVE=clave-de-practica"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Levanta los dos servicios en segundo plano.",
+    "d": "La carpeta ya tiene `compose.yaml` y `.env`.",
+    "cmd": "docker compose up -d",
+    "acepta": [
+     "docker compose up --detach"
+    ],
+    "pista": "`up` levanta y `-d` lo deja de fondo.",
+    "salida": "Network dp-02_default Created\n++ Volume dp-02_datos Created\nContainer dp-02-web-1 Created\nContainer dp-02-db-1 Created\nContainer dp-02-web-1 Started\nContainer dp-02-db-1 Started",
+    "mira": "Con una sola orden aparecieron la red, el volumen y dos contenedores. `dp-02` es el nombre de la carpeta."
+   },
+   {
+    "haz": "Dentro de `db`, guarda una reparación: crea la tabla `reparaciones` con una licuadora.",
+    "cmd": "docker compose exec db psql -U postgres -c \"CREATE TABLE reparaciones AS SELECT 'licuadora' AS equipo\"",
+    "pista": "`exec db` entra al servicio y `psql -c` recibe el SQL entre comillas dobles.",
+    "salida": "++ SELECT 1",
+    "mira": "Una fila guardada. Si lo intentas apenas levantas el conjunto, la base todavía arranca y rechaza la conexión: espera unos segundos."
+   },
+   {
+    "haz": "Desde `web`, prueba si alcanza la base por su nombre, en el puerto 5432.",
+    "d": "`nc -zv` solo toca la puerta: dice si alguien atiende.",
+    "cmd": "docker compose exec web nc -zv db 5432",
+    "pista": "Entra con `exec web` y toca la puerta de `db`.",
+    "salida": "++ db (172.18.0.3:5432) open",
+    "mira": "Compose le dio un nombre a cada servicio. La misma prueba con `localhost` falla, porque ahí `localhost` es la propia página."
+   },
+   {
+    "haz": "Baja el conjunto, sin opciones.",
+    "cmd": "docker compose down",
+    "pista": "Es lo contrario de `up`.",
+    "salida": "Container dp-02-web-1 Stopped\nContainer dp-02-db-1 Stopped\nContainer dp-02-web-1 Removed\nContainer dp-02-db-1 Removed\nNetwork dp-02_default Removed",
+    "mira": "Los contenedores ya no existen. Fíjate en lo que no aparece en la lista: el volumen."
+   },
+   {
+    "haz": "Levántalo otra vez.",
+    "cmd": "docker compose up -d",
+    "acepta": [
+     "docker compose up --detach"
+    ],
+    "salida": "Network dp-02_default Created\nContainer dp-02-db-1 Created\nContainer dp-02-web-1 Created\nContainer dp-02-web-1 Started\nContainer dp-02-db-1 Started",
+    "mira": "Esta vez no creó el volumen: encontró el que ya estaba."
+   },
+   {
+    "haz": "Busca tu reparación.",
+    "cmd": "docker compose exec db psql -U postgres -c \"SELECT equipo FROM reparaciones\"",
+    "pista": "Igual que al guardar, pero con `SELECT equipo FROM reparaciones`.",
+    "predice": {
+     "pregunta": "El contenedor de la base es nuevo. ¿Estará la licuadora?",
+     "opciones": [
+      "Sí",
+      "No, nació vacía"
+     ],
+     "correcta": 0,
+     "explica": "El dato no vivía en el contenedor, sino en el volumen."
+    },
+    "salida": "  equipo\n-----------\n++  licuadora\n(1 row)",
+    "mira": "Los contenedores son nuevos, pero la base abrió el mismo volumen."
+   },
+   {
+    "haz": "Ahora baja todo *y borra también el volumen*.",
+    "d": "Es un dato de práctica.",
+    "cmd": "docker compose down -v",
+    "acepta": [
+     "docker compose down --volumes"
+    ],
+    "pista": "Es la misma orden con una letra más.",
+    "salida": "Container dp-02-db-1 Stopped\nContainer dp-02-web-1 Stopped\nContainer dp-02-db-1 Removed\nContainer dp-02-web-1 Removed\nNetwork dp-02_default Removed\n!! Volume dp-02_datos Removed",
+    "mira": "Una línea más que antes, y no pidió confirmación."
+   },
+   {
+    "haz": "Levántalo por última vez.",
+    "cmd": "docker compose up -d",
+    "acepta": [
+     "docker compose up --detach"
+    ],
+    "salida": "Network dp-02_default Created\n++ Volume dp-02_datos Created\nContainer dp-02-web-1 Created\nContainer dp-02-db-1 Created\nContainer dp-02-web-1 Started\nContainer dp-02-db-1 Started",
+    "mira": "Volvió a crear el volumen. Eso ya anticipa lo que encontrarás."
+   },
+   {
+    "haz": "Busca la reparación de nuevo.",
+    "cmd": "docker compose exec db psql -U postgres -c \"SELECT equipo FROM reparaciones\"",
+    "predice": {
+     "pregunta": "¿Qué responderá la base?",
+     "opciones": [
+      "La licuadora",
+      "Una tabla sin filas",
+      "Que la tabla no existe"
+     ],
+     "correcta": 2,
+     "explica": "El volumen nuevo empieza de cero, sin tablas."
+    },
+    "salida": "!! ERROR:  relation \"reparaciones\" does not exist\nLINE 1: SELECT equipo FROM reparaciones\n                           ^",
+    "mira": "No falló la base: está sana y vacía. Antes de usar `-v` con datos reales, saca un respaldo."
+   }
+  ],
+  "listo": "Ya viste la diferencia entre apagar y borrar: son dos letras."
  }
 }

@@ -64,6 +64,7 @@ def revisa(d, pasos):
     for p in d["practicas"]:
         largo(p.get("titulo"), 90, "práctica"); x(2 <= len(p["pasos"]) <= 6, "práctica: 2 a 6 pasos")
         for y in p["pasos"]: largo(y["t"], 100, "práctica paso")
+    if d.get("simula"): revisa_simula(d["simula"], x, largo)
     c = d["cierre"]; largo(c.get("frase"), 80, "cierre frase"); x(2 <= len(c["puntos"]) <= 4, "cierre: 2 a 4 puntos"); largo(c.get("muro"), 150, "cierre muro")
     marca = list(d.get("marca", {}).values()) + [p["paso"] for p in d["practicas"] if p.get("paso")]
     x(sorted(marca) == sorted(i for i, _ in pasos), f"pasos del ciclo marcados {sorted(marca)} ≠ {sorted(i for i, _ in pasos)}")
@@ -71,6 +72,32 @@ def revisa(d, pasos):
     for k, v in d.get("marca", {}).items(): x(k in fa, f"marca: «{k}» no es una escena"); x(dict(pasos).get(v) == fa.get(k), f"marca {k}={v}: el paso es de {dict(pasos).get(v)}")
     for m in MALAS.finditer(json.dumps(d, ensure_ascii=False)): E.append(f"texto que no va: «{m[0]}»")
     return E
+
+
+def revisa_simula(s, x, largo):
+    """Simulador: terminal (cmd y salida por paso) o n8n (nodos, conexiones y pasos). Ver GUIA.md."""
+    largo(s.get("titulo"), 90, "simula"); largo(s.get("fuente"), 260, "simula fuente"); P = s.get("pasos", []); x(3 <= len(P) <= 14, f"simula: {len(P)} pasos (3 a 14)")
+    x(any(p.get("predice") for p in P), "simula: al menos un paso con «predice»")
+    so = lambda v: list(v.values()) if isinstance(v, dict) else [v]
+    for i, p in enumerate(P):
+        for v in so(p.get("haz")): largo(v, 230, f"simula paso {i} haz")
+        for v in so(p.get("mira", "-")): largo(v, 330, f"simula paso {i} mira")
+        q = p.get("predice")
+        if q: largo(q.get("pregunta"), 150, f"simula paso {i} predice"); x(2 <= len(q["opciones"]) <= 3 and 0 <= q.get("correcta", -1) < len(q["opciones"]), f"simula paso {i}: predice lleva 2-3 opciones y «correcta»")
+    if s.get("tipo") == "terminal":
+        for i, p in enumerate(P):
+            x(p.get("cmd"), f"simula paso {i}: falta cmd"); x(not isinstance(p.get("cmd"), dict) or set(p["cmd"]) == {"win", "mac", "linux"}, f"simula paso {i}: cmd por sistema lleva win, mac y linux")
+            x(0 <= p.get("v", 0) < len(s.get("ventanas", [""])), f"simula paso {i}: ventana fuera de rango")
+            for v in so(p.get("salida", "")): x(len(v.split("\n")) <= 32, f"simula paso {i}: salida de más de 32 líneas")
+    elif s.get("tipo") == "n8n":
+        N = {n["id"]: n for n in s["nodos"]}; E = {(e[0], e[1]) for e in s["conex"]}; x(all(a in N and b in N for a, b in E), "simula: conexión a un nodo que no existe")
+        for i, p in enumerate(P):
+            clase = [k for k in ("agrega", "conecta", "campo", "abre", "corre") if p.get(k)]; x(len(clase) == 1, f"simula paso {i}: una sola acción (agrega, conecta, campo, abre o corre), tiene {clase}")
+            if p.get("agrega"): x(p["agrega"] in N and 2 <= len(p.get("opciones", [])) <= 4, f"simula paso {i}: agrega un nodo que exista, con 2-4 opciones (la primera es la correcta)")
+            if p.get("conecta"): x(tuple(p["conecta"]) in E, f"simula paso {i}: esa conexión no está en conex")
+            if p.get("campo"): f = next((f for f in N.get(p["nodo"], {}).get("campos", []) if f.get("id") == p["campo"]), {}); x(p.get("valor") in f.get("opciones", []) and f.get("inicio") != p.get("valor"), f"simula paso {i}: el valor va en opciones y es distinto de «inicio»")
+            if p.get("corre"): x(all(y in N for y in p["corre"]), f"simula paso {i}: corre pasa por un nodo que no existe")
+    else: x(False, f"simula: tipo «{s.get('tipo')}»")
 
 
 def junta(id_):
@@ -99,6 +126,7 @@ def escenas(d, pasos):
     pon("05-ideas-clave", "Ideas clave", "Ideas clave: ábrelas y únelas", "conceptualizacion", "ideas", 4, {"ideas": d["ideas"]}, "ideas")
     pon("06-juega", "Juega", "Juega: " + d["juegos"][0]["titulo"], "experimentacion", "juego", 5, {"juegos": d["juegos"]}, "juega")
     pon("07-reto", "Reto", "El reto: sin mirar atrás", "experimentacion", "reto", 4, {"preguntas": d["preguntas"]}, "reto")
+    if d.get("simula"): pon("07b-simula", "Simula", "Simula: " + d["simula"]["titulo"], "experimentacion", "simula", 7, d["simula"], "simula")
     for i, p in enumerate(desp): prac(p, f"08{'' if len(desp) == 1 else 'abcd'[i]}-pruebalo", "Pruébalo" if len(desp) == 1 else f"Pruébalo {i + 1}")
     pon("09-cierre", "Cierre", "Para llevarte", "reflexion", "cierre", 3, d["cierre"], "cierre", logre=True)
     return R
@@ -116,7 +144,7 @@ def escribe(d, pasos, raiz):
             if h.exists() and MARCA not in h.read_text(): raise SystemExit(f"{destino}/{c.name} no lo hizo este programa: no lo toco")
         shutil.rmtree(destino)
     (live / "_comun").mkdir(parents=True, exist_ok=True)
-    for f in ("clase.js", "clase.css"): shutil.copy(AQUI / f, live / "_comun" / f)
+    for f in ("clase.js", "clase.css") + (("simula.js",) if d.get("simula") else ()): shutil.copy(AQUI / f, live / "_comun" / f)
     for n, (nom, et, tit, fa, vista, mins, datos, paso, logre, ex) in enumerate(S):
         c = destino / nom; c.mkdir(parents=True)
         y = [f"id: {nom}", f"titulo: {Y(tit[:110])}", f"fase: {fa}", f"paso: {Y(paso)}", f"duracion_min: {mins}", f"lo_logre: {'true' if logre else 'false'}", "evidencia: ninguna", "compuerta: ninguna"]
@@ -124,8 +152,8 @@ def escribe(d, pasos, raiz):
         if ex.get("comandos"): y.append("comandos:"); [y.extend([f"  - titulo: {Y(a)}", f"    cmd: {Y(b)}"]) for a, b in ex["comandos"]]
         (c / "escena.yaml").write_text("\n".join(y) + "\n")
         J = json.dumps({"clase": d["id"], "id": nom, "n": n, "vista": vista, "ruta": ruta, **datos}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-        t = tit.replace("&", "&amp;").replace("<", "&lt;")
-        (c / "escena.html").write_text(f'<!doctype html>\n{MARCA}\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{t}</title>\n<link rel="stylesheet" href="../../comun/clase.css">\n</head>\n<body>\n<noscript>{t}. Activa JavaScript para recorrer esta escena.</noscript>\n<script id="datos" type="application/json">{J}</script>\n<script src="../../comun/clase.js"></script>\n</body>\n</html>\n')
+        sim = '<script src="../../comun/simula.js"></script>' if vista == "simula" else ""; t = tit.replace("&", "&amp;").replace("<", "&lt;")
+        (c / "escena.html").write_text(f'<!doctype html>\n{MARCA}\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{t}</title>\n<link rel="stylesheet" href="../../comun/clase.css">\n</head>\n<body>\n<noscript>{t}. Activa JavaScript para recorrer esta escena.</noscript>\n<script id="datos" type="application/json">{J}</script>\n{sim}<script src="../../comun/clase.js"></script>\n</body>\n</html>\n')
     return len(S)
 
 

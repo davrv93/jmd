@@ -337,5 +337,116 @@
  "cierre": {
   "muro": "¿Qué programa tuyo meterías primero en un contenedor?",
   "ejemplo": "La página de…, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "La misma app, *dos herramientas*",
+  "sub": "Practica los comandos aquí, sin instalar nada. La carpeta ya tiene sus dos archivos.",
+  "fuente": "Salidas grabadas en Linux con Docker 29.4 y Podman 5.7, resumidas. Tus códigos y tamaños serán otros.",
+  "archivos": [
+   {
+    "n": "app.py",
+    "t": "import json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nPRECIOS = {\"arroz\": 4.5, \"azucar\": 3.8}\n\nclass Api(BaseHTTPRequestHandler):\n    def do_GET(self):\n        producto = self.path.split(\"/\")[-1]\n        hay = producto in PRECIOS\n        datos = {\"producto\": producto, \"precio\": PRECIOS.get(producto)}\n        self.send_response(200 if hay else 404)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps(datos).encode())\n\nHTTPServer((\"0.0.0.0\", 8000), Api).serve_forever()"
+   },
+   {
+    "n": "Dockerfile",
+    "t": "FROM docker.io/library/python:3.12-slim\n\nWORKDIR /app\nCOPY app.py .\n\nUSER 1000\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Construye la imagen con Docker y llámala `precios`.",
+    "d": "La receta está en esta misma carpeta.",
+    "cmd": "docker build -t precios .",
+    "pista": "`-t` le pone nombre y el punto final es la carpeta actual.",
+    "salida": "~~ [internal] load build definition from Dockerfile\n[1/3] FROM docker.io/library/python:3.12-slim\n[2/3] WORKDIR /app\n[3/3] COPY app.py .\n~~ exporting to image\n++ naming to docker.io/library/precios:latest done",
+    "mira": "Cada línea de la receta es un paso. Si cambias solo `app.py`, los anteriores salen de la memoria."
+   },
+   {
+    "haz": "Córrela en segundo plano, con el nombre `api` y el puerto 8000.",
+    "cmd": "docker run -d --name api -p 8000:8000 precios",
+    "acepta": [
+     "docker run -d -p 8000:8000 --name api precios"
+    ],
+    "pista": "`-d` la deja de fondo y `-p` une tu puerto con el suyo.",
+    "salida": "0f22431a4f8995b5dc0a517d37585ce5400eea1be6d27ace2bdce86a8a2a96ab",
+    "mira": "Ese código largo identifica al contenedor. Lo usual es llamarlo por su nombre: `api`."
+   },
+   {
+    "haz": "Pregúntale el precio del arroz.",
+    "d": "En tu equipo también puedes abrir la dirección en el navegador.",
+    "cmd": {
+     "win": "curl.exe -s http://localhost:8000/precio/arroz",
+     "mac": "curl -s http://localhost:8000/precio/arroz",
+     "linux": "curl -s http://localhost:8000/precio/arroz"
+    },
+    "salida": "++ {\"producto\": \"arroz\", \"precio\": 4.5}",
+    "mira": "La app responde desde el contenedor: en tu equipo no instalaste Python."
+   },
+   {
+    "haz": "Ahora construye con Podman, con el mismo nombre.",
+    "cmd": "podman build -t precios .",
+    "pista": "Cambia una sola palabra del primer comando.",
+    "predice": {
+     "pregunta": "¿Qué tendrás que cambiar en el Dockerfile?",
+     "opciones": [
+      "Nada, sirve tal cual",
+      "La línea FROM",
+      "Todo: Podman usa otra receta"
+     ],
+     "correcta": 0,
+     "explica": "Las dos herramientas leen la misma receta."
+    },
+    "salida": "STEP 1/6: FROM docker.io/library/python:3.12-slim\nSTEP 2/6: WORKDIR /app\nSTEP 3/6: COPY app.py .\nSTEP 4/6: USER 1000\nSTEP 5/6: EXPOSE 8000\nSTEP 6/6: CMD [\"python\", \"app.py\"]\n++ Successfully tagged localhost/precios:latest",
+    "mira": "La imagen quedó como `localhost/precios`. En un momento verás por qué importa."
+   },
+   {
+    "haz": "Córrela con Podman en el puerto 8001 de tu equipo.",
+    "cmd": "podman run -d --name api -p 8001:8000 precios",
+    "acepta": [
+     "podman run -d -p 8001:8000 --name api precios"
+    ],
+    "pista": "Primero va tu puerto y después el del contenedor.",
+    "predice": {
+     "pregunta": "Ya hay un contenedor `api` en Docker. ¿Qué pasará?",
+     "opciones": [
+      "Dará error por nombre repetido",
+      "Arrancará sin problema"
+     ],
+     "correcta": 1,
+     "explica": "Cada herramienta lleva su propia lista de contenedores."
+    },
+    "salida": "d921042ffaa4b7ff85247231f3d90351377bf73a45778aa3289515c41b8120df"
+   },
+   {
+    "haz": "Lista las imágenes que ve Podman.",
+    "cmd": "podman images",
+    "acepta": [
+     "podman image ls"
+    ],
+    "salida": "REPOSITORY                TAG        IMAGE ID      SIZE\n++ localhost/precios         latest     a99a85fafeac  124 MB\ndocker.io/library/python  3.12-slim  723f5e668f12  124 MB",
+    "mira": "Podman escribe el origen completo. `localhost/` significa que la hiciste tú, en este equipo."
+   },
+   {
+    "haz": "Limpia: elimina el contenedor `api` de Docker.",
+    "cmd": "docker rm -f api",
+    "acepta": [
+     "docker rm --force api"
+    ],
+    "pista": "`rm` elimina y `-f` lo hace aunque esté encendido.",
+    "salida": "api",
+    "mira": "Responde con el nombre de lo que eliminó. La imagen `precios` sigue guardada."
+   },
+   {
+    "haz": "Haz lo mismo con el de Podman.",
+    "cmd": "podman rm -f api",
+    "acepta": [
+     "podman rm --force api"
+    ],
+    "salida": "~~ StopSignal SIGTERM failed to stop container api in 10 seconds, resorting to SIGKILL\napi",
+    "mira": "Ese aviso es normal: la app no atiende la señal de salida, así que Podman espera 10 segundos y la corta."
+   }
+  ],
+  "listo": "Ocho comandos, dos herramientas y una sola receta."
  }
 }

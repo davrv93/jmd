@@ -232,7 +232,7 @@
    "pasos": [
     {
      "t": "Mide el audio de ejemplo",
-     "d": "El programa cuenta los tokens sin generar nada. Anota cuántos salen por segundo.",
+     "d": "El programa cuenta los tokens sin generar nada. Anota cuántos salen por segundo. Si termina en `HTTP Error 400`, revisa la llave de tu `.env`.",
      "copia": {
       "titulo": "Windows, macOS y Linux",
       "texto": "docker compose run --rm agente python pasos/6_costos.py",
@@ -241,7 +241,7 @@
     },
     {
      "t": "Saca tu `.env` de la carpeta mientras dura la auditoría",
-     "d": "Así el asistente no puede leer tu llave ni por accidente.",
+     "d": "Así el asistente no puede leer tu llave ni por accidente. Mientras esté fuera, los comandos `docker compose` del proyecto dirán que falta.",
      "copia": [
       {
        "titulo": "Windows (PowerShell)",
@@ -300,5 +300,137 @@
  "cierre": {
   "muro": "¿Qué cambiarías primero para abrir tu agente al público: un límite, un dato o el aviso?",
   "ejemplo": "El aviso, para que diga…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Pon a prueba *los límites de tu agente*",
+  "sub": "Cuenta tokens, choca contra cada límite del servidor y guarda la llave antes de una auditoría.",
+  "fuente": "Límites, registro y errores grabados en Linux con Docker. El conteo del paso 1 es la salida de ejemplo del README: se lo pregunta a Google y necesita tu llave.",
+  "archivos": [
+   {
+    "n": ".env (resumen, paso 2)",
+    "t": "GEMINI_API_KEY=(tu llave)\n\n# Tope de pedidos a Gemini por IP y por hora\nLIMITE_POR_HORA=2"
+   },
+   {
+    "n": "vacio.json",
+    "t": "{\n \"texto\": \"\",\n \"voz\": \"Puck\",\n \"estilo\": \"animado\"\n}"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Cuenta los tokens del audio de ejemplo: `pasos/6_costos.py` en el servicio `agente`.",
+    "cmd": "docker compose run --rm agente python pasos/6_costos.py",
+    "pista": "Empieza con `docker compose run --rm agente`.",
+    "predice": {
+     "pregunta": "Dura 9.1 segundos. ¿Cuántos tokens serán?",
+     "opciones": [
+      "Cerca de 30",
+      "Cerca de 300",
+      "Cerca de 3000"
+     ],
+     "correcta": 1,
+     "explica": "Son unos 32 por segundo."
+    },
+    "mira": "Solo cuenta, no genera nada. Si te sale `HTTP Error 400`, revisa tu llave.",
+    "salida": "++ 1-cliente-paracetamol.wav: 9.1 s de audio → 291 tokens (32 por segundo; la documentación dice 32)\nUn minuto de audio ≈ 1923 tokens. …"
+   },
+   {
+    "haz": "Bajaste `LIMITE_POR_HORA` a 2 en el `.env`. Haz que el agente lo lea.",
+    "cmd": "docker compose up -d",
+    "pista": "Con `restart` no alcanza: hay que volver a crear el contenedor.",
+    "mira": "Dos por hora es solo para probar. De fábrica son 60.",
+    "salida": "~~ Container agente-voz-agente-1 Recreate\n~~ Container agente-voz-agente-1 Recreated\n++ Container agente-voz-agente-1 Started"
+   },
+   {
+    "haz": "Primer abuso: un audio de 75 segundos. Envía `largo.json` a `/api/agente`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@largo.json\" http://127.0.0.1:8090/api/agente",
+     "mac": "curl -s -d \"@largo.json\" http://127.0.0.1:8090/api/agente",
+     "linux": "curl -s -d \"@largo.json\" http://127.0.0.1:8090/api/agente"
+    },
+    "d": "El servidor está en `http://127.0.0.1:8090`.",
+    "pista": "Usa `curl` con `-s` y `-d \"@archivo\"`.",
+    "mira": "Mide la duración leyendo la cabecera del audio, antes de llamar a Google.",
+    "salida": "!! {\"error\": \"El audio dura 75 s; el máximo es 60 s.\"}"
+   },
+   {
+    "haz": "Segundo: un pedido de más de 9 MB, `grande.json`, a la misma ruta.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@grande.json\" http://127.0.0.1:8090/api/agente",
+     "mac": "curl -s -d \"@grande.json\" http://127.0.0.1:8090/api/agente",
+     "linux": "curl -s -d \"@grande.json\" http://127.0.0.1:8090/api/agente"
+    },
+    "mira": "Ni siquiera lo recibió completo: miró el tamaño anunciado y cortó.",
+    "salida": "!! {\"error\": \"El pedido pasa de 8 MB.\"}"
+   },
+   {
+    "haz": "Tercero: un texto vacío. Envía `vacio.json` a `/api/hablar`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar",
+     "mac": "curl -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar",
+     "linux": "curl -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar"
+    },
+    "mira": "Otro rechazo sin gastar cuota. Ahora insiste.",
+    "salida": "!! {\"error\": \"Escribe entre 1 y 600 caracteres.\"}"
+   },
+   {
+    "haz": "Envía `vacio.json` una vez más.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar",
+     "mac": "curl -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar",
+     "linux": "curl -s -d \"@vacio.json\" http://127.0.0.1:8090/api/hablar"
+    },
+    "predice": {
+     "pregunta": "Ninguno de tus pedidos sirvió. ¿Cuentan para el tope?",
+     "opciones": [
+      "No, solo los que salen bien",
+      "Sí, los rechazados también"
+     ],
+     "correcta": 1,
+     "explica": "Contaron el audio largo y el texto vacío. El de 9 MB se cortó antes."
+    },
+    "mira": "Así, un programa que insiste sin parar tampoco agota tu cuota.",
+    "salida": "!! {\"error\": \"Llegaste al tope de 2 pedidos por hora (LIMITE_POR_HORA).\"}"
+   },
+   {
+    "haz": "Revisa qué quedó anotado: pide el registro del servicio `agente`.",
+    "cmd": "docker compose logs agente",
+    "acepta": [
+     "docker compose logs",
+     "docker compose logs --tail[ =]\\d+ agente"
+    ],
+    "mira": "413 es «muy grande» y 429, «demasiados pedidos». No aparecen la llave, el audio ni el texto: así debe ser un registro.",
+    "salida": "agente-1  | 14:08:46 \"POST /api/agente HTTP/1.1\" 400 -\nagente-1  | 14:08:46 \"POST /api/agente HTTP/1.1\" 413 -\nagente-1  | 14:08:46 \"POST /api/hablar HTTP/1.1\" 400 -\n!! agente-1  | 14:08:46 \"POST /api/hablar HTTP/1.1\" 429 -"
+   },
+   {
+    "haz": "Vas a pedir una auditoría. Saca el `.env` de la carpeta: llámalo `../agente-voz.env`.",
+    "cmd": {
+     "win": "Move-Item .env ../agente-voz.env",
+     "mac": "mv .env ../agente-voz.env",
+     "linux": "mv .env ../agente-voz.env"
+    },
+    "acepta": [
+     "(?:mv|move|Move-Item) (?:\\./|\\.\\\\)?\\.env \\.\\.[/\\\\]agente-voz\\.env"
+    ],
+    "pista": "Es mover, no copiar: la llave no debe quedar en la carpeta.",
+    "mira": "Ahora el asistente puede leer todo el proyecto sin encontrar tu llave.",
+    "salida": ""
+   },
+   {
+    "haz": "Olvidaste devolverlo e intentas encender el agente.",
+    "cmd": "docker compose up -d",
+    "predice": {
+     "pregunta": "¿Qué pasará?",
+     "opciones": [
+      "Usará la llave anterior",
+      "Dirá que falta el `.env`"
+     ],
+     "correcta": 1
+    },
+    "mira": "Ningún `docker compose` de este proyecto corre sin ese archivo. Devuélvelo a su lugar y todo vuelve a funcionar.",
+    "salida": "!! env file …/agente-voz-gemini/.env not found"
+   }
+  ],
+  "listo": "Conoces los límites de tu agente porque chocaste con cada uno."
  }
 }

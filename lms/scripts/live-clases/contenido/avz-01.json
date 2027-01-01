@@ -257,7 +257,7 @@
     },
     {
      "t": "Abre la carpeta `salida`",
-     "d": "Hay tres archivos que empiezan con `hablar-`, uno por cada voz. Escúchalos seguidos."
+     "d": "Hay tres archivos que empiezan con `hablar-`, uno por cada voz. Escúchalos seguidos. En Linux, si la carpeta está vacía, corre `chmod o+w salida` y genera otra vez."
     },
     {
      "t": "Elige uno y anota por qué",
@@ -284,5 +284,106 @@
  "cierre": {
   "muro": "Anota un cambio para tu negocio: ¿qué voz y qué estilo usarás, y en qué aviso?",
   "ejemplo": "Kore, tranquila, para avisar que…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Del primer error *al primer audio*",
+  "sub": "Haz hablar al agente desde la terminal y aprende a leer lo que responde cuando algo falta.",
+  "fuente": "Errores y comandos grabados en Linux con Docker, sin una llave real. El audio generado (paso 4) es la salida de ejemplo del README del repositorio.",
+  "archivos": [
+   {
+    "n": "pasos/1_hola.py (resumen)",
+    "t": "# python pasos/1_hola.py \"Tu frase\" [Voz] [estilo]\ntexto = sys.argv[1] if len(sys.argv) > 1 else \"Hola, soy tu asistente de voz. Hoy aprendemos a que una computadora hable con naturalidad.\"\nvoz = sys.argv[2] if len(sys.argv) > 2 else \"Sulafat\"\nestilo = sys.argv[3] if len(sys.argv) > 3 else \"cálido y tranquilo\"\n\nwav, info = gemini.hablar(texto, voz, estilo)\nmostrar(info)\nguardar(\"paso1-hola.wav\", wav)"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Estás en la carpeta del proyecto. Asegúrate de que el agente esté encendido.",
+    "cmd": "docker compose up -d",
+    "pista": "`up` enciende y `-d` lo deja de fondo.",
+    "mira": "*Running* significa que ya corría y no cambió nada. Puedes repetir este comando sin miedo.",
+    "salida": "++ Container agente-voz-agente-1 Running"
+   },
+   {
+    "haz": "Corre el script `pasos/1_hola.py` dentro del servicio `agente`.",
+    "cmd": "docker compose run --rm agente python pasos/1_hola.py",
+    "d": "Tu `.env` todavía tiene el texto de la plantilla.",
+    "pista": "Empieza con `docker compose run --rm agente` y sigue con `python` y el archivo.",
+    "mira": "Demora unos 13 segundos en decirlo, porque primero reintenta. No está colgado.",
+    "salida": "!! Error 500 · Falta GEMINI_API_KEY en el archivo .env\nFalta la llave o algo falló en el servidor de Google."
+   },
+   {
+    "haz": "Pegaste la llave, pero incompleta. Prueba con tu frase «Bienvenido a mi tienda», la voz Puck y el estilo «animado».",
+    "cmd": "docker compose run --rm agente python pasos/1_hola.py \"Bienvenido a mi tienda\" Puck \"animado\"",
+    "acepta": [
+     "docker compose run --rm agente python pasos/1_hola\\.py [\\\"']Bienvenido a mi tienda[\\\"'] [\\\"']?Puck[\\\"']? [\\\"']?animado[\\\"']?"
+    ],
+    "pista": "Van en orden: frase, voz y estilo. La frase, entre comillas: sin ellas solo llegaría «Bienvenido».",
+    "mira": "Son dos líneas y la útil es la *primera*: la llave no es válida. La segunda es un consejo general para el error 400, y aquí despista.",
+    "salida": "!! Error 400 · gemini-3.8-flash-tts: API key not valid. Please pass a valid API key.\nEl pedido no es válido: revisa el texto o el audio."
+   },
+   {
+    "haz": "Corregiste la llave. Corre el script sin agregar nada, con su frase de ejemplo.",
+    "cmd": "docker compose run --rm agente python pasos/1_hola.py",
+    "predice": {
+     "pregunta": "¿Qué gastará más tokens?",
+     "opciones": [
+      "El texto que envías",
+      "La voz que recibes"
+     ],
+     "correcta": 1,
+     "explica": "Fueron 22 tokens de texto y 187 de audio."
+    },
+    "mira": "Ahí están el modelo que contestó, la demora y los tokens. El archivo queda en tu carpeta `salida`.",
+    "salida": "[gemini-3.8-flash-tts · 7.37 s · 22 tokens de entrada, 187 de salida]\n++ Audio guardado en salida/paso1-hola.wav (358 KB). Ábrelo con doble clic."
+   },
+   {
+    "haz": "Ahora un aviso de más de 700 caracteres. Envía `aviso.json` a la ruta `/api/hablar` de tu servidor.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@aviso.json\" http://127.0.0.1:8090/api/hablar",
+     "mac": "curl -s -d \"@aviso.json\" http://127.0.0.1:8090/api/hablar",
+     "linux": "curl -s -d \"@aviso.json\" http://127.0.0.1:8090/api/hablar"
+    },
+    "d": "Es la misma ruta que usa la página. El servidor está en `http://127.0.0.1:8090`.",
+    "pista": "`-d \"@archivo\"` envía el contenido de un archivo.",
+    "predice": {
+     "pregunta": "¿Gastará tu cuota de Gemini?",
+     "opciones": [
+      "Sí, cada intento cuenta",
+      "No, se corta antes"
+     ],
+     "correcta": 1,
+     "explica": "Tu servidor mide el texto y lo rechaza sin llamar a Google."
+    },
+    "mira": "Un límite en tu servidor cuida tu cuota. Parte el aviso en dos audios.",
+    "salida": "!! {\"error\": \"Escribe entre 1 y 600 caracteres.\"}"
+   },
+   {
+    "haz": "Terminaste por hoy. Apaga el agente.",
+    "cmd": "docker compose down",
+    "pista": "Lo contrario de `up`.",
+    "mira": "Elimina el contenedor y su red. La imagen se queda, así que mañana enciende rápido.",
+    "salida": "~~ Container agente-voz-agente-1 Stopped\n~~ Container agente-voz-agente-1 Removed\n~~ Network agente-voz_default Removed"
+   },
+   {
+    "haz": "Mira qué quedó en la carpeta `salida`.",
+    "cmd": "ls salida",
+    "acepta": [
+     "(?:ls|dir|Get-ChildItem) (?:\\./|\\.\\\\)?salida[/\\\\]?"
+    ],
+    "predice": {
+     "pregunta": "El contenedor ya no existe. ¿Y tu audio?",
+     "opciones": [
+      "Se borró con él",
+      "Sigue en tu equipo"
+     ],
+     "correcta": 1,
+     "explica": "`salida` es una carpeta tuya, prestada al contenedor."
+    },
+    "mira": "Si corres el script otra vez, el nuevo audio reemplaza a este. Cámbiale el nombre al que te guste.",
+    "salida": "++ paso1-hola.wav"
+   }
+  ],
+  "listo": "Sabes generar un audio y leer los dos errores de llave más comunes."
  }
 }

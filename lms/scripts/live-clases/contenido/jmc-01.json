@@ -143,8 +143,8 @@
    "items": [
     "Clonar el repositorio e instalar sus dependencias",
     "Crear `.env` con la dirección de tu base de datos",
-    "Preparar las tablas con `npm run db:setup`",
-    "Encender el editor con `npm run dev`",
+    "Preparar las tablas con `db-setup.mjs`",
+    "Encender el editor con `npx next dev`",
     "Abrir `localhost:3000` en el navegador",
     "Guardar tu primer afiche"
    ],
@@ -196,7 +196,7 @@
  ],
  "preguntas": [
   {
-   "pregunta": "La ruta de salud responde «database: error de autenticación». ¿Qué revisas?",
+   "pregunta": "La ruta de salud responde «password authentication failed». ¿Qué revisas?",
    "opciones": [
     {
      "t": "El usuario y la clave en `.env`"
@@ -256,7 +256,7 @@
    "sub": "En tu computadora, con una base de datos en contenedor. Los pasos siguen el README del proyecto: míralo si algo cambió.",
    "min": 30,
    "necesitas": [
-    "Git y Node, en la versión que indique el proyecto",
+    "Git y Node 20.6 o más nuevo; mira también qué versión pide el proyecto",
     "Docker, o un PostgreSQL que ya tengas",
     "Conexión a internet para descargar"
    ],
@@ -296,16 +296,16 @@
     },
     {
      "t": "Prepara las tablas y enciende",
-     "d": "Deja esta ventana abierta mientras uses el editor.",
+     "d": "El primero crea las tablas y carga las plantillas con la dirección de tu `.env`. Son los equivalentes de `npm run db:setup` y `npm run dev` que funcionan igual en los tres sistemas. Deja esta ventana abierta mientras uses el editor.",
      "copia": {
       "titulo": "Windows, macOS y Linux",
-      "texto": "npm run db:setup\nnpm run dev",
+      "texto": "node --env-file=.env scripts/db-setup.mjs\nnpx next dev -p 3000",
       "terminal": true
      }
     },
     {
      "t": "Pregunta por su salud",
-     "d": "Abre `http://localhost:3000/api/health` en el navegador. Si la base no responde bien, revisa `.env` y reinicia."
+     "d": "Abre `http://localhost:3000/api/health` en el navegador. Debe decir `\"ok\":true`. Si dice `false`, lee `error` y `fix`, corrige `.env` y reinicia."
     },
     {
      "t": "Abre tu editor",
@@ -356,5 +356,121 @@
  "cierre": {
   "muro": "¿Qué anunciará tu primer afiche?",
   "ejemplo": "La semana de…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Instala Canvix y *pregúntale cómo está*",
+  "sub": "Ya descargaste el proyecto, estás en su carpeta y la base está encendida. Falta ponerlo en marcha.",
+  "fuente": "Salidas grabadas en Linux y Windows con Canvix 0.36.4, recortadas. En macOS no se grabó: se muestra la salida de Linux.",
+  "ventanas": [
+   "Editor",
+   "Segunda terminal"
+  ],
+  "archivos": [
+   {
+    "n": ".env",
+    "t": "DATABASE_URL=postgresql://postgres:claveDePractica@localhost:5432/canvix"
+   },
+   {
+    "n": "package.json (parte)",
+    "t": "\"scripts\": {\n  \"dev\": \"next dev -p 3000 2>&1 | tee dev.log\",\n  \"db:setup\": \"bash scripts/db-setup.sh\"\n}"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Instala las piezas del proyecto.",
+    "cmd": "npm install",
+    "acepta": [
+     "npm i"
+    ],
+    "pista": "`npm` lee la lista de piezas en `package.json`.",
+    "salida": "~~ > prisma generate && node scripts/patch-prisma-wasm.mjs\n✔ Generated Prisma Client (6.19.3) to ./src/generated/prisma\n++ added 799 packages, and audited 806 packages in 35s",
+    "mira": "Verás varios `npm warn` antes de la última línea. Son avisos: lo que importa es que termine en `added`."
+   },
+   {
+    "haz": "Crea tu `.env` a partir del ejemplo.",
+    "d": "El ejemplo se llama `.env.example`.",
+    "cmd": "cp .env.example .env",
+    "acepta": [
+     "Copy-Item \\.env\\.example \\.env"
+    ],
+    "pista": "`cp` copia: primero el origen y después el destino.",
+    "salida": "~~ (sin salida: se hizo y no dijo nada)",
+    "mira": "Dentro cambias la línea `DATABASE_URL` por la dirección de tu base, como en el archivo de abajo."
+   },
+   {
+    "haz": "Prueba la orden del README que prepara las tablas: `db:setup`.",
+    "cmd": "npm run db:setup",
+    "pista": "Los guiones de `package.json` se corren con `npm run`.",
+    "predice": {
+     "pregunta": "Tu `.env` ya está listo. ¿Funcionará?",
+     "opciones": [
+      "Sí",
+      "No"
+     ],
+     "correcta": 1,
+     "explica": "Falla por cómo está escrita la orden, no por tu configuración."
+    },
+    "salida": {
+     "win": "~~ > canvix@0.36.4 db:setup\n~~ > bash scripts/db-setup.sh\n!! Windows Subsystem for Linux has no installed distributions.",
+     "mac": "~~ > canvix@0.36.4 db:setup\n~~ > bash scripts/db-setup.sh\n── Canvix database setup ──────────────\n!!   ERROR: DATABASE_URL is not set.\n  - locally:        export DATABASE_URL='postgresql://…'",
+     "linux": "~~ > canvix@0.36.4 db:setup\n~~ > bash scripts/db-setup.sh\n── Canvix database setup ──────────────\n!!   ERROR: DATABASE_URL is not set.\n  - locally:        export DATABASE_URL='postgresql://…'"
+    },
+    "mira": {
+     "win": "Esa orden necesita `bash`, que en Windows apunta a WSL. Con WSL instalado, tampoco leería tu `.env`.",
+     "mac": "Ese guion solo mira las variables de la terminal. Tu `.env` está bien, pero no lo abre.",
+     "linux": "Ese guion solo mira las variables de la terminal. Tu `.env` está bien, pero no lo abre."
+    }
+   },
+   {
+    "haz": "Usa la otra versión, `scripts/db-setup.mjs`, y pídele a Node que lea tu `.env`.",
+    "cmd": "node --env-file=.env scripts/db-setup.mjs",
+    "pista": "La opción es `--env-file=.env` y va antes del archivo.",
+    "salida": "Datasource \"db\": PostgreSQL database \"canvix\" at \"localhost:5432\"\n17 migrations found in prisma/migrations\nAll migrations have been successfully applied.\nSeeding 366 templates…\n++ Done. 366 templates upserted (library had 0, now 366).",
+    "mira": "Creó las tablas y cargó 366 plantillas. Esta orden es igual en Windows, macOS y Linux."
+   },
+   {
+    "haz": "Enciende el editor en el puerto 3000.",
+    "d": "Canvix está hecho con Next.js.",
+    "cmd": "npx next dev -p 3000",
+    "pista": "`npx next dev` lo enciende y `-p` elige el puerto.",
+    "salida": "▲ Next.js 16.5.3 (Turbopack)\n- Local:         http://localhost:3000\n- Environments: .env\n++ ✓ Ready in 480ms",
+    "mira": "Esta ventana queda ocupada mientras uses el editor. `npm run dev` hace lo mismo, pero en Windows falla porque usa `tee`, que no viene instalado."
+   },
+   {
+    "haz": "En la otra ventana, consulta su ruta de salud.",
+    "d": "Está en `/api/health`. También puedes abrirla en el navegador.",
+    "cmd": {
+     "win": "curl.exe -s http://localhost:3000/api/health",
+     "mac": "curl -s http://localhost:3000/api/health",
+     "linux": "curl -s http://localhost:3000/api/health"
+    },
+    "pista": "Usa `curl -s` con `http://localhost:3000/api/health`.",
+    "v": 1,
+    "salida": "++ {\"v\":1,\"ok\":true,\"database\":{\"kind\":\"local\",\"host\":\"localhost\",\"database\":\"canvix\"},\"templates\":366}",
+    "mira": "`ok: true` y 366 plantillas: la aplicación, la base y las tablas están en orden."
+   },
+   {
+    "haz": "Alguien dejó otra clave en `.env` y reinició el editor. Consulta la salud otra vez.",
+    "cmd": {
+     "win": "curl.exe -s http://localhost:3000/api/health",
+     "mac": "curl -s http://localhost:3000/api/health",
+     "linux": "curl -s http://localhost:3000/api/health"
+    },
+    "v": 1,
+    "predice": {
+     "pregunta": "¿Qué verás?",
+     "opciones": [
+      "La página no abre",
+      "Una respuesta que explica la falla"
+     ],
+     "correcta": 1,
+     "explica": "El editor sigue atendiendo: lo que no abre es la base."
+    },
+    "salida": "!! {\"ok\":false,\"step\":\"connect\",\n \"error\":\"Cannot connect to the database\",\n!!  \"detail\":\"… password authentication failed for user \\\"postgres\\\"\",\n \"fix\":\"Check the URL, database password and network access.\"}",
+    "mira": "Te dice el paso que falló (`connect`), la causa y qué revisar. Corriges la clave en `.env`, reinicias el editor y vuelve a `ok: true`."
+   }
+  ],
+  "listo": "Tu editor responde, y si algo falla ya sabes a quién preguntarle."
  }
 }

@@ -18,4 +18,6 @@ objectives:
 - Pedidos cortos: una función, una consulta, un formulario.
 - Plantillas: el modelo rellena, tú decides la estructura.
 
+Ten a la mano el modelo que instalaste en la Sesión 1. Si aún no lo tienes, allí están los enlaces y los pasos para Windows, macOS y Linux.
+
 Material de la sesión: se publica antes de la clase.

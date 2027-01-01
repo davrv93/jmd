@@ -237,7 +237,7 @@
    "necesitas": [
     "Tu video con voz, guardado como `borrador.mp4`",
     "Una pista más larga que el video, guardada como `musica.mp3`",
-    "FFmpeg: `winget install Gyan.FFmpeg` en Windows, `brew install ffmpeg` en macOS, `sudo apt install ffmpeg` en Ubuntu"
+    "FFmpeg: `winget install Gyan.FFmpeg` en Windows, `brew install ffmpeg` en macOS, `sudo apt install ffmpeg` en Ubuntu. Después abre una terminal nueva"
    ],
    "pasos": [
     {
@@ -268,7 +268,7 @@
     },
     {
      "t": "Mira `final.mp4` completo en tu celular",
-     "d": "Si pierdes una palabra, baja `volume` a 0.06 y repite el comando."
+     "d": "Si pierdes una palabra, baja `volume` a 0.06 y repite el comando. Te preguntará si reemplaza `final.mp4`: responde `y`."
     },
     {
      "t": "Corrige los subtítulos contra tu guion",
@@ -285,5 +285,84 @@
  "cierre": {
   "muro": "¿Qué aprenderá a hacer quien vea tu tutorial?",
   "ejemplo": "A exportar su catálogo en…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "La música, *por debajo de la voz*",
+  "sub": "Un borrador con voz y una pista más larga. Mézclalos mal, mide y corrige.",
+  "fuente": "Salidas grabadas en Linux con ffmpeg 8 y comprobadas en Windows y macOS, recortadas. La voz y la música son de prueba.",
+  "pasos": [
+   {
+    "haz": "Mide cuánto dura `borrador.mp4`.",
+    "cmd": "ffprobe -v error -show_entries format=duration -of csv=p=0 borrador.mp4",
+    "pista": "La duración es del archivo: `format=duration`.",
+    "salida": "64.000000",
+    "mira": "El apagado de 3 segundos empezará en 61."
+   },
+   {
+    "haz": "Mide `musica.mp3`.",
+    "cmd": "ffprobe -v error -show_entries format=duration -of csv=p=0 musica.mp3",
+    "salida": "90.000000",
+    "mira": "Es más larga que el video: alcanza, y sobra."
+   },
+   {
+    "haz": "Mezcla los dos sin ajustar nada, en `prueba.mp4`.",
+    "cmd": "ffmpeg -i borrador.mp4 -i musica.mp3 -filter_complex \"amix=inputs=2\" -c:v copy prueba.mp4",
+    "pista": "El filtro es `amix`, con dos entradas.",
+    "salida": "Stream mapping:\n  Stream #0:1 (aac) -> amix\n  Stream #1:0 (mp3float) -> amix\n  Stream #0:0 -> #0:1 (copy)\nframe= 1920 time=00:01:03.93",
+    "mira": "`amix` mezcla los sonidos y `-c:v copy` deja la imagen como estaba."
+   },
+   {
+    "haz": "Mide `prueba.mp4`.",
+    "cmd": "ffprobe -v error -show_entries format=duration -of csv=p=0 prueba.mp4",
+    "predice": {
+     "pregunta": "El video dura 64 y la música 90. ¿Cuánto durará la mezcla?",
+     "opciones": [
+      "64 segundos",
+      "90 segundos",
+      "154 segundos"
+     ],
+     "correcta": 1,
+     "explica": "Si no le dices otra cosa, `amix` sigue hasta que acaba la pista más larga."
+    },
+    "salida": "!! 90.000000",
+    "mira": "Tu tutorial termina y quedan 26 segundos de música sin imagen nueva."
+   },
+   {
+    "haz": "Mide el volumen de la voz, en `borrador.mp4`.",
+    "d": "El comando solo mide, no crea un archivo.",
+    "cmd": "ffmpeg -i borrador.mp4 -af volumedetect -f null -",
+    "pista": "El filtro de audio `-af volumedetect` mide, y `-f null -` descarta el resultado.",
+    "salida": "mean_volume: -21.4 dB\nmax_volume: -5.5 dB",
+    "mira": "`mean_volume` es el promedio. Cuanto más cerca de 0, más fuerte."
+   },
+   {
+    "haz": "Mide ahora `musica.mp3`.",
+    "cmd": "ffmpeg -i musica.mp3 -af volumedetect -f null -",
+    "salida": "!! mean_volume: -9.1 dB\nmax_volume: -1.4 dB",
+    "mira": "La música está unos 12 dB por encima de la voz. Así se pierden los pasos."
+   },
+   {
+    "haz": "Prepara `fondo.mp3`: la música a 0.1, apagado desde el 61 por 3 segundos y 64 de largo.",
+    "cmd": "ffmpeg -i musica.mp3 -af \"volume=0.1,afade=t=out:st=61:d=3\" -t 64 fondo.mp3",
+    "pista": "Dos filtros separados por coma: `volume` y `afade`. `st` es el inicio y `d` la duración.",
+    "salida": "Output #0, mp3, to 'fondo.mp3':\nsize=     500KiB time=00:01:04.00",
+    "mira": "`volume=0.1` baja 20 dB. Medido después, el fondo queda en −29,7 dB, unos 8 por debajo de la voz."
+   },
+   {
+    "haz": "Mezcla `borrador.mp4` con `fondo.mp3` en `corto.mp4`, hasta donde dura el primero y sin tocar volúmenes.",
+    "cmd": "ffmpeg -i borrador.mp4 -i fondo.mp3 -filter_complex \"amix=duration=first:normalize=0\" -c:v copy corto.mp4",
+    "pista": "`duration=first` y `normalize=0`, separados por dos puntos.",
+    "salida": "Stream mapping:\n  Stream #0:1 (aac) -> amix\n  Stream #1:0 (mp3float) -> amix\n  Stream #0:0 -> #0:1 (copy)\nframe= 1920 time=00:01:03.93",
+    "mira": "`normalize=0` evita que `amix` baje también tu voz. El comando de la práctica hace todo esto de una vez."
+   },
+   {
+    "haz": "Comprueba la duración de `corto.mp4`.",
+    "cmd": "ffprobe -v error -show_entries format=duration -of csv=p=0 corto.mp4",
+    "salida": "++ 64.000000",
+    "mira": "Termina con tu voz. Lo que ninguna medida reemplaza es escucharlo en el celular."
+   }
+  ],
+  "listo": "La voz manda, la música acompaña y el video termina cuando debe."
  }
 }

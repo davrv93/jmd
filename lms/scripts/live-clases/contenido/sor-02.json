@@ -382,5 +382,176 @@
  "marca": {
   "caso": "ver",
   "piensa": "comparar"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Diez cápsulas, un tope y *una prueba que dice no*",
+  "sub": "Estás en `03-gachapon`. Juegas diez veces de un golpe y después cambias los topes.",
+  "fuente": "Salidas grabadas en Linux con Docker, resumidas; los pedidos se probaron también en Windows. Nombres y números inventados. Tus descuentos serán otros.",
+  "archivos": [
+   {
+    "n": "ana.json",
+    "t": "{\"nombre\":\"Ana Rojas\",\"whatsapp\":\"900000001\"}"
+   },
+   {
+    "n": "otra.json",
+    "t": "{\"nombre\":\"Otro Nombre\",\"whatsapp\":\"900000001\"}"
+   },
+   {
+    "n": "diez.txt (el inicio)",
+    "t": "url = \"http://127.0.0.1:8103/api/jugar\"\ndata = \"{\\\"nombre\\\":\\\"Ana Rojas\\\",\\\"whatsapp\\\":\\\"900000001\\\"}\"\noutput = \"cupon-01.json\"\nnext\nurl = \"http://127.0.0.1:8103/api/jugar\"\ndata = \"{\\\"nombre\\\":\\\"Luis Vega\\\",\\\"whatsapp\\\":\\\"900000002\\\"}\"\noutput = \"cupon-02.json\"\nnext\n… así hasta el 900000010"
+   },
+   {
+    "n": "config.json (los premios)",
+    "t": "\"premios\": [\n  { \"descuento\": 20, \"peso\": 50, \"tope\": 0 },\n  { \"descuento\": 30, \"peso\": 30, \"tope\": 0 },\n  { \"descuento\": 40, \"peso\": 15, \"tope\": 30 },\n  { \"descuento\": 50, \"peso\": 5,  \"tope\": 10 }\n]"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Construye la máquina de cápsulas y déjala encendida.",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "pista": "Es el mismo comando que usaste con la ruleta.",
+    "salida": "~~ [build 6/6] RUN go test ./... && CGO_ENABLED=0 go build …\n++ ok   sorteos/gachapon   0.199s\nImage 03-gachapon-sorteo Built\nContainer 03-gachapon-sorteo-1 Started",
+    "mira": "Antes de compilar corrió las pruebas del juego, y por eso dice `ok`. Ten presente esa línea: volverá a aparecer."
+   },
+   {
+    "haz": "Juega como Ana: manda `ana.json` a `http://127.0.0.1:8103/api/jugar`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@ana.json\" http://127.0.0.1:8103/api/jugar",
+     "mac": "curl -s -d \"@ana.json\" http://127.0.0.1:8103/api/jugar",
+     "linux": "curl -s -d \"@ana.json\" http://127.0.0.1:8103/api/jugar"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-d \"?@ana\\.json\"? http://127\\.0\\.0\\.1:8103/api/jugar"
+    ],
+    "pista": "`-d` envía datos y la arroba indica el archivo.",
+    "salida": "{\"repetido\":false,\"gano\":true,\n++ \"descuento\":20,\"codigo\":\"CAP-20-GXM49\", …\n\"whatsapp\":\"900000001\"}",
+    "mira": "El servidor ya decidió y guardó el descuento. La cápsula todavía ni empezó a abrirse."
+   },
+   {
+    "haz": "Juega con el mismo número y otro nombre: `otra.json`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@otra.json\" http://127.0.0.1:8103/api/jugar",
+     "mac": "curl -s -d \"@otra.json\" http://127.0.0.1:8103/api/jugar",
+     "linux": "curl -s -d \"@otra.json\" http://127.0.0.1:8103/api/jugar"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-d \"?@otra\\.json\"? http://127\\.0\\.0\\.1:8103/api/jugar"
+    ],
+    "pista": "Cambia solo el archivo.",
+    "predice": {
+     "pregunta": "¿Qué le dará la máquina?",
+     "opciones": [
+      "Otro descuento",
+      "Un error",
+      "El mismo cupón de antes"
+     ],
+     "correcta": 2,
+     "explica": "La participación va por número, no por nombre."
+    },
+    "salida": "{\"repetido\":true,\"gano\":true,\n++ \"descuento\":20,\"codigo\":\"CAP-20-GXM49\", …\n\"whatsapp\":\"900000001\"}",
+    "mira": "Mismo código. Recargar la página a mitad de la animación tampoco cambia nada."
+   },
+   {
+    "haz": "Ahora manda diez jugadas seguidas con la lista `diez.txt`.",
+    "d": "`curl` puede leer sus pedidos de un archivo. Cada cupón queda en su propio `.json`.",
+    "cmd": {
+     "win": "curl.exe -s -K diez.txt",
+     "mac": "curl -s -K diez.txt",
+     "linux": "curl -s -K diez.txt"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-K diez\\.txt"
+    ],
+    "pista": "La opción es `-K`, seguida del archivo.",
+    "salida": "",
+    "mira": "No muestra nada porque guardó las respuestas en archivos. El recuento está en el panel."
+   },
+   {
+    "haz": "Pide al panel la lista de participantes, con la clave en la cabecera `X-Clave`.",
+    "d": "Clave de ejemplo: `cambia-esta-clave-larga`. Dirección: `http://127.0.0.1:8103/api/admin/csv`.",
+    "cmd": {
+     "win": "curl.exe -s -H \"X-Clave: cambia-esta-clave-larga\" http://127.0.0.1:8103/api/admin/csv",
+     "mac": "curl -s -H \"X-Clave: cambia-esta-clave-larga\" http://127.0.0.1:8103/api/admin/csv",
+     "linux": "curl -s -H \"X-Clave: cambia-esta-clave-larga\" http://127.0.0.1:8103/api/admin/csv"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-H \"?X\\-Clave: cambia\\-esta\\-clave\\-larga\"? http://127\\.0\\.0\\.1:8103/api/admin/csv"
+    ],
+    "pista": "`-H` agrega una cabecera: nombre, dos puntos y valor, entre comillas.",
+    "predice": {
+     "pregunta": "Los pesos son 50, 30, 15 y 5. En diez jugadas, ¿saldrán 5 de 20 % y 3 de 30 %?",
+     "opciones": [
+      "Sí, exacto",
+      "Parecido, pero no exacto"
+     ],
+     "correcta": 1,
+     "explica": "Con pocas jugadas, el azar se aleja del promedio."
+    },
+    "salida": "nombre,whatsapp,descuento,cupon, …\nAna Rojas,900000001,20,CAP-20-GXM49\nLuis Vega,900000002,20,CAP-20-N4492\nRosa Soto,900000003,20,CAP-20-HVVVH\nMarco Ruiz,900000004,20,CAP-20-4WYTT\nElsa Luna,900000005,30,CAP-30-ZB24W\nHugo Paz,900000006,40,CAP-40-ZW6VJ\nIrma Cano,900000007,30,CAP-30-G4NKX\nSaul Mora,900000008,30,CAP-30-GGB3E\n++ Nora Gil,900000009,50,CAP-50-XKCXZ\nOmar Leon,900000010,30,CAP-30-B2QWS",
+    "mira": "Cuatro de 20, cuatro de 30, uno de 40 y uno de 50. El peso solo marca la frecuencia: para no regalar de más el de 50, hace falta el tope."
+   },
+   {
+    "haz": "En `config.json` bajaste el tope del 50 % de 10 a 3. Construye con ese cambio.",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "pista": "El archivo va dentro de la imagen: hay que construir otra vez.",
+    "salida": "~~ [build 6/6] RUN go test ./... && CGO_ENABLED=0 go build …\n++ ok   sorteos/gachapon   0.197s\nContainer 03-gachapon-sorteo-1 Recreated\nContainer 03-gachapon-sorteo-1 Started",
+    "mira": "Las pruebas aceptaron el tope nuevo. Los diez cupones siguen ahí, porque viven en el volumen."
+   },
+   {
+    "haz": "Ahora le pusiste tope 5 al descuento de 20 %, que tenía 0. Construye.",
+    "d": "En `tope`, 0 significa «sin tope».",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "predice": {
+     "pregunta": "¿Qué pasará?",
+     "opciones": [
+      "Se construye y el 20 % sale 5 veces",
+      "La construcción se detiene"
+     ],
+     "correcta": 1,
+     "explica": "Una prueba cuida que siempre quede un premio para todos."
+    },
+    "salida": "!! --- FAIL: TestConfigPorDefecto (0.00s)\n!! main_test.go:59: el 20 % debe existir y no tener tope:\n!!   así el sorteo nunca se queda sin premio\nFAIL   sorteos/gachapon   0.199s\nDockerfile:7\n>>> RUN go test ./... && CGO_ENABLED=0 go build …\nfailed to solve: … did not complete successfully: exit code: 1",
+    "mira": "El mensaje dice qué regla rompiste y por qué existe. Es mejor leerlo aquí que descubrirlo con la fila de la feria esperando."
+   },
+   {
+    "haz": "Comprueba si la máquina sigue encendida.",
+    "cmd": "docker compose ps",
+    "acepta": [
+     "docker compose ps -a",
+     "docker ps"
+    ],
+    "pista": "`ps` lista los contenedores de esta carpeta.",
+    "predice": {
+     "pregunta": "La construcción falló. ¿Cómo quedó el juego?",
+     "opciones": [
+      "Apagado",
+      "Encendido, con la versión anterior"
+     ],
+     "correcta": 1
+    },
+    "salida": "NAME                   SERVICE   STATUS          PORTS\n++ 03-gachapon-sorteo-1   sorteo    Up 27 seconds   127.0.0.1:8103->8080/tcp",
+    "mira": "Docker solo reemplaza el contenedor si la imagen nueva se construyó. Tu error no le llegó a nadie."
+   },
+   {
+    "haz": "Devolviste el 0 al descuento de 20 %. Construye por última vez.",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "salida": "Image 03-gachapon-sorteo Built\nContainer 03-gachapon-sorteo-1 Recreated\n++ Container 03-gachapon-sorteo-1 Started",
+    "mira": "Queda con tope 3 para el 50 % y sin tope para el 20 %: raro arriba y siempre disponible abajo."
+   }
+  ],
+  "listo": "El peso marca la frecuencia, el tope pone el límite y la prueba vigila a los dos."
  }
 }

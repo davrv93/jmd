@@ -294,7 +294,7 @@
     },
     {
      "t": "Lee lo que avisó el vigía",
-     "d": "Busca las líneas que empiezan con `>>>`. Si compartes una captura, deja fuera la primera línea: trae el secreto de tu `.env`.",
+     "d": "Busca las líneas que empiezan con `>>>`. Debajo dirá «no pude avisar al webhook»: es normal, el bot que recibe esos avisos se levanta en la parte 4. Si compartes una captura, deja fuera la primera línea: trae el secreto de tu `.env`.",
      "copia": {
       "titulo": "Windows, macOS y Linux",
       "texto": "docker compose logs --no-log-prefix vigia",
@@ -369,5 +369,130 @@
  "cierre": {
   "muro": "Tu regla de alertas: ¿qué avisas, a quién y cada cuánto?",
   "ejemplo": "Si no abre, a soporte, una vez al caer y otra al volver"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Tumba la tienda y *cuenta los avisos*",
+  "sub": "Estás en `qa-bots-ejemplos`, con tu `.env` listo. El vigía pregunta cada 5 segundos si la tienda responde.",
+  "fuente": "Salidas grabadas en Linux con Docker, resumidas y sin la primera línea del vigía, que muestra el secreto del `.env`. Tus horas y milisegundos serán otros.",
+  "archivos": [
+   {
+    "n": "vigia.mjs (el aviso «lenta», desde el paso 8)",
+    "t": "// dentro de sondear(), antes de guardar el estado\nlentos = ok && ms > 1500 ? lentos + 1 : 0;\nif (lentos === 3) await avisar('lenta',\n  `Tienda Sol está LENTA: 3 sondeos seguidos de más de 1500 ms`);"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Levanta el robot y el vigía: perfil `vigila`, construyendo.",
+    "cmd": "docker compose --profile vigila up -d --build",
+    "acepta": [
+     "docker compose --profile vigila up --build -d"
+    ],
+    "pista": "`--profile vigila` va antes de `up`.",
+    "salida": "Container qa-bots-tienda-1 Started\n++ Container qa-bots-robot-1 Started\n++ Container qa-bots-vigia-1 Started",
+    "mira": "También levantó la tienda, porque los dos la necesitan. La página del robot está en el puerto 3200."
+   },
+   {
+    "haz": "Apaga solo la tienda.",
+    "d": "El servicio se llama `tienda`.",
+    "cmd": "docker compose stop tienda",
+    "pista": "`stop` detiene y el nombre va al final. Sin nombre, apagarías todo.",
+    "salida": "!! Container qa-bots-tienda-1 Stopped",
+    "mira": "El vigía no sabe que fuiste tú. Para él, la tienda simplemente dejó de contestar."
+   },
+   {
+    "haz": "Pasaron unos 20 segundos. Lee los registros del servicio `vigia`, sin el prefijo de cada línea.",
+    "cmd": "docker compose logs --no-log-prefix vigia",
+    "acepta": [
+     "docker compose (--profile vigila )?logs (--no-log-prefix )?vigia"
+    ],
+    "pista": "El comando es `logs`, con `--no-log-prefix`.",
+    "predice": {
+     "pregunta": "Van tres sondeos caídos. ¿Cuántos avisos habrá mandado?",
+     "opciones": [
+      "Uno",
+      "Tres"
+     ],
+     "correcta": 0,
+     "explica": "Solo avisa cuando el estado cambia."
+    },
+    "salida": "[9:10:20] ARRIBA  HTTP 200  3 ms  disponibilidad 100.0%\n[9:10:25] ARRIBA  HTTP 200  3 ms  disponibilidad 100.0%\n!! [9:10:33] CAÍDA   sin respuesta en 3000 ms  3001 ms  disponibilidad 87.5%\n!! >>> Tienda Sol CAÍDA (sin respuesta en 3000 ms) — …\n~~ (no pude avisar al webhook: The operation was aborted due to timeout)\n!! [9:10:41] CAÍDA   sin respuesta en 3000 ms  3000 ms  disponibilidad 77.8%\n!! [9:10:46] CAÍDA   sin respuesta en 3000 ms  3001 ms  disponibilidad 70.0%",
+    "mira": "Una sola línea `>>>` para tres sondeos malos. Lo del webhook es normal: quien recibe esos avisos es el bot de WhatsApp, que se levanta en otra parte del curso."
+   },
+   {
+    "haz": "Enciende la tienda otra vez.",
+    "cmd": "docker compose start tienda",
+    "acepta": [
+     "docker compose up -d tienda"
+    ],
+    "pista": "Lo contrario de `stop`.",
+    "salida": "++ Container qa-bots-tienda-1 Started"
+   },
+   {
+    "haz": "Lee de nuevo lo que anotó el vigía.",
+    "cmd": "docker compose logs --no-log-prefix vigia",
+    "acepta": [
+     "docker compose (--profile vigila )?logs (--no-log-prefix )?vigia"
+    ],
+    "pista": "El mismo comando del paso 3.",
+    "salida": "!! [9:10:46] CAÍDA   sin respuesta en 3000 ms  3001 ms  disponibilidad 70.0%\n[9:10:51] ARRIBA  HTTP 200  2513 ms  disponibilidad 72.7%\n++ >>> Tienda Sol se RECUPERÓ tras 18 s caída\n~~ (no pude avisar al webhook: The operation was aborted due to timeout)\n[9:10:56] ARRIBA  HTTP 200  4 ms  disponibilidad 75.0%\n[9:11:01] ARRIBA  HTTP 200  3 ms  disponibilidad 76.9%",
+    "mira": "El segundo y último aviso trae la duración: 18 segundos. Los sondeos te dicen el detalle; el aviso, lo que importa."
+   },
+   {
+    "haz": "Otro problema: pusiste `LATENCIA_MS=2000` en `.env` para frenarla. Aplícalo solo a la tienda.",
+    "cmd": "docker compose up -d tienda",
+    "pista": "`up -d` con el nombre del servicio vuelve a leer el `.env`.",
+    "salida": "Container qa-bots-tienda-1 Recreated\n++ Container qa-bots-tienda-1 Started",
+    "mira": "Ahora cada respuesta tarda dos segundos. Para un cliente, eso ya es molesto."
+   },
+   {
+    "haz": "Mira qué dice el vigía después de varios sondeos.",
+    "cmd": "docker compose logs --no-log-prefix vigia",
+    "acepta": [
+     "docker compose (--profile vigila )?logs (--no-log-prefix )?vigia"
+    ],
+    "predice": {
+     "pregunta": "La tienda responde, pero en 2 segundos. ¿Avisará?",
+     "opciones": [
+      "Sí, «lenta»",
+      "No dirá nada"
+     ],
+     "correcta": 1,
+     "explica": "Hoy solo conoce dos estados: arriba y caída."
+    },
+    "salida": "[9:11:46] ARRIBA  HTTP 200  2 ms  disponibilidad 86.4%\n[9:11:53] ARRIBA  HTTP 200  2011 ms  disponibilidad 87.0%\n[9:11:58] ARRIBA  HTTP 200  2005 ms  disponibilidad 87.5%\n[9:12:03] ARRIBA  HTTP 200  2005 ms  disponibilidad 88.0%",
+    "mira": "De 2 a 2005 milisegundos y todo sigue en «ARRIBA». El dato estaba ahí; faltaba una regla que lo mirara."
+   },
+   {
+    "haz": "Tu asistente agregó el aviso «lenta» en `vigia.mjs`. Reinicia el vigía para que lo lea.",
+    "d": "Usa su perfil, `vigila`.",
+    "cmd": "docker compose --profile vigila restart vigia",
+    "acepta": [
+     "docker compose restart vigia"
+    ],
+    "pista": "`restart` y el nombre del servicio.",
+    "salida": "++ Container qa-bots-vigia-1 Started",
+    "mira": "Basta con reiniciar porque su archivo se lee desde tu carpeta. Nada se construye."
+   },
+   {
+    "haz": "Lee el resultado, con la tienda todavía frenada.",
+    "cmd": "docker compose logs --no-log-prefix vigia",
+    "acepta": [
+     "docker compose (--profile vigila )?logs (--no-log-prefix )?vigia"
+    ],
+    "predice": {
+     "pregunta": "Habrá siete sondeos lentos. ¿Cuántas veces dirá «LENTA»?",
+     "opciones": [
+      "Una",
+      "Cinco, desde el tercero",
+      "Siete"
+     ],
+     "correcta": 0
+    },
+    "salida": "[9:12:40] ARRIBA  HTTP 200  2006 ms  disponibilidad 100.0%\n[9:12:45] ARRIBA  HTTP 200  2006 ms  disponibilidad 100.0%\n++ >>> Tienda Sol está LENTA: 3 sondeos seguidos de más de 1500 ms\n~~ (no pude avisar al webhook: The operation was aborted due to timeout)\n[9:12:52] ARRIBA  HTTP 200  2003 ms  disponibilidad 100.0%\n[9:12:57] ARRIBA  HTTP 200  2005 ms  disponibilidad 100.0%\n~~ … dos sondeos lentos más, sin otro aviso",
+    "mira": "Avisó al tercer sondeo y se calló. La cuenta vuelve a cero cuando la tienda responde rápido, y recién entonces podría avisar otra vez."
+   }
+  ],
+  "listo": "Una caída, dos avisos. Una lentitud, un aviso. Nadie va a silenciar ese chat."
  }
 }

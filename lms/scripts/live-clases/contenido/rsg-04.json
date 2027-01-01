@@ -270,9 +270,14 @@
      "d": "En la carpeta donde está index.html. Si ya usas otro servidor, también sirve.",
      "copia": [
       {
-       "titulo": "Con Node.js, en Windows, macOS o Linux",
+       "titulo": "Con Node.js, en macOS y Linux",
        "texto": "npx serve",
        "terminal": true
+      },
+      {
+       "titulo": "Con Node.js, en Windows",
+       "terminal": true,
+       "texto": "npx.cmd serve"
       },
       {
        "titulo": "Con Python, en macOS y Linux",
@@ -383,5 +388,187 @@
  "cierre": {
   "muro": "Comparte el enlace de tu juego y cuenta qué lo hace tuyo.",
   "ejemplo": "Salta Gato: el rival se cansa si…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Encuentra el error *antes de publicar*",
+  "sub": "El juego está en la carpeta `salta-gato`. Pruébalo aquí como se verá en internet.",
+  "fuente": "Salidas grabadas en Windows, macOS y Linux, resumidas. Las imágenes del juego son archivos de prueba.",
+  "ventanas": [
+   "Servidor",
+   "Como en internet",
+   "Otra terminal"
+  ],
+  "archivos": [
+   {
+    "n": "juego.js",
+    "t": "function preload() {\n  this.load.image(\"fondo\", \"arte/fondo.png\");\n  this.load.image(\"heroe\", \"/arte/heroe.png\");\n  this.load.audio(\"salto\", \"sonido/salto.mp3\");\n}"
+   },
+   {
+    "n": "niveles.js",
+    "t": "const NIVELES = [\n  { rivales: 1, velocidad: 70 },\n  { rivales: 2, velocidad: 90 },\n  { rivales: 3, velocidad: 110 },\n];\n\nfunction alLlegarALaMeta(nivel) {\n  const siguiente = nivel + 1;\n  if (siguiente < NIVELES.length) return siguiente;\n  return \"final\";\n}\nconsole.log(alLlegarALaMeta(0), alLlegarALaMeta(2));"
+   },
+   {
+    "n": "index.html",
+    "t": "<!doctype html>\n<html lang=\"es\">\n<meta charset=\"utf-8\">\n<title>Salta Gato</title>\n<script src=\"juego.js\"></script>\n</html>"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Corre `niveles.js` con Node: pregunta qué sigue tras el primer nivel y tras el último.",
+    "cmd": "node niveles.js",
+    "salida": "1 final",
+    "v": 2,
+    "pista": "`node` y el nombre del archivo.",
+    "predice": {
+     "pregunta": "Pregunta por el nivel 0 y por el 2, el último. ¿Qué saldrá?",
+     "opciones": [
+      "1 y 3",
+      "1 y «final»"
+     ],
+     "correcta": 1,
+     "explica": "Ya no hay un nivel 3 en la lista."
+    },
+    "mira": "Después del último no queda un hueco: toca la pantalla final."
+   },
+   {
+    "haz": "Enciende un servidor con Python en el puerto 8000, dentro de la carpeta del juego.",
+    "cmd": {
+     "win": "py -m http.server 8000",
+     "mac": "python3 -m http.server 8000",
+     "linux": "python3 -m http.server 8000"
+    },
+    "salida": {
+     "win": "Serving HTTP on :: port 8000 (http://[::]:8000/) ...",
+     "mac": "Serving HTTP on :: port 8000 (http://[::]:8000/) ...",
+     "linux": "Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ..."
+    },
+    "v": 0,
+    "acepta": [
+     "(?:py|python|python3) \\-m\\ http\\.server\\ 8000",
+     "(?:py|python|python3) \\-m\\ http\\.server"
+    ],
+    "pista": "El módulo se llama `http.server`.",
+    "mira": "También sirve `serve`, de Node. Deja esta ventana abierta."
+   },
+   {
+    "haz": "En otra terminal, pide los encabezados de `/arte/heroe.png`.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8000/arte/heroe.png",
+     "mac": "curl -I http://localhost:8000/arte/heroe.png",
+     "linux": "curl -I http://localhost:8000/arte/heroe.png"
+    },
+    "salida": "++ HTTP/1.0 200 OK\nContent-type: image/png",
+    "v": 2,
+    "acepta": [
+     "curl(?:\\.exe)? (?:-I|-sI|--head) http://localhost:8000/arte/heroe\\.png"
+    ],
+    "pista": {
+     "win": "`curl.exe -I` y la dirección completa, con el puerto 8000.",
+     "mac": "`curl -I` y la dirección completa, con el puerto 8000.",
+     "linux": "`curl -I` y la dirección completa, con el puerto 8000."
+    },
+    "mira": "200: en tu computadora el héroe aparece."
+   },
+   {
+    "haz": "Pide la misma imagen con mayúscula: `/arte/Heroe.png`.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8000/arte/Heroe.png",
+     "mac": "curl -I http://localhost:8000/arte/Heroe.png",
+     "linux": "curl -I http://localhost:8000/arte/Heroe.png"
+    },
+    "salida": {
+     "win": "++ HTTP/1.0 200 OK\nContent-type: image/png",
+     "mac": "++ HTTP/1.0 200 OK\nContent-type: image/png",
+     "linux": "!! HTTP/1.0 404 File not found\nContent-Type: text/html;charset=utf-8"
+    },
+    "v": 2,
+    "mira": {
+     "win": "Windows no distingue mayúsculas, así que la encontró. En internet sería 404: el error te espera hasta publicar.",
+     "mac": "macOS normalmente no distingue mayúsculas, así que la encontró. En internet sería 404: el error te espera hasta publicar.",
+     "linux": "En Linux, `Heroe` y `heroe` son dos archivos, igual que en internet. En Windows y macOS habría pasado sin aviso."
+    }
+   },
+   {
+    "haz": "GitHub Pages pone tu juego dentro de una carpeta. Imítalo: sirve la carpeta de arriba en el puerto 8001.",
+    "cmd": {
+     "win": "py -m http.server 8001 --bind 127.0.0.1 -d ..",
+     "mac": "python3 -m http.server 8001 --bind 127.0.0.1 -d ..",
+     "linux": "python3 -m http.server 8001 --bind 127.0.0.1 -d .."
+    },
+    "salida": "Serving HTTP on 127.0.0.1 port 8001 (http://127.0.0.1:8001/) ...",
+    "v": 1,
+    "acepta": [
+     "(?:py|python|python3) \\-m\\ http\\.server\\ 8001\\ \\-d\\ \\.\\.",
+     "(?:py|python|python3) \\-m\\ http\\.server\\ 8001\\ \\-d\\ \\.\\.\\ \\-\\-bind\\ 127\\.0\\.0\\.1",
+     "(?:py|python|python3) \\-m\\ http\\.server\\ \\-d\\ \\.\\.\\ 8001"
+    ],
+    "d": "`-d ..` elige la carpeta de arriba y `--bind 127.0.0.1` la deja solo para tu equipo.",
+    "pista": "Es el mismo módulo, con el puerto 8001 y esas dos opciones.",
+    "mira": "Ahora el juego está en `http://localhost:8001/salta-gato/`, como en `tu-usuario.github.io/salta-gato/`."
+   },
+   {
+    "haz": "El código pide `/arte/heroe.png`. Haz ese pedido en el puerto 8001.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8001/arte/heroe.png",
+     "mac": "curl -I http://localhost:8001/arte/heroe.png",
+     "linux": "curl -I http://localhost:8001/arte/heroe.png"
+    },
+    "salida": "!! HTTP/1.0 404 File not found\nContent-Type: text/html;charset=utf-8",
+    "v": 2,
+    "acepta": [
+     "curl(?:\\.exe)? (?:-I|-sI|--head) http://localhost:8001/arte/heroe\\.png"
+    ],
+    "predice": {
+     "pregunta": "La barra inicial busca desde la raíz del sitio. ¿Encontrará la imagen?",
+     "opciones": [
+      "Sí, el archivo existe",
+      "No: falta la carpeta del juego"
+     ],
+     "correcta": 1
+    },
+    "mira": "Es el error de la pantalla sin héroe, y lo viste sin publicar nada."
+   },
+   {
+    "haz": "Pídela ahora con la carpeta del juego incluida.",
+    "cmd": {
+     "win": "curl.exe -I http://localhost:8001/salta-gato/arte/heroe.png",
+     "mac": "curl -I http://localhost:8001/salta-gato/arte/heroe.png",
+     "linux": "curl -I http://localhost:8001/salta-gato/arte/heroe.png"
+    },
+    "salida": "++ HTTP/1.0 200 OK\nContent-type: image/png",
+    "v": 2,
+    "acepta": [
+     "curl(?:\\.exe)? (?:-I|-sI|--head) http://localhost:8001/salta\\-gato/arte/heroe\\.png"
+    ],
+    "pista": "Entre el puerto y `arte` va `salta-gato/`.",
+    "mira": "Sin la barra inicial, el navegador agrega esa carpeta solo."
+   },
+   {
+    "haz": "Busca en `juego.js` las rutas que empiezan con barra.",
+    "cmd": {
+     "win": "Select-String '\"/' juego.js",
+     "mac": "grep -n '\"/' juego.js",
+     "linux": "grep -n '\"/' juego.js"
+    },
+    "salida": {
+     "win": "!! juego.js:3:  this.load.image(\"heroe\", \"/arte/heroe.png\");",
+     "mac": "!! 3:  this.load.image(\"heroe\", \"/arte/heroe.png\");",
+     "linux": "!! 3:  this.load.image(\"heroe\", \"/arte/heroe.png\");"
+    },
+    "v": 2,
+    "d": "Busca una comilla seguida de barra: `\"/`.",
+    "acepta": [
+     "(?:grep -n|grep|Select-String|sls) '\"/' juego\\.js"
+    ],
+    "pista": {
+     "win": "`Select-String`, el texto entre comillas simples y el archivo.",
+     "mac": "`grep -n`, el texto entre comillas simples y el archivo.",
+     "linux": "`grep -n`, el texto entre comillas simples y el archivo."
+    },
+    "mira": "Línea 3. Quítale la barra, `arte/heroe.png`, y funcionará en tu laptop y en internet."
+   }
+  ],
+  "listo": "Atrapaste los dos errores clásicos de publicar: la barra inicial y la mayúscula."
  }
 }

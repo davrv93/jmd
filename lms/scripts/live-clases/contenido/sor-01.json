@@ -363,5 +363,213 @@
   "caso": "ver",
   "piensa": "pensar",
   "ideas": "seis"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "La ruleta *por dentro*: el servidor decide y la huella lo prueba",
+  "sub": "Estás en `01-ruleta-un-premio`. Aquí juegas desde la terminal para ver lo que la animación no muestra.",
+  "fuente": "Salidas grabadas en Linux con Docker y, para los pedidos y la huella, también en Windows. Están resumidas. Tu giro premiado será otro.",
+  "archivos": [
+   {
+    "n": "ana.json",
+    "t": "{\"nombre\":\"Ana Rojas\"}"
+   },
+   {
+    "n": "ana2.json",
+    "t": "{\"nombre\":\"ANA  rojas\"}"
+   },
+   {
+    "n": "turno.txt",
+    "t": "17|faro-lento-91-cometa"
+   },
+   {
+    "n": "turno2.txt",
+    "t": "18|faro-lento-91-cometa"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Construye la ruleta y déjala encendida de fondo.",
+    "d": "El `compose.yaml` ya está en la carpeta.",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "pista": "`up` levanta, `-d` la deja de fondo y `--build` la construye antes.",
+    "salida": "~~ [build 6/6] RUN go test ./... && CGO_ENABLED=0 go build …\n~~ naming to docker.io/library/01-ruleta-un-premio-sorteo:latest done\nVolume 01-ruleta-un-premio_datos Created\n++ Container 01-ruleta-un-premio-sorteo-1 Started",
+    "mira": "Go se descargó y compiló dentro de Docker: en tu equipo no instalaste nada. El volumen `datos` guarda los giros aunque apagues la ruleta."
+   },
+   {
+    "haz": "Gira como Ana: manda `ana.json` a `http://127.0.0.1:8101/api/girar`.",
+    "d": "Es el mismo pedido que hace la página al pulsar el botón.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@ana.json\" http://127.0.0.1:8101/api/girar",
+     "mac": "curl -s -d \"@ana.json\" http://127.0.0.1:8101/api/girar",
+     "linux": "curl -s -d \"@ana.json\" http://127.0.0.1:8101/api/girar"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-d \"?@ana\\.json\"? http://127\\.0\\.0\\.1:8101/api/girar"
+    ],
+    "pista": "`-d` envía datos y la arroba indica que están en un archivo.",
+    "salida": "{\"gano\":false,\"giros\":1,\"n\":1,\"nombre\":\"Ana Rojas\"}",
+    "mira": "La respuesta ya trae el resultado. La ruleta de la pantalla solo gira hasta donde el servidor dijo."
+   },
+   {
+    "haz": "Intenta girar otra vez con `ana2.json`.",
+    "d": "Es la misma persona, con mayúsculas y un espacio de más.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@ana2.json\" http://127.0.0.1:8101/api/girar",
+     "mac": "curl -s -d \"@ana2.json\" http://127.0.0.1:8101/api/girar",
+     "linux": "curl -s -d \"@ana2.json\" http://127.0.0.1:8101/api/girar"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-d \"?@ana2\\.json\"? http://127\\.0\\.0\\.1:8101/api/girar"
+    ],
+    "pista": "Cambia solo el nombre del archivo.",
+    "predice": {
+     "pregunta": "¿Contará como un giro nuevo?",
+     "opciones": [
+      "Sí, el nombre está escrito distinto",
+      "No, la reconoce"
+     ],
+     "correcta": 1,
+     "explica": "El servidor compara los nombres sin mayúsculas, tildes ni espacios de más."
+    },
+    "salida": "{\"gano\":false,\"giros\":1,\"n\":1,\"nombre\":\"Ana Rojas\",\"repetido\":true}",
+    "mira": "`giros` sigue en 1 y aparece `repetido`. Le devolvió su resultado de antes, sin sortear de nuevo."
+   },
+   {
+    "haz": "Pide solo las cabeceras del panel, sin la clave.",
+    "d": "La dirección es `http://127.0.0.1:8101/admin`.",
+    "cmd": {
+     "win": "curl.exe -sI http://127.0.0.1:8101/admin",
+     "mac": "curl -sI http://127.0.0.1:8101/admin",
+     "linux": "curl -sI http://127.0.0.1:8101/admin"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-sI http://127\\.0\\.0\\.1:8101/admin",
+     "curl(\\.exe)? \\-s \\-I http://127\\.0\\.0\\.1:8101/admin",
+     "curl(\\.exe)? \\-I http://127\\.0\\.0\\.1:8101/admin"
+    ],
+    "pista": "`-I` pide solo las cabeceras y `-s` quita el avance.",
+    "salida": "++ HTTP/1.1 404 Not Found",
+    "mira": "Responde como si la página no existiera. Así, quien curiosea ni siquiera sabe que ahí hay un panel."
+   },
+   {
+    "haz": "Ahora lee el estado del sorteo con la clave de ejemplo.",
+    "d": "Ya giró también Luis. Dirección: `/api/admin/estado?k=cambia-esta-clave-larga`, en el mismo puerto.",
+    "cmd": {
+     "win": "curl.exe -s \"http://127.0.0.1:8101/api/admin/estado?k=cambia-esta-clave-larga\"",
+     "mac": "curl -s \"http://127.0.0.1:8101/api/admin/estado?k=cambia-esta-clave-larga\"",
+     "linux": "curl -s \"http://127.0.0.1:8101/api/admin/estado?k=cambia-esta-clave-larga\""
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \"?http://127\\.0\\.0\\.1:8101/api/admin/estado\\?k=cambia\\-esta\\-clave\\-larga\"?"
+    ],
+    "pista": "Lleva comillas, por el signo de pregunta.",
+    "piezas": [
+     "-s",
+     "\"http://127.0.0.1:8101",
+     "/api/admin/estado",
+     "?k=cambia-esta-clave-larga\""
+    ],
+    "predice": {
+     "pregunta": "¿Cuándo eligió el servidor el giro ganador?",
+     "opciones": [
+      "Con cada giro tira un dado",
+      "Al crear el sorteo, antes del primer giro"
+     ],
+     "correcta": 1,
+     "explica": "Por eso ya se puede leer aquí, aunque nadie haya ganado."
+    },
+    "salida": "{\"total\":12,\n++ \"premiado\":11,\n\"giros\":[{\"n\":1,\"nombre\":\"Ana Rojas\", … \"gano\":false},\n         {\"n\":2,\"nombre\":\"Luis Vega\", … \"gano\":false}],\n\"ganador\":\"\", … \"cerrado\":false}",
+    "mira": "El premio está en el giro 11. Ese dato solo sale por el panel: quien tenga la clave podría saber cuándo jugar."
+   },
+   {
+    "haz": "Solo jugaron dos personas. Cierra el sorteo desde el panel.",
+    "d": "Es un pedido POST a `/api/admin/cerrar?k=cambia-esta-clave-larga`.",
+    "cmd": {
+     "win": "curl.exe -s -X POST \"http://127.0.0.1:8101/api/admin/cerrar?k=cambia-esta-clave-larga\"",
+     "mac": "curl -s -X POST \"http://127.0.0.1:8101/api/admin/cerrar?k=cambia-esta-clave-larga\"",
+     "linux": "curl -s -X POST \"http://127.0.0.1:8101/api/admin/cerrar?k=cambia-esta-clave-larga\""
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-X POST \"?http://127\\.0\\.0\\.1:8101/api/admin/cerrar\\?k=cambia\\-esta\\-clave\\-larga\"?"
+    ],
+    "pista": "`-X POST` cambia el tipo de pedido.",
+    "piezas": [
+     "-s",
+     "-X POST",
+     "\"http://127.0.0.1:8101",
+     "/api/admin/cerrar",
+     "?k=cambia-esta-clave-larga\""
+    ],
+    "predice": {
+     "pregunta": "Nadie llegó al giro 11. ¿Qué pasará con el premio?",
+     "opciones": [
+      "Queda sin ganador",
+      "Se sortea entre quienes giraron"
+     ],
+     "correcta": 1
+    },
+    "salida": "{\"total\":12,\"premiado\":11,\n\"giros\":[{\"n\":1,\"nombre\":\"Ana Rojas\", … \"gano\":true}, …],\n++ \"ganador\":\"Ana Rojas\",\"codigo\":\"OR-ZRCH6Q\",\n\"cerrado\":true,\"por_cierre\":true}",
+    "mira": "`por_cierre` dice cómo ganó. Ahora bien, Ana podría preguntar: ¿y si cambiaste el giro premiado? Para eso está la huella."
+   },
+   {
+    "haz": "Calcula la huella SHA-256 de `turno.txt`.",
+    "d": "Este archivo es de otro sorteo: guarda su turno ganador y un secreto. Ábrelo abajo.",
+    "cmd": {
+     "win": "(Get-FileHash turno.txt).Hash",
+     "mac": "shasum -a 256 turno.txt",
+     "linux": "sha256sum turno.txt"
+    },
+    "acepta": [
+     "Get-FileHash turno\\.txt",
+     "shasum -a 256 turno\\.txt",
+     "sha256sum turno\\.txt"
+    ],
+    "pista": {
+     "win": "El comando es `Get-FileHash`; con `.Hash` muestras solo la huella.",
+     "mac": "El comando es `shasum`, y `-a 256` elige el tipo de huella.",
+     "linux": "El comando es `sha256sum` y el archivo."
+    },
+    "salida": {
+     "win": "B8BB4C9510F0DF350EDCA45D7A95CE6ED8768AFFB9C23C666267AB39C521B44D",
+     "mac": "b8bb4c9510f0df350edca45d7a95ce6ed8768affb9c23c666267ab39c521b44d  turno.txt",
+     "linux": "b8bb4c9510f0df350edca45d7a95ce6ed8768affb9c23c666267ab39c521b44d  turno.txt"
+    },
+    "mira": "Esto es lo que se publica antes de abrir. Con la huella a la vista, nadie puede deducir el turno, porque le falta el secreto."
+   },
+   {
+    "haz": "Alguien cambia el turno 17 por el 18. Calcula la huella de `turno2.txt`.",
+    "cmd": {
+     "win": "(Get-FileHash turno2.txt).Hash",
+     "mac": "shasum -a 256 turno2.txt",
+     "linux": "sha256sum turno2.txt"
+    },
+    "acepta": [
+     "Get-FileHash turno2\\.txt",
+     "shasum -a 256 turno2\\.txt",
+     "sha256sum turno2\\.txt"
+    ],
+    "pista": "El mismo comando, con el otro archivo.",
+    "predice": {
+     "pregunta": "Cambió un solo número. ¿Cuánto cambiará la huella?",
+     "opciones": [
+      "Solo el final",
+      "Nada, el secreto es el mismo",
+      "Por completo"
+     ],
+     "correcta": 2
+    },
+    "salida": {
+     "win": "!! AB85FFA1675310D827FC46B7D997996CD5E38EB7E6D8E197CA0712708C0DB537",
+     "mac": "!! ab85ffa1675310d827fc46b7d997996cd5e38eb7e6d8e197ca0712708c0db537  turno2.txt",
+     "linux": "!! ab85ffa1675310d827fc46b7d997996cd5e38eb7e6d8e197ca0712708c0db537  turno2.txt"
+    },
+    "mira": "No se parece en nada a la publicada, así que el cambio se descubre. Cualquiera puede hacer esta cuenta al final, sin confiar en tu palabra."
+   }
+  ],
+  "listo": "El servidor eligió antes, guardó todo y la huella permite comprobarlo."
  }
 }

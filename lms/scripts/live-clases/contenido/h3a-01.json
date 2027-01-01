@@ -305,5 +305,138 @@
  "cierre": {
   "muro": "¿Qué se queda fijo y qué vas a variar en tus clips?",
   "ejemplo": "Fija la luz; varío…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Revisa tu carpeta *antes de entrenar*",
+  "sub": "Cinco clips de un taller de cerámica y sus textos. La palabra propia es «barrotaller». Hay dos descuidos: encuéntralos.",
+  "fuente": "Salidas grabadas en Windows (PowerShell 5.1) y Linux con cinco clips de prueba. En macOS los comandos son los de Linux.",
+  "archivos": [
+   {
+    "n": "clip_01.txt",
+    "t": "barrotaller, manos moldeando un plato en el torno, plano cercano"
+   },
+   {
+    "n": "clip_02.txt",
+    "t": "barrotaller, pincel pintando un plato azul, toma que avanza despacio"
+   },
+   {
+    "n": "clip_05.txt",
+    "t": "barrotaller, tazas secando en un estante, toma fija"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Mira qué hay en la carpeta.",
+    "cmd": {
+     "win": "Get-ChildItem -Name",
+     "mac": "ls",
+     "linux": "ls"
+    },
+    "acepta": [
+     "ls",
+     "dir",
+     "ls -1"
+    ],
+    "salida": "clip_01.mp4\nclip_01.txt\nclip_02.mp4\nclip_02.txt\nclip_03.mp4\nclip_03.txt\nclip_04.mp4\nclip_05.mp4\nclip_05.txt",
+    "mira": "Son nueve archivos. Con cinco clips deberían ser diez; con treinta clips no lo notarías a ojo."
+   },
+   {
+    "haz": "Haz que la terminal busque los videos sin texto.",
+    "d": "Es la revisión de la práctica, más corta. Ármala con las piezas.",
+    "cmd": {
+     "win": "dir *.mp4 | ? { !(Test-Path \"$($_.BaseName).txt\") } | % { \"Falta \" + $_.Name }",
+     "mac": "for v in *.mp4; do [ -f \"${v%.mp4}.txt\" ] || echo \"Falta $v\"; done",
+     "linux": "for v in *.mp4; do [ -f \"${v%.mp4}.txt\" ] || echo \"Falta $v\"; done"
+    },
+    "pista": "Primero la lista de videos, luego la pregunta por el `.txt` y al final el aviso.",
+    "salida": "!! Falta clip_04.mp4",
+    "mira": "Recorre cada `.mp4` y busca un `.txt` con el mismo nombre. Solo habla si falta alguno."
+   },
+   {
+    "haz": "Escribe el texto de `clip_04`: *barrotaller, asa pegada a una jarra, plano cercano*.",
+    "cmd": {
+     "win": "Set-Content clip_04.txt \"barrotaller, asa pegada a una jarra, plano cercano\"",
+     "mac": "echo \"barrotaller, asa pegada a una jarra, plano cercano\" > clip_04.txt",
+     "linux": "echo \"barrotaller, asa pegada a una jarra, plano cercano\" > clip_04.txt"
+    },
+    "pista": {
+     "win": "`Set-Content`, el archivo y el texto entre comillas.",
+     "mac": "`echo`, el texto entre comillas, `>` y el archivo.",
+     "linux": "`echo`, el texto entre comillas, `>` y el archivo."
+    },
+    "mira": {
+     "win": "No responde nada: el archivo ya está. Se usa `Set-Content` porque en Windows PowerShell el signo `>` guarda en otra codificación, y la herramienta de entrenamiento podría no leerla.",
+     "mac": "No responde nada: el archivo ya está. Con `>` el texto va al archivo; si ya existía, lo reemplaza.",
+     "linux": "No responde nada: el archivo ya está. Con `>` el texto va al archivo; si ya existía, lo reemplaza."
+    }
+   },
+   {
+    "haz": "Repite la revisión de parejas.",
+    "cmd": {
+     "win": "dir *.mp4 | ? { !(Test-Path \"$($_.BaseName).txt\") } | % { \"Falta \" + $_.Name }",
+     "mac": "for v in *.mp4; do [ -f \"${v%.mp4}.txt\" ] || echo \"Falta $v\"; done",
+     "linux": "for v in *.mp4; do [ -f \"${v%.mp4}.txt\" ] || echo \"Falta $v\"; done"
+    },
+    "predice": {
+     "pregunta": "¿Qué responderá ahora?",
+     "opciones": [
+      "«Todo correcto»",
+      "Nada",
+      "La lista de los cinco clips"
+     ],
+     "correcta": 1,
+     "explica": "El comando solo escribe cuando encuentra un video sin pareja."
+    },
+    "mira": "Silencio: cada video tiene su texto."
+   },
+   {
+    "haz": "Ahora busca los textos que *no* llevan la palabra `barrotaller`.",
+    "cmd": {
+     "win": "dir *.txt | ? { !(sls barrotaller $_ -Quiet) } | % Name",
+     "mac": "grep -L barrotaller *.txt",
+     "linux": "grep -L barrotaller *.txt"
+    },
+    "pista": {
+     "win": "`sls` busca texto; el signo `!` se queda con los que no lo tienen.",
+     "mac": "`grep -L` lista los archivos donde la palabra no aparece.",
+     "linux": "`grep -L` lista los archivos donde la palabra no aparece."
+    },
+    "salida": "!! clip_03.txt",
+    "mira": "El archivo existe, así que la revisión de parejas no podía verlo. Este descuido está en el contenido."
+   },
+   {
+    "haz": "Lee `clip_03.txt`.",
+    "cmd": "cat clip_03.txt",
+    "acepta": [
+     "Get-Content clip_03\\.txt",
+     "type clip_03\\.txt"
+    ],
+    "salida": "manos amasando arcilla sobre la mesa, plano cercano",
+    "mira": "Describe bien la escena, pero sin tu palabra propia ese clip no queda asociado a tu estilo."
+   },
+   {
+    "haz": "Vuelve a escribirlo con `barrotaller, ` al inicio.",
+    "cmd": {
+     "win": "Set-Content clip_03.txt \"barrotaller, manos amasando arcilla sobre la mesa, plano cercano\"",
+     "mac": "echo \"barrotaller, manos amasando arcilla sobre la mesa, plano cercano\" > clip_03.txt",
+     "linux": "echo \"barrotaller, manos amasando arcilla sobre la mesa, plano cercano\" > clip_03.txt"
+    },
+    "pista": "Es el mismo comando que usaste con el clip 4.",
+    "mira": "Reemplazaste el contenido completo del archivo."
+   },
+   {
+    "haz": "Lee los cinco textos juntos, de una sola vez.",
+    "cmd": "cat *.txt",
+    "acepta": [
+     "Get-Content \\*\\.txt",
+     "type \\*\\.txt"
+    ],
+    "pista": "El asterisco reemplaza a cualquier nombre.",
+    "salida": "++ barrotaller, manos moldeando un plato en el torno, plano cercano\n++ barrotaller, pincel pintando un plato azul, toma que avanza despacio\n++ barrotaller, manos amasando arcilla sobre la mesa, plano cercano\n++ barrotaller, asa pegada a una jarra, plano cercano\n++ barrotaller, tazas secando en un estante, toma fija",
+    "mira": "La palabra se repite en todos; lo demás cambia en cada clip. Así queda separado tu estilo de lo que aparece en la escena."
+   }
+  ],
+  "listo": "Cinco videos, cinco textos y una palabra propia en todos."
  }
 }

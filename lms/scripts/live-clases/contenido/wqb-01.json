@@ -417,5 +417,133 @@
  "cierre": {
   "muro": "¿Qué quinta personalidad soltarías en tu sistema?",
   "ejemplo": "Alguien que lee todo dos veces y…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Del bot que encuentra a *la prueba que falla*",
+  "sub": "Estás en `qa-bots-ejemplos`, recién descargado. Lo que harías en el panel, aquí lo haces con comandos.",
+  "fuente": "Salidas grabadas en Linux con Docker, resumidas. El comando de Playwright se probó también en Windows. Con la semilla 7 los fallos se repiten, pero sus códigos serán otros.",
+  "pasos": [
+   {
+    "haz": "Levanta la tienda, construyéndola, sin ningún paso previo.",
+    "cmd": "docker compose up -d --build",
+    "acepta": [
+     "docker compose up --build -d"
+    ],
+    "pista": "`up`, de fondo y construyendo antes.",
+    "salida": "!! error while interpolating services.evolution-go.environment.GLOBAL_API_KEY:\n!! required variable EVOLUTION_CLAVE_GLOBAL is missing a value:\n!! Copia .env.example a .env",
+    "mira": "No llegó a encender nada: faltan las claves. Un buen error dice qué hacer, y este lo dice al final."
+   },
+   {
+    "haz": "Haz lo que pide: crea tu `.env` a partir de `.env.example`.",
+    "cmd": {
+     "win": "Copy-Item .env.example .env",
+     "mac": "cp .env.example .env",
+     "linux": "cp .env.example .env"
+    },
+    "acepta": [
+     "(cp|copy|Copy-Item) \\.env\\.example \\.env"
+    ],
+    "pista": "Es copiar un archivo: primero el origen y después el nombre nuevo.",
+    "salida": "",
+    "mira": "En tu equipo, ábrelo y cambia las claves de ejemplo. Ese archivo no se sube a Git."
+   },
+   {
+    "haz": "Ahora levanta la tienda junto con los bots: perfil `explora`.",
+    "cmd": "docker compose --profile explora up -d --build",
+    "acepta": [
+     "docker compose --profile explora up --build -d"
+    ],
+    "pista": "`--profile` va antes de `up`.",
+    "salida": "Image qa-bots-tienda Built\nImage qa-bots-bots Built\n++ Container qa-bots-tienda-1 Started\n++ Container qa-bots-bots-1 Started",
+    "mira": "La tienda queda en el puerto 3000 y el panel de los bots en el 3300."
+   },
+   {
+    "haz": "Da la orden de inicio: un POST a `http://127.0.0.1:3300/api/iniciar`.",
+    "d": "Es lo que hace el botón «Iniciar 4 bots», con la semilla 7.",
+    "cmd": {
+     "win": "curl.exe -s -X POST http://127.0.0.1:3300/api/iniciar",
+     "mac": "curl -s -X POST http://127.0.0.1:3300/api/iniciar",
+     "linux": "curl -s -X POST http://127.0.0.1:3300/api/iniciar"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-X POST http://127\\.0\\.0\\.1:3300/api/iniciar",
+     "curl(\\.exe)? \\-X POST http://127\\.0\\.0\\.1:3300/api/iniciar"
+    ],
+    "pista": "`-X POST` cambia el tipo de pedido.",
+    "salida": "++ {\"ok\":true}",
+    "mira": "Rosa, Luis, Mía y Beto ya están comprando. Cada uno hace tres recorridos."
+   },
+   {
+    "haz": "Terminaron. Lista lo que dejaron en `bots/fallos`, dentro del contenedor `bots`.",
+    "cmd": "docker compose exec bots ls bots/fallos",
+    "acepta": [
+     "docker compose --profile explora exec bots ls bots/fallos"
+    ],
+    "pista": "`exec` ejecuta algo dentro de un servicio encendido; para listar, `ls`.",
+    "salida": "myd2wmf8-rosa.json\nmyd2wmf8-rosa.png\n++ myd2wmf8-rosa.spec.ts\nmyd2wpre-mia.json\nmyd2wpre-mia.png\nmyd2wpre-mia.spec.ts\n~~ … tres archivos por cada uno de los 7 fallos",
+    "mira": "Cada fallo trae su ficha, su captura y una prueba de Playwright ya escrita con los mismos pasos."
+   },
+   {
+    "haz": "Lee las 4 primeras líneas de `bots/fallos/myd2wmf8-rosa.spec.ts`.",
+    "d": "También dentro del contenedor.",
+    "cmd": "docker compose exec bots head -4 bots/fallos/myd2wmf8-rosa.spec.ts",
+    "acepta": [
+     "docker compose exec bots head -n 4 bots/fallos/myd2wmf8-rosa\\.spec\\.ts"
+    ],
+    "pista": "`head -4` muestra el comienzo de un archivo.",
+    "salida": "import { test, expect } from '@playwright/test';\n!! // Generado por el bot «Rosa» (rosa) con semilla 7 …\n!!    Regla rota: promo-aplicada-dos-veces.\n!! // Café Altomayo 200 g × 4:\n!!    subtotal S/ 61.24, esperado S/ 68.04 (17.01 × 4)\n~~ // Corre con BASE_URL apuntando a tu tienda; …",
+    "predice": {
+     "pregunta": "Cuatro cafés a S/ 17.01, y la pantalla cobró S/ 61.24. ¿Quién se equivoca?",
+     "opciones": [
+      "La tienda",
+      "La regla del bot"
+     ],
+     "correcta": 0,
+     "explica": "17.01 × 4 = 68.04. La cuenta del bot es correcta."
+    },
+    "mira": "Antes de creerle al bot, haz la cuenta. Aquí la alarma es real: a la tienda le faltan S/ 6.80."
+   },
+   {
+    "haz": "Entra a `pruebas` y guarda esa prueba como `specs/promo.spec.ts`.",
+    "d": "Ya estás en la carpeta. Descárgala de `http://127.0.0.1:3300/api/fallos/myd2wmf8-rosa/spec.ts`.",
+    "cmd": {
+     "win": "curl.exe -s -o specs/promo.spec.ts http://127.0.0.1:3300/api/fallos/myd2wmf8-rosa/spec.ts",
+     "mac": "curl -s -o specs/promo.spec.ts http://127.0.0.1:3300/api/fallos/myd2wmf8-rosa/spec.ts",
+     "linux": "curl -s -o specs/promo.spec.ts http://127.0.0.1:3300/api/fallos/myd2wmf8-rosa/spec.ts"
+    },
+    "acepta": [
+     "curl(\\.exe)? \\-s \\-o specs/promo\\.spec\\.ts http://127\\.0\\.0\\.1:3300/api/fallos/myd2wmf8\\-rosa/spec\\.ts"
+    ],
+    "pista": "`-o` dice con qué nombre guardar.",
+    "salida": "",
+    "mira": "En la práctica, tu asistente la ordenará con los Page Objects del proyecto. Esta versión en bruto ya sirve para comprobar."
+   },
+   {
+    "haz": "Corre esa prueba en `chromium`, apuntando a tu tienda con `BASE_URL`.",
+    "d": "La tienda está en `http://127.0.0.1:3000` y los bots ya están detenidos.",
+    "cmd": {
+     "win": "$env:BASE_URL=\"http://127.0.0.1:3000\"; npx playwright test specs/promo.spec.ts --project=chromium",
+     "mac": "BASE_URL=http://127.0.0.1:3000 npx playwright test specs/promo.spec.ts --project=chromium",
+     "linux": "BASE_URL=http://127.0.0.1:3000 npx playwright test specs/promo.spec.ts --project=chromium"
+    },
+    "acepta": [
+     "(\\$env:)?BASE_URL=\"?http://127\\.0\\.0\\.1:3000\"?;? npx playwright test specs/promo\\.spec\\.ts \\-\\-project=chromium"
+    ],
+    "pista": "Primero la variable y después `npx playwright test`, el archivo y `--project=chromium`.",
+    "predice": {
+     "pregunta": "Nadie arregló nada todavía. ¿Cómo debe salir?",
+     "opciones": [
+      "En verde",
+      "En rojo"
+     ],
+     "correcta": 1,
+     "explica": "Si saliera verde, no estaría reproduciendo el fallo."
+    },
+    "salida": "Running 1 test using 1 worker\n!! ✘  1 … › reproducir fallo myd2wmf8-rosa (6.4s)\nError: expect(locator).toHaveText(expected) failed\n++ Expected: \"S/ 68.04\"\n!! Received: \"S/ 61.24\"\n1 failed",
+    "mira": "Son las mismas dos cifras que vio Rosa. Ese rojo es valioso: el fallo ya se puede repetir cuando quieras, y el arreglo tendrá cómo demostrarse."
+   }
+  ],
+  "listo": "Un bot lo encontró, tú hiciste la cuenta y ahora hay una prueba que lo repite."
  }
 }

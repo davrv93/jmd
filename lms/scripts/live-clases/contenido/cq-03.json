@@ -309,5 +309,157 @@
  "cierre": {
   "muro": "¿Qué haría tu sistema en cuanto sepa que el pago es real?",
   "ejemplo": "Mandar un correo con…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Un aviso falso *contra dos servidores*",
+  "sub": "Manda avisos a un servidor que cree en todo y a otro que comprueba. El pedido es P-0031 y quedan 12 libros.",
+  "fuente": "Salidas grabadas en Windows, macOS y Linux con dos servidores locales. Los cargos son de mentira y no hubo llamadas a Culqi.",
+  "ventanas": [
+   "Ingenuo",
+   "Verifica",
+   "Fuera"
+  ],
+  "archivos": [
+   {
+    "n": "ingenuo.py",
+    "t": "import json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nPEDIDO = {\"id\": \"P-0031\", \"estado\": \"pendiente\", \"stock\": 12}\n\ndef recibir(aviso):\n    if aviso.get(\"pagado\"):            # le cree al aviso\n        PEDIDO[\"estado\"] = \"pagado\"\n        PEDIDO[\"stock\"] -= 1\n    return PEDIDO\n\nclass Servidor(BaseHTTPRequestHandler):\n    def do_POST(self):\n        largo = int(self.headers[\"Content-Length\"])\n        r = recibir(json.loads(self.rfile.read(largo)))\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(json.dumps(r).encode())\n    def log_message(self, *a): pass\n\nprint(\"Ingenuo en http://127.0.0.1:8001\", flush=True)\nHTTPServer((\"127.0.0.1\", 8001), Servidor).serve_forever()"
+   },
+   {
+    "n": "verifica.py",
+    "t": "import json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nPEDIDO = {\"id\": \"P-0031\", \"estado\": \"pendiente\", \"stock\": 12}\n# Hace de Culqi: lo que respondería al consultar cada cargo\nCARGOS = {\"chr_rechazado\": {\"tipo\": \"sin_venta\", \"monto\": 4250},\n          \"chr_bueno\": {\"tipo\": \"venta_exitosa\", \"monto\": 4250}}\n\ndef recibir(aviso):\n    c = CARGOS.get(aviso.get(\"cargo\"))   # consulta, no cree\n    if c is None:\n        return \"ese cargo no existe\"\n    if PEDIDO[\"estado\"] == \"pagado\":\n        return \"ya estaba pagado\"\n    if c[\"tipo\"] != \"venta_exitosa\" or c[\"monto\"] != 4250:\n        return \"no hubo venta por ese monto\"\n    PEDIDO[\"estado\"] = \"pagado\"\n    PEDIDO[\"stock\"] -= 1\n    return \"pago comprobado\"\n\nclass Servidor(BaseHTTPRequestHandler):\n    def do_POST(self):\n        largo = int(self.headers[\"Content-Length\"])\n        dice = recibir(json.loads(self.rfile.read(largo)))\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(json.dumps({\"dice\": dice, **PEDIDO}).encode())\n    def log_message(self, *a): pass\n\nprint(\"Verificador en http://127.0.0.1:8002\", flush=True)\nHTTPServer((\"127.0.0.1\", 8002), Servidor).serve_forever()"
+   },
+   {
+    "n": "falso.json",
+    "t": "{\"pedido\": \"P-0031\", \"pagado\": true}"
+   },
+   {
+    "n": "rechazado.json",
+    "t": "{\"cargo\": \"chr_rechazado\"}"
+   },
+   {
+    "n": "bueno.json",
+    "t": "{\"cargo\": \"chr_bueno\"}"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Enciende el primer servidor: `ingenuo.py`.",
+    "cmd": {
+     "win": "py ingenuo.py",
+     "mac": "python3 ingenuo.py",
+     "linux": "python3 ingenuo.py"
+    },
+    "v": 0,
+    "acepta": [
+     "(?:py|python|python3) ingenuo\\.py"
+    ],
+    "pista": {
+     "win": "En Windows, Python se llama con `py`.",
+     "mac": "En macOS, Python se llama con `python3`.",
+     "linux": "En Linux, Python se llama con `python3`."
+    },
+    "mira": "Escucha avisos en el puerto 8001. Abre su código: mira en qué confía la función `recibir`.",
+    "salida": "Ingenuo en http://127.0.0.1:8001"
+   },
+   {
+    "haz": "Desde fuera, envíale `falso.json` a `http://127.0.0.1:8001`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@falso.json\" http://127.0.0.1:8001",
+     "mac": "curl -s -d \"@falso.json\" http://127.0.0.1:8001",
+     "linux": "curl -s -d \"@falso.json\" http://127.0.0.1:8001"
+    },
+    "v": 2,
+    "pista": "Usa `curl` con `-s` y `-d \"@archivo\"` (en Windows, `curl.exe`).",
+    "d": "Nadie pagó nada. El archivo solo dice que sí.",
+    "predice": {
+     "pregunta": "¿Cómo quedará el pedido?",
+     "opciones": [
+      "Pendiente",
+      "Pagado, con un libro menos"
+     ],
+     "correcta": 1,
+     "explica": "Le creyó al aviso sin preguntarle a nadie."
+    },
+    "mira": "Una línea de texto bastó para llevarse un libro. Cualquiera que conozca la dirección puede enviarla.",
+    "salida": "!! {\"id\": \"P-0031\", \"estado\": \"pagado\", \"stock\": 11}"
+   },
+   {
+    "haz": "Enciende el segundo: `verifica.py`.",
+    "cmd": {
+     "win": "py verifica.py",
+     "mac": "python3 verifica.py",
+     "linux": "python3 verifica.py"
+    },
+    "v": 1,
+    "acepta": [
+     "(?:py|python|python3) verifica\\.py"
+    ],
+    "mira": "Tiene el mismo pedido, también pendiente y con 12 libros. Cambia lo que hace al recibir un aviso.",
+    "salida": "Verificador en http://127.0.0.1:8002"
+   },
+   {
+    "haz": "Envíale el mismo `falso.json`, ahora al puerto 8002.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@falso.json\" http://127.0.0.1:8002",
+     "mac": "curl -s -d \"@falso.json\" http://127.0.0.1:8002",
+     "linux": "curl -s -d \"@falso.json\" http://127.0.0.1:8002"
+    },
+    "v": 2,
+    "mira": "No miró si el aviso decía «pagado». Buscó el cargo, no lo encontró y dejó todo igual.",
+    "salida": "++ {\"dice\": \"ese cargo no existe\", \"id\": \"P-0031\", \"estado\": \"pendiente\", \"stock\": 12}"
+   },
+   {
+    "haz": "Ahora un cargo que existe, pero no se cobró: `rechazado.json`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@rechazado.json\" http://127.0.0.1:8002",
+     "mac": "curl -s -d \"@rechazado.json\" http://127.0.0.1:8002",
+     "linux": "curl -s -d \"@rechazado.json\" http://127.0.0.1:8002"
+    },
+    "v": 2,
+    "predice": {
+     "pregunta": "El cargo existe de verdad. ¿Alcanza para marcarlo pagado?",
+     "opciones": [
+      "Sí, existe",
+      "No, falta que haya sido una venta"
+     ],
+     "correcta": 1
+    },
+    "mira": "Un intento rechazado también deja un cargo. El cliente todavía puede probar con otra tarjeta.",
+    "salida": "++ {\"dice\": \"no hubo venta por ese monto\", \"id\": \"P-0031\", \"estado\": \"pendiente\", \"stock\": 12}"
+   },
+   {
+    "haz": "Llega el pago real: `bueno.json`.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@bueno.json\" http://127.0.0.1:8002",
+     "mac": "curl -s -d \"@bueno.json\" http://127.0.0.1:8002",
+     "linux": "curl -s -d \"@bueno.json\" http://127.0.0.1:8002"
+    },
+    "v": 2,
+    "mira": "Existe, fue una venta y es por 4250 céntimos. Recién ahí cambia el estado y sale un libro.",
+    "salida": "++ {\"dice\": \"pago comprobado\", \"id\": \"P-0031\", \"estado\": \"pagado\", \"stock\": 11}"
+   },
+   {
+    "haz": "La red falla y el mismo aviso llega otra vez. Envíalo de nuevo.",
+    "cmd": {
+     "win": "curl.exe -s -d \"@bueno.json\" http://127.0.0.1:8002",
+     "mac": "curl -s -d \"@bueno.json\" http://127.0.0.1:8002",
+     "linux": "curl -s -d \"@bueno.json\" http://127.0.0.1:8002"
+    },
+    "v": 2,
+    "predice": {
+     "pregunta": "¿Cuántos libros quedarán?",
+     "opciones": [
+      "11",
+      "10"
+     ],
+     "correcta": 0,
+     "explica": "Vio que el pedido ya estaba pagado y no repitió nada."
+    },
+    "mira": "El aviso repetido es normal. Lo que no debe repetirse es el descuento, el correo ni el envío.",
+    "salida": "++ {\"dice\": \"ya estaba pagado\", \"id\": \"P-0031\", \"estado\": \"pagado\", \"stock\": 11}"
+   }
+  ],
+  "listo": "El aviso despierta a tu servidor; la consulta decide."
  }
 }

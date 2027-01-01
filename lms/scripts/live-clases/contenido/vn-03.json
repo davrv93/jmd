@@ -289,5 +289,98 @@
  "cierre": {
   "muro": "¿Qué tres días te comprometes a publicar?",
   "ejemplo": "Domingo, martes y miércoles, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Corta al pulso y *exporta sin estirar*",
+  "sub": "Cuatro clips cuadrados y una pista de 100 pulsos por minuto: cada pulso dura 0,6 segundos.",
+  "fuente": "Salidas grabadas en Linux con ffmpeg 8 y comprobadas en Windows y macOS, recortadas. Los clips son de prueba.",
+  "archivos": [
+   {
+    "n": "lista.txt",
+    "t": "file 'c1.mp4'\nfile 'c2.mp4'\nfile 'c3.mp4'\nfile 'c4.mp4'"
+   },
+   {
+    "n": "video.srt",
+    "t": "1\n00:00:00,000 --> 00:00:02,400\n¿Desayuno sin sabor?\n\n2\n00:00:02,400 --> 00:00:09,600\nMermelada de fresa hecha en olla chica."
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "El gancho dura 4 pulsos. Corta `gancho.mp4` a esos segundos y guarda `c1.mp4`.",
+    "cmd": "ffmpeg -i gancho.mp4 -t 2.4 c1.mp4",
+    "pista": "Multiplica 4 por 0,6. `-t` recibe los segundos, con punto decimal.",
+    "salida": "Output #0, mp4, to 'c1.mp4':\n++ frame=   72 time=00:00:02.33",
+    "mira": "4 × 0,6 = 2,4 segundos: 72 cuadros a 30 por segundo."
+   },
+   {
+    "haz": "El producto dura 12 pulsos. Corta `producto.mp4` y guarda `c2.mp4`.",
+    "cmd": "ffmpeg -i producto.mp4 -t 7.2 c2.mp4",
+    "pista": "Igual que antes, con 12 × 0,6.",
+    "salida": "Output #0, mp4, to 'c2.mp4':\n++ frame=  216 time=00:00:07.13",
+    "mira": "12 × 0,6 = 7,2. Los otros dos ya están cortados: prueba, 7,2, y oferta, 4,8."
+   },
+   {
+    "haz": "Une los cuatro con `lista.txt` en `montaje.mp4`, sin volver a procesarlos.",
+    "cmd": "ffmpeg -f concat -i lista.txt -c copy montaje.mp4",
+    "pista": "`-f concat` lee la lista y `-c copy` no procesa nada.",
+    "salida": "Stream mapping:\n  Stream #0:0 -> #0:0 (copy)\n  Stream #0:1 -> #0:1 (copy)\n~~ Non-monotonic DTS; previous: 115712, current: 115200; changing to 115713.\nframe=  648 time=00:00:21.55",
+    "mira": "El aviso gris es un ajuste de milésimas en el audio de cada unión. Aquí no se nota, pero escucha siempre los cortes."
+   },
+   {
+    "haz": "Mide cuánto dura el montaje.",
+    "cmd": "ffprobe -v error -show_entries format=duration -of csv=p=0 montaje.mp4",
+    "predice": {
+     "pregunta": "2,4 + 7,2 + 7,2 + 4,8. ¿Cuánto esperas?",
+     "opciones": [
+      "Cerca de 21,6 segundos",
+      "Cerca de 36 segundos",
+      "Cerca de 24 segundos"
+     ],
+     "correcta": 0,
+     "explica": "36 son los pulsos; los segundos son 36 × 0,6."
+    },
+    "salida": "++ 21.621333",
+    "mira": "36 pulsos × 0,6 = 21,6. Las dos centésimas de más son del audio."
+   },
+   {
+    "haz": "Lee a qué hora entra cada subtítulo de `video.srt` y cuánto dura.",
+    "cmd": "ffprobe -v error -show_entries packet=pts_time,duration_time -of csv=p=0 video.srt",
+    "pista": "Pide `packet=pts_time,duration_time`: inicio y duración de cada texto.",
+    "salida": "0.000000,2.400000\n2.400000,7.200000",
+    "mira": "El segundo entra en 2,4, justo en el corte, y dura lo mismo que el producto."
+   },
+   {
+    "haz": "El montaje es cuadrado. Llévalo a 1080 × 1920 solo con `scale` y guarda `estirado.mp4`.",
+    "cmd": "ffmpeg -i montaje.mp4 -vf \"scale=1080:1920\" estirado.mp4",
+    "salida": "Output #0, mp4, to 'estirado.mp4':\nframe=  648 time=00:00:21.56",
+    "mira": "Terminó sin quejas. Ahora revisa qué hizo."
+   },
+   {
+    "haz": "Pregunta ancho, alto, forma del punto y forma de la imagen de `estirado.mp4`.",
+    "d": "Son `sample_aspect_ratio` y `display_aspect_ratio`.",
+    "cmd": "ffprobe -v error -select_streams v -show_entries stream=width,height,sample_aspect_ratio,display_aspect_ratio -of csv=p=0 estirado.mp4",
+    "pista": "Pide los cuatro datos del `stream`, separados por comas.",
+    "predice": {
+     "pregunta": "¿Bastará con ver 1080,1920 para saber que quedó bien?",
+     "opciones": [
+      "Sí, es la medida pedida",
+      "No, puede estar deformado"
+     ],
+     "correcta": 1,
+     "explica": "La medida puede ser correcta y la imagen no."
+    },
+    "salida": "!! 1080,1920,16:9,1:1",
+    "mira": "Mide 1080 × 1920, pero la imagen sigue marcada como cuadrada (`1:1`). Un reproductor la aplasta y otro la muestra estirada."
+   },
+   {
+    "haz": "Hazlo bien: deja el ancho y agrega margen arriba y abajo hasta 1920. Guarda `final.mp4`.",
+    "cmd": "ffmpeg -i montaje.mp4 -vf \"pad=1080:1920:0:(oh-ih)/2\" final.mp4",
+    "pista": "`pad` lleva ancho, alto, posición horizontal y posición vertical.",
+    "salida": "Output #0, mp4, to 'final.mp4':\n++   Stream #0:0(und): Video: h264, yuv420p, 1080x1920 [SAR 1:1 DAR 9:16]\nframe=  648 time=00:00:21.56",
+    "mira": "`SAR 1:1` quiere decir puntos cuadrados: nada estirado. El margen mide (1920 − 1080) ÷ 2 = 420 a cada lado."
+   }
+  ],
+  "listo": "Cortes al pulso, subtítulos a tiempo y un vertical sin deformar."
  }
 }

@@ -298,11 +298,17 @@
     },
     {
      "t": "Pide la corrección con el error a la vista",
-     "d": "Pega también la función, debajo del pedido.",
-     "copia": {
-      "titulo": "Pedido para tu modelo",
-      "texto": "Con compra=100 devuelve 100. Esperaba 90.\nRegla: desde 100 soles hay 10 % de descuento.\nCambia solo la línea necesaria y muéstrame esa línea."
-     }
+     "d": "Un modelo pequeño como Aion a veces devuelve la misma línea. Revisa si la condición cambió de verdad; si no, usa el segundo pedido, que le dice qué cambiar.",
+     "copia": [
+      {
+       "titulo": "Primer pedido",
+       "texto": "Con compra=100 devuelve 100. Esperaba 90.\nRegla: desde 100 soles hay 10 % de descuento.\nCambia solo la línea necesaria y muéstrame esa línea.\n\ndef total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra\n"
+      },
+      {
+       "titulo": "Segundo pedido, si no cambió nada",
+       "texto": "Con compra=100 devuelve 100. Esperaba 90.\nEn la condición, cambia > por >= y devuelve la función completa. Solo el código.\n\ndef total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra\n"
+      }
+     ]
     },
     {
      "t": "Aplica el cambio y ejecuta todo otra vez",
@@ -319,5 +325,176 @@
  "cierre": {
   "muro": "¿Qué caso de borde vas a probar en tu propio código?",
   "ejemplo": "Una lista vacía, porque…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Dice que lo arregló. *¿Lo arregló?*",
+  "sub": "Estás en la carpeta `aion`, con `descuento.py` tal como llegó. La regla de Tienda Luna: 10 % de descuento desde 100 soles.",
+  "fuente": "Respuestas de Aion 1.0 Instruct 2.3B grabadas en Linux sin tarjeta gráfica, recortadas. El código se ejecutó después en macOS. En tu equipo puede responder algo distinto.",
+  "archivos": [
+   {
+    "n": "descuento.py",
+    "t": "def total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra"
+   },
+   {
+    "n": "prueba.py",
+    "t": "from descuento import total_con_descuento\n\ncasos = [(80, 80), (100, 90), (150, 135)]\nfor compra, esperado in casos:\n    sale = total_con_descuento(compra)\n    print(compra, sale, \"OK\" if sale == esperado else \"FALLA\")"
+   },
+   {
+    "n": "pedido1.txt",
+    "t": "Está mal. Arréglalo.\n\ndef total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra\n"
+   },
+   {
+    "n": "pedido2.txt",
+    "t": "Con compra=100 devuelve 100. Esperaba 90.\nRegla: desde 100 soles hay 10 % de descuento.\nCambia solo la línea necesaria y muéstrame esa línea.\n\ndef total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra\n"
+   },
+   {
+    "n": "pedido3.txt",
+    "t": "Con compra=100 devuelve 100. Esperaba 90.\nEn la condición, cambia > por >= y devuelve la función completa. Solo el código.\n\ndef total_con_descuento(compra):\n    if compra > 100:\n        return compra * 0.90\n    return compra\n"
+   },
+   {
+    "n": "caja.py",
+    "t": "from descuento import total_con_descuento\n\ncompra = input(\"Compra: \")\nprint(total_con_descuento(compra))"
+   },
+   {
+    "n": "error.txt",
+    "t": "¿Qué significa este error? Responde en dos frases.\nTypeError: '>=' not supported between instances of 'str' and 'int'"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Ejecuta `prueba.py`, que compara tres compras con lo que deben pagar.",
+    "cmd": {
+     "win": "py prueba.py",
+     "mac": "python3 prueba.py",
+     "linux": "python3 prueba.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) prueba\\.py"
+    ],
+    "salida": "80 80 OK\n!! 100 100 FALLA\n150 135.0 OK",
+    "mira": "Con 100 justos debía pagar 90. Ya tienes la evidencia: entrada, salida y lo esperado."
+   },
+   {
+    "haz": "Primer intento, sin evidencia: `pedido1.txt` solo dice «Está mal. Arréglalo.». Envíalo.",
+    "d": "El comando es `llama-cli` con `-m aion.gguf -c 4096 --temp 0 -st -f` y el archivo. `-st` responde una vez y sale.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido1.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f pedido1\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f pedido1\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "pista": {
+     "win": "Empieza con `.\\llama-cli -m aion.gguf`.",
+     "mac": "Empieza con `./llama-cli -m aion.gguf`.",
+     "linux": "Empieza con `./llama-cli -m aion.gguf`."
+    },
+    "salida": "Claro, vamos corrigir o código:\n```python\ndef total_con_descuento(compra):\n!!     if compra > 100:\n        return compra * 0.90\n    return compra\n```\n### Correção:\n- Agora, ele retorna `compra * 0.90` **se** a compra for maior que\n100 …",
+    "mira": "Anuncia una corrección, cambia de idioma y devuelve el mismo código. Sin el caso que falla, no sabe qué buscar."
+   },
+   {
+    "haz": "Ahora envía `pedido2.txt`: lleva el caso, la regla y pide cambiar solo una línea.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido2.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f pedido2\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f pedido2\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "predice": {
+     "pregunta": "El pedido está bien hecho. ¿Alcanza para un modelo tan pequeño?",
+     "opciones": [
+      "Sí, lo corrige",
+      "No, devuelve lo mismo"
+     ],
+     "correcta": 1,
+     "explica": "Un buen pedido ayuda, pero no garantiza el arreglo."
+    },
+    "salida": "```python\ndef total_con_descuento(compra):\n!!     if compra > 100:\n        return compra * 0.90\n    return compra\n```",
+    "mira": "Otra vez `> 100`. Si pegas sin leer, creerás que ya está. Compara siempre antes y después."
+   },
+   {
+    "haz": "Tú ya viste el error. Envía `pedido3.txt`, que le dice exactamente qué signo cambiar.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido3.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido3.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f pedido3.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f pedido3\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f pedido3\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "salida": "```python\ndef total_con_descuento(compra):\n++     if compra >= 100:\n        return compra * 0.90\n    return compra\n```",
+    "mira": "Mientras más pequeño el modelo, más concreto el pedido. Aquí también podías agregar el `=` tú: es una sola tecla."
+   },
+   {
+    "haz": "Guardaste el cambio en `descuento.py`. Ejecuta todas las pruebas, no solo la que fallaba.",
+    "cmd": {
+     "win": "py prueba.py",
+     "mac": "python3 prueba.py",
+     "linux": "python3 prueba.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) prueba\\.py"
+    ],
+    "salida": "80 80 OK\n++ 100 90.0 OK\n150 135.0 OK",
+    "mira": "Tres de tres. El arreglo funciona y no rompió los otros casos."
+   },
+   {
+    "haz": "Pruébala como la usará la cajera: ejecuta `caja.py` y escribe 100.",
+    "cmd": {
+     "win": "py caja.py",
+     "mac": "python3 caja.py",
+     "linux": "python3 caja.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) caja\\.py"
+    ],
+    "predice": {
+     "pregunta": "La función ya pasó las tres pruebas. ¿Qué saldrá?",
+     "opciones": [
+      "90.0",
+      "Un error"
+     ],
+     "correcta": 1,
+     "explica": "Las pruebas usaban números; el teclado entrega texto."
+    },
+    "salida": "Compra: 100\n!! TypeError: '>=' not supported between instances of 'str' and 'int'",
+    "mira": "`str` es texto e `int` es un número entero. Copia esa línea: es tu nueva evidencia."
+   },
+   {
+    "haz": "Pregúntale al modelo qué significa, con `error.txt`.",
+    "cmd": {
+     "win": ".\\llama-cli -m aion.gguf -c 4096 --temp 0 -st -f error.txt",
+     "mac": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f error.txt",
+     "linux": "./llama-cli -m aion.gguf -c 4096 --temp 0 -st -f error.txt"
+    },
+    "acepta": [
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf (-c 4096 )?(--temp 0 )?-st -f error\\.txt",
+     "(\\.[/\\\\])?llama-cli(\\.exe)? -m aion\\.gguf -f error\\.txt( -c 4096)?( --temp 0)? -st"
+    ],
+    "salida": "++ El error significa que intentas comparar una cadena con un número\n++ usando el operador `>=`, lo cual no está permitido entre tipos de\n++ datos diferentes.",
+    "mira": "Explicar un error corto sí le sale bien. «Cadena» es lo mismo que texto."
+   },
+   {
+    "haz": "En `caja.py` cambiaste la línea por `compra = float(input(\"Compra: \"))`. Ejecútalo y escribe 100.",
+    "cmd": {
+     "win": "py caja.py",
+     "mac": "python3 caja.py",
+     "linux": "python3 caja.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) caja\\.py"
+    ],
+    "salida": "Compra: 100\n++ 90.0",
+    "mira": "`float` convierte el texto en número. El modelo te ayudó a entender; la decisión y la prueba fueron tuyas."
+   }
+  ],
+  "listo": "Cazaste dos errores y no le creíste a ningún «ya está»."
  }
 }

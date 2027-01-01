@@ -157,7 +157,7 @@
     }
    ],
    "correcta": 0,
-   "explica": "Con temperatura cero y el mismo pedido, las salidas deberían coincidir. Si no, estás midiendo dos cosas diferentes."
+   "explica": "Primero asegúrate de comparar lo mismo: igual pedido y temperatura cero. Si aun así cambian algunas palabras, puede venir del redondeo de los cálculos. Entonces revisa si la respuesta sigue siendo correcta antes de dar por buena la mejora."
   },
   {
    "pregunta": "Con un modelo borrador, tu equipo va más lento que sin él. ¿Qué explicación es la más probable?",
@@ -262,18 +262,18 @@
    "sub": "Si tu equipo ya puede con un modelo local. Si no, guarda el medidor para cuando lo tengas.",
    "min": 25,
    "necesitas": [
-    "Espacio en disco y memoria para el modelo",
-    "Un modelo grande y uno pequeño de la misma familia",
+    "Memoria para los dos modelos: el par de ejemplo ocupó cerca de 4 GB",
+    "Un modelo grande y uno pequeño de la misma familia (abajo tienes un par de 1.6 GB)",
     "Python 3"
    ],
    "pasos": [
     {
      "t": "Instala el motor de tu sistema",
-     "d": "LM Studio también sirve en Windows, macOS y Linux si prefieres una aplicación con ventanas.",
+     "d": "En Windows, si winget pregunta por sus términos, responde `Y`. Luego cierra la terminal y abre otra. LM Studio también sirve en los tres sistemas si prefieres una aplicación con ventanas.",
      "copia": [
       {
        "titulo": "Windows",
-       "texto": "winget install llama.cpp",
+       "texto": "winget install --id ggml.llamacpp -e",
        "terminal": true
       },
       {
@@ -289,12 +289,38 @@
      ]
     },
     {
+     "t": "Si no tienes un par de modelos, baja este",
+     "d": "Son dos tamaños de la misma familia: 1.1 GB y 0.5 GB. Guárdalos en tu carpeta de trabajo.",
+     "copia": [
+      {
+       "titulo": "Windows: el grande",
+       "texto": "curl.exe -L -o grande.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows: el pequeño",
+       "texto": "curl.exe -L -o chico.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux: el grande",
+       "texto": "curl -L -o grande.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+       "terminal": true
+      },
+      {
+       "titulo": "macOS y Linux: el pequeño",
+       "texto": "curl -L -o chico.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+       "terminal": true
+      }
+     ]
+    },
+    {
      "t": "Enciende el servidor sin la técnica",
-     "d": "Reemplaza el nombre por tu archivo de modelo. Déjalo abierto.",
+     "d": "Déjalo abierto. El puerto se indica porque las versiones nuevas de llama.cpp usan otro si no lo escribes.",
      "copia": [
       {
        "titulo": "Windows, macOS y Linux",
-       "texto": "llama-server -m grande.gguf",
+       "texto": "llama-server -m grande.gguf --port 8080",
        "terminal": true
       },
       {
@@ -306,11 +332,11 @@
     },
     {
      "t": "Guarda y ejecuta el medidor",
-     "d": "Como `medir.py`, desde otra ventana. Calienta, repite tres veces con temperatura cero y te dice si las salidas son iguales.",
+     "d": "Como `medir.py`, desde otra ventana. Calienta, repite tres veces con temperatura cero, compara las salidas y cuenta cuántos tokens adivinados entraron (con MLX ese dato sale en 0).",
      "copia": [
       {
        "titulo": "medir.py",
-       "texto": "import json, time, urllib.request\n\nURL = \"http://127.0.0.1:8080/v1/chat/completions\"\nPEDIDO = \"Agrega tipos a esta función: def total(items): return sum(items)\"\n\ndef corrida():\n    datos = json.dumps({\"temperature\": 0, \"max_tokens\": 200,\n        \"messages\": [{\"role\": \"user\", \"content\": PEDIDO}]}).encode()\n    r = urllib.request.Request(URL, datos, {\"Content-Type\": \"application/json\"})\n    t = time.time()\n    res = json.load(urllib.request.urlopen(r))\n    seg = time.time() - t\n    return res[\"usage\"][\"completion_tokens\"] / seg, res[\"choices\"][0][\"message\"][\"content\"]\n\ncorrida()                       # calentamiento: no cuenta\nlista = [corrida() for _ in range(3)]\nprint(\"tokens por segundo:\", [round(v, 1) for v, _ in lista])\nprint(\"promedio:\", round(sum(v for v, _ in lista) / 3, 1))\nprint(\"salidas iguales:\", len({s for _, s in lista}) == 1)\nprint(lista[0][1])"
+       "texto": "import json, time, urllib.request\n\nURL = \"http://127.0.0.1:8080/v1/chat/completions\"\nPEDIDO = \"Agrega tipos a esta función: def total(items): return sum(items)\"\n\ndef corrida():\n    datos = json.dumps({\"temperature\": 0, \"max_tokens\": 200,\n        \"messages\": [{\"role\": \"user\", \"content\": PEDIDO}]}).encode()\n    r = urllib.request.Request(URL, datos, {\"Content-Type\": \"application/json\"})\n    t = time.time()\n    res = json.load(urllib.request.urlopen(r))\n    seg = time.time() - t\n    tm = res.get(\"timings\", {})     # llama.cpp cuenta aquí lo adivinado\n    acepta = f'{tm.get(\"draft_n_accepted\", 0)} de {tm.get(\"draft_n\", 0)}'\n    return res[\"usage\"][\"completion_tokens\"] / seg, res[\"choices\"][0][\"message\"][\"content\"], acepta\n\ncorrida()                       # calentamiento: no cuenta\nlista = [corrida() for _ in range(3)]\nprint(\"tokens por segundo:\", [round(v, 1) for v, _, _ in lista])\nprint(\"promedio:\", round(sum(v for v, _, _ in lista) / 3, 1))\nprint(\"salidas iguales:\", len({s for _, s, _ in lista}) == 1)\nprint(\"tokens adivinados que entraron:\", lista[0][2])\nprint(lista[0][1])"
       },
       {
        "titulo": "macOS y Linux",
@@ -325,12 +351,17 @@
      ]
     },
     {
-     "t": "Detén el servidor y enciéndelo con el borrador",
-     "d": "Se detiene con Ctrl + C. Confirma la opción en la ayuda de tu versión.",
+     "t": "Detén el servidor y enciéndelo con la técnica",
+     "d": "Se detiene con Ctrl + C. En llama.cpp no basta con cargar el modelo pequeño: `--spec-type` es lo que lo pone a adivinar. Si tu versión no conoce la opción, búscala en `llama-server --help`.",
      "copia": [
       {
        "titulo": "Windows, macOS y Linux",
-       "texto": "llama-server -m grande.gguf -md chico.gguf",
+       "texto": "llama-server -m grande.gguf -md chico.gguf --spec-type draft-simple --port 8080",
+       "terminal": true
+      },
+      {
+       "titulo": "Sin segundo modelo: n-gramas",
+       "texto": "llama-server -m grande.gguf --spec-type ngram-mod --port 8080",
        "terminal": true
       },
       {
@@ -342,10 +373,10 @@
     },
     {
      "t": "Mide otra vez y anota",
-     "d": "Compara el promedio y también el texto: debe ser el mismo. Cambia `PEDIDO` por una tarea tuya y repite.",
+     "d": "Compara el promedio y el texto. Puede salir más lento: entonces a tu equipo no le conviene. Si el texto cambió, comprueba que siga siendo correcto. Después cambia `PEDIDO` por una tarea tuya: con n-gramas, repetir el mismo pedido infla el número.",
      "copia": {
       "titulo": "Tu registro",
-      "texto": "Tarea:\nSin la técnica, tokens por segundo:\nCon la técnica, tokens por segundo:\n¿El texto es el mismo?:"
+      "texto": "Tarea:\nSin la técnica, tokens por segundo:\nCon la técnica, tokens por segundo:\nTokens adivinados que entraron:\n¿El texto es el mismo?:"
      }
     }
    ],
@@ -355,5 +386,138 @@
  "cierre": {
   "muro": "¿En qué tarea tuya se repite tanto el texto que valdría la pena acelerarla?",
   "ejemplo": "Cuando corrijo…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "El truco que *no siempre acelera*",
+  "sub": "Tienes `grande.gguf` (1.1 GB) y `chico.gguf` (0.5 GB), dos tamaños de la misma familia. La Terminal 1 es el servidor; en la 2 mides.",
+  "fuente": "Salidas grabadas en Linux, sin tarjeta gráfica, con llama.cpp b13865 y Qwen2.5-Coder de 1.5B y 0.5B. Recortadas. En tu equipo los números serán otros.",
+  "archivos": [
+   {
+    "n": "medir.py",
+    "t": "import json, time, urllib.request\n\nURL = \"http://127.0.0.1:8080/v1/chat/completions\"\nPEDIDO = \"Agrega tipos a esta función: def total(items): return sum(items)\"\n\ndef corrida():\n    datos = json.dumps({\"temperature\": 0, \"max_tokens\": 200,\n        \"messages\": [{\"role\": \"user\", \"content\": PEDIDO}]}).encode()\n    r = urllib.request.Request(URL, datos, {\"Content-Type\": \"application/json\"})\n    t = time.time()\n    res = json.load(urllib.request.urlopen(r))\n    seg = time.time() - t\n    tm = res.get(\"timings\", {})     # llama.cpp cuenta aquí lo adivinado\n    acepta = f'{tm.get(\"draft_n_accepted\", 0)} de {tm.get(\"draft_n\", 0)}'\n    return res[\"usage\"][\"completion_tokens\"] / seg, res[\"choices\"][0][\"message\"][\"content\"], acepta\n\ncorrida()                       # calentamiento: no cuenta\nlista = [corrida() for _ in range(3)]\nprint(\"tokens por segundo:\", [round(v, 1) for v, _, _ in lista])\nprint(\"promedio:\", round(sum(v for v, _, _ in lista) / 3, 1))\nprint(\"salidas iguales:\", len({s for _, s, _ in lista}) == 1)\nprint(\"tokens adivinados que entraron:\", lista[0][2])\nprint(lista[0][1])"
+   }
+  ],
+  "ventanas": [
+   "Terminal 1 · servidor",
+   "Terminal 2 · medir"
+  ],
+  "pasos": [
+   {
+    "haz": "Enciende el servidor con el modelo `grande.gguf` en el puerto 8080.",
+    "v": 0,
+    "cmd": "llama-server -m grande.gguf --port 8080",
+    "acepta": [
+     "llama-server --port 8080 -m grande\\.gguf"
+    ],
+    "pista": "`-m` es el modelo y `--port` el puerto.",
+    "salida": "srv    load_model: loading model 'grande.gguf'\nsrv  server_run_i: model loaded\n++ srv  server_on_li: listening on http://localhost:8080",
+    "mira": "Esta es tu base: un solo modelo, sin adivinar nada."
+   },
+   {
+    "haz": "En la otra terminal, mide con `medir.py`.",
+    "v": 1,
+    "cmd": {
+     "win": "py medir.py",
+     "mac": "python3 medir.py",
+     "linux": "python3 medir.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) medir\\.py"
+    ],
+    "salida": "tokens por segundo: [27.2, 27.2, 27.1]\npromedio: 27.2\nsalidas iguales: True\ntokens adivinados que entraron: 0 de 0\n~~ Para agregar tipos a la función `total`, puedes especificar los\n~~ tipos de los elementos que se pasan a la función.",
+    "mira": "27.2 es el número a superar. Las tres corridas se parecen, así que puedes confiar en la medida."
+   },
+   {
+    "haz": "Ya detuviste el servidor. Enciéndelo agregando `chico.gguf` como modelo borrador.",
+    "v": 0,
+    "d": "La opción corta del borrador es `-md`.",
+    "cmd": "llama-server -m grande.gguf -md chico.gguf --port 8080",
+    "pista": "Igual que antes, con `-md chico.gguf` en medio.",
+    "salida": "common_speculative_init_result: loading draft model 'chico.gguf'\n++ srv  server_on_li: listening on http://localhost:8080",
+    "mira": "El servidor dice que cargó el borrador. Parece listo."
+   },
+   {
+    "haz": "Mide de nuevo.",
+    "v": 1,
+    "cmd": {
+     "win": "py medir.py",
+     "mac": "python3 medir.py",
+     "linux": "python3 medir.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) medir\\.py"
+    ],
+    "predice": {
+     "pregunta": "Con el borrador cargado, ¿cuánto marcará?",
+     "opciones": [
+      "Cerca del doble",
+      "Lo mismo que antes"
+     ],
+     "correcta": 1,
+     "explica": "Está en memoria, pero nadie le pidió adivinar."
+    },
+    "salida": "tokens por segundo: [27.3, 26.9, 26.7]\npromedio: 27.0\nsalidas iguales: True\n!! tokens adivinados que entraron: 0 de 0\n~~ Para agregar tipos a la función `total`, puedes especificar los\n~~ tipos de los elementos que se pasan a la función.",
+    "mira": "«0 de 0»: no adivinó ni un token. Solo ocupa memoria. Por eso conviene mirar ese dato y no solo que el comando funcione."
+   },
+   {
+    "haz": "Detuviste el servidor otra vez. Actívalo de verdad: agrega `--spec-type draft-simple`.",
+    "v": 0,
+    "cmd": "llama-server -m grande.gguf -md chico.gguf --spec-type draft-simple --port 8080",
+    "acepta": [
+     "llama-server -m grande\\.gguf -md chico\\.gguf --port 8080 --spec-type draft-simple"
+    ],
+    "pista": "El mismo comando, con la opción nueva antes de `--port`.",
+    "salida": "common_speculative_init_result: loading draft model 'chico.gguf'\n++ srv  server_on_li: listening on http://localhost:8080"
+   },
+   {
+    "haz": "Mide por tercera vez.",
+    "v": 1,
+    "cmd": {
+     "win": "py medir.py",
+     "mac": "python3 medir.py",
+     "linux": "python3 medir.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) medir\\.py"
+    ],
+    "predice": {
+     "pregunta": "Ahora sí adivina. ¿Qué esperas en una PC sin tarjeta gráfica?",
+     "opciones": [
+      "Siempre más rápido",
+      "Puede salir más lento"
+     ],
+     "correcta": 1,
+     "explica": "Los dos modelos se reparten el mismo procesador."
+    },
+    "salida": "tokens por segundo: [11.1, 11.0, 11.0]\n!! promedio: 11.0\nsalidas iguales: True\ntokens adivinados que entraron: 95 de 147\n~~ Para agregar tipos a la función `total`, puedes especificar que los\n~~ elementos de la lista deben ser números.",
+    "mira": "Acertó 95 de 147 y aun así bajó de 27 a 11: adivinar costó más de lo que ahorró. Además, el texto cambió un poco. En este equipo, el borrador no conviene."
+   },
+   {
+    "haz": "Prueba los n-gramas: sin `chico.gguf` y con `--spec-type ngram-mod`.",
+    "v": 0,
+    "cmd": "llama-server -m grande.gguf --spec-type ngram-mod --port 8080",
+    "acepta": [
+     "llama-server -m grande\\.gguf --port 8080 --spec-type ngram-mod"
+    ],
+    "pista": "Quita `-md chico.gguf` y cambia el tipo.",
+    "salida": "++ srv  server_on_li: listening on http://localhost:8080"
+   },
+   {
+    "haz": "Mide por última vez.",
+    "v": 1,
+    "cmd": {
+     "win": "py medir.py",
+     "mac": "python3 medir.py",
+     "linux": "python3 medir.py"
+    },
+    "acepta": [
+     "(?:py|python|python3) medir\\.py"
+    ],
+    "salida": "tokens por segundo: [50.0, 50.9, 50.6]\n++ promedio: 50.5\nsalidas iguales: True\ntokens adivinados que entraron: 128 de 128\n~~ Para agregar tipos a la función `total`, puedes especificar los\n~~ tipos de los elementos que se pasan a la función.",
+    "mira": "Casi el doble, pero no lo celebres aún. El medidor repite el mismo pedido y el servidor copió su respuesta anterior. Al pedir por primera vez una edición de código, no adivinó nada. Mide con tu tarea."
+   }
+  ],
+  "listo": "Mediste cuatro configuraciones y sabes cuál descartar, y por qué."
  }
 }

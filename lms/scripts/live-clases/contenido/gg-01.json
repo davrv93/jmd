@@ -356,7 +356,7 @@
     },
     {
      "t": "Pídele un texto",
-     "d": "Si descargaste la pequeña, escribe `gemma3:1b`.",
+     "d": "Si descargaste la pequeña, escribe `gemma3:1b`. Léela antes de usarla: la pequeña a veces entiende otra cosa. Si te ofrece varias opciones, agrega «dame solo una».",
      "copia": {
       "titulo": "Primera pregunta",
       "texto": "ollama run gemma3 \"Redacta un recordatorio de cita en dos frases\"",
@@ -383,5 +383,115 @@
  "cierre": {
   "muro": "De tus diez textos, ¿cuántos no deben salir y qué tienen en común?",
   "ejemplo": "Cuatro: todos mencionan a…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "Filtra primero y *pregunta después*",
+  "sub": "Prueba el filtro del consultorio y luego usa Gemma, primero con internet y después sin él.",
+  "fuente": "Salidas grabadas en Linux, sin tarjeta gráfica y con 8 GB de memoria; el paso sin internet se hizo con la red cortada. Un modelo no responde dos veces igual: la tuya será otra.",
+  "archivos": [
+   {
+    "n": "filtro.py",
+    "t": "import re\n\ndef sensible(t):\n    return bool(re.search(r\"paciente|\\b\\d{8}\\b\", t, re.I))\n\n# (texto, ¿debe quedarse en tu equipo?)\ntextos = [\n    (\"Ideas para una publicación sobre cepillado\", False),\n    (\"Recordatorio para la paciente de las cuatro\", True),\n    (\"Mensaje para el documento 12345678\", True),\n    (\"Ana Ruiz debe venir a control el lunes\", True),\n    (\"Hay que ser paciente con los niños\", False),\n]\n\nfor texto, debe in textos:\n    sale = sensible(texto)\n    if sale == debe: nota = \"bien\"\n    elif debe: nota = \"SE ESCAPA a la nube\"\n    else: nota = \"se queda de más\"\n    print(f\"{nota:20} {texto}\")"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Pasa los cinco textos por `filtro.py`.",
+    "cmd": {
+     "win": "py filtro.py",
+     "mac": "python3 filtro.py",
+     "linux": "python3 filtro.py"
+    },
+    "acepta": [
+     "python filtro\\.py"
+    ],
+    "pista": "Es Python y el nombre del archivo.",
+    "predice": {
+     "pregunta": "La regla busca la palabra «paciente» o un número de 8 cifras. ¿Cuál se escapará?",
+     "opciones": [
+      "El recordatorio para la paciente",
+      "Ana Ruiz debe venir a control",
+      "El documento 12345678"
+     ],
+     "correcta": 1,
+     "explica": "Tiene un nombre y un dato de salud, pero ninguna de las dos señales."
+    },
+    "salida": "bien                 Ideas para una publicación sobre cepillado\nbien                 Recordatorio para la paciente de las cuatro\nbien                 Mensaje para el documento 12345678\n!! SE ESCAPA a la nube  Ana Ruiz debe venir a control el lunes\n~~ se queda de más      Hay que ser paciente con los niños",
+    "mira": "Los dos errores no pesan igual: uno saca un dato de tu equipo y el otro solo tarda un poco más."
+   },
+   {
+    "haz": "Agregaste `control` a la regla. Corre el filtro otra vez.",
+    "cmd": {
+     "win": "py filtro.py",
+     "mac": "python3 filtro.py",
+     "linux": "python3 filtro.py"
+    },
+    "acepta": [
+     "python filtro\\.py"
+    ],
+    "pista": "Es el mismo comando.",
+    "salida": "bien                 Ideas para una publicación sobre cepillado\nbien                 Recordatorio para la paciente de las cuatro\nbien                 Mensaje para el documento 12345678\n++ bien                 Ana Ruiz debe venir a control el lunes\n~~ se queda de más      Hay que ser paciente con los niños",
+    "mira": "Lo atrapó por la palabra, no por el nombre. «Ana Ruiz llega a las cuatro» se escaparía igual."
+   },
+   {
+    "haz": "Descarga la versión pequeña de Gemma, `gemma3:1b`.",
+    "cmd": "ollama pull gemma3:1b",
+    "pista": "`ollama pull` y el nombre del modelo.",
+    "salida": "~~ pulling manifest\npulling 2f8c3d137f24: 100%  806 MB\n~~ verifying sha256 digest\n~~ writing manifest\n++ success"
+   },
+   {
+    "haz": "Pídele: «Redacta un recordatorio de cita en dos frases».",
+    "cmd": "ollama run gemma3:1b \"Redacta un recordatorio de cita en dos frases\"",
+    "pista": "`ollama run`, el modelo y el pedido entre comillas.",
+    "salida": "Claro, aquí tienes un ejemplo de un recordatorio de cita en dos frases:\n\n!! \"Revisa la fecha límite para el proyecto antes del [Fecha] para asegurar que todo se complete a tiempo.\"\n!! \"Asegúrate de registrar todos los gastos de viaje antes del [Fecha]\"",
+    "mira": "Suena correcto y no sirve: habla de proyectos y gastos, no de una cita. En otro intento sí habló de la cita. Con un modelo pequeño, lee siempre antes de enviar."
+   },
+   {
+    "haz": "Haz el mismo pedido a la versión habitual, `gemma3`, que ya descargaste.",
+    "d": "Pesa 3.4 GB, unas cuatro veces más.",
+    "cmd": "ollama run gemma3 \"Redacta un recordatorio de cita en dos frases\"",
+    "pista": "Cambia solo el nombre del modelo.",
+    "salida": "++ ¡No olvides tu cita! Te esperamos el [Día] a las [Hora] en [Lugar].",
+    "mira": "Entendió a la primera y dejó los espacios para que los completes tú."
+   },
+   {
+    "haz": "Apaga el wifi y pídele a `gemma3:1b`: «Hazlo más corto: te esperamos mañana a tu cita».",
+    "cmd": "ollama run gemma3:1b \"Hazlo más corto: te esperamos mañana a tu cita\"",
+    "pista": "Es igual que antes, con otro pedido.",
+    "predice": {
+     "pregunta": "No hay internet. ¿Qué pasará?",
+     "opciones": [
+      "Responderá igual",
+      "Dará un error de conexión"
+     ],
+     "correcta": 0,
+     "explica": "El modelo ya está en tu disco. Internet solo hizo falta para descargarlo."
+    },
+    "salida": "Aquí tienes algunas opciones más cortas:\n\n*   Te esperamos mañana.\n*   Nos vemos mañana.\n*   Ya sabes, te esperamos mañana.",
+    "mira": "El texto no salió del equipo. Si no quieres varias opciones, agrega «dame solo una»."
+   },
+   {
+    "haz": "Mide la velocidad de `gemma3` con ese mismo pedido y la opción `--verbose`.",
+    "d": "La opción va después del nombre del modelo.",
+    "cmd": "ollama run gemma3 --verbose \"Hazlo más corto: te esperamos mañana a tu cita\"",
+    "acepta": [
+     "ollama run --verbose gemma3 \\\"Hazlo más corto: te esperamos mañana a tu cita\\\""
+    ],
+    "pista": "`ollama run`, el modelo, `--verbose` y el pedido.",
+    "predice": {
+     "pregunta": "En este equipo, `gemma3:1b` escribió 15 tokens por segundo. ¿Y el grande?",
+     "opciones": [
+      "Más rápido",
+      "Más o menos igual",
+      "Cerca de la mitad"
+     ],
+     "correcta": 2
+    },
+    "salida": "Aquí tienes algunas opciones más cortas:\n\n*   Te esperamos mañana.\n*   ¡Mañana te esperamos!\n*   Nos vemos mañana.\n\ntotal duration:       6.481792438s\n~~ prompt eval rate:     10.61 tokens/s\neval count:           32 token(s)\n++ eval rate:            7.15 tokens/s",
+    "mira": "`eval rate` es lo que escribe por segundo. Entiende mejor y tarda más: elige según la tarea."
+   }
+  ],
+  "listo": "El filtro decide qué se queda, y ya sabes cuánto cuesta que se quede."
  }
 }

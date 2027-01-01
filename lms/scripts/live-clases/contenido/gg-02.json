@@ -341,5 +341,115 @@
  "cierre": {
   "muro": "¿Qué función le darías a tu asistente y cuál nunca?",
   "ejemplo": "Consultar horarios sí; borrar pedidos…"
+ },
+ "simula": {
+  "tipo": "terminal",
+  "titulo": "El modelo pide, *tu código decide*",
+  "sub": "Aquí tú haces de modelo: pides funciones por su nombre y miras cuáles corren.",
+  "fuente": "Salidas grabadas con Python 3.15 en macOS. El programa también se ejecutó en Windows y Linux. Los dos modelos son simulados: no hay llamadas a internet.",
+  "archivos": [
+   {
+    "n": "gateway.py",
+    "t": "almacen = {\"taladro\": 0, \"martillo\": 14}\n\ndef consultar_stock(producto):\n    return almacen.get(producto, \"no registrado\")\n\nPERMITIDAS = {\"consultar_stock\": consultar_stock}\n\ndef ejecutar(pedido):\n    funcion = PERMITIDAS.get(pedido[\"name\"])\n    if funcion is None:\n        return \"rechazado: \" + pedido[\"name\"]\n    producto = pedido[\"args\"].get(\"producto\")\n    if not isinstance(producto, str) or not producto.strip():\n        return \"rechazado: falta el producto\"\n    return funcion(producto.lower().strip())\n\n# Dos modelos simulados: el primero ya agotó su cuota\ndef modelo_a(texto):\n    raise RuntimeError(\"429: sin cuota\")\n\ndef modelo_b(texto):\n    return \"B responde: \" + texto\n\ndef gateway(texto):\n    for modelo in (modelo_a, modelo_b):\n        try:\n            return modelo(texto)\n        except RuntimeError as e:\n            print(\"  aviso:\", modelo.__name__, e)\n    return \"Te atiende una persona en un momento.\"\n\nprint(ejecutar({\"name\": \"consultar_stock\", \"args\": {\"producto\": \"Martillo\"}}))\nprint(ejecutar({\"name\": \"borrar_inventario\", \"args\": {}}))\nprint(ejecutar({\"name\": \"consultar_stock\", \"args\": {}}))\nprint(gateway(\"¿Cuál es su horario?\"))"
+   }
+  ],
+  "pasos": [
+   {
+    "haz": "Corre `gateway.py` y quédate dentro de Python, para seguir haciendo pedidos.",
+    "cmd": {
+     "win": "py -i gateway.py",
+     "mac": "python3 -i gateway.py",
+     "linux": "python3 -i gateway.py"
+    },
+    "acepta": [
+     "python -i gateway\\.py"
+    ],
+    "pista": "La opción `-i` deja Python abierto cuando el programa termina.",
+    "salida": "14\n!! rechazado: borrar_inventario\n!! rechazado: falta el producto\n~~   aviso: modelo_a 429: sin cuota\n++ B responde: ¿Cuál es su horario?",
+    "mira": "Un stock, dos rechazos y un respaldo. Desde ahora verás `>>>`: Python espera tu siguiente línea."
+   },
+   {
+    "haz": "Pide el stock de `Taladro` con `ejecutar` y la función `consultar_stock`.",
+    "d": "El pedido lleva dos partes: `name`, la función, y `args`, sus datos.",
+    "prompt": ">>>",
+    "cmd": "ejecutar({\"name\": \"consultar_stock\", \"args\": {\"producto\": \"Taladro\"}})",
+    "pista": "Mira cómo se escribe un pedido al final de `gateway.py`.",
+    "predice": {
+     "pregunta": "En el almacén está como `taladro`, en minúscula, y quedan 0. ¿Qué saldrá?",
+     "opciones": [
+      "0",
+      "no registrado",
+      "Un rechazo"
+     ],
+     "correcta": 0,
+     "explica": "Tu código pasa el nombre a minúsculas antes de buscar."
+    },
+    "salida": "0",
+    "mira": "Cero es una respuesta útil: el producto existe y se agotó."
+   },
+   {
+    "haz": "Ahora pide el stock de una `sierra`, que no está en el almacén.",
+    "prompt": ">>>",
+    "cmd": "ejecutar({\"name\": \"consultar_stock\", \"args\": {\"producto\": \"sierra\"}})",
+    "pista": "Es el mismo pedido con otro producto.",
+    "salida": "'no registrado'",
+    "mira": "Cero y «no registrado» son cosas distintas. Si los mezclas, el asistente dirá que se agotó algo que nunca vendiste."
+   },
+   {
+    "haz": "El modelo inventa una función: pide `horario` con el dato `domingo`.",
+    "d": "`ejecutar` siempre lee el dato desde `producto`.",
+    "prompt": ">>>",
+    "cmd": "ejecutar({\"name\": \"horario\", \"args\": {\"producto\": \"domingo\"}})",
+    "pista": "Cambia el nombre de la función y el valor de `producto`.",
+    "salida": "!! 'rechazado: horario'",
+    "mira": "No está en `PERMITIDAS`, así que no corre nada. El modelo puede pedir lo que quiera; la lista es tuya."
+   },
+   {
+    "haz": "Autoriza `horario`: regístrala en `PERMITIDAS`. Los domingos responde `cerrado`; los demás días, `9 a 18`.",
+    "prompt": ">>>",
+    "cmd": "PERMITIDAS[\"horario\"] = lambda dia: \"cerrado\" if dia == \"domingo\" else \"9 a 18\"",
+    "pista": "`lambda` crea una función corta en la misma línea.",
+    "salida": "",
+    "mira": "Python no contesta nada: así se ve cuando una asignación sale bien."
+   },
+   {
+    "haz": "Repite el pedido de `horario` para el `domingo`.",
+    "prompt": ">>>",
+    "cmd": "ejecutar({\"name\": \"horario\", \"args\": {\"producto\": \"domingo\"}})",
+    "pista": "Es el mismo pedido que hace dos pasos.",
+    "salida": "++ 'cerrado'",
+    "mira": "El pedido es idéntico al rechazado. Lo único que cambió es tu lista."
+   },
+   {
+    "haz": "Haz que al modelo B también se le acabe la cuota: que lance `RuntimeError(\"429: sin cuota\")`.",
+    "d": "En Python, después de esta línea pulsa Enter otra vez para cerrar la función.",
+    "prompt": ">>>",
+    "cmd": "def modelo_b(texto): raise RuntimeError(\"429: sin cuota\")",
+    "pista": "Es como `modelo_a` en el archivo, pero en una sola línea.",
+    "salida": "~~ ..."
+   },
+   {
+    "haz": "Un cliente escribe «¿Cuál es su horario?». Pásalo por `gateway`.",
+    "prompt": ">>>",
+    "cmd": "gateway(\"¿Cuál es su horario?\")",
+    "acepta": [
+     "gateway\\([\\\"'].+[\\\"']\\)"
+    ],
+    "pista": "Escribe `gateway` y el mensaje entre comillas, dentro de paréntesis.",
+    "predice": {
+     "pregunta": "Los dos modelos están sin cuota. ¿Qué lee el cliente?",
+     "opciones": [
+      "El error 429",
+      "Que lo atiende una persona",
+      "Nada"
+     ],
+     "correcta": 1,
+     "explica": "Cuando se acaban los modelos, queda la última línea de `gateway`."
+    },
+    "salida": "~~   aviso: modelo_a 429: sin cuota\n~~   aviso: modelo_b 429: sin cuota\n++ 'Te atiende una persona en un momento.'",
+    "mira": "Los avisos son para ti. El cliente solo ve una frase clara."
+   }
+  ],
+  "listo": "Pediste cosas que no existían y nada se rompió: decidió tu código."
  }
 }
