@@ -184,21 +184,21 @@
  "practicas": [
   {
    "titulo": "Haz *dos pagos de prueba*: uno aprobado y uno rechazado",
-   "sub": "Con cualquier producto tuyo. En el ambiente de prueba no se mueve dinero.",
-   "min": 12,
+   "sub": "Con una página de pago completa y un producto tuyo. En el ambiente de prueba no se mueve dinero.",
+   "min": 20,
    "necesitas": [
     "Una cuenta de Culqi en modo de prueba",
     "Python 3 en Windows, macOS o Linux",
-    "El código de la escena «Cómo funciona»"
+    "La tienda de práctica: el ZIP está en los materiales de la Sesión 1"
    ],
    "pasos": [
     {
-     "t": "Ubica tus dos llaves de prueba",
-     "d": "En el panel de Culqi, en la sección de desarrollo. Empiezan con `pk_test` y `sk_test`."
+     "t": "Descarga la tienda y descomprímela",
+     "d": "En los materiales de la Sesión 1: «Tienda con botón de pago (ZIP)». Trae la página `index.html`, el servidor `servidor.py` y el cobro `cobro.py`."
     },
     {
      "t": "Instala `requests`, la librería que usa `cobro.py`",
-     "d": "Python no la trae. En macOS y Linux se instala en un entorno propio de la carpeta. Si en Ubuntu falla la primera línea, instala antes `python3-venv`.",
+     "d": "Abre la terminal dentro de la carpeta. En macOS y Linux se instala en un entorno propio. Si en Ubuntu falla la primera línea, instala antes `python3-venv`.",
      "copia": [
       {
        "titulo": "macOS y Linux",
@@ -213,36 +213,56 @@
      ]
     },
     {
-     "t": "Guarda la secreta fuera del código",
-     "d": "Reemplaza el texto de ejemplo por tu llave de prueba. Solo la conoce esa terminal: arranca tu servidor en la misma.",
+     "t": "Guarda tus dos llaves fuera del código",
+     "d": "Están en el panel de Culqi, en la sección de desarrollo: `pk_test` y `sk_test`. Solo las conoce esta terminal: abre la tienda en la misma.",
      "copia": [
       {
        "titulo": "macOS y Linux",
-       "texto": "export CULQI_SK=\"tu_llave_secreta_de_prueba\"",
+       "texto": "export CULQI_PK=\"tu_llave_publica_de_prueba\"\nexport CULQI_SK=\"tu_llave_secreta_de_prueba\"",
        "terminal": true
       },
       {
        "titulo": "Windows (PowerShell)",
-       "texto": "$env:CULQI_SK=\"tu_llave_secreta_de_prueba\"",
+       "texto": "$env:CULQI_PK=\"tu_llave_publica_de_prueba\"\n$env:CULQI_SK=\"tu_llave_secreta_de_prueba\"",
        "terminal": true
       }
      ]
     },
     {
      "t": "Pon tu producto y su precio en céntimos",
-     "d": "Cambia la lista del servidor por lo que tú vendes. Usa el mismo nombre en el `producto` que envía tu página.",
+     "d": "Cambia esta línea en `cobro.py`. La página muestra sola lo que pongas en la lista.",
      "copia": {
       "titulo": "cobro.py",
       "texto": "PRECIOS = {\"mi-producto\": 3590}   # S/ 35.90 en céntimos"
      }
     },
     {
-     "t": "Paga con una tarjeta de prueba aprobada",
-     "d": "Usa solo las que Culqi publica en su documentación. Comprueba que tu servidor recibió 201."
+     "t": "Abre la tienda y paga con la tarjeta aprobada",
+     "d": "Entra a `http://127.0.0.1:8030`. La tarjeta vence 09/30 y su CVV es 123. La página dice «Pago aprobado» y la terminal muestra 201.",
+     "copia": [
+      {
+       "titulo": "macOS y Linux",
+       "texto": "python3 servidor.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Windows (PowerShell)",
+       "texto": "py servidor.py",
+       "terminal": true
+      },
+      {
+       "titulo": "Tarjeta de prueba: aprobada",
+       "texto": "4111 1111 1111 1111"
+      }
+     ]
     },
     {
-     "t": "Repite con una tarjeta de prueba rechazada",
-     "d": "Lee el motivo que devuelve Culqi y mira qué le dice tu tienda a la persona."
+     "t": "Repite con la tarjeta sin fondos",
+     "d": "Vence 03/30 y el CVV es 295. Lee qué le dice tu tienda a la persona y qué motivo sale en la terminal.",
+     "copia": {
+      "titulo": "Tarjeta de prueba: rechazada",
+      "texto": "4000 0400 0000 0008"
+     }
     }
    ],
    "listo": "Ya cobraste sin guardar una sola tarjeta."
