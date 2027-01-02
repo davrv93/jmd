@@ -1,7 +1,6 @@
 ---
 id: n8n-05
-title: "Sesión 5 · Tu bot completo"
-starts_at: 2027-01-19T19:00:00-05:00
+title: "Práctica · Un bot completo, ordenado y probado"
 published: true
 objectives:
   - id: n8n-05-o1
@@ -11,10 +10,8 @@ objectives:
   - id: n8n-05-o3
     title: Probar con casos reales
 ---
-## Sesión 5 · Tu bot completo
+## Práctica · Un bot completo, ordenado y probado
 
-**Martes 19 de enero de 2027, 7:00 p. m. – 8:00 p. m. (hora de Lima).** En vivo por Zoom.
+Para hacer a tu ritmo, sin fecha. Entra al modo LIVE y recorre las escenas.
 
 - Armamos el bot completo del curso.
-
-Material de la sesión: se publica antes de la clase.
